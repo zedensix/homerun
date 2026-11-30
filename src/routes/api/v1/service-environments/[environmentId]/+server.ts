@@ -1,10 +1,10 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import {
 	isEnvironmentRow,
 	serviceEnvironmentApiJson,
-} from "#lib/server/api-json.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { updateServiceEnvironmentApiBody } from "#lib/server/validation/api-resources.js";
+} from "#lib/server/api/json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { updateServiceEnvironmentApiBody } from "#lib/server/validation/api/resources.js";
 import {
 	EnvironmentError,
 	EnvironmentService,

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Checkbox } from "@zedensix/ui/checkbox";
 
-	import type { ListSelection } from "#lib/list-selection.svelte.js";
+	import type { ListSelection } from "#lib/list/selection.svelte.js";
 
 	interface Props {
 		noun: string;

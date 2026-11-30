@@ -1,7 +1,7 @@
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
-import { updateServiceApiBody } from "#lib/server/validation/api.js";
+import { updateServiceApiBody } from "#lib/server/validation/api/index.js";
 
 export const MANIFEST_FILES = [
 	".homerun.json",

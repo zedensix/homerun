@@ -6,7 +6,7 @@
 		templateCategoryColor,
 		templateCategoryIcon,
 	} from "#lib/constants.js";
-	import { hasIconImage, iconSrc, type IconTheme } from "#lib/service-icon.js";
+	import { hasIconImage, iconSrc, type IconTheme } from "#lib/service/icon.js";
 
 	const {
 		icon,

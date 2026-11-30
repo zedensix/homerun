@@ -6,7 +6,7 @@ import {
 	type Permissions,
 	toApiKeyPermissions,
 } from "#lib/permissions.js";
-import { auth } from "#lib/services/auth.js";
+import { auth } from "#lib/services/auth/index.js";
 
 const logger = new Logger("ApiKeys");
 

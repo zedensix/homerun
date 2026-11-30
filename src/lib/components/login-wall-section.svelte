@@ -8,7 +8,7 @@
 		EMAIL_OTP_METHOD,
 		type EmailSignIn,
 		MAGIC_LINK_METHOD,
-	} from "#lib/auth-providers.js";
+	} from "#lib/auth/providers.js";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";

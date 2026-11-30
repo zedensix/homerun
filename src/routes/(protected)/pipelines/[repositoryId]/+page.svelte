@@ -1,6 +1,6 @@
 <script lang="ts">
-	import PipelineRunList from "#lib/components/pipelines/pipeline-run-list.svelte";
-	import PipelineStats from "#lib/components/pipelines/pipeline-stats.svelte";
+	import PipelineRunList from "#lib/components/pipelines/run-list.svelte";
+	import PipelineStats from "#lib/components/pipelines/stats.svelte";
 
 	const { data } = $props();
 </script>

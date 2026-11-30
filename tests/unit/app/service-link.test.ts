@@ -13,7 +13,7 @@ import {
 	linkRoles,
 	maskUrlPassword,
 	requirePassword,
-} from "../../../src/lib/service-link";
+} from "../../../src/lib/service/link";
 
 const postgres = {
 	containerPort: 5432,

@@ -3,7 +3,7 @@
 	import { resolve } from "$app/paths";
 	import { ChevronRight, Plug } from "@lucide/svelte";
 
-	import ObjectStoreFields from "#lib/components/object-store-fields.svelte";
+	import ObjectStoreFields from "#lib/components/object-store/fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { enhanceToast } from "#lib/toast.js";

@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
 	formatTelegramTarget,
 	parseTelegramTarget,
-} from "#lib/notification-channel-target.js";
+} from "#lib/notification/channel-target.js";
 import { pushSubscriptionSchema } from "#lib/server/web-push.js";
 import type { NotificationChannelKind } from "#lib/types.js";
 

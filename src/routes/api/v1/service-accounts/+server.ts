@@ -1,6 +1,6 @@
 import { intersectPermissions } from "#lib/permissions.js";
-import { createServiceAccountApiBody } from "#lib/server/validation/api.js";
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
+import { createServiceAccountApiBody } from "#lib/server/validation/api/index.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
 
 export const GET = async ({ locals }) => {
 	if (!locals.user) {

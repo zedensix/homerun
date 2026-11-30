@@ -4,7 +4,7 @@ import {
 	picksFromForm,
 	resolveStatusPageMembers,
 	statusPageServiceOptions,
-} from "../../../src/lib/status-page-members";
+} from "../../../src/lib/status/page-members";
 
 const candidate = (
 	id: string,

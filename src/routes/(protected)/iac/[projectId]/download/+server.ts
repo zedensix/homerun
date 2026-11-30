@@ -1,10 +1,10 @@
 import { config } from "#lib/config.js";
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
 import { parseScope } from "#lib/iac/generate.js";
 import { IAC_TOOL_INFO, usesHttpBackend } from "#lib/iac/tools.js";
 import { can, permissionDeniedMessage } from "#lib/permissions.js";
-import { IacInventoryService } from "#lib/services/iac-inventory.service.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacInventoryService } from "#lib/services/iac/inventory.service.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 export const GET = async ({ locals, params, url }) => {
 	if (!locals.user) {

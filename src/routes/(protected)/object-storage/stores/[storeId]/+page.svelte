@@ -7,7 +7,7 @@
 	import { onMount } from "svelte";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import ObjectStoreFields from "#lib/components/object-store-fields.svelte";
+	import ObjectStoreFields from "#lib/components/object-store/fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";

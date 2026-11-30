@@ -11,7 +11,7 @@ const {
 	stateObjectKey,
 	summarizeState,
 	withSerial,
-} = await import("../../../src/lib/iac-state");
+} = await import("../../../src/lib/iac/state");
 
 function state(serial: number, resources: unknown[]): string {
 	return JSON.stringify({

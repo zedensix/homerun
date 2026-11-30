@@ -1,7 +1,7 @@
-import { ServiceDependencyDTO } from "#lib/dto/service-dependency-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { serviceDependencyApiBody } from "#lib/server/validation/api-resources.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { serviceDependencyApiBody } from "#lib/server/validation/api/resources.js";
 
 export const GET = async ({ locals }) => {
 	const caller = apiCaller(locals);

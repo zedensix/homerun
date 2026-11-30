@@ -1,12 +1,12 @@
-import { OauthClientDTO } from "#lib/dto/oauth-client-dto.js";
-import { OauthClientSecretDTO } from "#lib/dto/oauth-client-secret-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { oidcAppSecretApiJson } from "#lib/server/identity-api-json.js";
+import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
+import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
+import { oidcAppSecretApiJson } from "#lib/server/api/identity-json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { createOidcAppSecretApiBody } from "#lib/server/validation/identity-api.js";
 import {
 	OauthAppError,
 	OauthAppService,
-} from "#lib/services/oauth-app.service.js";
+} from "#lib/services/oauth/app.service.js";
 
 export const GET = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

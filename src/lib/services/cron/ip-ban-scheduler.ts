@@ -1,4 +1,4 @@
-import { IpBanService } from "../ip-ban.service.ts";
+import { IpBanService } from "../ip/ban.service.ts";
 import { BaseScheduler } from "./base-scheduler.ts";
 
 /** Per-minute pass lifting expired IP bans and dropping old blocked-request counts. */

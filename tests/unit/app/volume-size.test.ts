@@ -10,7 +10,7 @@ mock.module("$app/env", () => ({
 
 const { WorkerClient } = await import("../../../src/lib/server/worker-client");
 const { VolumeSizeService } =
-	await import("../../../src/lib/services/volume-size.service");
+	await import("../../../src/lib/services/volume/size.service");
 
 afterEach(() => restoreStubs());
 

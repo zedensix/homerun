@@ -1,8 +1,8 @@
 import { serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { TemplateDTO } from "#lib/dto/template-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { Logger } from "#lib/logger.js";
-import { defaultHostname } from "#lib/service-domains.js";
+import { defaultHostname } from "#lib/service/domains.js";
 
 import { DeploymentService } from "../deploy.service.ts";
 import { MailService } from "../mail.service.ts";

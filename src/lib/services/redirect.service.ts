@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { config } from "#lib/config.js";
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	type RedirectRule,

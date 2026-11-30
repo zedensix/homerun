@@ -5,7 +5,7 @@ import {
 	deployServiceApiBody,
 	startUpdateApiBody,
 	updateChannelApiBody,
-} from "#lib/server/validation/api.js";
+} from "#lib/server/validation/api/index.js";
 
 import { backupRoutes } from "./backups";
 import { channelRoutes } from "./channels";
@@ -39,7 +39,7 @@ import {
 	systemStatsResponse,
 	templateResponse,
 } from "./schemas";
-import { serviceEventRoutes } from "./service-events";
+import { serviceEventRoutes } from "./service/events";
 import { serviceRoutes } from "./services";
 import { traceRoutes } from "./traces";
 

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 
-import type { WebhookRequest } from "#lib/git-webhooks.js";
+import type { WebhookRequest } from "#lib/git/webhooks.js";
 
 import type { PipelineProvider } from "./types.ts";
 

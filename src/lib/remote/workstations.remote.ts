@@ -9,14 +9,14 @@ import {
 	repoPathOf,
 } from "#lib/devcontainer.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
-import { providerForGitUrl } from "#lib/git-clone-url.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
+import { providerForGitUrl } from "#lib/git/clone-url.js";
 import { Logger } from "#lib/logger.js";
 import { hostnameOwner } from "#lib/server/hostname-owner.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 import type { ContainerSample } from "#lib/services/docker/containers.js";
-import { GitProviderService } from "#lib/services/git-provider.service.js";
+import { GitProviderService } from "#lib/services/git/provider.service.js";
 import { type EditorExtension, searchOpenVsx } from "#lib/services/open-vsx.js";
 import {
 	fetchSyncedEditor,

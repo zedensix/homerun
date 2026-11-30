@@ -9,7 +9,7 @@ mock.module("#lib/services/template-links.js", () => ({
 	createServiceFromTemplate: () => Promise.resolve({ refusal: "unused" }),
 }));
 
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { WEBMAIL_IMAGE, WebmailService } =

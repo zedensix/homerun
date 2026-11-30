@@ -5,7 +5,7 @@
 	import { Input } from "@zedensix/ui/input";
 	import { untrack } from "svelte";
 
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
 	import { enhanceToast } from "#lib/toast.js";

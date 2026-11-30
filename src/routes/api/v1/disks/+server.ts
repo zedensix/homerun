@@ -1,4 +1,4 @@
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { HostDiskService } from "#lib/services/host-disk.service.js";
 
 export const GET = async ({ locals }) => {

@@ -2,7 +2,7 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 
 import { db } from "#lib/server/db/lib.js";
 import { imageScan, service } from "#lib/server/db/schema.js";
-import { MIRROR_SCAN_SOURCE } from "#lib/services/docker/image-scan-refs.js";
+import { MIRROR_SCAN_SOURCE } from "#lib/services/docker/image-scan/refs.js";
 import type {
 	ImageDigestRef,
 	ServiceMirrorReference,

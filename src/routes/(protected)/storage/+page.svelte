@@ -16,20 +16,20 @@
 	import BulkActionBar from "#lib/components/bulk-action-bar.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity-list.svelte";
+	import EntityList from "#lib/components/entity/list.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import SelectAllRow from "#lib/components/select-all-row.svelte";
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import VolumeSizeLabel from "#lib/components/volume-size-label.svelte";
-	import { ListSelection } from "#lib/list-selection.svelte.js";
-	import { BASE_SORTS } from "#lib/list-sorts.js";
+	import VolumeSizeLabel from "#lib/components/volume/size-label.svelte";
+	import { ListSelection } from "#lib/list/selection.svelte.js";
+	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { getVolumeSizes } from "#lib/remote/volume-sizes.remote.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 

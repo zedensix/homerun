@@ -8,7 +8,7 @@
 	import { Cpu, HardDrive, MemoryStick } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import ChartHoverTarget from "#lib/components/chart-hover-target.svelte";
+	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import ResourceInsightsDialog from "#lib/components/resource-insights-dialog.svelte";
 	import { getSystemStats } from "#lib/remote/system-stats.remote.js";
 	import type { InsightResource } from "#lib/services/resource-insights.service.js";

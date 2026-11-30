@@ -12,7 +12,7 @@
 		primaryHostname,
 		type ServiceDomainFields,
 		serviceHostnames,
-	} from "#lib/service-domains.js";
+	} from "#lib/service/domains.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	interface Props {

@@ -1,9 +1,9 @@
 import { baitFor, insult } from "#lib/bait.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { forwardedHost } from "#lib/error-pages.js";
 import { Logger } from "#lib/logger.js";
-import { ErrorPageService } from "#lib/services/error-page.service.js";
-import { IpBanService } from "#lib/services/ip-ban.service.js";
+import { ErrorPageService } from "#lib/services/error/page.service.js";
+import { IpBanService } from "#lib/services/ip/ban.service.js";
 
 const logger = new Logger("IpBans");
 

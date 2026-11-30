@@ -1,23 +1,23 @@
 import { config } from "#lib/config.js";
-import { phaseLine } from "#lib/deploy-phases.js";
-import type { DeployTrigger } from "#lib/deploy-trigger.js";
-import { BuildCacheRegistryDTO } from "#lib/dto/build-cache-registry-dto.js";
+import { phaseLine } from "#lib/deploy/phases.js";
+import type { DeployTrigger } from "#lib/deploy/trigger.js";
+import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { ImageScanDTO } from "#lib/dto/image-scan-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import type { JobDTO } from "#lib/dto/job-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { ServiceDependencyDTO } from "#lib/dto/service-dependency-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import type { TrivySummary } from "#lib/image-scan.js";
+import type { TrivySummary } from "#lib/image/scan.js";
 import { DEPLOY_LOG_SCOPE, Logger } from "#lib/logger.js";
 import { deployEnvironment } from "#lib/release-channels.js";
 import { snapshotRevisionConfig } from "#lib/revision-config.js";
-import { dependencyLayers } from "#lib/service-graph.js";
-import { isDeployed } from "#lib/service-state.js";
+import { dependencyLayers } from "#lib/service/graph.js";
+import { isDeployed } from "#lib/service/state.js";
 
 import {
 	BuildSlotTimeoutError,
@@ -45,19 +45,19 @@ import {
 import { deployWorkerSpec } from "./deploy/worker-spec.ts";
 import { releaseStaleServiceDns } from "./dns.service.ts";
 import { DockerService } from "./docker.service.ts";
-import { MIRROR_HOST_PORT } from "./docker/image-scan-refs.ts";
+import { MIRROR_HOST_PORT } from "./docker/image-scan/refs.ts";
 import { authCheckUrlFor, loginWallDrifted } from "./docker/labels.ts";
 import { RolloutFailedError } from "./docker/rollout.ts";
-import { GitHubReportService } from "./github-report.service.ts";
-import { ImageScanBlockedError } from "./image-scan.service.ts";
-import { NotificationChannelService } from "./notification-channel.service.ts";
-import { imageScanMessage } from "./notification-messages.ts";
+import { GitHubReportService } from "./github/report.service.ts";
+import { ImageScanBlockedError } from "./image/scan.service.ts";
+import { NotificationChannelService } from "./notification/channel.service.ts";
+import { imageScanMessage } from "./notification/messages.ts";
 import { QueueService } from "./queue.service.ts";
 import { JobDeferredError } from "./queue/deferred.ts";
 import type { JobResult } from "./queue/handlers.ts";
 import { deployJobPayload } from "./queue/payloads.ts";
 import { RegistryService } from "./registry.service.ts";
-import { RevisionHealthService } from "./revision-health.service.ts";
+import { RevisionHealthService } from "./revision/health.service.ts";
 
 const logger = new Logger(DEPLOY_LOG_SCOPE);
 

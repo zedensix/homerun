@@ -14,7 +14,7 @@ import {
 	oauthProviderName,
 	PASSWORD_METHOD,
 	signInMethodAvailable,
-} from "../../../src/lib/auth-providers";
+} from "../../../src/lib/auth/providers";
 
 describe("emailed sign-in methods", () => {
 	const email = { emailOtp: true, magicLink: false };

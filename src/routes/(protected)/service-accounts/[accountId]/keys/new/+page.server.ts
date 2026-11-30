@@ -3,7 +3,7 @@ import { error, fail } from "@sveltejs/kit";
 import { Logger } from "#lib/logger.js";
 import { API_KEY_EXPIRY_OPTIONS } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
 
 const logger = new Logger("ServiceAccounts");
 

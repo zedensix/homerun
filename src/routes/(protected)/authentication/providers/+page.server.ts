@@ -1,6 +1,6 @@
-import { oauthMethod } from "#lib/auth-providers.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { oauthMethod } from "#lib/auth/providers.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 
 export const load = async ({ parent }) => {
 	await parent();

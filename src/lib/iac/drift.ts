@@ -5,7 +5,7 @@ import {
 	type IacResource,
 	iacResource,
 	importIdOf,
-} from "#lib/iac/resources.js";
+} from "#lib/iac/resources/index.js";
 import { toStateValue } from "#lib/iac/state-value.js";
 
 export interface StateInstance {

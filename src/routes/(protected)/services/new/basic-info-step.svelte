@@ -19,17 +19,17 @@
 	import { Input } from "@zedensix/ui/input";
 	import { untrack } from "svelte";
 
-	import { BUILTIN_BUILD_CACHE } from "#lib/build-cache.js";
-	import { isBuildMethod } from "#lib/build-methods.js";
+	import { BUILTIN_BUILD_CACHE } from "#lib/build/cache.js";
+	import { isBuildMethod } from "#lib/build/methods.js";
 	import AdvancedDisclosure from "#lib/components/advanced-disclosure.svelte";
-	import GitBuildFields from "#lib/components/git-build-fields.svelte";
-	import GitSourceFields from "#lib/components/git-source-fields.svelte";
-	import ImageCheckWarning from "#lib/components/image-check-warning.svelte";
-	import ImageTagField from "#lib/components/image-tag-field.svelte";
+	import GitBuildFields from "#lib/components/git/build-fields.svelte";
+	import GitSourceFields from "#lib/components/git/source-fields.svelte";
+	import ImageCheckWarning from "#lib/components/image/check-warning.svelte";
+	import ImageTagField from "#lib/components/image/tag-field.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RegistryFields from "#lib/components/registry-fields.svelte";
-	import type { DetectedConfig } from "#lib/image-config.js";
-	import { defaultHostname } from "#lib/service-domains.js";
+	import type { DetectedConfig } from "#lib/image/config.js";
+	import { defaultHostname } from "#lib/service/domains.js";
 	import { stackScopedSlug } from "#lib/slug.js";
 	import { visibleIn } from "#lib/ui-mode.js";
 

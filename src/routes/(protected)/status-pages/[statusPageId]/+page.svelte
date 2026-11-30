@@ -7,12 +7,12 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import HeartbeatStrip from "#lib/components/heartbeat-strip.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import StatusPageFields from "#lib/components/status-page-fields.svelte";
-	import type { StatusPagePick } from "#lib/status-page-members.js";
+	import StatusPageFields from "#lib/components/status/page-fields.svelte";
+	import type { StatusPagePick } from "#lib/status/page-members.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";
 	import type { StatusPageScope } from "#lib/types.js";

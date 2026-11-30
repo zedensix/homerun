@@ -6,8 +6,8 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import StatusPageFields from "#lib/components/status-page-fields.svelte";
-	import type { StatusPagePick } from "#lib/status-page-members.js";
+	import StatusPageFields from "#lib/components/status/page-fields.svelte";
+	import type { StatusPagePick } from "#lib/status/page-members.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";
 	import type { StatusPageScope } from "#lib/types.js";

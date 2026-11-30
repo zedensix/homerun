@@ -20,7 +20,7 @@ const {
 	messageSubject,
 	slackPayload,
 	telegramPayload,
-} = await import("../../../src/lib/services/notification-channel.service");
+} = await import("../../../src/lib/services/notification/channel.service");
 
 const BOT_TOKEN = "123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw";
 
@@ -39,9 +39,9 @@ const message = {
 };
 
 const { NotificationChannelService } =
-	await import("../../../src/lib/services/notification-channel.service");
+	await import("../../../src/lib/services/notification/channel.service");
 const { NotificationChannelDTO } =
-	await import("../../../src/lib/dto/notification-channel-dto");
+	await import("../../../src/lib/dto/notification/channel-dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 const { QueueService } =
 	await import("../../../src/lib/services/queue.service");

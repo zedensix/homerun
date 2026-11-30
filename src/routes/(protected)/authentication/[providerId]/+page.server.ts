@@ -1,16 +1,16 @@
 import { resolve } from "$app/paths";
 import { error, fail, redirect } from "@sveltejs/kit";
 
-import { oauthMethod } from "#lib/auth-providers.js";
+import { oauthMethod } from "#lib/auth/providers.js";
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { readOauthProviderForm } from "#lib/server/oauth-provider-form.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { readOauthProviderForm } from "#lib/server/oauth/provider-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	OauthProviderConfigError,
 	OauthProviderConfigService,
-} from "#lib/services/oauth-provider-config.service.js";
+} from "#lib/services/oauth/provider-config.service.js";
 
 export const load = async ({ params, parent }) => {
 	await parent();

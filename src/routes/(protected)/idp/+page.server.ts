@@ -1,6 +1,6 @@
 import { config } from "#lib/config.js";
-import { OauthClientDTO } from "#lib/dto/oauth-client-dto.js";
-import { OauthGrantDTO } from "#lib/dto/oauth-grant-dto.js";
+import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
+import { OauthGrantDTO } from "#lib/dto/oauth/grant-dto.js";
 import { oidcEndpointBase, oidcIssuer } from "#lib/oidc-provider.js";
 
 export const load = async ({ parent }) => {

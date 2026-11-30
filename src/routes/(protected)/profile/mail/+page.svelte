@@ -4,7 +4,7 @@
 
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { enhanceToast } from "#lib/toast.js";
 

@@ -8,10 +8,10 @@
 	import {
 		describeDestination,
 		DESTINATION_TYPE_LABELS,
-	} from "#lib/backup-destinations.js";
-	import BackupDestinationFields from "#lib/components/backup-destination-fields.svelte";
+	} from "#lib/backup/destinations.js";
+	import BackupDestinationFields from "#lib/components/backup/destination-fields.svelte";
 	import CapacityBar from "#lib/components/capacity-bar.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";

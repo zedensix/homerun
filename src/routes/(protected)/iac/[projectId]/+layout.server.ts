@@ -1,9 +1,9 @@
 import { error } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
-import { IacInventoryService } from "#lib/services/iac-inventory.service.js";
+import { IacInventoryService } from "#lib/services/iac/inventory.service.js";
 import { ObjectStorageService } from "#lib/services/object-storage.service.js";
 
 function reason(cause: unknown): string {

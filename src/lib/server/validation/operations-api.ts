@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { UPDATE_SCOPES } from "#lib/image-versions.js";
+import { UPDATE_SCOPES } from "#lib/image/versions.js";
 import { dockerCleanupActions } from "#lib/services/queue/payloads.js";
 
 export const serviceVersionWatchApiBody = z

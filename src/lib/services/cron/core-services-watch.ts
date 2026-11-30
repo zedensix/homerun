@@ -4,8 +4,8 @@ import {
 	config,
 	setDetectedAuthCheckUrl,
 } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { WorkerClient } from "#lib/server/worker-client.js";
 
 import { AcmeDnsService } from "../acme-dns.service.ts";
@@ -19,7 +19,7 @@ import { MailService } from "../mail.service.ts";
 import { ObjectStorageService } from "../object-storage.service.ts";
 import { PackageRegistryService } from "../package-registry.service.ts";
 import { AUTH_CHECK_ALIAS } from "../self-update/compose-target.ts";
-import { StatusPageSettingsService } from "../status-page-settings.service.ts";
+import { StatusPageSettingsService } from "../status/page-settings.service.ts";
 import { TracingService } from "../tracing.service.ts";
 import { BaseScheduler } from "./base-scheduler.ts";
 

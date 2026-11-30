@@ -4,9 +4,9 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import MailMailboxFields from "#lib/components/mail-mailbox-fields.svelte";
+	import MailMailboxFields from "#lib/components/mail/mailbox-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { queuedJobToast } from "#lib/job-toast.js";
 	import { enhanceToast } from "#lib/toast.js";

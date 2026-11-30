@@ -15,7 +15,7 @@ const { DockerService } =
 const { S3DestinationDTO } =
 	await import("../../../src/lib/dto/s3-destination-dto");
 const { S3BackupService, backupKeyPattern } =
-	await import("../../../src/lib/services/s3-backup.service");
+	await import("../../../src/lib/services/s3/backup.service");
 
 const restorers: { mockRestore: () => void }[] = [];
 

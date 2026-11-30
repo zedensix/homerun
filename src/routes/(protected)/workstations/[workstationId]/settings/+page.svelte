@@ -18,10 +18,10 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import SelfTestChecks from "#lib/components/self-test-checks.svelte";
-	import WorkstationContainerFields from "#lib/components/workstation-container-fields.svelte";
-	import WorkstationEditorFields from "#lib/components/workstation-editor-fields.svelte";
-	import WorkstationGitFields from "#lib/components/workstation-git-fields.svelte";
-	import WorkstationRepoFields from "#lib/components/workstation-repo-fields.svelte";
+	import WorkstationContainerFields from "#lib/components/workstation/container-fields.svelte";
+	import WorkstationEditorFields from "#lib/components/workstation/editor-fields.svelte";
+	import WorkstationGitFields from "#lib/components/workstation/git-fields.svelte";
+	import WorkstationRepoFields from "#lib/components/workstation/repo-fields.svelte";
 	import {
 		appendDevcontainerForm,
 		type DevcontainerConfig,

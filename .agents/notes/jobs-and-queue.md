@@ -140,7 +140,7 @@ banner is suppressed during a first deploy.
   `homerun services deploy`) is unchanged, verified by `tests/integration/`'s
   real deploy tests still passing untouched.
 - The Docker Cleanup page's actions enqueue and return the `jobId` (via
-  `queueCleanup` in `src/lib/services/docker-cleanup-queue.ts`), like every
+  `queueCleanup` in `src/lib/services/docker/cleanup-queue.ts`), like every
   other dashboard-triggered job; the toast's "View task" opens the job's page,
   which shows the reclaimed-space summary (`describeCleanupResult`,
   `src/lib/cleanup-result.ts`) next to its log.
@@ -198,9 +198,9 @@ a scheduler isn't running on behalf of a request. Due-checking is
 double-fire within one matching minute.
 
 A fourth scheduler doesn't fit `DueScheduler` and extends `BaseScheduler`
-directly: `StatsSampler` (`src/lib/services/stats/stats-sampler.ts`) has no
-schedule expression and no per-row `lastRunAt`, it just samples every tick, see
-Recorded resource history in `observability.md`. It's also the only one with
+directly: `StatsSampler` (`src/lib/services/stats/sampler.ts`) has no schedule
+expression and no per-row `lastRunAt`, it just samples every tick, see Recorded
+resource history in `observability.md`. It's also the only one with
 `runOnStart = true`. `UpdateCheckScheduler` (`cron/update-check-scheduler.ts`)
 is another plain `BaseScheduler` on a 10-minute tick, see Version pinning and
 update checks in `services-and-templates.md`.
@@ -229,7 +229,7 @@ when one is a wildcard only the other applies. "Restricted" means the field
 doesn't start with `*`, matching Vixie cron's own star flag, so `*/2` counts as
 unrestricted. Covered by `tests/unit/app/cron-expression.test.ts`.
 
-## Cron jobs (`cron_job`/`cron_job_run` tables, `CronJobDTO`, `src/lib/services/cron-job.service.ts`, `/cron-jobs`)
+## Cron jobs (`cron_job`/`cron_job_run` tables, `CronJobDTO`, `src/lib/services/cron/job.service.ts`, `/cron-jobs`)
 
 A user-defined scheduled task that isn't tied to a service, unlike
 `service.cronSchedule` (which redeploys an existing service). Three kinds:
@@ -267,7 +267,7 @@ A user-defined scheduled task that isn't tied to a service, unlike
   command the runtime's interpreter on it, working dir `/homerun`.
 
 **Secret env vars** (`cron_job.secretEnvKeys`, every kind): the same lock as a
-service's env editor, through the same shared `env-vars-editor.svelte` and the
+service's env editor, through the same shared `env/vars-editor.svelte` and the
 same `parseEnvVars`/`parseSecretEnvKeys` (`validation/service.ts`), so an
 untouched secret posts no value and keeps the stored one (`envKeep`). The REST
 body, the OpenAPI response, `homerun_cron_job.secret_env_keys` and the MCP
@@ -336,7 +336,7 @@ spans a few seconds after the job span ends. The worker's
 `process.exit.code` and `homerun.cronjob.timed_out`, failed on a non-zero exit
 or a timeout.
 
-**New volume from the job form**: `cron-job-mounts.svelte` opens a dialog with
+**New volume from the job form**: `cron-job/mounts.svelte` opens a dialog with
 the same `NewVolumeFields` as Storage → New volume (its `idPrefix` keeps the ids
 clear of the job form's own `name`/`description`) in its own `<form>`, portaled
 out of the job form so it never nests, and calls the `createStorageVolume`
@@ -368,13 +368,13 @@ since a failure's useful output is at the end).
 Wiring follows the existing patterns exactly rather than inventing anything:
 `JobType` gains `"cron_job"` (`src/lib/types.ts` + `JOB_TYPE_LABELS`), with its
 own zod payload (`queue/payloads.ts`) and handler (`queue/handlers.ts`), an
-`enqueueCronJobRun` helper (`cron-job-queue.ts`, mirroring `backup-queue.ts`)
+`enqueueCronJobRun` helper (`cron/job-queue.ts`, mirroring `backup/queue.ts`)
 keyed `cron_job:<id>` for both dedupe and lock so one job never runs twice
 concurrently, and a third `DueScheduler<T>` instance (`cronJobScheduler` in
 `cron.service.ts`, started from `hooks.server.ts`) with the same due-check plus
 same-minute double-fire guard as the redeploy and backup schedulers. Routes are
 the usual list/new/detail trio (`/cron-jobs`, `new/`, `[cronJobId]/`) sharing
-one form component (`src/lib/components/cron-job-fields.svelte`) and one
+one form component (`src/lib/components/cron-job/fields.svelte`) and one
 server-side parser (`src/lib/server/cron-job-form.ts`); enabled jobs also render
 on the Scheduling page next to cron redeploys and backups.
 
@@ -391,7 +391,7 @@ outcome (same messages as before) and finishes the run. The old in-process
 `CronJobService.runJob`/`#runImage`/`#runExec` and its `OutputFlusher` are gone
 from the app entirely, not just dead code kept around.
 
-## S3 backups (`src/lib/services/s3-backup.service.ts`, `internal/jobs/backup`, `/backups`, `/s3-destinations`)
+## S3 backups (`src/lib/services/s3/backup.service.ts`, `internal/jobs/backup`, `/backups`, `/s3-destinations`)
 
 Per-volume, off by default. The destination itself is a separate, named,
 reusable row (`s3_destination`, `S3DestinationDTO`, managed on
@@ -401,7 +401,7 @@ bucket/credential pair; the volume only owns
 `backupEnabled`/`backupSchedule`/`backupPrefix`, edited on `storage/[volumeId]`.
 `/s3-destinations/[destinationId]` is the detail page: the volumes using it
 (`StorageVolumeDTO.listForDestination`), the same fields as the create form
-(`src/lib/components/backup-destination-fields.svelte`, parsed with
+(`src/lib/components/backup/destination-fields.svelte`, parsed with
 `keepSecret: true` so a blank secret keeps the stored one; the type can't
 change) and a **Test destination** action. `S3BackupService.testDestination`
 writes `.homerun-test-<uuid>` and deletes it, against the saved row: a signed
@@ -450,19 +450,19 @@ a `backup_prune` job (`enqueueBackupPrune`, deduped, one attempt), an in-process
 handler in `queue/handlers.ts` like `core_service`.
 
 **The backup and restore pipeline runs in the Go worker**: `S3BackupService`
-(`s3-backup.service.ts`) only resolves and returns the spec
+(`s3/backup.service.ts`) only resolves and returns the spec
 `internal/jobs/backup/backup.go`'s `Run` needs —
 `backupSpec(volume)`/`restoreSpec(volume, key, options)`, called from
 `worker-jobs/backup.ts`/`backup_restore.ts`'s `prepare` — the restic repository
 (or, for a legacy archive, the decrypted destination), the helper image/mount
 path, the pre-backup command's target and, when
 `backupStopServices`/`options.stopServices`, the running services to stop (all
-resolved by `src/lib/services/backup/volume-services.ts`'s `VolumeServices`, see
+resolved by `src/lib/services/backup/volume/services.ts`'s `VolumeServices`, see
 Quiescing below). `S3Config`'s hand-rolled AWS Signature V4 client
 (`signedRequest`, `listBackups`'s `ListObjectsV2`) is the one part still in TS,
 since the app itself lists legacy archives for the Restore picker; the Go side
 keeps a small S3 client (`internal/s3`) only to GET a legacy archive. **A
-destination has a `type`** (`src/lib/backup-destinations.ts`: `s3`, `sftp`,
+destination has a `type`** (`src/lib/backup/destinations.ts`: `s3`, `sftp`,
 `smb`, `webdav`), and `targetOf` returns either `{ destination: S3Config }` or
 `{ remote: RcloneRemote }` (`src/lib/services/backup/rclone.ts`), which a legacy
 archive's restore spec carries. A non-S3 row reuses the S3 columns (`endpoint` =
@@ -480,7 +480,7 @@ backup). The helper is **started** and read off a hijacked attach by
 `dockerapi.RunHelper`.
 
 **Destination capacity** (`BackupCapacityService`, `BackupCapacityScheduler`,
-hourly, `src/lib/backup-capacity.ts`): SFTP/SMB/WebDAV destinations are measured
+hourly, `src/lib/backup/capacity.ts`): SFTP/SMB/WebDAV destinations are measured
 with `rclone about --json` in a one-off rclone container (`remoteAbout`). SFTP
 answers through the server's statvfs extension even with `shell_type=none`
 (**verified live** against an OpenSSH server); only when that fails is it asked
@@ -506,7 +506,7 @@ restore through the same `tar -x` (verified with a `docker cp` archive, symlink
 and uid 999 file included). Scheduled backups are one `DueScheduler` config over
 `StorageVolumeDTO.listBackupEnabled()`, see Schedulers above.
 
-**Quiescing** is resolved in `src/lib/services/backup/volume-services.ts`
+**Quiescing** is resolved in `src/lib/services/backup/volume/services.ts`
 (`VolumeServices`) but executed in Go. `storage_volume.backupStopServices`
 becomes a `stopTargets` list (services mounting the volume,
 `ServiceVolumeDTO.serviceIdsForVolume`, filtered to the ones a live
@@ -555,7 +555,7 @@ empty list). And `restoreSpec(volume, key, { wipe, stopServices })` is what the
 back into the volume.
 
 **It's a queue job**, `backup_restore` (`enqueueVolumeRestore` in
-`backup-queue.ts`, payload `backupRestoreJobPayload`), deduped on
+`backup/queue.ts`, payload `backupRestoreJobPayload`), deduped on
 `restore:<volumeId>`, sharing `volume:<volumeId>` as its lock with backups so a
 restore never races a tar of the same volume, and `maxAttempts: 1` (retrying a
 half-applied restore isn't something to do silently). It writes a `backup_run`
@@ -578,7 +578,7 @@ disk and anything else is left alone. `stopServices` defaults to on in the UI;
 the confirm dialog's text follows both toggles.
 
 **Restoring from a service's Storage tab** (`restoreVolumeBackup` in
-`src/lib/services/backup/volume-restore.ts`, the `restoreBackup` action,
+`src/lib/services/backup/volume/restore.ts`, the `restoreBackup` action,
 `RESTORE_MODES` in `src/lib/restore-modes.ts`): `replace` is a plain restore
 job; `backupFirst` chains the restore on a backup job (`dependsOnJobId`), so a
 failed backup cancels it. `revision` creates a new Docker volume with the old

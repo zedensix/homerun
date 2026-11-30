@@ -29,13 +29,13 @@ mock.module("$app/server", () => ({
 	query: remote,
 }));
 
-mock.module("#lib/services/auth.js", () => ({
+mock.module("#lib/services/auth/index.js", () => ({
 	auth: {},
 	rebuildAuth: () => undefined,
 }));
 
 const { AccountSetupService } =
-	await import("../../../src/lib/services/account-setup.service");
+	await import("../../../src/lib/services/account/setup.service");
 const { completeAccountSetup, lookupSignIn, resendSetupCode } =
 	await import("../../../src/lib/remote/sign-in.remote");
 

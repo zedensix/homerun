@@ -5,7 +5,7 @@ import {
 	remoteHostApiJson,
 	workstationApiJson,
 	workstationPresetApiJson,
-} from "#lib/server/infrastructure-api-json.js";
+} from "#lib/server/api/infrastructure-json.js";
 
 describe("infrastructure REST shapes", () => {
 	test("a remote host says which secrets are set instead of carrying them", () => {

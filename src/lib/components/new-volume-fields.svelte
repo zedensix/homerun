@@ -2,7 +2,7 @@
 	import { Input } from "@zedensix/ui/input";
 	import { Textarea } from "@zedensix/ui/textarea";
 
-	import VolumeDiskSelect from "#lib/components/volume-disk-select.svelte";
+	import VolumeDiskSelect from "#lib/components/volume/disk-select.svelte";
 	import { getHostDisks } from "#lib/remote/volumes.remote.js";
 	import { slugify } from "#lib/slug.js";
 

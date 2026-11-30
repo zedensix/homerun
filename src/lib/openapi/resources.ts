@@ -1,7 +1,11 @@
 import { z } from "zod";
 
-import { DESTINATION_TYPES } from "#lib/backup-destinations.js";
+import { DESTINATION_TYPES } from "#lib/backup/destinations.js";
 import { CRON_JOB_KINDS, SCRIPT_RUNTIMES } from "#lib/cron-job-script.js";
+import {
+	markNotificationsReadApiBody,
+	updateStackApiBody,
+} from "#lib/server/validation/api/index.js";
 import {
 	backupDestinationApiBody,
 	bucketApiBody,
@@ -28,11 +32,7 @@ import {
 	updateVolumeMountApiBody,
 	volumeApiBody,
 	volumeMountApiBody,
-} from "#lib/server/validation/api-resources.js";
-import {
-	markNotificationsReadApiBody,
-	updateStackApiBody,
-} from "#lib/server/validation/api.js";
+} from "#lib/server/validation/api/resources.js";
 
 import { volumeResponse } from "./backups";
 import { identityRoutes } from "./identity";
@@ -46,7 +46,7 @@ import {
 	successResponse,
 	templateResponse,
 } from "./schemas";
-import { serviceAccountRoutes } from "./service-accounts";
+import { serviceAccountRoutes } from "./service/accounts";
 import { settingsRoutes } from "./settings";
 
 const timestamp = z.string().meta({ description: "ISO 8601 timestamp" });

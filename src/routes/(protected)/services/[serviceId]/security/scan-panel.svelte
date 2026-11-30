@@ -23,7 +23,7 @@
 		type ScanBlockPolicy,
 		type ScanSeverity,
 		type SeverityCounts,
-	} from "#lib/image-scan.js";
+	} from "#lib/image/scan.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	import { SEVERITY_CLASS } from "./severity-class";

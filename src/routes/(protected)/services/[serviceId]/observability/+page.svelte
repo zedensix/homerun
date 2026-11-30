@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 
-	import MonitoringView from "#lib/components/monitoring/monitoring-view.svelte";
+	import MonitoringView from "#lib/components/monitoring/view.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();

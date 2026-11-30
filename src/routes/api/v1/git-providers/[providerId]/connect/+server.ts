@@ -1,10 +1,10 @@
 import { redirect } from "@sveltejs/kit";
 
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { GIT_CONNECT_RETURN_COOKIE } from "#lib/git-webhooks.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { GIT_CONNECT_RETURN_COOKIE } from "#lib/git/webhooks.js";
 import { safeRedirectTarget } from "#lib/redirect-target.js";
 import { browserOrigin } from "#lib/server/canonical-origin.js";
-import { GitProviderService } from "#lib/services/git-provider.service.js";
+import { GitProviderService } from "#lib/services/git/provider.service.js";
 
 export const GET = async ({ cookies, params, locals, request, url }) => {
 	if (!locals.user) {

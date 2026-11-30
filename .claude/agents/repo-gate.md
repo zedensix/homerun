@@ -91,7 +91,7 @@ narrow, specific triggers:
   `use:enhance` form uses `enhanceToast({...})` (or `saveToast(...)`) from
   `src/lib/toast.ts`, with pending-state resets in its `onSettled` hook. Only
   three exceptions: a synchronous result with nothing to await (a clipboard
-  copy, `env-paste-button.svelte`'s parse), a background load that renders its
+  copy, `env/paste-button.svelte`'s parse), a background load that renders its
   own inline spinner (`loadRepos()`), and a long-lived stream reporting through
   an inline banner (the Terminal tab).
 - **Any comment added by the diff, except JSDoc on functions** — no explanatory

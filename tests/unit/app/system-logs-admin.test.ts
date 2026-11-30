@@ -58,7 +58,7 @@ const pageRoute =
 	await import("../../../src/routes/(protected)/system-logs/+page.server");
 
 const { AppLogDTO } = await import("../../../src/lib/dto/app-log-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 
 type LogsEvent = Parameters<typeof logsRoute.GET>[0];
 

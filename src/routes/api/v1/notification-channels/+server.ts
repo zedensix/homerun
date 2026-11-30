@@ -1,8 +1,8 @@
-import { NotificationChannelDTO } from "#lib/dto/notification-channel-dto.js";
-import { isNotificationEvent } from "#lib/notification-events.js";
-import { notificationChannelApiJson } from "#lib/server/api-json.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { notificationChannelApiBody } from "#lib/server/validation/api-resources.js";
+import { NotificationChannelDTO } from "#lib/dto/notification/channel-dto.js";
+import { isNotificationEvent } from "#lib/notification/events.js";
+import { notificationChannelApiJson } from "#lib/server/api/json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { notificationChannelApiBody } from "#lib/server/validation/api/resources.js";
 import { validateChannelTarget } from "#lib/server/validation/notification-channel.js";
 
 export const GET = async ({ locals }) => {

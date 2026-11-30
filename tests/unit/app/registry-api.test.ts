@@ -9,7 +9,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { parseImageRef, parseWwwAuthenticate } =
-	await import("../../../src/lib/registry-ref");
+	await import("../../../src/lib/registry/ref");
 const { Logger } = await import("../../../src/lib/logger");
 const { ApiService } = await import("../../../src/lib/services/api.service");
 

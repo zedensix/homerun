@@ -6,8 +6,8 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import WorkstationFields from "#lib/components/workstation-fields.svelte";
-	import WorkstationPresetHead from "#lib/components/workstation-preset-head.svelte";
+	import WorkstationFields from "#lib/components/workstation/fields.svelte";
+	import WorkstationPresetHead from "#lib/components/workstation/preset-head.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";
 	import { DEFAULT_WORKSTATION_FIELDS } from "#lib/workstations.js";

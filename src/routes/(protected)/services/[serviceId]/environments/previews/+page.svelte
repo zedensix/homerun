@@ -19,7 +19,7 @@
 	import LoginWallSection from "#lib/components/login-wall-section.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { formatDotEnvValue } from "#lib/env-parse.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";

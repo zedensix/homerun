@@ -7,13 +7,13 @@
 	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { onMount } from "svelte";
 
-	import { currentPushSubscription } from "#lib/browser-push.js";
+	import { currentPushSubscription } from "#lib/browser/push.js";
 	import BrowserNotificationsButton from "#lib/components/browser-notifications-button.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { pushEndpointDigest } from "#lib/notification-channel-target.js";
-	import { NOTIFICATION_EVENTS } from "#lib/notification-events.js";
+	import { pushEndpointDigest } from "#lib/notification/channel-target.js";
+	import { NOTIFICATION_EVENTS } from "#lib/notification/events.js";
 	import { title } from "#lib/store/title.js";
 	import { saveToast } from "#lib/toast.js";
 

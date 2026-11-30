@@ -1,14 +1,14 @@
 import { query } from "$app/server";
 import { z } from "zod";
 
-import { BUILD_METHODS } from "#lib/build-methods.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { BUILD_METHODS } from "#lib/build/methods.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import {
 	configFromImage,
 	type DetectedConfig,
 	type OciImageConfig,
-} from "#lib/image-config.js";
-import { sortTagsForPicker } from "#lib/image-versions.js";
+} from "#lib/image/config.js";
+import { sortTagsForPicker } from "#lib/image/versions.js";
 import { Logger } from "#lib/logger.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 import { ApiService } from "#lib/services/api.service.js";

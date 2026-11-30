@@ -3,7 +3,7 @@
 	import { ChevronLeft, ChevronRight } from "@lucide/svelte";
 	import { type Component, type Snippet, untrack } from "svelte";
 
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import { useSubNav } from "#lib/sub-nav.svelte.js";
 
 	export interface NavTab {

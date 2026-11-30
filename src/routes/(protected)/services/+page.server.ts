@@ -1,26 +1,26 @@
 import { fail } from "@sveltejs/kit";
 
 import { config, serviceDomain } from "#lib/config.js";
-import { ServiceDependencyDTO } from "#lib/dto/service-dependency-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { BASE_SORTS, sortKeysOf } from "#lib/list-sorts.js";
+import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import {
 	loadServiceFacets,
 	loadServiceListing,
-} from "#lib/server/service-listing.js";
+} from "#lib/server/service/listing.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { dependencyLayers } from "#lib/service-graph.js";
+import { dependencyLayers } from "#lib/service/graph.js";
 import {
 	buildLinkEnv,
 	defaultUrlKey,
 	defaultVarPrefix,
 	detectLinkEngine,
 	linkRoles,
-} from "#lib/service-link.js";
-import { ServiceLifecycleService } from "#lib/services/service-lifecycle.service.js";
+} from "#lib/service/link.js";
+import { ServiceLifecycleService } from "#lib/services/service/lifecycle.service.js";
 import { uniqueSlug } from "#lib/slug.js";
 
 const logger = new Logger("Services");

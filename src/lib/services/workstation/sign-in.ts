@@ -2,8 +2,9 @@ import { createHmac } from "node:crypto";
 
 import { config } from "#lib/config.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
 import { Logger } from "#lib/logger.js";
+import type { GitProviderConfig, Workstation } from "#lib/server/db/schema.js";
 import {
 	GATE_CALLBACK_PATH,
 	GATE_GRANT_TTL_MS,
@@ -12,12 +13,11 @@ import {
 	type GateTarget,
 	signGateToken,
 	verifyGateToken,
-} from "#lib/server/app-gate.js";
-import type { GitProviderConfig, Workstation } from "#lib/server/db/schema.js";
+} from "#lib/server/gate/app.js";
 import {
 	enabledGitProvider,
 	GitProviderService,
-} from "#lib/services/git-provider.service.js";
+} from "#lib/services/git/provider.service.js";
 import { workstationHostname } from "#lib/workstations.js";
 
 const logger = new Logger("WorkstationSignIn");

@@ -1,4 +1,4 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import {

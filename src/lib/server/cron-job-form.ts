@@ -9,7 +9,7 @@ import {
 	MAX_CRON_JOB_FILES,
 	type ScriptRuntime,
 } from "#lib/cron-job-script.js";
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
 import { can, type Permissions } from "#lib/permissions.js";
 import type { CronJob } from "#lib/server/db/schema.js";
 import {
@@ -21,7 +21,7 @@ import {
 	parseEnvVars,
 	parseSecretEnvKeys,
 } from "#lib/server/validation/service.js";
-import { parseCronSchedule } from "#lib/services/cron/cron-expression.js";
+import { parseCronSchedule } from "#lib/services/cron/expression.js";
 import { encryptSecret } from "#lib/services/secrets.js";
 
 export interface ParsedCronJobForm {

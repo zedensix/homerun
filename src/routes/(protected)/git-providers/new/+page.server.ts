@@ -7,8 +7,8 @@ import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	GitProviderConfigError,
 	GitProviderConfigService,
-} from "#lib/services/git-provider-config.service.js";
-import { GitProviderService } from "#lib/services/git-provider.service.js";
+} from "#lib/services/git/provider-config.service.js";
+import { GitProviderService } from "#lib/services/git/provider.service.js";
 
 const GITHUB_ORG_PATTERN = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
 

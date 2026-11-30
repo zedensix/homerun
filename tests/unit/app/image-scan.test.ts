@@ -7,7 +7,7 @@ import {
 	evaluateScanPolicy,
 	isBlockSeverity,
 	severitiesAtOrAbove,
-} from "../../../src/lib/image-scan";
+} from "../../../src/lib/image/scan";
 import type { GitBuildPlan } from "../../../src/lib/services/deploy/plan";
 import { buildScanTargets } from "../../../src/lib/services/deploy/scan-targets";
 import {
@@ -18,8 +18,8 @@ import {
 	REGISTRY_AUTH_ENV,
 	skopeoArchiveCommand,
 	skopeoCopyCommand,
-} from "../../../src/lib/services/docker/image-scan-refs";
-import { imageScanMessage } from "../../../src/lib/services/notification-messages";
+} from "../../../src/lib/services/docker/image-scan/refs";
+import { imageScanMessage } from "../../../src/lib/services/notification/messages";
 
 describe("evaluateScanPolicy", () => {
 	const counts = { ...emptyCounts(), high: 2, low: 4, medium: 3, unknown: 7 };

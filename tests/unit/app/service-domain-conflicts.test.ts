@@ -11,28 +11,28 @@ mock.module("$app/env", () => ({
 const { config } = await import("../../../src/lib/config");
 const { Logger } = await import("../../../src/lib/logger");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { RedirectDTO } = await import("../../../src/lib/dto/redirect-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 const { StatusPageDTO } = await import("../../../src/lib/dto/status-page-dto");
 const { PackageRegistryDTO } =
-	await import("../../../src/lib/dto/package-registry-dto");
-const { WorkstationDTO } = await import("../../../src/lib/dto/workstation-dto");
+	await import("../../../src/lib/dto/package-registry/dto");
+const { WorkstationDTO } = await import("../../../src/lib/dto/workstation/dto");
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { DomainDnsService } =
-	await import("../../../src/lib/services/domain-dns.service");
+	await import("../../../src/lib/services/domain/dns.service");
 const { PangolinService } =
 	await import("../../../src/lib/services/pangolin.service");
 const { RedirectService } =
 	await import("../../../src/lib/services/redirect.service");
 const { DomainConflictError, ServiceSettingsService } =
-	await import("../../../src/lib/services/service-settings.service");
+	await import("../../../src/lib/services/service/settings.service");
 const { takeOverDomains } =
-	await import("../../../src/lib/services/domain-takeover");
+	await import("../../../src/lib/services/domain/takeover");
 const { GitWebhookService } =
-	await import("../../../src/lib/services/git-webhook.service");
+	await import("../../../src/lib/services/git/webhook.service");
 const { ReleaseChannelError, ReleaseChannelService } =
 	await import("../../../src/lib/services/release-channel.service");
 

@@ -1,8 +1,8 @@
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
 import { Logger } from "#lib/logger.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 import { parseRedirectInput } from "#lib/server/redirect-form.js";
-import { redirectApiBody } from "#lib/server/validation/api.js";
+import { redirectApiBody } from "#lib/server/validation/api/index.js";
 import { RedirectService } from "#lib/services/redirect.service.js";
 
 const logger = new Logger("API");

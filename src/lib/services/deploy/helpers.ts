@@ -1,22 +1,22 @@
 import { serviceDomain } from "#lib/config.js";
 import type { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
-import type { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
+import type { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import type { StackDTO } from "#lib/dto/stack-dto.js";
 import {
 	type GitCredential,
 	hasEmbeddedCredentials,
 	providerForGitUrl,
 	providerHost,
-} from "#lib/git-clone-url.js";
+} from "#lib/git/clone-url.js";
 import { DEPLOY_LOG_SCOPE, Logger } from "#lib/logger.js";
 import type { GitProviderKind } from "#lib/server/db/schema.js";
-import { domainHosts, serviceHostnames } from "#lib/service-domains.js";
+import { domainHosts, serviceHostnames } from "#lib/service/domains.js";
 
 import { syncDns } from "../dns.service.ts";
-import { GitProviderService } from "../git-provider.service.ts";
+import { GitProviderService } from "../git/provider.service.ts";
 
 const logger = new Logger(DEPLOY_LOG_SCOPE);
 

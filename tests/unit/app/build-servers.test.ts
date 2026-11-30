@@ -10,7 +10,7 @@ import {
 	isBuildCpuLimit,
 	isBuildMemoryLimit,
 	pickBuildServer,
-} from "../../../src/lib/build-servers";
+} from "../../../src/lib/build/servers";
 import { settings } from "../../../src/lib/settings";
 
 const ANY = settings.docker.anyBuildServer;

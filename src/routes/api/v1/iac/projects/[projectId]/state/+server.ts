@@ -1,5 +1,5 @@
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 export const GET = async ({ locals, params }) => {
 	if (!locals.user) {

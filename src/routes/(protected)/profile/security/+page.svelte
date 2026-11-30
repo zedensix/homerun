@@ -12,10 +12,10 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { authClient } from "#lib/auth-client.js";
+	import { authClient } from "#lib/auth/client.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PasskeyPanel from "#lib/components/passkey-panel.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import SetPasswordPanel from "#lib/components/set-password-panel.svelte";
 	import TwoFactorPanel from "#lib/components/two-factor-panel.svelte";
 	import {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { PIPELINE_STATUSES } from "#lib/pipelines/types.js";
-import { watchRepositoryApiBody } from "#lib/server/validation/api.js";
+import { watchRepositoryApiBody } from "#lib/server/validation/api/index.js";
 
 import type { ParamDef, RouteDef } from "./registry";
 import { errorResponse, successResponse } from "./schemas";

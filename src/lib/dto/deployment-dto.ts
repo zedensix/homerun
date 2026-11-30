@@ -15,7 +15,7 @@ import {
 	sql,
 } from "drizzle-orm";
 
-import { DEPLOY_TRIGGERS, type DeployTrigger } from "#lib/deploy-trigger.js";
+import { DEPLOY_TRIGGERS, type DeployTrigger } from "#lib/deploy/trigger.js";
 import type { RevisionConfig } from "#lib/revision-config.js";
 import {
 	CLEARED_ON_SUPERSEDE,
@@ -51,7 +51,7 @@ export interface DeploymentActivityRow {
 	status: ContainerStatus;
 	trigger: DeployTrigger | null;
 }
-import { InstanceSettingsDTO } from "./instance-settings-dto";
+import { InstanceSettingsDTO } from "./instance-settings/dto";
 
 export interface NewDeploymentInput {
 	// Lets a caller pre-generate the id (e.g. the client, so it can start

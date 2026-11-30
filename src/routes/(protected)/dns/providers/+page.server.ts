@@ -1,9 +1,9 @@
 import { fail } from "@sveltejs/kit";
 
-import { DnsConnectionDTO } from "#lib/dto/dns-connection-dto.js";
+import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { parseConnectionForm } from "#lib/server/validation/dns-forms.js";
+import { parseConnectionForm } from "#lib/server/validation/dns/forms.js";
 import { AcmeDnsService } from "#lib/services/acme-dns.service.js";
 import {
 	DNS_PROVIDERS,

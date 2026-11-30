@@ -1,22 +1,22 @@
-import { buildResourceLimits } from "#lib/build-servers.js";
+import { buildResourceLimits } from "#lib/build/servers.js";
 import { config } from "#lib/config.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { ServiceDependencyDTO } from "#lib/dto/service-dependency-dto.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import type { StackDTO } from "#lib/dto/stack-dto.js";
 import { RELEASE_ENV } from "#lib/error-tracking/dsn.js";
-import { cloneFailureHint } from "#lib/git-clone-url.js";
-import { splitImageRef } from "#lib/image-ref.js";
-import { runtimeOptionsFrom } from "#lib/service-runtime.js";
+import { cloneFailureHint } from "#lib/git/clone-url.js";
+import { splitImageRef } from "#lib/image/ref.js";
+import { runtimeOptionsFrom } from "#lib/service/runtime.js";
 import { stackScopedSlug } from "#lib/slug.js";
 import { withTracingEnv } from "#lib/tracing/env.js";
 
 import {
 	VOLUME_HELPER_IMAGE,
 	VOLUME_HELPER_TAG,
-} from "../backup/volume-services.ts";
+} from "../backup/volume/services.ts";
 import { DockerService } from "../docker.service.ts";
 import {
 	containerCreateTemplate,
@@ -39,13 +39,16 @@ import {
 	SKOPEO_TAG,
 	skopeoArchiveCommand,
 	skopeoCopyCommand,
-} from "../docker/image-scan-refs.ts";
+} from "../docker/image-scan/refs.ts";
 import { stackNetworkName } from "../docker/networks.ts";
 import { listeningHealthcheck } from "../docker/readiness.ts";
-import { swarmNetworkName, swarmServiceTemplate } from "../docker/swarm.ts";
-import { ErrorTrackingService } from "../error-tracking.service.ts";
-import { ImageMirrorGcService } from "../image-mirror-gc.service.ts";
-import { ImageScanService, type ScanPolicy } from "../image-scan.service.ts";
+import {
+	swarmNetworkName,
+	swarmServiceTemplate,
+} from "../docker/swarm/index.ts";
+import { ErrorTrackingService } from "../error/tracking.service.ts";
+import { ImageMirrorGcService } from "../image/mirror-gc.service.ts";
+import { ImageScanService, type ScanPolicy } from "../image/scan.service.ts";
 import {
 	resolveGitCredential,
 	type ServiceMounts,

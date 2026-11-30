@@ -3,15 +3,15 @@ import {
 	type ActivityDeployment,
 	type ActivitySnapshot,
 	lastLogLine,
-} from "#lib/activity.js";
+} from "#lib/activity/index.js";
 import { AppLogDTO } from "#lib/dto/app-log-dto.js";
 import {
 	type ActivityDeploymentRow,
 	DeploymentDTO,
 } from "#lib/dto/deployment-dto.js";
-import { ErrorIssueDTO } from "#lib/dto/error-issue-dto.js";
+import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { serviceLabel } from "#lib/formatting.js";
 import { Logger } from "#lib/logger.js";
 

@@ -1,4 +1,4 @@
-import { TemplateDTO } from "#lib/dto/template-dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { EXTRA_ICONS, type LibraryIcon } from "#lib/icon-library.js";
 
 /**

@@ -20,16 +20,16 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityList, {
 		type EntityRow,
-	} from "#lib/components/entity-list.svelte";
-	import EntityToolbar from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/list.svelte";
+	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import StackMoveDialog from "#lib/components/stack-move-dialog.svelte";
+	import StackMoveDialog from "#lib/components/stack/move-dialog.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import { STACK_SORTS } from "#lib/list-sorts.js";
+	import { STACK_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 

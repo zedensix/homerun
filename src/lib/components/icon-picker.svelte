@@ -10,7 +10,7 @@
 		ICON_UPLOAD_TYPES,
 		iconSrc,
 		MAX_ICON_BYTES,
-	} from "#lib/service-icon.js";
+	} from "#lib/service/icon.js";
 
 	interface Props {
 		icon: string;

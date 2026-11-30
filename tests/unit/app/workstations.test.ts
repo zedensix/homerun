@@ -9,8 +9,8 @@ import {
 	parseNewWorkstation,
 	parseWorkstationPreset,
 	parseWorkstationSection,
-} from "#lib/server/workstation-form.js";
-import { presetFromWorkstation } from "#lib/server/workstation-presets.js";
+} from "#lib/server/workstation/form.js";
+import { presetFromWorkstation } from "#lib/server/workstation/presets.js";
 import {
 	remoteHostAddress,
 	workstationAuthCheckUrl,

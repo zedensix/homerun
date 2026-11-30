@@ -1,16 +1,16 @@
 import { stripAnsi } from "#lib/ansi.js";
 import { config } from "#lib/config.js";
-import { phaseLine } from "#lib/deploy-phases.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
-import type { ImageUpdateAvailable } from "#lib/image-versions.js";
+import { phaseLine } from "#lib/deploy/phases.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
+import type { ImageUpdateAvailable } from "#lib/image/versions.js";
 import { diagnosisLines, withExitMeaning } from "#lib/revisions.js";
-import { runtimeOptionsFrom } from "#lib/service-runtime.js";
+import { runtimeOptionsFrom } from "#lib/service/runtime.js";
 
 import {
 	VOLUME_HELPER_IMAGE,
 	VOLUME_HELPER_TAG,
-} from "./backup/volume-services.ts";
+} from "./backup/volume/services.ts";
 import { previousImages } from "./deploy/worker-spec.ts";
 import { DockerService } from "./docker.service.ts";
 import {
@@ -20,7 +20,7 @@ import {
 import { stackNetworkName } from "./docker/networks.ts";
 import { listeningHealthcheck } from "./docker/readiness.ts";
 import { runtimeHostConfig } from "./docker/runtime-options.ts";
-import { swarmNetworkName } from "./docker/swarm.ts";
+import { swarmNetworkName } from "./docker/swarm/index.ts";
 
 const TRIAL_LABEL = "homerun.update-trial";
 const TRIAL_SETTLE_MS = 20_000;

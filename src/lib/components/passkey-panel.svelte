@@ -6,7 +6,7 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { toast } from "svelte-sonner";
 
-	import { authClient } from "#lib/auth-client.js";
+	import { authClient } from "#lib/auth/client.js";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import { toastError } from "#lib/toast.js";
 

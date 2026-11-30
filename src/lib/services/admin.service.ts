@@ -9,7 +9,7 @@ import {
 	isSmtpEnabled,
 	serviceDomain,
 } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { db } from "#lib/server/db/lib.js";
 import { user as userTable } from "#lib/server/db/schema.js";
 import { WorkerClient } from "#lib/server/worker-client.js";

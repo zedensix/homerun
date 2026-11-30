@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 
-import { listOwnApiKeys, updateApiKeyAction } from "#lib/server/api-keys.js";
+import { listOwnApiKeys, updateApiKeyAction } from "#lib/server/api/keys.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 
 export const load = async ({ locals, params, request }) => {

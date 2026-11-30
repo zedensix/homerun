@@ -1,7 +1,7 @@
-import { ErrorIssueDTO } from "#lib/dto/error-issue-dto.js";
-import { ErrorProjectDTO } from "#lib/dto/error-project-dto.js";
+import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
+import { ErrorProjectDTO } from "#lib/dto/error/project-dto.js";
 import { ISSUE_STATUSES } from "#lib/error-tracking/event.js";
-import { changeIssueStatus } from "#lib/server/error-issue-status.js";
+import { changeIssueStatus } from "#lib/server/errors/issue-status.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 

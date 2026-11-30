@@ -16,9 +16,9 @@ mock.module("$app/env", () => ({
 }));
 
 const { PackageRegistryDTO } =
-	await import("../../../src/lib/dto/package-registry-dto");
+	await import("../../../src/lib/dto/package-registry/dto");
 const { PackageRegistryTokenDTO } =
-	await import("../../../src/lib/dto/package-registry-token-dto");
+	await import("../../../src/lib/dto/package-registry/token-dto");
 const hostnameOwnerModule =
 	await import("../../../src/lib/server/hostname-owner");
 const dnsModule = await import("../../../src/lib/services/dns.service");

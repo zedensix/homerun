@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { type Capacity, usedPercent } from "#lib/backup-capacity.js";
-	import ChartHoverTarget from "#lib/components/chart-hover-target.svelte";
+	import { type Capacity, usedPercent } from "#lib/backup/capacity.js";
+	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import { formatBytes, timeAgo } from "#lib/formatting.js";
 
 	interface Props {

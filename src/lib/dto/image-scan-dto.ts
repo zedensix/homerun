@@ -5,7 +5,7 @@ import {
 	type ImageScanFinding,
 	type ImageScanStatus,
 	type SeverityCounts,
-} from "#lib/image-scan.js";
+} from "#lib/image/scan.js";
 import { db } from "#lib/server/db/lib.js";
 import { type ImageScan, imageScan } from "#lib/server/db/schema.js";
 import {

@@ -13,7 +13,7 @@
 	} from "@lucide/svelte";
 
 	import { handleSignOut } from "#lib/account-actions.js";
-	import MobileAccountPanel from "#lib/components/mobile-account-panel.svelte";
+	import MobileAccountPanel from "#lib/components/mobile/account-panel.svelte";
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
 
 	const { children, data } = $props();

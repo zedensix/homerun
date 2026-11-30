@@ -1,4 +1,4 @@
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { registryTokenApiBody } from "#lib/server/validation/settings-api.js";
 import { InstanceSettingsError } from "#lib/services/instance-settings.service.js";
 import { SettingsApiService } from "#lib/services/settings-api.service.js";

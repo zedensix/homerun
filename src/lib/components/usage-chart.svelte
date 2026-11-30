@@ -15,7 +15,7 @@
 
 	import { entryX } from "#lib/chart-hover.js";
 	import { ChartHover } from "#lib/chart-hover.svelte.js";
-	import ChartTooltip from "#lib/components/chart-tooltip.svelte";
+	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { formatBytes } from "#lib/formatting.js";
 	import { formatMb } from "#lib/metrics-format.js";

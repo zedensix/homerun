@@ -16,7 +16,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { BLOCK_SEVERITY_OPTIONS } from "#lib/image-scan.js";
+	import { BLOCK_SEVERITY_OPTIONS } from "#lib/image/scan.js";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
 	import {
 		MAX_RETAINED_IMAGES,

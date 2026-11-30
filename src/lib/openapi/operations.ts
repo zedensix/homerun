@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MONITORING_RANGES } from "#lib/monitoring-ranges.js";
+import { MONITORING_RANGES } from "#lib/monitoring/ranges.js";
 import {
 	dockerCleanupApiBody,
 	servicePinApiBody,

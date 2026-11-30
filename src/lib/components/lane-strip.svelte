@@ -3,7 +3,7 @@
 
 	import { clockLabel } from "#lib/chart-hover.js";
 	import { ChartHover } from "#lib/chart-hover.svelte.js";
-	import ChartTooltip from "#lib/components/chart-tooltip.svelte";
+	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 	import { type Lane, LANE_BUCKETS, laneBucketRange } from "#lib/lanes.js";
 	import { formatCount, formatPercent } from "#lib/metrics-format.js";
 

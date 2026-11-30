@@ -1,7 +1,7 @@
 import { resolve } from "$app/paths";
 import { error } from "@sveltejs/kit";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { ancestorIds, descendantIds } from "#lib/stack-tree.js";
 

@@ -1,12 +1,12 @@
 import { fail } from "@sveltejs/kit";
 
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { BASE_SORTS, sortKeysOf } from "#lib/list-sorts.js";
+import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { CronService } from "#lib/services/cron.service.js";
-import { VolumeSettingsService } from "#lib/services/volume-settings.service.js";
+import { VolumeSettingsService } from "#lib/services/volume/settings.service.js";
 
 const logger = new Logger("Storage");
 

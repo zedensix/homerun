@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { DEPLOY_TRIGGERS } from "#lib/deploy-trigger.js";
-import { isNotificationEvent } from "#lib/notification-events.js";
+import { DEPLOY_TRIGGERS } from "#lib/deploy/trigger.js";
+import { isNotificationEvent } from "#lib/notification/events.js";
 import { PACKAGE_REGISTRY_KINDS } from "#lib/package-registries.js";
 import type { NotificationEvent } from "#lib/types.js";
 

@@ -40,7 +40,7 @@ const resolveGitCredential = mock(async () => ({
 }));
 
 const { ServiceSettingsService } =
-	await import("../../../src/lib/services/service-settings.service");
+	await import("../../../src/lib/services/service/settings.service");
 const saveSpy = spyOn(ServiceSettingsService, "save").mockImplementation(
 	save as unknown as typeof ServiceSettingsService.save,
 );

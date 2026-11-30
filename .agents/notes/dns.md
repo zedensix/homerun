@@ -86,7 +86,7 @@ and syncs are infrequent (once per deploy), same reasoning as
 `GitProviderService`. Both fire from the same spot, `deploy.service.ts`'s
 `syncAutoDns`, right after a successful **local** deploy with `dnsResolvable`
 set, for **every** hostname the service answers on (`serviceHostnames()` in
-`src/lib/service-domains.ts`: the default `<slug>.<baseDomain>` hostname while
+`src/lib/service/domains.ts`: the default `<slug>.<baseDomain>` hostname while
 it's still routed, plus each of `domains`, which used not to be synced at all).
 Neither can fail the deploy.
 
@@ -94,7 +94,7 @@ Neither can fail the deploy.
 "Pangolin is configured and nothing gets created".** Both `syncDnsRecord`s
 caught their own failures into a `logger.warn` and returned `void`, so a
 misconfiguration was indistinguishable from a working setup. Every entry point
-now returns a `DnsSyncResult` (`src/lib/services/dns-result.ts`,
+now returns a `DnsSyncResult` (`src/lib/services/dns/result.ts`,
 `{provider, ok, detail}`, `null` when that provider isn't configured);
 `dns.service.ts`'s `syncDns`/`deleteDns` take an **array** of hostnames and
 return every provider's verdict, and `syncAutoDns` awaits that and appends each
@@ -198,7 +198,7 @@ template the admin deployed as an ordinary service, so it sat in the services
 list and could be redeployed, scaled or deleted like an app.
 `instance_settings.pangolinNewtEndpoint`/`pangolinNewtId`/`pangolinNewtSecretEnc`
 (Pangolin card and the onboarding DNS step, all three or none, checked by
-`newtFieldsError` in `dns-settings-form.ts`) now drive
+`newtFieldsError` in `dns/settings-form.ts`) now drive
 `DockerService.syncNewt(credentials, swarm)`, which converges one `homerun-newt`
 workload (specs in `docker/newt.ts`): a plain container on the shared network in
 standalone mode, and in swarm mode a one-replica swarm service on the swarm
@@ -328,7 +328,7 @@ account yet, see the note at the end of this section.
 Both integrations can also be switched on from the onboarding wizard's DNS step
 (see `auth.md`'s Onboarding section). Its form parsing and Test connection
 checks are the same functions the DNS page uses,
-`src/lib/server/validation/dns-settings-form.ts` (`cloudflareInputFromForm`,
+`src/lib/server/validation/dns/settings-form.ts` (`cloudflareInputFromForm`,
 `pangolinInputFromForm`, `testCloudflareFromForm`, `testPangolinFromForm`), so
 the two surfaces can't drift. The wizard tests Pangolin against the base domain
 typed in its own Core step, not the running one.

@@ -7,7 +7,7 @@ import {
 	GitProviderConfigError,
 	GitProviderConfigService,
 	type GitProviderSettings,
-} from "#lib/services/git-provider-config.service.js";
+} from "#lib/services/git/provider-config.service.js";
 
 const SELF_HOSTABLE = new Set(["gitlab", "gitea"]);
 

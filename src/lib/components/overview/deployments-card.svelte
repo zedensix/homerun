@@ -9,12 +9,15 @@
 		Upload,
 	} from "@lucide/svelte";
 
-	import type { ActivityDeployment, ActivitySnapshot } from "#lib/activity.js";
-	import { elapsedSeconds, formatElapsed } from "#lib/activity.js";
+	import type {
+		ActivityDeployment,
+		ActivitySnapshot,
+	} from "#lib/activity/index.js";
+	import { elapsedSeconds, formatElapsed } from "#lib/activity/index.js";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import { historyTrigger, historyTriggerLabel } from "#lib/deploy-trigger.js";
+	import { historyTrigger, historyTriggerLabel } from "#lib/deploy/trigger.js";
 	import { timeAgo } from "#lib/formatting.js";
 
 	interface Props {

@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { ScanSearch } from "@lucide/svelte";
 
-	import { BUILD_METHOD_LABELS, type BuildMethod } from "#lib/build-methods.js";
+	import { BUILD_METHOD_LABELS, type BuildMethod } from "#lib/build/methods.js";
 	import {
 		type DetectedConfig,
 		detectedFrom,
 		hasDetected,
-	} from "#lib/image-config.js";
+	} from "#lib/image/config.js";
 	import {
 		detectRepoConfig,
 		inspectImageConfig,

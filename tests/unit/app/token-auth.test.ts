@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { resolveAdvertisedTokenAuth } from "../../../src/lib/auth-providers";
+import { resolveAdvertisedTokenAuth } from "../../../src/lib/auth/providers";
 
 describe("resolveAdvertisedTokenAuth", () => {
 	test("prefers Basic when the provider offers it, per OIDC's default", () => {

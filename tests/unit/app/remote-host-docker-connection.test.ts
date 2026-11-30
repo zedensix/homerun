@@ -8,7 +8,7 @@ mock.module("$app/env", () => ({
 
 const { RemoteHostDTO } = await import("../../../src/lib/dto/remote-host-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { WorkerClient } = await import("../../../src/lib/server/worker-client");
 const { encryptSecret } = await import("../../../src/lib/services/secrets");
 

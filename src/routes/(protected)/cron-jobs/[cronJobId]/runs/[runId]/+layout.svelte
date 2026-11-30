@@ -9,7 +9,7 @@
 	import SectionNav from "#lib/components/section-nav.svelte";
 	import { cronJobRunTriggerLabel } from "#lib/cron-job-script.js";
 	import { getCronJobRun } from "#lib/remote/cron-runs.remote.js";
-	import { formatDuration } from "#lib/resource-incidents.js";
+	import { formatDuration } from "#lib/resource/incidents.js";
 
 	const { children, data } = $props();
 

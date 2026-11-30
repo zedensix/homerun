@@ -14,9 +14,9 @@ const {
 	detectTransitions,
 	RECOVERY_STABLE_MS,
 	StatusAlertService,
-} = await import("../../../src/lib/services/status-alert.service");
+} = await import("../../../src/lib/services/status/alert.service");
 const { NotificationChannelService } =
-	await import("../../../src/lib/services/notification-channel.service");
+	await import("../../../src/lib/services/notification/channel.service");
 const { config } = await import("../../../src/lib/config");
 const { Logger } = await import("../../../src/lib/logger");
 

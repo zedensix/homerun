@@ -24,7 +24,7 @@ let detectedTargetHost = "homerun-traefik-1";
 const { DockerService } =
 	await import("../../../src/lib/services/docker.service");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 
 const { PangolinService } =
 	await import("../../../src/lib/services/pangolin.service");

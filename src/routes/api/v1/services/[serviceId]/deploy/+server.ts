@@ -1,5 +1,5 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { deployServiceApiBody } from "#lib/server/validation/api.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { deployServiceApiBody } from "#lib/server/validation/api/index.js";
 import { DeploymentService } from "#lib/services/deploy.service.js";
 import { QueueService } from "#lib/services/queue.service.js";
 import {

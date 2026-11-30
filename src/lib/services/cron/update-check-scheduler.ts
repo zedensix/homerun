@@ -1,6 +1,6 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 
-import { ImageVersionService } from "../image-version.service.ts";
+import { ImageVersionService } from "../image/version.service.ts";
 import { BaseScheduler } from "./base-scheduler.ts";
 
 const TICK_MS = 10 * 60 * 1000;

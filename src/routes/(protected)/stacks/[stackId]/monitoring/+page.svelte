@@ -3,11 +3,11 @@
 	import { Clock } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
-	import MonitoringView from "#lib/components/monitoring/monitoring-view.svelte";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import ServiceBreakdownTable from "#lib/components/monitoring/service-breakdown.svelte";
-	import ServiceUsageTable from "#lib/components/service-usage-table.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import MonitoringView from "#lib/components/monitoring/view.svelte";
+	import ServiceUsageTable from "#lib/components/service/usage-table.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
 

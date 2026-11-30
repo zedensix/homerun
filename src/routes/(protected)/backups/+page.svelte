@@ -13,15 +13,15 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
-	import BackupCancelButton from "#lib/components/backup-cancel-button.svelte";
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import BackupCancelButton from "#lib/components/backup/cancel-button.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import RunStatusBadge from "#lib/components/run-status-badge.svelte";
-	import { formatDuration } from "#lib/resource-incidents.js";
+	import { formatDuration } from "#lib/resource/incidents.js";
 	import { describeSchedule, scheduleFromCron } from "#lib/schedule.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";

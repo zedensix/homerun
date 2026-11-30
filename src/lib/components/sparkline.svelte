@@ -3,7 +3,7 @@
 
 	import { entryX } from "#lib/chart-hover.js";
 	import { ChartHover } from "#lib/chart-hover.svelte.js";
-	import ChartTooltip from "#lib/components/chart-tooltip.svelte";
+	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 
 	interface Props {
 		class?: string;

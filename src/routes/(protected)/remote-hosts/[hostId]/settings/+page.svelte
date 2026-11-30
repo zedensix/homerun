@@ -8,7 +8,7 @@
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount } from "svelte";
 
-	import BuildLimitFields from "#lib/components/build-limit-fields.svelte";
+	import BuildLimitFields from "#lib/components/build/limit-fields.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";

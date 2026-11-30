@@ -7,7 +7,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { restoreVolumeBackup, restoredVolumeNames } =
-	await import("../../../src/lib/services/backup/volume-restore");
+	await import("../../../src/lib/services/backup/volume/restore");
 const { QueueService } =
 	await import("../../../src/lib/services/queue.service");
 const { DeploymentService } =

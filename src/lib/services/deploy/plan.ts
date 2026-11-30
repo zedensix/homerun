@@ -1,4 +1,4 @@
-import type { BuildMethod } from "#lib/build-methods.js";
+import type { BuildMethod } from "#lib/build/methods.js";
 import type { RemoteExecutionTarget } from "#lib/dto/remote-host-dto.js";
 import type { Service } from "#lib/server/db/schema.js";
 import type { RegistryAuth } from "#lib/services/docker/containers.js";

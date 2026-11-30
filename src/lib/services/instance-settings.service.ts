@@ -5,25 +5,25 @@ import {
 	isBuildConcurrency,
 	isBuildCpuLimit,
 	isBuildMemoryLimit,
-} from "#lib/build-servers.js";
+} from "#lib/build/servers.js";
 import { serviceDomain } from "#lib/config.js";
 import {
 	type InstanceSettingsDockerInput,
 	InstanceSettingsDTO,
 	type InstanceSettingsSmtpInput,
 	type InstanceSettingsTraefikInput,
-} from "#lib/dto/instance-settings-dto.js";
+} from "#lib/dto/instance-settings/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { errorPageTextsFromForm, isHexColor } from "#lib/error-pages.js";
-import type { BlockSeverity } from "#lib/image-scan.js";
-import { type IpBanSettings, MAX_BAN_WINDOW_MINUTES } from "#lib/ip-bans.js";
+import type { BlockSeverity } from "#lib/image/scan.js";
+import { type IpBanSettings, MAX_BAN_WINDOW_MINUTES } from "#lib/ip/bans.js";
 import { Logger } from "#lib/logger.js";
-import { parseAlertTiming } from "#lib/resource-incidents.js";
-import { parseThresholds } from "#lib/resource-thresholds.js";
+import { parseAlertTiming } from "#lib/resource/incidents.js";
+import { parseThresholds } from "#lib/resource/thresholds.js";
 import { MAX_RETAINED_IMAGES, MIN_RETAINED_IMAGES } from "#lib/revisions.js";
 import { normalizeBaseDomain } from "#lib/server/validation/base-domain.js";
 import { applyAndRebuild } from "#lib/server/validation/instance-settings-form.js";
-import { isDnsLabel } from "#lib/service-domains.js";
+import { isDnsLabel } from "#lib/service/domains.js";
 import { settings } from "#lib/settings.js";
 import { inspectCertificate } from "#lib/tls-certificate.js";
 

@@ -1,4 +1,4 @@
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
 import { formatLogLines } from "#lib/logs/history.js";
 import { LogHistoryService } from "#lib/services/log-history.service.js";
 

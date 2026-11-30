@@ -1,5 +1,5 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { tracePage } from "#lib/server/trace-api.js";
 
 export const GET = async ({ params, locals, url }) => {

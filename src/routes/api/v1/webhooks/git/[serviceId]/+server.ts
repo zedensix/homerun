@@ -1,5 +1,5 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 
 export const POST = async ({ params, request }) => {
 	const svc = await ServiceDTO.get(params.serviceId);

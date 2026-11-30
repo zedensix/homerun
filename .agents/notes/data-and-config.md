@@ -15,7 +15,7 @@ writing Drizzle inline, this is what "no raw SQL in page.server.ts" means in
 practice, and it's also the layer a future REST/CLI API would sit on top of (not
 yet built).
 
-- `service-dto.ts`, `ServiceDTO`:
+- `service/dto.ts`, `ServiceDTO`:
   `get`/`list`/`listByStack`/`listWithStackNames` (joins in `stack.name` for the
   grouped services list)/`listWithStackNamesPaged`/
   `listFilterFacets`/`slugTaken`/`create`/`update`/`delete`. See Server-side
@@ -34,11 +34,11 @@ yet built).
   delete and `DELETE /api/v1/services/:id` (`?force=true`) all call; the two
   Settings pages turn the action's `fail(409, { detachFailed })` into a "Delete
   anyway" confirm.
-- `template-dto.ts`, `TemplateDTO`: `get(id)` (built-in or custom, for
+- `template/dto.ts`, `TemplateDTO`: `get(id)` (built-in or custom, for
   deploy-from-template), `list`, `listPaged("builtin" | "custom", query)`,
   `listCategories`, `create`. Built-ins have `ownerId: null` and are seeded on
   boot (see below); a custom template's `ownerId` is its creator.
-- `template-link-dto.ts`, `TemplateLinkDTO`: `listForTemplate(templateId)`
+- `template/link-dto.ts`, `TemplateLinkDTO`: `listForTemplate(templateId)`
   (joined with the linked template's own image/tag/port/envVars/resources and
   runtime options as `linkedTemplateRuntime`, for both display and for actually
   deploying it), `countForTemplate`, `create`, `remove`. See Template links
@@ -50,7 +50,7 @@ yet built).
 - `storage-volume-dto.ts`, `StorageVolumeDTO`:
   `get`/`list`/`listPaged`/`create`/`delete`, for the `/storage` page's volume
   sources.
-- `service-volume-dto.ts`, `ServiceVolumeDTO`: `listForService` (joined with the
+- `service/volume-dto.ts`, `ServiceVolumeDTO`: `listForService` (joined with the
   volume's name/kind/source), `attach`/`detach`, the mounts of a StorageVolume
   into a service, shown on the service's Storage tab.
 - `remote-host-dto.ts`, `RemoteHostDTO`:
@@ -68,29 +68,29 @@ yet built).
 - `backup-run-dto.ts`, `BackupRunDTO`: `create`/`finish`/`listForVolume`/
   `listRecent`/`listPaged` (joins in the volume's name), one row per backup
   attempt, the history behind `/backups`.
-- `cron-job-dto.ts`, `CronJobDTO`: `get`/`list`/`listPaged`/`listEnabled`
+- `cron-job/dto.ts`, `CronJobDTO`: `get`/`list`/`listPaged`/`listEnabled`
   (unscoped by user, for the scheduler tick, same precedent as
   `ServiceDTO.listCronEnabled`)/`create`/`update`/ `delete`, and
-  `cron-job-run-dto.ts`, `CronJobRunDTO`:
+  `cron-job/run-dto.ts`, `CronJobRunDTO`:
   `create`/`finish`/`listForJob`/`listRecent` (joins in the job's name), one row
   per cron job attempt with its captured output. See Cron jobs below.
 - `image-scan-dto.ts`, `ImageScanDTO`: `create` (keeps the newest 25 per
   service, pruned on every insert)/`listForService`, one row per image scan. See
   Image scanning in the pipeline in `services-and-templates.md`.
-- `build-cache-registry-dto.ts`, `BuildCacheRegistryDTO`:
+- `build/cache-registry-dto.ts`, `BuildCacheRegistryDTO`:
   `get`/`list`/`listPaged`/`create`/`delete`, a shared registry credential a git
   build uses as its BuildKit registry cache
   (`--cache-from`/`--cache-to type=registry`), see Git-based builds in
   `services-and-templates.md`.
 - `git-connection-dto.ts`, `GitConnectionDTO`: one user's OAuth authorization
   against one configured git provider, see Git provider connections below.
-- `oauth-client-dto.ts`, `OauthClientDTO`: `list`/`get`/`getByClientId`/
+- `oauth/client-dto.ts`, `OauthClientDTO`: `list`/`get`/`getByClientId`/
   `setDisabled`/`delete`/`summary()`, reads over the `oauth_client` table only,
   a registered "Sign in with Homerun" app. Creating, editing and rotating a
   client's secret go through `OauthAppService` instead (better-auth's own admin
   endpoints own secret hashing), see Homerun as an OIDC provider in `auth.md`.
-- `app-log-dto.ts`, `notification-dto.ts`, `user-preferences-dto.ts`,
-  `instance-settings-dto.ts`, `invitation-dto.ts`, each covered by its own
+- `app-log-dto.ts`, `notification/dto.ts`, `user-preferences-dto.ts`,
+  `instance-settings/dto.ts`, `invitation-dto.ts`, each covered by its own
   section below.
 
 **`toJSON()` before returning from `load`**: DTO instances are server-only;
@@ -98,7 +98,7 @@ SvelteKit serializes `load` return values with devalue, which can't serialize a
 class instance. Every `load` maps DTOs to plain objects via `.toJSON()` (or
 `.map(d => d.toJSON())`) before returning.
 
-## Server-side list pagination (`src/lib/server/list-query.ts`, `src/lib/server/api-pagination.ts`)
+## Server-side list pagination (`src/lib/server/list-query.ts`, `src/lib/server/api/pagination.ts`)
 
 Every list page, and the three paginated REST endpoints below, share one
 query-parsing layer instead of loading a user's entire table and
@@ -116,7 +116,7 @@ paging through.
   (the REST API's fixed 100), then `userPerPage`, the signed-in account's
   `user_preferences.per_page` that every dashboard list `load` passes from
   `(await parent()).preferences.perPage`, run through `resolvePerPage` (one of
-  `PER_PAGE_OPTIONS`, 25/50/100/200 in `src/lib/list-sorts.ts`, else
+  `PER_PAGE_OPTIONS`, 25/50/100/200 in `src/lib/list/sorts.ts`, else
   `DEFAULT_PER_PAGE`, 50). Hard-capped at 200 regardless of what's requested;
   malformed/negative `page`/`perPage` fall back rather than erroring.
   `PagedResult<T>` (`{items, page, perPage, total}`) is the shape every paged
@@ -126,7 +126,7 @@ paging through.
   strings down to a column's enum union, needed because `service.currentStatus`
   (`$type<ContainerStatus>()`) and `remote_host.kind` (a `text(..., {enum})`
   column) both reject a bare `string[]` passed to `inArray`.
-- `api-pagination.ts`'s `parseApiListQuery(url)` is the same parser with a
+- `api/pagination.ts`'s `parseApiListQuery(url)` is the same parser with a
   100/page default (API callers don't get the dashboard's per-account one);
   `jsonPage(items, meta)` wraps `Response.json()` and stamps
   `x-total-count`/`x-page`/`x-per-page` response headers, see REST API below for
@@ -247,7 +247,7 @@ OIDC provider in `auth.md`) plus:
   without a takeover; only redirects still check `ServiceDTO.domainTaken`. Each
   routed hostname gets its own Traefik router sharing the primary router's
   backend service, see labels.ts below. Pure helpers in
-  `src/lib/service-domains.ts` (`defaultHostname`, `serviceHostnames`,
+  `src/lib/service/domains.ts` (`defaultHostname`, `serviceHostnames`,
   `primaryHostname`, `isUnderDomain`, `normalizeDomains`). Configured on the
   service's Networking tab (Domains card).
 - `stack`, name/description/userId/`slug` (unique, DNS-safe, prefixes every
@@ -367,7 +367,7 @@ OIDC provider in `auth.md`) plus:
   mutation layer, one place per concern, so every caller (dashboard, REST API,
   MCP, CLI, Terraform) is covered without touching routes: `ServiceDTO.update`
   diffs the row against the patch through `serviceChanges`
-  (`src/lib/service-events.ts`, a field to lane and label map; status, ids and
+  (`src/lib/service/events.ts`, a field to lane and label map; status, ids and
   timestamps aren't in it, so a status sync records nothing),
   `ServiceDTO.create` records Created, `ServiceLifecycleService`
   start/stop/restart/kill, `ServiceVolumeDTO` attach/update/detach/swap/restore
@@ -379,7 +379,7 @@ OIDC provider in `auth.md`) plus:
   zero) it's null and reads as Homerun. `ServiceEventDTO.record` never throws, a
   failed insert is logged so it can't undo the change it describes. A new
   service column that's a setting goes in `serviceChanges`' map or it won't show
-  up. The lanes and clustering are `src/lib/activity-lanes.ts`; the unit tests
+  up. The lanes and clustering are `src/lib/activity/lanes.ts`; the unit tests
   mock `$app/server` in `tests/unit/app/svelte-loader.ts`.
 - `registry_token` (`RegistryTokenDTO`), a push/pull credential for the built-in
   registry (`homerun-mirror`, see Registry in `docker.md`): `username` (unique)
@@ -451,7 +451,7 @@ so it's now a genuine DB-level safety net, not just documentation.) Explicit
 app-level cascade logic still exists and is still required,
 `StackDTO.cascadeDelete()` and `src/lib/services/user.service.ts`'s
 `UserService.cleanupUserResources()` (account deletion, see User roles &
-invitations in `auth.md` for why that had to be pulled out of `auth.ts`'s
+invitations in `auth.md` for why that had to be pulled out of `auth/index.ts`'s
 `beforeDelete` into its own method rather than left inline), because a DB
 constraint can't stop/remove a real Docker container or network, and because
 every `userId` FK being `onDelete: "cascade"` would otherwise delete shared rows

@@ -1,9 +1,9 @@
 import { ImageScanDTO } from "#lib/dto/image-scan-dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { ImageScanService } from "#lib/services/image-scan.service.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { ImageScanService } from "#lib/services/image/scan.service.js";
 
 const logger = new Logger("API");
 

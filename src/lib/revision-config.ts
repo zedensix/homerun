@@ -2,7 +2,7 @@ import type { ExposedPort, PublishedPort } from "#lib/published-ports.js";
 import {
 	runtimeOptionsFrom,
 	type ServiceRuntimeOptions,
-} from "#lib/service-runtime.js";
+} from "#lib/service/runtime.js";
 
 export interface VolumeMountSnapshot {
 	containerPath: string;

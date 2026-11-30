@@ -6,8 +6,8 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PipelineRunList from "#lib/components/pipelines/pipeline-run-list.svelte";
-	import PipelineStats from "#lib/components/pipelines/pipeline-stats.svelte";
+	import PipelineRunList from "#lib/components/pipelines/run-list.svelte";
+	import PipelineStats from "#lib/components/pipelines/stats.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
 

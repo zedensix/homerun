@@ -1,5 +1,6 @@
 import { config } from "#lib/config.js";
 import { Logger } from "#lib/logger.js";
+import { cachedGateAccess } from "#lib/server/gate/access-cache.js";
 import {
 	GATE_CALLBACK_PATH,
 	GATE_LOGOUT_PATH,
@@ -12,10 +13,9 @@ import {
 	readGateCookies,
 	signGateToken,
 	verifyGateToken,
-} from "#lib/server/app-gate.js";
-import { cachedGateAccess } from "#lib/server/gate-access-cache.js";
-import { gateChallengeKind } from "#lib/server/gate-request.js";
-import { serviceGateTarget } from "#lib/server/gate-target.js";
+} from "#lib/server/gate/app.js";
+import { gateChallengeKind } from "#lib/server/gate/request.js";
+import { serviceGateTarget } from "#lib/server/gate/target.js";
 import { AppAccessService } from "#lib/services/app-access.service.js";
 import {
 	workstationGateKey,

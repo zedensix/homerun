@@ -1,18 +1,18 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { buildCacheChoice } from "#lib/build-cache.js";
+import { buildCacheChoice } from "#lib/build/cache.js";
 import { config, serviceDomain } from "#lib/config.js";
 import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
-import { BuildCacheRegistryDTO } from "#lib/dto/build-cache-registry-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { TemplateDTO } from "#lib/dto/template-dto.js";
-import { TemplateLinkDTO } from "#lib/dto/template-link-dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
+import { TemplateLinkDTO } from "#lib/dto/template/link-dto.js";
 import { Logger } from "#lib/logger.js";
 import { can } from "#lib/permissions.js";
 import { connectedGitProviders } from "#lib/server/git-connections.js";
@@ -23,11 +23,11 @@ import {
 	createServiceSchema,
 	parseEnvVars,
 } from "#lib/server/validation/service.js";
-import { defaultHostname } from "#lib/service-domains.js";
+import { defaultHostname } from "#lib/service/domains.js";
 import { CapacityService } from "#lib/services/capacity.service.js";
 import { DeploymentService } from "#lib/services/deploy.service.js";
 import { DockerService } from "#lib/services/docker.service.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 import { encryptSecret } from "#lib/services/secrets.js";
 import {
 	buildTemplateLinkContext,
@@ -44,8 +44,8 @@ import {
 	generateTemplateSecret,
 	secretEnvKeysOf,
 	submittedSecret,
-} from "#lib/template-secrets.js";
-import { fillUrlInEnv } from "#lib/template-url.js";
+} from "#lib/template/secrets.js";
+import { fillUrlInEnv } from "#lib/template/url.js";
 
 const logger = new Logger("Services");
 

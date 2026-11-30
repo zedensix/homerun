@@ -5,7 +5,7 @@
 	import { Button } from "@zedensix/ui/button";
 	import { toast } from "svelte-sonner";
 
-	import { authClient } from "#lib/auth-client.js";
+	import { authClient } from "#lib/auth/client.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { toastError } from "#lib/toast.js";
 

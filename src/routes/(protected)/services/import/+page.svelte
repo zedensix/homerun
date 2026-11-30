@@ -16,7 +16,7 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
-	import VolumeDiskSelect from "#lib/components/volume-disk-select.svelte";
+	import VolumeDiskSelect from "#lib/components/volume/disk-select.svelte";
 	import { getHostDisks } from "#lib/remote/volumes.remote.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";

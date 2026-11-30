@@ -1,7 +1,7 @@
 import { resolve } from "$app/paths";
 import { error, redirect } from "@sveltejs/kit";
 
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { UserPreferencesDTO } from "#lib/dto/user-preferences-dto.js";
 import {
 	can,
@@ -10,7 +10,7 @@ import {
 	permissionDeniedMessage,
 	requiredPermission,
 } from "#lib/permissions.js";
-import { AccountSecurityService } from "#lib/services/account-security.service.js";
+import { AccountSecurityService } from "#lib/services/account/security.service.js";
 import { AdminService } from "#lib/services/admin.service.js";
 import { effectiveSurface } from "#lib/surfaces.js";
 import { DEFAULT_UI_MODE, effectiveUiMode } from "#lib/ui-mode.js";

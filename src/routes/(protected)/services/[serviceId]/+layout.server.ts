@@ -3,11 +3,11 @@ import { error } from "@sveltejs/kit";
 
 import { config, serviceDomain } from "#lib/config.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { ErrorIssueDTO } from "#lib/dto/error-issue-dto.js";
+import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
 import { ImageScanDTO } from "#lib/dto/image-scan-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceGitDTO } from "#lib/dto/service-git-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { TrafficSampleDTO } from "#lib/dto/traffic-sample-dto.js";
 import { serviceLabel } from "#lib/formatting.js";

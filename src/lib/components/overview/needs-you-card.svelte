@@ -17,13 +17,13 @@
 	import type { Component } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import type { ActivityAlert } from "#lib/activity.js";
+	import type { ActivityAlert } from "#lib/activity/index.js";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import {
 		trialAttempts,
 		type UpdateTrialStatus,
-	} from "#lib/image-versions.js";
+	} from "#lib/image/versions.js";
 	import { can, type Permissions } from "#lib/permissions.js";
 	import {
 		getSetupStatus,

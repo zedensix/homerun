@@ -1,10 +1,10 @@
 import { cronJobNeedsHostAccess } from "#lib/cron-job-script.js";
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
 import { can } from "#lib/permissions.js";
-import { cronJobApiJson } from "#lib/server/api-json.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { cronJobApiJson } from "#lib/server/api/json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { parseCronJobInput } from "#lib/server/cron-job-form.js";
-import { updateCronJobApiBody } from "#lib/server/validation/api-resources.js";
+import { updateCronJobApiBody } from "#lib/server/validation/api/resources.js";
 
 /** The cron job, or the response refusing the caller: missing, or a host command or Docker socket job without host access. */
 async function ownJob(id: string, hostAccess: boolean) {

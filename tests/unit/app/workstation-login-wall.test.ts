@@ -15,15 +15,15 @@ mock.module("$app/env", () => ({
 }));
 
 const { config } = await import("../../../src/lib/config");
-const { WorkstationDTO } = await import("../../../src/lib/dto/workstation-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
-const { policyVersion } = await import("../../../src/lib/server/app-gate");
+const { WorkstationDTO } = await import("../../../src/lib/dto/workstation/dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
+const { policyVersion } = await import("../../../src/lib/server/gate/app");
 const { gateTarget, serviceGateTarget } =
-	await import("../../../src/lib/server/gate-target");
+	await import("../../../src/lib/server/gate/target");
 const { invalidateGatedService } =
-	await import("../../../src/lib/server/gated-service-cache");
+	await import("../../../src/lib/server/gate/service-cache");
 const loginWallOptions =
-	await import("../../../src/lib/server/login-wall-options");
+	await import("../../../src/lib/server/login-wall/options");
 const { updateWorkstationApiBody, workstationApiBody, workstationWallColumns } =
 	await import("../../../src/lib/server/validation/infrastructure-api");
 const { WorkerClient } = await import("../../../src/lib/server/worker-client");
@@ -31,7 +31,7 @@ const helpers = await import("../../../src/lib/services/deploy/helpers");
 const { PangolinService } =
 	await import("../../../src/lib/services/pangolin.service");
 const { DomainDnsService } =
-	await import("../../../src/lib/services/domain-dns.service");
+	await import("../../../src/lib/services/domain/dns.service");
 const {
 	WorkstationSignInService,
 	workstationGateKey,

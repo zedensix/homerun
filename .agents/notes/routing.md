@@ -63,10 +63,10 @@ progress panel streams. Overview leads with four figures and a chart from
 `MonitoringService.forService` (`?range=`, today by default, the same ranges as
 Observability's Monitoring), then Details, an **Activity** card (one lane per
 category over the same period, from `service_event` and `deployment`, see
-`data-and-config.md`; `service-activity-lanes.svelte`), the latest revisions, a
+`data-and-config.md`; `service/activity-lanes.svelte`), the latest revisions, a
 five-line live log preview and a **Connections** panel (what it needs, what
 needs it, derived from env vars naming another service's slug as a host:
-`src/lib/service-graph.ts`'s `hostsIn` reads a URL's host, a `host:port`, or a
+`src/lib/service/graph.ts`'s `hostsIn` reads a URL's host, a `host:port`, or a
 bare name only under a host-ish key (`*_HOST`, `*_URL`, `*_DSN`,
 `*_BROKER(S)`…), so `POSTGRES_DB=stremthru` no longer counts as a link to a
 service slugged `stremthru` — see Stacks' Services tab below, which reads the
@@ -165,7 +165,7 @@ deep-linking into `/settings`.
 
 - `+page.svelte`, list, grouped by stack (with an "Ungrouped" bucket when more
   than one group exists), server-side search/status/stack filters and a
-  list/card view toggle (`entity-toolbar.svelte`/`ViewMode`, see Shared UI
+  list/card view toggle (`entity/toolbar.svelte`/`ViewMode`, see Shared UI
   components above) plus a `<Pagination>` footer (see Server-side list
   pagination above; `+page.server.ts`'s `load` calls
   `ServiceDTO.listWithStackNamesPaged` and `ServiceDTO.listFilterFacets` for the
@@ -177,7 +177,7 @@ deep-linking into `/settings`.
   silently submitting it with a bulk action). Both single-row and bulk actions
   go through four new `ServiceLifecycleService` methods
   (`startService`/`stopService`/`restartService`/`deleteService`,
-  `service-lifecycle.service.ts`, each taking a `ServiceDTO` and branching on
+  `service/lifecycle.service.ts`, each taking a `ServiceDTO` and branching on
   `svc.swarmServiceId` internally) rather than each call site re-deriving that
   branch; the pre-existing containerId-level `start`/`stop`/`restart`/`remove`
   methods are unchanged and still used elsewhere. `+page.server.ts`'s single
@@ -232,7 +232,7 @@ deep-linking into `/settings`.
   **Errors**, error tracking's Issues and Board plus **Failed deployments** and
   **Application errors**, persisted app-level warn/error `Logger` output
   attributed to this service, see `app_log`/`AppLogDTO` in Data model below,
-  each their own view sharing `#lib/server/error-dismissal.js` for the "N
+  each their own view sharing `#lib/server/errors/dismissal.js` for the "N
   earlier errors hidden" banner; **Health**), **Storage** (mount/unmount
   StorageVolumes, including a "New volume" modal,
   `src/lib/components/new-volume-fields.svelte` shared with `/storage/new`, so a
@@ -240,7 +240,7 @@ deep-linking into `/settings`.
   (its own `SectionNav`, each section its own route with only its own actions:
   **Domains**, the bare page, holds the default `<slug>.<baseDomain>` hostname
   with a "Routed" toggle, a list of extra domains and a radio picking the main
-  one, `updateDomains`, pure helpers in `src/lib/service-domains.ts`, plus the
+  one, `updateDomains`, pure helpers in `src/lib/service/domains.ts`, plus the
   **SSL** card, `updateSsl`, shown only for domains outside the instance's base
   domain and never behind Pangolin, which serves certificates itself;
   **Network** (`networking/network`) holds container port, protocol
@@ -319,7 +319,7 @@ descendants, `?/move` action calling `StackDTO.setParent`).
 `[stackId]/+page.svelte`'s Services tab is a dependency graph over the whole
 subtree (this stack plus every nested one, `descendantIds`), not a flat list:
 `+page.server.ts` builds `dependencyMap`/`dependencyForest` (list view) and
-`dependencyLayers` (card view) from `src/lib/service-graph.ts` once for the
+`dependencyLayers` (card view) from `src/lib/service/graph.ts` once for the
 page, over every member service plus anything they reference outside the tree,
 using the shared `toGraphService` row mapper (also behind `/services`' own tree
 view, see below) and a `links` map (`linkKeys` per dependency) that feeds the
@@ -339,7 +339,7 @@ same-side arrows so none overlap, redrawn on `ResizeObserver`), everything
 outside the tree collected into one "Outside this stack" box, hovering a card
 highlighting only its own edges. A card can also be dragged (pointer events, not
 native drag-and-drop) to an arbitrary offset kept in `localStorage` per stack
-(`homerun:stack-diagram:<stackId>`, `stack-diagram.svelte`'s
+(`homerun:stack-diagram:<stackId>`, `stack/diagram.svelte`'s
 `offsets`/`saveOffsets`), so a manually untangled layout survives a reload;
 **Reset layout** clears it and re-measures. Both views fall back to
 `EntityList`'s flat search results the moment the search box has anything in it,

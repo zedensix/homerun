@@ -1,4 +1,4 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
 
 export const load = async ({ parent }) => {

@@ -11,17 +11,17 @@ mock.module("$app/env", () => ({
 
 const { config } = await import("../../../src/lib/config");
 const { Logger } = await import("../../../src/lib/logger");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
-const { ServiceGitDTO } = await import("../../../src/lib/dto/service-git-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
+const { ServiceGitDTO } = await import("../../../src/lib/dto/service/git-dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { ServiceLifecycleService } =
-	await import("../../../src/lib/services/service-lifecycle.service");
+	await import("../../../src/lib/services/service/lifecycle.service");
 const { PreviewService, previewVolumeSource, renderEnvOverride } =
 	await import("../../../src/lib/services/preview.service");
 const { ServiceVolumeDTO } =
-	await import("../../../src/lib/dto/service-volume-dto");
+	await import("../../../src/lib/dto/service/volume-dto");
 const { StorageVolumeDTO } =
 	await import("../../../src/lib/dto/storage-volume-dto");
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 const { parseRecordForm } =
-	await import("../../../src/lib/server/validation/dns-forms");
+	await import("../../../src/lib/server/validation/dns/forms");
 const { recordFormData, workstationColumns } =
 	await import("../../../src/lib/server/validation/infrastructure-api");
 

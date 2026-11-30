@@ -8,7 +8,7 @@ import {
 	readResources,
 	type ResourceReading,
 	withDefaults,
-} from "../../../src/lib/resource-thresholds";
+} from "../../../src/lib/resource/thresholds";
 import { restoreStubs, stub } from "../support/stub";
 
 mock.module("$app/env", () => ({
@@ -24,11 +24,11 @@ const { ResourceIncidentDTO } =
 const { CapacityService, CapacityError } =
 	await import("../../../src/lib/services/capacity.service");
 const { messageBody, discordPayload, NotificationChannelService } =
-	await import("../../../src/lib/services/notification-channel.service");
+	await import("../../../src/lib/services/notification/channel.service");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { NotificationDTO } =
-	await import("../../../src/lib/dto/notification-dto");
+	await import("../../../src/lib/dto/notification/dto");
 const { SystemStatsService } =
 	await import("../../../src/lib/services/system-stats.service");
 const { WorkerClient } = await import("../../../src/lib/server/worker-client");

@@ -5,7 +5,7 @@ import {
 	activityLanes,
 	activityTicks,
 	deploymentEvent,
-} from "../../../src/lib/activity-lanes";
+} from "../../../src/lib/activity/lanes";
 
 const window = { from: 0, to: 1000 };
 

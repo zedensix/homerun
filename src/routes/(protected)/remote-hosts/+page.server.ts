@@ -1,10 +1,10 @@
 import { fail } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { NodeEnrollmentDTO } from "#lib/dto/node-enrollment-dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { BASE_SORTS, sortKeysOf } from "#lib/list-sorts.js";
+import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
 import { can } from "#lib/permissions.js";
 import { parseListQuery } from "#lib/server/list-query.js";

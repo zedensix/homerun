@@ -1,7 +1,7 @@
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { Logger } from "#lib/logger.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { remoteHostApiJson } from "#lib/server/infrastructure-api-json.js";
+import { remoteHostApiJson } from "#lib/server/api/infrastructure-json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { updateRemoteHostApiBody } from "#lib/server/validation/infrastructure-api.js";
 import {
 	RemoteHostSettingsError,

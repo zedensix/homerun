@@ -3,8 +3,8 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
-	import MailAliasFields from "#lib/components/mail-alias-fields.svelte";
-	import MailDomainSelect from "#lib/components/mail-domain-select.svelte";
+	import MailAliasFields from "#lib/components/mail/alias-fields.svelte";
+	import MailDomainSelect from "#lib/components/mail/domain-select.svelte";
 	import { enhanceToast } from "#lib/toast.js";
 
 	const { data, form } = $props();

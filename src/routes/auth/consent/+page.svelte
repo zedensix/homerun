@@ -5,7 +5,7 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { authClient } from "#lib/auth-client.js";
+	import { authClient } from "#lib/auth/client.js";
 	import AuthShell from "#lib/components/auth-shell.svelte";
 	import { title } from "#lib/store/title.js";
 	import { toastError } from "#lib/toast.js";

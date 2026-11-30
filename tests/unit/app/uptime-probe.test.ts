@@ -13,7 +13,7 @@ const {
 	isProbed,
 	probeErrorMessage,
 	tcpConnect,
-} = await import("../../../src/lib/services/uptime/uptime-probe");
+} = await import("../../../src/lib/services/uptime/probe");
 
 describe("externalProbeSkipReason", () => {
 	test("skips loopback hostnames, with or without a port", () => {

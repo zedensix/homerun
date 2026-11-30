@@ -1,6 +1,6 @@
-import { splitImageRef } from "#lib/image-ref.js";
+import { splitImageRef } from "#lib/image/ref.js";
 
-import { mirrorRepository } from "./image-scan-refs.ts";
+import { mirrorRepository } from "./image-scan/refs.ts";
 
 export const MANIFEST_ACCEPT = [
 	"application/vnd.oci.image.index.v1+json",

@@ -4,8 +4,8 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity-list.svelte";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import EntityList from "#lib/components/entity/list.svelte";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 

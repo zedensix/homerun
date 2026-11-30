@@ -8,12 +8,12 @@ import {
 	oidcEndpointBase,
 	oidcIssuer,
 } from "#lib/oidc-provider.js";
-import { parseOauthAppForm } from "#lib/server/oauth-app-form.js";
+import { parseOauthAppForm } from "#lib/server/oauth/app-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	OauthAppError,
 	OauthAppService,
-} from "#lib/services/oauth-app.service.js";
+} from "#lib/services/oauth/app.service.js";
 
 const logger = new Logger("OidcProvider");
 

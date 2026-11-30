@@ -1,5 +1,5 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceEventDTO } from "#lib/dto/service-event-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceEventDTO } from "#lib/dto/service/event-dto.js";
 
 export const GET = async ({ params, locals, url }) => {
 	if (!locals.user) {

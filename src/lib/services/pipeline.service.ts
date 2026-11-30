@@ -21,17 +21,17 @@ import {
 } from "#lib/pipelines/types.js";
 import type { Repository } from "#lib/server/db/schema.js";
 import type { ListQuery, PagedResult } from "#lib/server/list-query.js";
-import { providerApiBase } from "#lib/status-checks.js";
+import { providerApiBase } from "#lib/status/checks.js";
 import { pipelineSpanToken } from "#lib/tracing/ingest-token.js";
 
 import {
 	enabledGitProvider,
 	GitProviderService,
-} from "./git-provider.service.ts";
+} from "./git/provider.service.ts";
 import {
 	type PipelineDeliveryResult,
 	PipelineWebhookService,
-} from "./pipeline-webhook.service.ts";
+} from "./pipeline/webhook.service.ts";
 import { QueueService } from "./queue.service.ts";
 import { TracingService } from "./tracing.service.ts";
 

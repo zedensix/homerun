@@ -75,12 +75,12 @@ they now fail for different reasons with different fixes, see
   `containerId`/`swarmServiceId`, Docker Cleanup's host-wide listing is the one
   deliberate exception, see below), this app must never touch a container it
   didn't create. The public subdomain is `<slug>.<baseDomain>`
-  (`defaultHostname`, `src/lib/service-domains.ts`); `slug` itself is
+  (`defaultHostname`, `src/lib/service/domains.ts`); `slug` itself is
   stack-scoped at creation time (`src/lib/slug.ts`'s `stackScopedSlug`: prefixed
   with the stack's own slug unless it already is one, so a stack's slug is never
   doubled into the hostname), not re-prefixed again here — see Stack-scoped
   slugs in `services-and-templates.md`. `serviceHostnames()`
-  (`src/lib/service-domains.ts`) resolves the full hostname list — the default
+  (`src/lib/service/domains.ts`) resolves the full hostname list — the default
   hostname first when `defaultDomainEnabled`, then each of `domains` — and one
   Traefik router is added per hostname (router name `<slug>` for the first,
   `<slug>-<n>` after it), all pointing at the _same_
@@ -266,9 +266,9 @@ they now fail for different reasons with different fixes, see
   attached socket is `destroy()`ed explicitly once the run finishes : without
   that it stays open and keeps Bun's event loop alive, leaking one connection
   per run in a long-lived server. → `DockerService.runOneOff`.
-- `image-scan.ts`, `DockerImageScanMixin`, merged outermost (after cleanup,
-  needs `runOneOff`/`pullImage`/`ensureSharedNetwork`), now just the mirror
-  registry's own container lifecycle and the Registry page's API access:
+- `image-scan/index.ts`, `DockerImageScanMixin`, merged outermost (after
+  cleanup, needs `runOneOff`/`pullImage`/`ensureSharedNetwork`), now just the
+  mirror registry's own container lifecycle and the Registry page's API access:
   `ensureImageMirror()` lazily creates `homerun-mirror` (`registry:2`,
   `homerun-mirror-data` volume, shared network, `127.0.0.1:5055->5000`,
   `unless-stopped`, labelled `homerun.infra=mirror` and **not**
@@ -295,7 +295,7 @@ they now fail for different reasons with different fixes, see
   `aquasec/trivy` command (pinned tag) with the `homerun-trivy-cache` volume on
   `/root/.cache`, JSON output parsed by `summarizeTrivyReport`, is now
   `internal/jobs/imagescan/scan.go`'s `Scan` and `imagescan.Summarize` (the Go
-  port of `src/lib/image-scan.ts`'s old `summarizeTrivyReport`, which was
+  port of `src/lib/image/scan.ts`'s old `summarizeTrivyReport`, which was
   deleted from the app). **Real, tested findings** (still true, now exercised
   from the worker): Docker accepts a loopback registry as insecure with no
   daemon config (verified on OrbStack); skopeo copies only the host platform's
@@ -319,7 +319,7 @@ they now fail for different reasons with different fixes, see
   queued `pruneMirror` job. The TS descriptions below are the reference
   behaviour the Go code mirrors.
 - Mirror GC: `ImageMirrorGcService`
-  (`src/lib/services/image-mirror-gc.service.ts`) runs as the `pruneMirror`
+  (`src/lib/services/image/mirror-gc.service.ts`) runs as the `pruneMirror`
   Docker Cleanup action (exclusive `docker_cleanup` job, button + size panel on
   `/docker-cleanup` via `getMirrorUsage`), queued daily at 04:00 by
   `cron/mirror-gc-scheduler.ts` under the first admin's id (postponed while
@@ -479,7 +479,7 @@ automation below). The installer's `--mode=full` generates its own separate
 compose file on the target host (see `cmd/installer/` below) rather than reusing
 any of these.
 
-## Swarm mode (`instance_settings.orchestrationMode`, `service.replicas`/`swarmServiceId`, `src/lib/services/docker/swarm.ts`)
+## Swarm mode (`instance_settings.orchestrationMode`, `service.replicas`/`swarmServiceId`, `src/lib/services/docker/swarm/index.ts`)
 
 Instance-wide alternative to the single-container-per-service model described
 above, and the default on an installer-made instance:
@@ -569,8 +569,8 @@ queues the redeploys twice. Verified end to end on a Multipass VM from a real
 v1.0.26 rootless install, see `cmd/installer/README.md`.
 
 **Swarm spec details, and what swarm mode can't do.** Pure helpers in
-`swarm.ts`, tested in `tests/unit/app/swarm-spec.test.ts`: `swarmMount` (an
-absolute source is a bind mount, anything else `Type: "volume"`; every mount
+`swarm/index.ts`, tested in `tests/unit/app/swarm-spec.test.ts`: `swarmMount`
+(an absolute source is a bind mount, anything else `Type: "volume"`; every mount
 used to be `bind`, so a service with a named volume couldn't deploy in swarm
 mode at all), `swarmNetworksFor` (the overlay with the slug as an alias, so
 `http://<slug>:<port>` works like in standalone, or `Target: "host"` for host
@@ -771,7 +771,7 @@ what's applied, not what's configured; swarm tasks aren't inspected.
 ## Runtime options (`service.command`/`entrypoint`/`envFiles`/`labels`/`capAdd`/`devices`/`privileged`/`runAsUser`, Container → Runtime)
 
 Stored as jsonb argv lists / string lists / a label map plus a boolean and a
-nullable text `run_as_user`; `src/lib/service-runtime.ts`'s `runtimeOptionsFrom`
+nullable text `run_as_user`; `src/lib/service/runtime.ts`'s `runtimeOptionsFrom`
 reads them off a row with defaults, and `deploy.service.ts`'s `#startWorkload`
 passes them as `runtime` to both workload paths. The pure mapping is
 `docker/runtime-options.ts` (`runtimeArgv` → `Cmd`/`Entrypoint`/`User`,
@@ -1109,8 +1109,8 @@ recreates the container. A catch-all (`@domain`) would swallow real mailboxes in
 Postfix's virtual map, so `sync` adds an identity alias for each mailbox of a
 domain that has one. Deleting a mailbox or domain passes its maildir to the job
 as `purge`, wiped by a one-off `alpine` on the data volume, container or not,
-after `isPurgeablePath` (`src/lib/mail.ts`) refuses anything that isn't `domain`
-or `domain/local`.
+after `isPurgeablePath` (`src/lib/mail/index.ts`) refuses anything that isn't
+`domain` or `domain/local`.
 
 The container only runs when the server is on, has a hostname and at least one
 enabled mailbox: docker-mailserver refuses to boot with no account. Every
@@ -1149,7 +1149,7 @@ certificate on 993 probed from the app against the public hostname, outbound 25
 with a bash `/dev/tcp` probe inside the container, PTR, `mailq`, every domain's
 records); `MailInboxService` (a mailbox's folders and quota through
 `doveadm -f tab mailbox status`/`quota get`, parsed in
-`src/lib/mail-doveadm.ts`, emptying a folder with `doveadm expunge`, and a test
+`src/lib/mail/doveadm.ts`, emptying a folder with `doveadm expunge`, and a test
 message through `sendmail` with the body passed as a positional argument, never
 interpolated); `WebmailService` (one click deploys the built-in `roundcube`
 template as a normal service with its IMAP/SMTP env set to the mail hostname).
@@ -1163,7 +1163,7 @@ OpenTelemetry collector, so swarm services reach it too; folders are emptied by
 doveadm.
 
 Logs and failures: `DockerService.mailLogs(tail)` reads the container's output
-(`follow=0`), `src/lib/mail-log.ts` parses it (level, deliveries, bounces and
+(`follow=0`), `src/lib/mail/log.ts` parses it (level, deliveries, bounces and
 deferrals with the remote reason, failed sign-ins) for `/mail/logs`.
 `MailWatchService` (`src/lib/services/mail/watch.ts`, ticked every five minutes
 by `MailWatchScheduler`) raises a `mail_failure` notification, linking to the
@@ -1495,7 +1495,7 @@ it on every random host. A 404 checks whether any service routes the host
 behind Pangolin, a host without its resource never reaches this Traefik, so the
 catch-all couldn't show "not available yet" during a first deploy.
 
-## Blocked paths, login wall paths and IP bans (`src/lib/path-patterns.ts`, `src/lib/ip-bans.ts`, `IpBanService`)
+## Blocked paths, login wall paths and IP bans (`src/lib/path-patterns.ts`, `src/lib/ip/bans.ts`, `IpBanService`)
 
 `service.blockedPaths`, `authPathsMode` (`all`/`only`/`except`) and `authPaths`
 are routing labels, so saving them redeploys (`pathFiltersChanged` +
@@ -1606,7 +1606,7 @@ failures (`#push`), the page calls throw. Not verified against a live Traefik.
 Swarm's job (see Swarm mode below): capacity comes from joining a node to the
 swarm, not from pointing a service at a second daemon. `service.remoteHostId`,
 the Settings tab's "Deploy target" picker, `resolveTarget`, `connectionFor` and
-every remote branch in `deploy.service.ts`/`service-lifecycle.service.ts`/
+every remote branch in `deploy.service.ts`/`service/lifecycle.service.ts`/
 `docker/reconcile.ts` were removed (migration `drizzle/0022_shiny_shiva.sql`).
 Deploys run on the local daemon, or as a swarm service on the local manager.
 What survives is `service.buildServerRemoteHostId`: a git-mode service can build
@@ -1645,7 +1645,7 @@ TLS material into what `internal/dockerapi.RemoteHost` expects, and
 adds the SSH half for an `ssh://` host.
 
 **Picking a server, and build slots.** `service.buildServerAny` (the Source
-picker's `settings.docker.anyBuildServer` pick, `#lib/build-servers.js`'s
+picker's `settings.docker.anyBuildServer` pick, `#lib/build/servers.js`'s
 `buildServerChoice`; the form field is `buildServer`, not
 `buildServerRemoteHostId`, because it carries "any" too) builds on any
 registered server instead of a pinned one, and
@@ -1689,7 +1689,7 @@ canaries keep copying their parent's.
 cap). The forms take memory in GB (`buildLimitField` converts) and show each
 machine's total from its worker's host stats (`cpuCount`, `memTotalMb`;
 `SystemStatsService.getCapacity`, an agent's `/v1/stats`). Resolved by
-`buildResourceLimits` (`#lib/build-servers.js`) in `worker-spec.ts`'s
+`buildResourceLimits` (`#lib/build/servers.js`) in `worker-spec.ts`'s
 `buildSpec` and sent as the build spec's `cpuLimit`/`memoryLimitMb`, on to an
 agent in `POST /v1/build`'s body. `BuilderEnv` turns them into `BUILD_CPU_QUOTA`
 (CFS quota over a 100000 µs period) and `BUILD_MEMORY`, and `builder.sh` then

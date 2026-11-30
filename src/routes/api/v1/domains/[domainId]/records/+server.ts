@@ -1,13 +1,13 @@
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { dnsRecordApiJson } from "#lib/server/infrastructure-api-json.js";
-import { parseRecordForm } from "#lib/server/validation/dns-forms.js";
+import { dnsRecordApiJson } from "#lib/server/api/infrastructure-json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { parseRecordForm } from "#lib/server/validation/dns/forms.js";
 import {
 	dnsRecordApiBody,
 	recordFormData,
 } from "#lib/server/validation/infrastructure-api.js";
-import { DomainDnsService } from "#lib/services/domain-dns.service.js";
+import { DomainDnsService } from "#lib/services/domain/dns.service.js";
 
 const logger = new Logger("DNS");
 

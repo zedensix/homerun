@@ -1,8 +1,8 @@
 import { cronJobNeedsHostAccess } from "#lib/cron-job-script.js";
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
 import { can } from "#lib/permissions.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
-import { enqueueCronJobRun } from "#lib/services/cron-job-queue.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
+import { enqueueCronJobRun } from "#lib/services/cron/job-queue.js";
 
 export const POST = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

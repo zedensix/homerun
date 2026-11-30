@@ -1,7 +1,7 @@
 import { error, fail } from "@sveltejs/kit";
 
 import { config, serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import { can } from "#lib/permissions.js";
@@ -9,23 +9,23 @@ import {
 	branchPatternProblem,
 	parseBranchPatterns,
 } from "#lib/preview-branches.js";
-import { parseLoginWallForm } from "#lib/server/login-wall-form.js";
+import { parseLoginWallForm } from "#lib/server/login-wall/form.js";
 import {
 	loginWallAvailability,
 	loginWallOptions,
-} from "#lib/server/login-wall-options.js";
+} from "#lib/server/login-wall/options.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { parseEnvOverrides } from "#lib/server/validation/env-overrides.js";
 import {
 	defaultHostname,
 	previewDomainTemplateProblem,
-} from "#lib/service-domains.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
+} from "#lib/service/domains.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 import { PreviewService } from "#lib/services/preview.service.js";
 import {
 	ServiceSettingsError,
 	ServiceSettingsService,
-} from "#lib/services/service-settings.service.js";
+} from "#lib/services/service/settings.service.js";
 
 const logger = new Logger("Previews");
 

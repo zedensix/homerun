@@ -14,7 +14,7 @@
 	import Alert from "#lib/components/alert.svelte";
 	import TabNav from "#lib/components/tab-nav.svelte";
 	import { timeAgo } from "#lib/formatting.js";
-	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git-provider-kinds.js";
+	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git/provider-kinds.js";
 	import { queuedJobToast } from "#lib/job-toast.js";
 	import { title } from "#lib/store/title.js";
 

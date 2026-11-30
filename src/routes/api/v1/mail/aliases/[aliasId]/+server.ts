@@ -1,6 +1,6 @@
-import { MailAliasDTO } from "#lib/dto/mail-alias-dto.js";
-import { parseDestinations } from "#lib/mail.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { MailAliasDTO } from "#lib/dto/mail/alias-dto.js";
+import { parseDestinations } from "#lib/mail/index.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { mailAliasUpdateApiBody } from "#lib/server/validation/mail-api.js";
 import { enqueueCoreServiceJob } from "#lib/services/core-service-queue.js";
 import { MailService } from "#lib/services/mail.service.js";

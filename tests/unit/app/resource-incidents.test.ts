@@ -5,12 +5,12 @@ import {
 	formatDuration,
 	parseAlertTiming,
 	ResourceIncidentTracker,
-} from "../../../src/lib/resource-incidents";
+} from "../../../src/lib/resource/incidents";
 import {
 	DEFAULT_THRESHOLDS,
 	levelFor,
 	type ResourceReading,
-} from "../../../src/lib/resource-thresholds";
+} from "../../../src/lib/resource/thresholds";
 
 function reading(
 	kind: ResourceReading["kind"],

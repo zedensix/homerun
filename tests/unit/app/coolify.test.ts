@@ -17,7 +17,7 @@ const {
 	coolifyService,
 } = await import("../../../src/lib/migrate/coolify");
 const { coolifyStorages, parseDockerRunOptions } =
-	await import("../../../src/lib/migrate/coolify-runtime");
+	await import("../../../src/lib/migrate/coolify/runtime");
 
 const realFetch = globalThis.fetch;
 

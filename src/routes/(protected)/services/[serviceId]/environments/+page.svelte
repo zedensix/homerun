@@ -13,9 +13,9 @@
 	import { labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { deployEnvironment } from "#lib/release-channels.js";
-	import { primaryHostname } from "#lib/service-domains.js";
+	import { primaryHostname } from "#lib/service/domains.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";
 

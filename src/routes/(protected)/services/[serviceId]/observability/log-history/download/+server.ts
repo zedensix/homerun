@@ -1,4 +1,4 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { formatLogLines } from "#lib/logs/history.js";
 import { LogHistoryService } from "#lib/services/log-history.service.js";
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
 	deployPreviewApiBody,
 	promotePreviewApiBody,
-} from "#lib/server/validation/api.js";
+} from "#lib/server/validation/api/index.js";
 
 import type { RouteDef } from "./registry";
 import { errorResponse, successResponse } from "./schemas";

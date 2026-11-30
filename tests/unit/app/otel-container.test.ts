@@ -14,7 +14,7 @@ const {
 	otelExportEndpoint,
 	otelLabels,
 	otelMatches,
-} = await import("../../../src/lib/services/docker/otel-container");
+} = await import("../../../src/lib/services/docker/otel/container");
 
 const state = { appOrigin: "http://homerun-auth:3000", token: "t0k3n" };
 const image = `${OTEL_IMAGE}:${OTEL_IMAGE_TAG}`;

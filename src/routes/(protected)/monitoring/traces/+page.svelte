@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 
-	import TraceList from "#lib/components/tracing/trace-list.svelte";
+	import TraceList from "#lib/components/tracing/list.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();

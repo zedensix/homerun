@@ -6,7 +6,7 @@
 	import { Input } from "@zedensix/ui/input";
 	import { Spinner } from "@zedensix/ui/spinner";
 
-	import CodeBlock from "#lib/components/code-block.svelte";
+	import CodeBlock from "#lib/components/code/block.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { enhanceToast } from "#lib/toast.js";
 

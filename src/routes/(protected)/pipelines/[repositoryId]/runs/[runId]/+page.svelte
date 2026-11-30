@@ -5,8 +5,8 @@
 
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import PipelineStatusBadge from "#lib/components/pipelines/pipeline-status-badge.svelte";
-	import TraceWaterfall from "#lib/components/tracing/trace-waterfall.svelte";
+	import PipelineStatusBadge from "#lib/components/pipelines/status-badge.svelte";
+	import TraceWaterfall from "#lib/components/tracing/waterfall.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import { formatRunDuration, formatUsd } from "#lib/pipelines/list.js";
 	import { isFinished } from "#lib/pipelines/types.js";

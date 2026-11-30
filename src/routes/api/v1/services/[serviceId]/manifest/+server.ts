@@ -1,4 +1,4 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { manifestFromRequest } from "#lib/server/manifest.js";
 import { DeploymentService } from "#lib/services/deploy.service.js";
 import {

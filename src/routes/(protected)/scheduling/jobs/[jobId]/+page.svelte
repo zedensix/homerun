@@ -4,12 +4,12 @@
 	import { ArrowLeft, ScrollText } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import TraceWaterfall from "#lib/components/tracing/trace-waterfall.svelte";
+	import TraceWaterfall from "#lib/components/tracing/waterfall.svelte";
 	import { JOB_STATUS_CONFIG, JOB_TYPE_LABELS } from "#lib/constants.js";
-	import { formatDuration } from "#lib/resource-incidents.js";
+	import { formatDuration } from "#lib/resource/incidents.js";
 	import { title } from "#lib/store/title.js";
 
 	const POLL_MS = 2000;

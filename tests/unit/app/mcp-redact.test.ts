@@ -12,7 +12,7 @@ import {
 	restoreArgv,
 	restoreFiles,
 	restoreMaskedText,
-} from "../../../src/lib/server/mcp-redact";
+} from "../../../src/lib/server/mcp/redact";
 
 const stored = {
 	ADMIN_KEY: "s3cret",

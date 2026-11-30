@@ -9,13 +9,13 @@ mock.module("$app/env", () => ({
 }));
 
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { GitConnectionDTO } =
 	await import("../../../src/lib/dto/git-connection-dto");
 const { GitProviderService } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 const { StatusCheckService } =
-	await import("../../../src/lib/services/status-check.service");
+	await import("../../../src/lib/services/status/check.service");
 
 const SHA = "b".repeat(40);
 

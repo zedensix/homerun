@@ -1,7 +1,7 @@
-import { OauthClientDTO } from "#lib/dto/oauth-client-dto.js";
-import { OauthClientSecretDTO } from "#lib/dto/oauth-client-secret-dto.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
-import { oidcAppSecretApiJson } from "#lib/server/identity-api-json.js";
+import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
+import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
+import { oidcAppSecretApiJson } from "#lib/server/api/identity-json.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 
 /** The app and one of its environment secrets, null when either is missing or the secret is a test sign-in's. */
 async function appSecret(appId: string, secretId: string) {

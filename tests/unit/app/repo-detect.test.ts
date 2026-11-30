@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { emptyDetected } from "../../../src/lib/image-config";
+import { emptyDetected } from "../../../src/lib/image/config";
 import { sniffRepo, withSniff } from "../../../src/lib/repo-detect";
 
 describe("sniffRepo", () => {

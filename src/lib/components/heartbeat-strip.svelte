@@ -11,7 +11,7 @@
 	import { cn } from "@zedensix/ui/utils";
 
 	import { ChartHover } from "#lib/chart-hover.svelte.js";
-	import ChartTooltip from "#lib/components/chart-tooltip.svelte";
+	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 
 	const {

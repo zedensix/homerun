@@ -1,7 +1,7 @@
 import { query } from "$app/server";
 import { z } from "zod";
 
-import { DnsConnectionDTO } from "#lib/dto/dns-connection-dto.js";
+import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 import type { DnsZone } from "#lib/services/dns-providers/types.js";
 

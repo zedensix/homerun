@@ -12,7 +12,7 @@
 		type PermissionArea,
 		type Permissions,
 	} from "#lib/permissions.js";
-	import type { ApiKeyView } from "#lib/server/api-keys.js";
+	import type { ApiKeyView } from "#lib/server/api/keys.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	interface Props {

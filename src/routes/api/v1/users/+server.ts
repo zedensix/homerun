@@ -1,9 +1,9 @@
 import { asAuthRole } from "#lib/permissions.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { userApiJson } from "#lib/server/identity-api-json.js";
+import { userApiJson } from "#lib/server/api/identity-json.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { createUserApiBody } from "#lib/server/validation/identity-api.js";
-import { AccountSetupService } from "#lib/services/account-setup.service.js";
+import { AccountSetupService } from "#lib/services/account/setup.service.js";
 import { UserService } from "#lib/services/user.service.js";
 
 export const GET = async ({ locals, url }) => {

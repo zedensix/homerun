@@ -62,8 +62,8 @@ Playwright's default (unordered) execution.
 better-auth caps `/sign-in`/`/sign-up` at 3 requests per 10 seconds by default,
 independent of this app's own `rateLimit.max`/`window` config.
 `bootstrap-runtime.ts` sets `HOMERUN_DISABLE_AUTH_RATE_LIMIT=1` on the spawned
-app to avoid tripping it across specs (see `src/lib/services/auth.ts`); never
-set in production.
+app to avoid tripping it across specs (see `src/lib/services/auth/index.ts`);
+never set in production.
 
 ## The registry is never reachable
 

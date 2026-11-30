@@ -9,8 +9,8 @@
 	import AsyncBlock from "#lib/components/async-block.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import UpdateBlockers from "#lib/components/update-blockers.svelte";
-	import UpdateProgress from "#lib/components/update-progress.svelte";
+	import UpdateBlockers from "#lib/components/update/blockers.svelte";
+	import UpdateProgress from "#lib/components/update/progress.svelte";
 	import {
 		checkForUpdates,
 		getAppVersion,

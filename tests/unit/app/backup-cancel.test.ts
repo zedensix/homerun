@@ -12,7 +12,7 @@ const {
 	enqueueBackupPurge,
 	enqueueVolumeBackup,
 	enqueueVolumeRestore,
-} = await import("../../../src/lib/services/backup-queue");
+} = await import("../../../src/lib/services/backup/queue");
 const { QueueService } =
 	await import("../../../src/lib/services/queue.service");
 const { JobDTO } = await import("../../../src/lib/dto/job-dto");

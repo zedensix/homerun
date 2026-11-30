@@ -8,7 +8,7 @@ import {
 	toApiKeyPermissions,
 } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { auth } from "#lib/services/auth.js";
+import { auth } from "#lib/services/auth/index.js";
 
 const logger = new Logger("ApiKeys");
 

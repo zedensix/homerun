@@ -1,10 +1,10 @@
 import type { z } from "zod";
 
 import { isSmtpEnabled } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RegistryTokenDTO } from "#lib/dto/registry-token-dto.js";
-import { SINGLETON_ID } from "#lib/iac/resources-settings.js";
-import { RESOURCE_KINDS } from "#lib/resource-thresholds.js";
+import { SINGLETON_ID } from "#lib/iac/resources/settings.js";
+import { RESOURCE_KINDS } from "#lib/resource/thresholds.js";
 import type {
 	authenticationSettingsApiBody,
 	errorPagesApiBody,

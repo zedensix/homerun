@@ -1,5 +1,5 @@
-import { TemplateDTO } from "#lib/dto/template-dto.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 
 export const GET = async ({ locals, url }) => {
 	if (!locals.user) {

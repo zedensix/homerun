@@ -9,7 +9,7 @@
 		formatMs,
 		formatPercent,
 	} from "#lib/metrics-format.js";
-	import { monitoringChanges } from "#lib/monitoring-changes.js";
+	import { monitoringChanges } from "#lib/monitoring/changes.js";
 	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
 
 	interface Props {

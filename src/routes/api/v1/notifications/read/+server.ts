@@ -1,6 +1,6 @@
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
-import { apiCaller, readApiBody } from "#lib/server/api-route.js";
-import { markNotificationsReadApiBody } from "#lib/server/validation/api.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
+import { apiCaller, readApiBody } from "#lib/server/api/route.js";
+import { markNotificationsReadApiBody } from "#lib/server/validation/api/index.js";
 
 export const POST = async ({ locals, request }) => {
 	const caller = apiCaller(locals);

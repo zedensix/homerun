@@ -3,7 +3,7 @@ import {
 	type CheckTarget,
 	type FetchLike,
 	StatusCheckApiError,
-} from "#lib/status-checks.js";
+} from "#lib/status/checks.js";
 
 import {
 	type FetchedJob,

@@ -2,11 +2,11 @@
 	import { ClipboardCheck, Pencil } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import { BUILD_METHOD_LABELS, isBuildMethod } from "#lib/build-methods.js";
+	import { BUILD_METHOD_LABELS, isBuildMethod } from "#lib/build/methods.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
 	import { PULL_POLICIES } from "#lib/pull-policy.js";
-	import { defaultHostname } from "#lib/service-domains.js";
+	import { defaultHostname } from "#lib/service/domains.js";
 
 	import type { WizardVolume } from "./wizard-types";
 

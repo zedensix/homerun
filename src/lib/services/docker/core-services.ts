@@ -26,9 +26,9 @@ import {
 	dashboardRouterPlan,
 } from "./dashboard.ts";
 import { MANAGED_LABEL } from "./labels.ts";
-import { CORE_LABEL, type NewtEndpoint } from "./newt.ts";
-import { OTEL_CONTAINER_NAME } from "./otel-container.ts";
-import { SWARM_REFRESH_SECONDS, swarmNetworkName } from "./swarm.ts";
+import { CORE_LABEL, type NewtEndpoint } from "./newt/index.ts";
+import { OTEL_CONTAINER_NAME } from "./otel/container.ts";
+import { SWARM_REFRESH_SECONDS, swarmNetworkName } from "./swarm/index.ts";
 import {
 	TRAEFIK_METRICS_COMMAND,
 	TRAEFIK_METRICS_FLAGS,

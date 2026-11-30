@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
 
 export const load = async ({ params }) => ({
 	keys: await ServiceAccountService.listKeys(params.accountId),

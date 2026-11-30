@@ -14,14 +14,14 @@
 	import { Switch } from "@zedensix/ui/switch";
 	import { onMount, type Snippet } from "svelte";
 
-	import EntityList from "#lib/components/entity-list.svelte";
+	import EntityList from "#lib/components/entity/list.svelte";
 	import PreviewRows from "#lib/components/preview-rows.svelte";
-	import ServiceContextMenu from "#lib/components/service-context-menu.svelte";
-	import ServiceMenuHost from "#lib/components/service-menu-host.svelte";
-	import ServiceTree from "#lib/components/service-tree.svelte";
-	import StackDiagram from "#lib/components/stack-diagram.svelte";
-	import StackMoveDialog from "#lib/components/stack-move-dialog.svelte";
-	import StatusDot from "#lib/components/status-dot.svelte";
+	import ServiceContextMenu from "#lib/components/service/context-menu.svelte";
+	import ServiceMenuHost from "#lib/components/service/menu-host.svelte";
+	import ServiceTree from "#lib/components/service/tree.svelte";
+	import StackDiagram from "#lib/components/stack/diagram.svelte";
+	import StackMoveDialog from "#lib/components/stack/move-dialog.svelte";
+	import StatusDot from "#lib/components/status/dot.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import UnlinkDialog, {
 		type UnlinkTarget,
@@ -31,10 +31,10 @@
 		dependencyForest,
 		type GraphServiceInfo,
 		previewsByParent,
-	} from "#lib/service-graph.js";
+	} from "#lib/service/graph.js";
 	import { flattenStackTree, type StackNode } from "#lib/stack-tree.js";
 	import { title } from "#lib/store/title.js";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 	const stack = $derived(data.stack);

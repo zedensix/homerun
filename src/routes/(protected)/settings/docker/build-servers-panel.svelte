@@ -11,8 +11,8 @@
 	} from "@zedensix/ui/select";
 	import { untrack } from "svelte";
 
-	import type { BuildCapacity } from "#lib/build-servers.js";
-	import BuildLimitFields from "#lib/components/build-limit-fields.svelte";
+	import type { BuildCapacity } from "#lib/build/servers.js";
+	import BuildLimitFields from "#lib/components/build/limit-fields.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";

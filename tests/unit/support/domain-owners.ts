@@ -23,13 +23,13 @@ export async function stubDomainOwners(): Promise<DomainOwners> {
 		{ StatusPageDTO },
 		{ WorkstationDTO },
 	] = await Promise.all([
-		import("../../../src/lib/dto/instance-settings-dto"),
-		import("../../../src/lib/dto/package-registry-dto"),
+		import("../../../src/lib/dto/instance-settings/dto"),
+		import("../../../src/lib/dto/package-registry/dto"),
 		import("../../../src/lib/dto/redirect-dto"),
-		import("../../../src/lib/dto/service-dto"),
+		import("../../../src/lib/dto/service/dto"),
 		import("../../../src/lib/dto/stack-dto"),
 		import("../../../src/lib/dto/status-page-dto"),
-		import("../../../src/lib/dto/workstation-dto"),
+		import("../../../src/lib/dto/workstation/dto"),
 	]);
 	const owners: DomainOwners = {
 		redirects: [],

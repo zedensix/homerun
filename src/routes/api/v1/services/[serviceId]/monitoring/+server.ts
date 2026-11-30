@@ -1,10 +1,10 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 import {
 	monitoringQuery,
 	monitoringTotals,
 	recentUptime,
-} from "#lib/server/monitoring-api.js";
+} from "#lib/server/monitoring/api.js";
 import { MonitoringService } from "#lib/services/monitoring.service.js";
 
 export const GET = async ({ locals, params, url }) => {

@@ -1,4 +1,4 @@
-import type { TrivySource } from "../docker/image-scan-refs.ts";
+import type { TrivySource } from "../docker/image-scan/refs.ts";
 import {
 	type CacheRegistryCredentials,
 	type GitBuildPlan,

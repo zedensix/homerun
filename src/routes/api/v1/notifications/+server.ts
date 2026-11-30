@@ -1,8 +1,8 @@
 import {
 	MAX_ROWS_PER_USER,
 	NotificationDTO,
-} from "#lib/dto/notification-dto.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+} from "#lib/dto/notification/dto.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 
 export const GET = async ({ locals, url }) => {
 	const caller = apiCaller(locals);

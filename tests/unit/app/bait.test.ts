@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
-import { baitFor, JUNK_BYTES } from "../../../src/lib/bait";
+import { baitFor, INSULTS, JUNK_BYTES } from "../../../src/lib/bait";
 
-const INSULT_RE =
-	/fuckyou|nice_try_dipshit|go_touch_grass|skill_issue|get_a_real_job|not_today_script_kiddie|your_mom_called|cope_harder/;
+const INSULT_RE = new RegExp(INSULTS.join("|"));
 
 describe("baitFor", () => {
 	test("a .env gets realistic-looking fake secrets", () => {

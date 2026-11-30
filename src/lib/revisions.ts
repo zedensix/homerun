@@ -1,4 +1,4 @@
-import { splitImageRef } from "#lib/image-ref.js";
+import { splitImageRef } from "#lib/image/ref.js";
 import type { ContainerStatus, RevisionHealth } from "#lib/types.js";
 
 export const RETAINED_REVISIONS = 5;

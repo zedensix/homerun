@@ -1,15 +1,15 @@
 import { fail } from "@sveltejs/kit";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
 import { can } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { normalizeDomain } from "#lib/service-domains.js";
+import { normalizeDomain } from "#lib/service/domains.js";
 import {
 	DomainConflictError,
 	ServiceSettingsError,
 	ServiceSettingsService,
-} from "#lib/services/service-settings.service.js";
+} from "#lib/services/service/settings.service.js";
 
 const logger = new Logger("Services");
 

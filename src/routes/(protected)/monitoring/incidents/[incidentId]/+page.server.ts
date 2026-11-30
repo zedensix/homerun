@@ -1,9 +1,9 @@
 import { error } from "@sveltejs/kit";
 
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { ResourceIncidentDTO } from "#lib/dto/resource-incident-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { TrafficSampleDTO } from "#lib/dto/traffic-sample-dto.js";
 
 export const load = async ({ params }) => {

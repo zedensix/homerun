@@ -2,8 +2,8 @@
 	import { refreshAll } from "$app/navigation";
 	import { ChevronRight } from "@lucide/svelte";
 
-	import BackupCancelButton from "#lib/components/backup-cancel-button.svelte";
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import BackupCancelButton from "#lib/components/backup/cancel-button.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RunStatusBadge from "#lib/components/run-status-badge.svelte";
 

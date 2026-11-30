@@ -2,7 +2,7 @@ import { fail } from "@sveltejs/kit";
 
 import { config, isSmtpEnabled } from "#lib/config.js";
 import { InvitationDTO } from "#lib/dto/invitation-dto.js";
-import { BASE_SORTS, sortKeysOf } from "#lib/list-sorts.js";
+import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
 import {
 	asAuthRole,
@@ -13,7 +13,7 @@ import {
 import { brandedEmail } from "#lib/server/email-layout.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { AccountSetupService } from "#lib/services/account-setup.service.js";
+import { AccountSetupService } from "#lib/services/account/setup.service.js";
 import { EmailService } from "#lib/services/email.service.js";
 import { UserService } from "#lib/services/user.service.js";
 

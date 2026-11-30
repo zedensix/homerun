@@ -16,7 +16,7 @@
 	import {
 		TEMPLATE_CATEGORIES,
 		templateCategoryLabel,
-	} from "#lib/template-categories.js";
+	} from "#lib/template/categories.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	interface Props {

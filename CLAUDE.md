@@ -386,7 +386,7 @@ pattern for any new skill.
     always wrong here. Pass `reset: true` only for a form that genuinely wants
     clearing.
 - **The exceptions are narrow and all of them are non-mutating or instant**: a
-  synchronous result with nothing to await (`env-paste-button.svelte`'s parse, a
+  synchronous result with nothing to await (`env/paste-button.svelte`'s parse, a
   clipboard copy), and a background _load_ that already renders its own inline
   spinner or skeleton rather than blocking on user intent, which today means
   every remote query (see `.agents/notes/services-and-templates.md`): the repo
@@ -474,7 +474,7 @@ pattern for any new skill.
 
     Across all three, a genuinely pure/stateless transform (`docker/labels.ts`,
     `cron/cron-expression.ts`, `api.service.ts`'s
-    `parseImageRef`/`parseWwwAuthenticate`, `git-provider.service.ts`'s
+    `parseImageRef`/`parseWwwAuthenticate`, `git/provider.service.ts`'s
     `endpoints`/`authHeader`) is fine left as a plain module-scope function,
     it's the _stateful, side-effecting, or genuinely-multi-concern_ modules this
     convention targets, not every last helper. Every one of these examples keeps

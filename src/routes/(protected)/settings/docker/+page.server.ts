@@ -1,8 +1,8 @@
 import { fail } from "@sveltejs/kit";
 
-import { buildLimitField } from "#lib/build-servers.js";
+import { buildLimitField } from "#lib/build/servers.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { isBlockSeverity } from "#lib/image-scan.js";
+import { isBlockSeverity } from "#lib/image/scan.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { nullableText } from "#lib/server/validation/instance-settings-form.js";

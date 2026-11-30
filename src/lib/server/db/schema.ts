@@ -15,8 +15,8 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-import type { DestinationType } from "#lib/backup-destinations.js";
-import type { BuildMethod } from "#lib/build-methods.js";
+import type { DestinationType } from "#lib/backup/destinations.js";
+import type { BuildMethod } from "#lib/build/methods.js";
 import type {
 	CronJobFile,
 	CronJobKind,
@@ -24,7 +24,7 @@ import type {
 	CronJobRunTrigger,
 	ScriptRuntime,
 } from "#lib/cron-job-script.js";
-import type { DeployTrigger } from "#lib/deploy-trigger.js";
+import type { DeployTrigger } from "#lib/deploy/trigger.js";
 import type { ErrorPagesSettings } from "#lib/error-pages.js";
 import type { StoredErrorEvent } from "#lib/error-tracking/event.js";
 import type { IacTool } from "#lib/iac/tools.js";
@@ -33,10 +33,10 @@ import type {
 	ImageScanFinding,
 	ImageScanStatus,
 	SeverityCounts,
-} from "#lib/image-scan.js";
-import type { ImageUpdateState } from "#lib/image-versions.js";
-import type { IpBanSettings } from "#lib/ip-bans.js";
-import type { IpIntel } from "#lib/ip-intel.js";
+} from "#lib/image/scan.js";
+import type { ImageUpdateState } from "#lib/image/versions.js";
+import type { IpBanSettings } from "#lib/ip/bans.js";
+import type { IpIntel } from "#lib/ip/intel.js";
 import type { ObjectStoreKind } from "#lib/object-storage.js";
 import type { PackageRegistryKind } from "#lib/package-registries.js";
 import type { AuthPathsMode } from "#lib/path-patterns.js";
@@ -48,10 +48,10 @@ import type {
 	PipelineStatus,
 } from "#lib/pipelines/types.js";
 import type { ExposedPort, PublishedPort } from "#lib/published-ports.js";
-import type { IncidentSample, ResourceCause } from "#lib/resource-incidents.js";
-import type { ResourceKind, Threshold } from "#lib/resource-thresholds.js";
+import type { IncidentSample, ResourceCause } from "#lib/resource/incidents.js";
+import type { ResourceKind, Threshold } from "#lib/resource/thresholds.js";
 import type { BackupRunKind, RevisionConfig } from "#lib/revision-config.js";
-import type { ServiceEventLane } from "#lib/service-events.js";
+import type { ServiceEventLane } from "#lib/service/events.js";
 import type { Preset } from "#lib/surfaces.js";
 import type { SwarmPlacement } from "#lib/swarm-placement.js";
 import type { TabLayout } from "#lib/tab-layout.js";
@@ -69,7 +69,7 @@ import type {
 } from "#lib/types.js";
 import type { UiMode } from "#lib/ui-mode.js";
 import type { UserType } from "#lib/user-types.js";
-import type { EntityViewMode } from "#lib/view-modes.js";
+import type { EntityViewMode } from "#lib/view/modes.js";
 
 export const user = pgTable("user", {
 	banExpires: timestamp("ban_expires", { mode: "date" }),
@@ -953,7 +953,7 @@ export const instanceSettings = pgTable("instance_settings", {
 	mailRelayUser: text("mail_relay_user"),
 	// {id, kind, name, baseUrl, clientId, clientSecretEnc, enabled}[] : OAuth
 	// App registrations for git-hosting providers (see the Git Providers
-	// page and $lib/services/git-provider.service.ts), separate from
+	// page and $lib/services/git/provider.service.ts), separate from
 	// oauthProviders above (those are for signing *into* Homerun itself via
 	// an OIDC provider; these are for connecting *out* to GitHub/GitLab/
 	// Gitea/Bitbucket to browse a user's repos when creating a git-based
@@ -974,7 +974,7 @@ export const instanceSettings = pgTable("instance_settings", {
 	magicLinkSignIn: boolean("magic_link_sign_in"),
 	retainedImagesPerService: integer("retained_images_per_service"),
 	// {name, clientId, clientSecretEnc, discoveryUrl, enabled, pkce, scopes}[]
-	// : see genericOAuth's config shape in $lib/services/auth.ts.
+	// : see genericOAuth's config shape in $lib/services/auth/index.ts.
 	oauthProviders: jsonb("oauth_providers")
 		.$type<InstanceOauthProvider[]>()
 		.notNull()
@@ -1381,7 +1381,7 @@ export const service = pgTable(
 			.notNull(),
 		// Relative to gitBuildContext. Defaults to "Dockerfile" when unset.
 		gitDockerfilePath: text("git_dockerfile_path"),
-		// Branch, tag or full commit SHA : see $lib/git-ref.ts.
+		// Branch, tag or full commit SHA : see $lib/git/ref.ts.
 		gitRef: text("git_ref"),
 		gitUrl: text("git_url"),
 		gitProviderId: text("git_provider_id"),
@@ -2252,7 +2252,7 @@ export const job = pgTable(
 
 // One user's OAuth connection to one configured git provider (see
 // instanceSettings.gitProviders) : the access/refresh token that lets
-// $lib/services/git-provider.service.ts list that user's repos and check
+// $lib/services/git/provider.service.ts list that user's repos and check
 // for a Dockerfile when creating a git-based service. providerId references
 // a GitProviderConfig.id (not a DB FK, same reasoning as appLog.serviceId
 // vs. the JSON-embedded provider configs : see gitProviders' docstring).

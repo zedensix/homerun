@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
-import { OauthClientDTO } from "#lib/dto/oauth-client-dto.js";
-import { OauthGrantDTO } from "#lib/dto/oauth-grant-dto.js";
+import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
+import { OauthGrantDTO } from "#lib/dto/oauth/grant-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 

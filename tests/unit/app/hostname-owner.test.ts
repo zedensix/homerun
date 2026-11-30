@@ -16,14 +16,14 @@ mock.module("$app/env", () => ({
 
 const { config } = await import("../../../src/lib/config");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { PackageRegistryDTO } =
-	await import("../../../src/lib/dto/package-registry-dto");
+	await import("../../../src/lib/dto/package-registry/dto");
 const { RedirectDTO } = await import("../../../src/lib/dto/redirect-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 const { StatusPageDTO } = await import("../../../src/lib/dto/status-page-dto");
-const { WorkstationDTO } = await import("../../../src/lib/dto/workstation-dto");
+const { WorkstationDTO } = await import("../../../src/lib/dto/workstation/dto");
 const { coreHosts, hostnameOwner, serviceDomainConflicts } =
 	await import("../../../src/lib/server/hostname-owner");
 

@@ -14,10 +14,10 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount, untrack } from "svelte";
 
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { workstationStatus } from "#lib/remote/workstations.remote.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";

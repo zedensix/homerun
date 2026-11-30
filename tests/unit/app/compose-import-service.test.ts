@@ -12,12 +12,12 @@ mock.module("$app/env", () => ({
 const { parseComposeFile } = await import("../../../src/lib/compose-import");
 const { Logger } = await import("../../../src/lib/logger");
 const { NotificationDTO } =
-	await import("../../../src/lib/dto/notification-dto");
+	await import("../../../src/lib/dto/notification/dto");
 const { ServiceDependencyDTO } =
-	await import("../../../src/lib/dto/service-dependency-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+	await import("../../../src/lib/dto/service/dependency-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { ServiceVolumeDTO } =
-	await import("../../../src/lib/dto/service-volume-dto");
+	await import("../../../src/lib/dto/service/volume-dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 const { StorageVolumeDTO } =
 	await import("../../../src/lib/dto/storage-volume-dto");

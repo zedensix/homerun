@@ -6,10 +6,10 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import { describeCauses, formatDuration } from "#lib/resource-incidents.js";
-	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource-thresholds.js";
+	import { describeCauses, formatDuration } from "#lib/resource/incidents.js";
+	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource/thresholds.js";
 	import { title } from "#lib/store/title.js";
 
 	import WatchedHosts from "./watched-hosts.svelte";

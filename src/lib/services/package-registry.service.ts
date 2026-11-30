@@ -1,19 +1,19 @@
-import { PackageRegistryDTO } from "#lib/dto/package-registry-dto.js";
-import { PackageRegistryTokenDTO } from "#lib/dto/package-registry-token-dto.js";
+import { PackageRegistryDTO } from "#lib/dto/package-registry/dto.js";
+import { PackageRegistryTokenDTO } from "#lib/dto/package-registry/token-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	PACKAGE_REGISTRY_INFO,
 	type PackageRegistryKind,
 } from "#lib/package-registries.js";
 import { hostnameOwner } from "#lib/server/hostname-owner.js";
-import { DOMAIN_RE } from "#lib/service-domains.js";
+import { DOMAIN_RE } from "#lib/service/domains.js";
 
 import { syncCoreHostDns } from "./dns.service.ts";
 import { DockerService } from "./docker.service.ts";
 import {
 	type PackageRegistryDesiredState,
 	packageRegistryInternalUrl,
-} from "./docker/package-registry-container.ts";
+} from "./docker/package-registry/container.ts";
 
 const logger = new Logger("PackageRegistry");
 

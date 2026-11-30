@@ -1,8 +1,8 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { deployPreviewApiBody } from "#lib/server/validation/api.js";
-import { PreviewApiService } from "#lib/services/preview-api.service.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { deployPreviewApiBody } from "#lib/server/validation/api/index.js";
+import { PreviewApiService } from "#lib/services/preview/api.service.js";
 
 const logger = new Logger("API");
 

@@ -10,8 +10,8 @@
 		disableBrowserPush,
 		enableBrowserPush,
 		tabNotificationsEnabled,
-	} from "#lib/browser-push.js";
-	import { browserNotificationPermission } from "#lib/notification-feed.js";
+	} from "#lib/browser/push.js";
+	import { browserNotificationPermission } from "#lib/notification/feed.js";
 	import { toastError } from "#lib/toast.js";
 
 	interface Props {

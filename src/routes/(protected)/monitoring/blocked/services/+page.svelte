@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { Trophy } from "@lucide/svelte";
 
-	import ChartHoverTarget from "#lib/components/chart-hover-target.svelte";
+	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { formatPercent } from "#lib/metrics-format.js";

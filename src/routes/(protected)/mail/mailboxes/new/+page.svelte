@@ -3,10 +3,10 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
-	import MailDomainSelect from "#lib/components/mail-domain-select.svelte";
-	import MailMailboxFields from "#lib/components/mail-mailbox-fields.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
-	import { MAIL_MAILBOX_KINDS } from "#lib/mail.js";
+	import MailDomainSelect from "#lib/components/mail/domain-select.svelte";
+	import MailMailboxFields from "#lib/components/mail/mailbox-fields.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
+	import { MAIL_MAILBOX_KINDS } from "#lib/mail/index.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	const { data, form } = $props();

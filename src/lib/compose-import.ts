@@ -1,10 +1,10 @@
 import { parse as parseYaml } from "yaml";
 
-import type { BuildMethod } from "#lib/build-methods.js";
+import type { BuildMethod } from "#lib/build/methods.js";
 import { parseDotEnv } from "#lib/env-parse.js";
-import { splitImageRef } from "#lib/image-ref.js";
+import { splitImageRef } from "#lib/image/ref.js";
 import type { ExposedPort, PublishedPort } from "#lib/published-ports.js";
-import { isRunAsUser } from "#lib/service-runtime.js";
+import { isRunAsUser } from "#lib/service/runtime.js";
 import { argvFrom } from "#lib/shell-words.js";
 
 export type ComposeRestartPolicy =

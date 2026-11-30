@@ -6,9 +6,9 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { signOut } from "#lib/auth-client.js";
-	import BrandLogo from "#lib/components/brand-logo.svelte";
-	import BrandMark from "#lib/components/brand-mark.svelte";
+	import { signOut } from "#lib/auth/client.js";
+	import BrandLogo from "#lib/components/brand/logo.svelte";
+	import BrandMark from "#lib/components/brand/mark.svelte";
 	import PoweredBy from "#lib/components/powered-by.svelte";
 	import { brandAccentStyle } from "#lib/error-pages.js";
 	import { title } from "#lib/store/title.js";

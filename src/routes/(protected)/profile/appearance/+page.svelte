@@ -13,7 +13,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import SurfacePreview from "#lib/components/surface-preview.svelte";
 	import UiModePicker from "#lib/components/ui-mode-picker.svelte";
-	import { PER_PAGE_OPTIONS } from "#lib/list-sorts.js";
+	import { PER_PAGE_OPTIONS } from "#lib/list/sorts.js";
 	import { PALETTES } from "#lib/palettes.js";
 	import { title } from "#lib/store/title.js";
 	import { DEFAULT_SURFACE, PRESETS } from "#lib/surfaces.js";

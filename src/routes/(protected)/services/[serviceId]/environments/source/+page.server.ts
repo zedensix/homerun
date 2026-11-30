@@ -1,25 +1,25 @@
 import { fail } from "@sveltejs/kit";
 
-import { buildCacheChoice } from "#lib/build-cache.js";
+import { buildCacheChoice } from "#lib/build/cache.js";
 import {
 	type BuildServerChoice,
 	buildServerChoice,
-} from "#lib/build-servers.js";
-import { BuildCacheRegistryDTO } from "#lib/dto/build-cache-registry-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+} from "#lib/build/servers.js";
+import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { parseUpdateScope } from "#lib/image-versions.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { parseUpdateScope } from "#lib/image/versions.js";
 import { Logger } from "#lib/logger.js";
 import { connectedGitProviders } from "#lib/server/git-connections.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { watchPathPatterns } from "#lib/server/validation/api.js";
+import { watchPathPatterns } from "#lib/server/validation/api/index.js";
 import {
 	type UpdateSourceInput,
 	updateSourceSchema,
 } from "#lib/server/validation/service.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
-import { ImageVersionService } from "#lib/services/image-version.service.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
+import { ImageVersionService } from "#lib/services/image/version.service.js";
 import { PreviewService } from "#lib/services/preview.service.js";
 import { encryptSecret } from "#lib/services/secrets.js";
 import { parseWatchPaths } from "#lib/watch-paths.js";

@@ -1,6 +1,6 @@
 import { command } from "$app/server";
 
-import type { RegistryCheck } from "#lib/registry-self-test.js";
+import type { RegistryCheck } from "#lib/registry/self-test.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 import { RegistryService } from "#lib/services/registry.service.js";
 

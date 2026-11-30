@@ -2,7 +2,7 @@
 	import { enhance } from "$app/forms";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CronJobFields from "#lib/components/cron-job-fields.svelte";
+	import CronJobFields from "#lib/components/cron-job/fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { enhanceToast } from "#lib/toast.js";
 

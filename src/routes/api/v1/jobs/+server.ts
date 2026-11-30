@@ -1,5 +1,5 @@
 import { JobDTO } from "#lib/dto/job-dto.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 import { narrowFilter } from "#lib/server/list-query.js";
 import type { JobStatus } from "#lib/types.js";
 

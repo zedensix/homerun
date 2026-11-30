@@ -1,6 +1,6 @@
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { type NewTraceSpan, TraceSpanDTO } from "#lib/dto/trace-span-dto.js";
 import { decodeBody, EnvelopeError } from "#lib/error-tracking/envelope.js";
 import { Logger } from "#lib/logger.js";
@@ -28,7 +28,7 @@ import {
 
 import { DockerService } from "./docker.service.ts";
 import { errorPagesTarget } from "./docker/error-pages.ts";
-import type { OtelDesiredState } from "./docker/otel-container.ts";
+import type { OtelDesiredState } from "./docker/otel/container.ts";
 
 const logger = new Logger("Tracing");
 

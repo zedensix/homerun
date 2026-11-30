@@ -6,9 +6,9 @@
 	import { Switch } from "@zedensix/ui/switch";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity-list.svelte";
+	import EntityList from "#lib/components/entity/list.svelte";
 	import { queuedJobToast } from "#lib/job-toast.js";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 

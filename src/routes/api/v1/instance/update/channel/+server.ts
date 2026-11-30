@@ -1,6 +1,6 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
-import { updateChannelApiBody } from "#lib/server/validation/api.js";
+import { updateChannelApiBody } from "#lib/server/validation/api/index.js";
 
 const logger = new Logger("API");
 

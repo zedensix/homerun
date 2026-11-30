@@ -1,6 +1,6 @@
 import { error, fail } from "@sveltejs/kit";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { environmentFormInput } from "#lib/environment-form.js";
 import { Logger } from "#lib/logger.js";
 import { ENVIRONMENT_PRESETS } from "#lib/release-channels.js";

@@ -1,6 +1,6 @@
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
 import type { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { VolumeServices } from "#lib/services/backup/volume-services.js";
+import { VolumeServices } from "#lib/services/backup/volume/services.js";
 import { CronService } from "#lib/services/cron.service.js";
 
 export interface VolumeBackupGuardFields {

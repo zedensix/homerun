@@ -1,7 +1,7 @@
 import { resolve } from "$app/paths";
 import { error, redirect } from "@sveltejs/kit";
 
-import { OauthClientDTO } from "#lib/dto/oauth-client-dto.js";
+import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
 import { describeScopes } from "#lib/oidc-provider.js";
 
 export const load = async ({ locals, url }) => {

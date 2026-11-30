@@ -1,7 +1,7 @@
 import { serviceDomain } from "#lib/config.js";
-import type { DeployTrigger } from "#lib/deploy-trigger.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceGitDTO } from "#lib/dto/service-git-dto.js";
+import type { DeployTrigger } from "#lib/deploy/trigger.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import { canarySlug, tagPatternProblem } from "#lib/release-channels.js";
@@ -11,14 +11,14 @@ import {
 	DOMAIN_RE,
 	primaryHostname,
 	serviceHostnames,
-} from "#lib/service-domains.js";
+} from "#lib/service/domains.js";
 import type { ContainerStatus } from "#lib/types.js";
 
 import { CapacityService } from "./capacity.service.ts";
 import { DeploymentService } from "./deploy.service.ts";
 import { syncServiceDomainsDns } from "./dns.service.ts";
 import { derivedEnv, mirroredSettings } from "./preview.service.ts";
-import { ServiceLifecycleService } from "./service-lifecycle.service.ts";
+import { ServiceLifecycleService } from "./service/lifecycle.service.ts";
 
 const logger = new Logger("ReleaseChannels");
 

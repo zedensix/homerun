@@ -1,10 +1,10 @@
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
 import { can } from "#lib/permissions.js";
-import { cronJobApiJson } from "#lib/server/api-json.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { cronJobApiJson } from "#lib/server/api/json.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { parseCronJobInput } from "#lib/server/cron-job-form.js";
-import { cronJobApiBody } from "#lib/server/validation/api-resources.js";
+import { cronJobApiBody } from "#lib/server/validation/api/resources.js";
 
 export const GET = async ({ locals, url }) => {
 	const caller = apiCaller(locals);

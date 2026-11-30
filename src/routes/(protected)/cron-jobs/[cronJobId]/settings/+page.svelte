@@ -5,7 +5,7 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CronJobSettingsFields from "#lib/components/cron-job-settings-fields.svelte";
+	import CronJobSettingsFields from "#lib/components/cron-job/settings-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { enhanceToast } from "#lib/toast.js";
 

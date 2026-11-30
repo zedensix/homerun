@@ -7,16 +7,16 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import EnvironmentBadge from "#lib/components/environment-badge.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { SERVICE_STATUS_CONFIG } from "#lib/constants.js";
 	import {
 		HISTORY_TRIGGERS,
 		historyTriggerLabel,
-	} from "#lib/deploy-trigger.js";
+	} from "#lib/deploy/trigger.js";
 	import { timeAgo } from "#lib/formatting.js";
 	import { environmentLabel } from "#lib/release-channels.js";
 	import { title } from "#lib/store/title.js";

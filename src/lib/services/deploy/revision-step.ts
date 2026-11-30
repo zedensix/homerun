@@ -1,6 +1,6 @@
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { DEPLOY_LOG_SCOPE, Logger } from "#lib/logger.js";
 import {

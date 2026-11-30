@@ -8,7 +8,7 @@ import {
 	permissionDeniedMessage,
 	type PermissionLevel,
 } from "#lib/permissions.js";
-import type { AuthType } from "#lib/services/auth.js";
+import type { AuthType } from "#lib/services/auth/index.js";
 
 /**
  * The signed-in user for the current remote function call.

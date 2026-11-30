@@ -7,12 +7,12 @@ import {
 import {
 	isRunAsUser,
 	type ServiceRuntimeOptions,
-} from "#lib/service-runtime.js";
+} from "#lib/service/runtime.js";
 import {
 	TEMPLATE_CATEGORIES,
 	type TemplateCategory,
-} from "#lib/template-categories.js";
-import { secretTokensValid } from "#lib/template-secrets.js";
+} from "#lib/template/categories.js";
+import { secretTokensValid } from "#lib/template/secrets.js";
 
 export interface BuiltinTemplate extends Partial<ServiceRuntimeOptions> {
 	category: string;

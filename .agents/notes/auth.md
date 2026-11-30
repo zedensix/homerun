@@ -6,7 +6,7 @@ directory. These sections were split out of that file, so a "see X below/above"
 in the text below may now point at a section living in a sibling note rather
 than in this one.
 
-## Auth (`src/lib/services/auth.ts`)
+## Auth (`src/lib/services/auth/index.ts`)
 
 better-auth at `basePath: "/api/v1/auth"`, `drizzleAdapter` over the same
 Postgres `db`. `src/hooks.server.ts` populates `event.locals.user`/`session`
@@ -20,7 +20,7 @@ better-auth's own docs advise against enabling it in production). This is what
 makes `x-api-key`/`Bearer` auth work for `src/routes/api/v1/*` (see REST API
 above).
 
-## Permissions, roles and API keys (`src/lib/permissions.ts`, `src/lib/server/access-gate.ts`)
+## Permissions, roles and API keys (`src/lib/permissions.ts`, `src/lib/server/gate/access.ts`)
 
 Access is a `Permissions` map: 20 areas (`PERMISSION_AREAS`, each with its
 label, description and the dashboard/API route prefixes it owns), each `read` or
@@ -45,7 +45,7 @@ compose imports needing them).
 
 - **`hooks.server.ts`'s `authHandler` sets `locals.permissions`** (the role's
   permissions, or for an API key those intersected with the key's own, see
-  below) and runs `permissionRejection` (`access-gate.ts`) before resolving.
+  below) and runs `permissionRejection` (`gate/access.ts`) before resolving.
   `requiredPermission(method, routeId)` maps SvelteKit's matched route id to an
   area from `PERMISSION_AREAS[].routes` and a level (read for GET/HEAD/OPTIONS,
   write otherwise); `OPEN_ROUTES` (overview, `/profile`, `/cli-auth`,
@@ -104,8 +104,8 @@ successfully", but the button stayed stuck on "Signing in…" forever and the us
 never reached the dashboard. better-auth derives the secure-cookie flag through
 a fallback chain (`cookies/index.mjs`'s `createCookieGetter`): explicit
 `useSecureCookies`, else `baseURL`'s protocol, else **`isProduction`**. This app
-deliberately never pins `baseURL` (see the long comment in `auth.ts` for the
-lockout that causes), so a deployed container (`NODE_ENV=production`) fell
+deliberately never pins `baseURL` (see the long comment in `auth/index.ts` for
+the lockout that causes), so a deployed container (`NODE_ENV=production`) fell
 through to `isProduction` and issued
 `__Secure-better-auth.session_token; Secure`. A browser on plain HTTP at a bare
 IP silently **discards** that cookie twice over : `Secure` requires a secure
@@ -210,7 +210,7 @@ what makes OAuth provider changes saved on `/settings` apply live: every
 consumer (`hooks.server.ts`'s
 `auth.api.getSession`/`svelteKitHandler({ auth, ... })`) reads `auth.*`
 per-request rather than destructuring it at import time, so ES module
-live-bindings mean a reassignment inside `auth.ts` is immediately visible
+live-bindings mean a reassignment inside `auth/index.ts` is immediately visible
 everywhere without a restart. `rebuildAuth()` is called at the end of
 `hooks.server.ts`'s `init()` and every `/settings` action.
 
@@ -223,7 +223,7 @@ migration; `schema.ts`'s `UserRole` type alias (used only by the invitation row)
 still lists three roles, so `InvitationDTO.create` casts. **Enforcement is one
 gate in `hooks.server.ts`, like permissions, but it covers reads too.**
 `authHandler` sets `locals.appOnly` and runs `appOnlyRejection`
-(`access-gate.ts`) before resolving; `appOnlyMayRequest` (`permissions.ts`)
+(`gate/access.ts`) before resolving; `appOnlyMayRequest` (`permissions.ts`)
 decides from the path and SvelteKit's matched `event.route.id` (already set when
 `handle` runs): any route under `/(protected)` or `/onboarding` is refused,
 every other page (`/auth/*`, `/app-auth`, `/security-setup`, `/my-apps`, public
@@ -263,7 +263,7 @@ Environments & Deployments → Previews saves it, invalidating the gate cache an
 redeploying only the ones whose wall flipped (`redeployIfLoginWallChanged`). The
 form and its validation are shared with the Security tab:
 `src/lib/components/login-wall-section.svelte` (`action`/`subject`/`title`
-props) and `src/lib/server/login-wall-form.ts` (`parseLoginWallForm`,
+props) and `src/lib/server/login-wall/form.ts` (`parseLoginWallForm`,
 `loginWallAvailability`, `loginWallOptions`). Migration 0074 copies each
 service's own wall into its preview policy so previews that were gated through
 the old mirroring stay gated.
@@ -274,18 +274,18 @@ A service account is a `user` row with `type = 'service-account'` (migration
 0130, default `'human'`; `#lib/user-types.ts`), role `custom` and
 `user.permissions` `{}` unless an admin grants areas. Its email is a
 placeholder, `<id>@service-account.homerun.invalid`, because the column is
-unique and not null. **The one thing that keeps it from signing in is auth.ts's
-`databaseHooks.session.create.before`**, which returns `false` for it, so
-better-auth refuses every path that ends in a session (password, emailed code or
-link, passkey, OAuth, admin impersonation) with `FAILED_TO_CREATE_SESSION`. The
-integration suite proves it by having an admin set the account a password and
-watching sign-in fail. `email-sign-in.ts` also never mails a code or link to a
-placeholder address.
+unique and not null. **The one thing that keeps it from signing in is
+auth/index.ts's `databaseHooks.session.create.before`**, which returns `false`
+for it, so better-auth refuses every path that ends in a session (password,
+emailed code or link, passkey, OAuth, admin impersonation) with
+`FAILED_TO_CREATE_SESSION`. The integration suite proves it by having an admin
+set the account a password and watching sign-in fail. `email/sign-in.ts` also
+never mails a code or link to a placeholder address.
 
 `hooks.server.ts`: `applyApiKeyAuth` refuses a disabled (banned) service
 account's key with a 403 before setting `locals.user` (a banned human's key too,
 with its own message; a service account's refusal is also audited);
-`authHandler` then runs `serviceAccountRejection` (`access-gate.ts`), which lets
+`authHandler` then runs `serviceAccountRejection` (`gate/access.ts`), which lets
 it reach `/app-auth` and only the routes owned by an area it was granted, so
 `OPEN_ROUTES` (overview, profile, MCP, notifications…) are closed to it;
 `permissionRejection` still does the level. `serviceAccountAuditHandler`,
@@ -365,7 +365,7 @@ instead: that is only the same port in dev. Behind a reverse proxy the origin is
 443 while the app listens on 3000, so deriving would break production to fix
 development.
 
-## Authentication pages (`/authentication`, `src/lib/auth-providers.ts`)
+## Authentication pages (`/authentication`, `src/lib/auth/providers.ts`)
 
 Admin-only, its own sidebar item under Administration. It **replaced** the old
 `/settings/authentication` tab (that route is gone; `/settings` is down to four
@@ -379,7 +379,7 @@ and the whole thing lived in one whole-array `updateOauth` action whose seven
 parallel `formData.getAll()` arrays had to stay index-aligned between collapsed
 and expanded rows. The route split deleted that fragility outright : each page
 edits exactly one provider through `addOauthProvider`/`updateOauthProvider`/
-`deleteOauthProvider` on the DTO, and `src/lib/server/oauth-provider-form.ts`
+`deleteOauthProvider` on the DTO, and `src/lib/server/oauth/provider-form.ts`
 parses one provider from one form. Providers still live in the
 `instance_settings.oauthProviders` jsonb array rather than their own table, so
 the route param is the provider **name**, which is why the name is immutable
@@ -404,7 +404,7 @@ a local sign-out and the redirect only happens when an admin ticks the box.
 - **One save path.** `OauthProviderConfigService` (add/update/remove) runs
   `checkOauthProvider` (the discovery fetch included) then `applyAndRebuild`,
   for both the Authentication pages and `/api/v1/oauth-providers`.
-- **Presets.** `OAUTH_PRESETS` (`src/lib/auth-providers.ts`, a pure module, also
+- **Presets.** `OAUTH_PRESETS` (`src/lib/auth/providers.ts`, a pure module, also
   home to the method-id encoding and the email matcher) carries a discovery-URL
   template, default scopes and PKCE default for Pocket ID, Keycloak, Authelia,
   Logto, Authentik, Zitadel and Kanidm. Clicking one appends a prefilled
@@ -427,20 +427,20 @@ must agree.** better-auth builds the authorize step's `redirect_uri` from the
 provider's optional `redirectURI`, but the **token exchange ignores it
 entirely** and rebuilds the URI from `context.baseURL` (see
 `api/routes/callback.mjs`, which interpolates `c.context.baseURL` with the
-callback path), and that is derived per-request because `auth.ts` deliberately
-leaves `baseURL` undefined — see Auth above for the lockout that causes. **Real
-bug, introduced and reverted in one session**: pinning only `redirectURI` to
-`config.auth.origin` made the authorize step stable but desynced it from the
-token step, turning a `redirect_uri ... is not registered` error into
-`invalid_code`, since OAuth requires the two to match byte for byte. Don't pin
-one half. The request origin is the single source of truth for both, and the fix
-for "it points at the wrong hostname" is to make the user reach Homerun at the
-right one : that's what the Base domain / Dashboard URL split above and the
-canonicalization below are for. The original report (a `dashy.localhost:5173`
-callback not being registered) turned out to be the _same_ root cause as the
-layout bug — a port in Base domain sending the browser to the dev server under a
-service hostname — and fixing that fixes the redirect URI without pinning
-anything.
+callback path), and that is derived per-request because `auth/index.ts`
+deliberately leaves `baseURL` undefined — see Auth above for the lockout that
+causes. **Real bug, introduced and reverted in one session**: pinning only
+`redirectURI` to `config.auth.origin` made the authorize step stable but
+desynced it from the token step, turning a `redirect_uri ... is not registered`
+error into `invalid_code`, since OAuth requires the two to match byte for byte.
+Don't pin one half. The request origin is the single source of truth for both,
+and the fix for "it points at the wrong hostname" is to make the user reach
+Homerun at the right one : that's what the Base domain / Dashboard URL split
+above and the canonicalization below are for. The original report (a
+`dashy.localhost:5173` callback not being registered) turned out to be the
+_same_ root cause as the layout bug — a port in Base domain sending the browser
+to the dev server under a service hostname — and fixing that fixes the redirect
+URI without pinning anything.
 
 **Client authentication on the token exchange is selectable per provider**
 (`instance_settings.oauthProviders[].tokenAuthMethod`,
@@ -461,7 +461,7 @@ Core defaults `token_endpoint_auth_method` to. better-auth's POST-body default
 is the outlier, and following it is what made a correctly configured Pocket ID
 client fail. Falls back to `post` when Basic isn't advertised, and to
 better-auth's own default when neither is (`resolveAdvertisedTokenAuth`, a pure
-function in `src/lib/auth-providers.ts`, covered by
+function in `src/lib/auth/providers.ts`, covered by
 `tests/unit/app/token-auth.test.ts`). Because the list is captured at save time,
 a provider stored before this exists has an empty `discoveredTokenAuth` and
 behaves as before until it's saved again. `"basic"` maps to better-auth's
@@ -562,7 +562,7 @@ better-auth's verification and change-email links go through
 used, which is also what the Git Providers page shows as the callback to
 register.
 
-## Per-app login wall (`service.authRequired` + policy columns, `/api/v1/auth-check`, `/app-auth`, `src/lib/server/app-gate.ts`)
+## Per-app login wall (`service.authRequired` + policy columns, `/api/v1/auth-check`, `/app-auth`, `src/lib/server/gate/app.ts`)
 
 The gap this document used to describe at length — `authRequired` blocked
 _everyone_ because there was no login page on the gated hostname and
@@ -596,7 +596,7 @@ The round trip, all of it through the one forwardAuth channel:
    (`src/lib/redirect-target.ts` keeps `redirectTo` same-origin), so passkeys,
    2FA and the instance's preferred and enforced sign-in methods all apply
    exactly as for the dashboard; the sign-in page names the app
-   (`src/lib/server/app-gate-return.ts`), and once signed in shows a two-second
+   (`src/lib/server/gate/app-return.ts`), and once signed in shows a two-second
    "taking you to X" screen and returns with `window.location.assign`. It has to
    be a full page load: `/app-auth` answers an allowed user with a `302` to the
    app's own host, and a client-side `refreshAll`/`goto` can't follow a
@@ -619,7 +619,7 @@ The round trip, all of it through the one forwardAuth channel:
 
 **On a path domain (`example.com/api`) all of it moves under the path.** The
 service's routers only answer `/api` and below, so a callback at the host root
-would land on whichever service owns `example.com`. `gatePrefix` (`app-gate.ts`)
+would land on whichever service owns `example.com`. `gatePrefix` (`gate/app.ts`)
 finds the domain entry a request came in on, and auth-check, `/app-auth` and the
 `_gate` router label all use `/api/__homerun_auth/callback` and `/logout`. The
 session cookie gets `Path=/api`: two gated services on one host would otherwise
@@ -629,9 +629,9 @@ keeps the one signed for its service, so the `/` service's cookie riding along
 on `/api` requests is harmless.
 
 **The hot path is DB-free.** The cookie is a self-contained signed token
-(`src/lib/server/app-gate.ts`), so a request with a valid one costs an HMAC
+(`src/lib/server/gate/app.ts`), so a request with a valid one costs an HMAC
 verify plus a 10s-TTL in-memory lookup of the service row
-(`src/lib/server/gated-service-cache.ts`, HMR-safe `globalThis` singleton, same
+(`src/lib/server/gate/service-cache.ts`, HMR-safe `globalThis` singleton, same
 pattern as the db client). Every proxied request to a gated app goes through
 this, so don't add a query to it.
 
@@ -644,11 +644,11 @@ during live testing, which is what prompted adding it.
 
 **User changes revoke too, through a cached re-check.** A cookie that passes the
 signature/host/policy checks is also run through
-`src/lib/server/gate-access-cache.ts`'s `cachedGateAccess`, keyed by service,
+`src/lib/server/gate/access-cache.ts`'s `cachedGateAccess`, keyed by service,
 user and policy version, which calls `AppAccessService.recheck()` (the full
 `evaluate()`, now also refusing a missing or banned user) at most once every
 five minutes and shares one in-flight promise between concurrent requests. So
-the hot path stays DB-free between re-checks. `auth.ts` registers
+the hot path stays DB-free between re-checks. `auth/index.ts` registers
 `databaseHooks` `after` hooks on `user` update/delete and `account`
 create/update/delete that call `forgetGateAccess(userId)`, so deleting, banning,
 re-roling or changing the email of a user, or linking/unlinking an account, is
@@ -674,7 +674,7 @@ without it, and auth-check falls back to an explanatory 500 rather than a
 mystery redirect. **`config.auth.origin` now falls back to the `ORIGIN` env
 var** — it previously read only `homerun.yaml`/`instance_settings`, even though
 `compose.prod.yaml`, the installer's generated stack and the integration harness
-all set `ORIGIN`, and `auth.ts` warned based on `process.env.ORIGIN` while
+all set `ORIGIN`, and `auth/index.ts` warned based on `process.env.ORIGIN` while
 `config.auth.origin` never read it.
 
 **Turning the wall on or off redeploys; the policy applies live.**
@@ -709,14 +709,14 @@ a container that's stopping or not yet listening is skipped. The first update
 onto this version still runs the old updater script, so that one still has the
 gap.
 
-**Workstations share the wall, through `GateTarget`** (`app-gate.ts`). The
+**Workstations share the wall, through `GateTarget`** (`gate/app.ts`). The
 wall's flow (challenge, callback, cookie, re-check) runs on a `GateTarget`, not
 a `ServiceDTO`: the policy columns, the domains `gatePrefix` reads, a name, the
 token's `serviceId` (`key`) and an `ownerId`. `serviceGateTarget` builds one
 from `gatedService`; `workstationWall` (`workstation/sign-in.ts`) from a
 workstation row, keyed `workstation:<id>` like the git sign-in, cached next to
 its git gate in `WorkstationSignInService` (`wall(id)`, dropped by `forget`).
-`gateTarget(key)` (`src/lib/server/gate-target.ts`) dispatches a signed token's
+`gateTarget(key)` (`src/lib/server/gate/target.ts`) dispatches a signed token's
 `serviceId` to either, which is all `/app-auth` and `gatedAppFor` needed;
 auth-check picks by its query (`?service=` or `?workstation=`), and a
 workstation with `authRequired` on takes the wall branch before the git one.
@@ -743,7 +743,7 @@ wall paths and IP bans). Saving them redeploys, like toggling the wall.
 **The policy columns** on `service` (all jsonb, all `[]` by default):
 `authProviders` (allowed sign-in methods, `"password"` for built-in credentials
 or `"oauth:<provider name>"`), plus `authAllowedUserIds`/`authAllowedEmails`/
-`authAllowedGroups`. `src/lib/auth-providers.ts` is the pure module owning that
+`authAllowedGroups`. `src/lib/auth/providers.ts` is the pure module owning that
 encoding (and the `*@domain` email matcher, and the preset catalogue);
 `src/lib/services/app-access.service.ts` evaluates a decision. **Nothing is
 selected by default and the wall can't be turned on with an empty
@@ -793,7 +793,7 @@ sidebar nav is filtered with `mayVisit`.
   sign-in below for what happens next) or email invite (`InvitationDTO` +
   `/auth/accept-invite/[token]`, gated behind `isSmtpEnabled()`).
 - **Real, tested-in-review finding**: making the bootstrap-admin hook
-  conditional on `!user.role` doesn't work. `auth.ts`'s
+  conditional on `!user.role` doesn't work. `auth/index.ts`'s
   `databaseHooks.user.create.before` is where the promotion happens, but the
   `admin()` plugin registers its _own_ `databaseHooks.user.create.before` (via
   its `init()`) that sets `role` to `options.defaultRole`, and depending on
@@ -815,7 +815,7 @@ sidebar nav is filtered with `mayVisit`.
   `internalAdapter.deleteUser` generically. Calling `auth.api.removeUser`
   naively from an admin "remove user" action would cascade-delete that user's
   rows and leak their Docker containers/networks. Fixed by extracting the
-  cleanup body out of `auth.ts`'s `beforeDelete` into
+  cleanup body out of `auth/index.ts`'s `beforeDelete` into
   `src/lib/services/user.service.ts`'s
   `UserService.cleanupUserResources(userId, actingUserId?)`, called explicitly
   by both the self-service `beforeDelete` hook _and_ `/users`' `removeUser`
@@ -913,9 +913,9 @@ DNS / Review; Core also asks "How will you use Homerun?", saved as
 `instance_settings.defaultUiMode`, see Simple and advanced UI modes in `ui.md`)
 in a centred `max-w-3xl` column, each step a `panel` card with its own header,
 closing on a Review step that lists what's about to be persisted. It's built on
-the reusable `src/lib/components/stepper.svelte` (connected circular step
-markers with labels at `sm+`, a progress bar below that, `Button` primitives for
-Back/Next), extracted from `services/new`'s inlined
+the reusable `src/lib/components/stepper/stepper.svelte` (connected circular
+step markers with labels at `sm+`, a progress bar below that, `Button`
+primitives for Back/Next), extracted from `services/new`'s inlined
 step-indicator-bar-plus-Back/Next pattern (not retrofitted onto `services/new`
 itself, a deliberate scope cut). `Stepper` owns navigation and which step is
 unlocked (`reachableStep`, grows only after a passed `onNext`); the consuming
@@ -930,7 +930,7 @@ whichever DNS integration the DNS step switched on, then
 `markOnboardingComplete()`, then `applyAndRebuild()` (the same post-save helper
 `/settings` uses, so the dashboard DNS record is synced too). The DNS step
 shares its form parsing and "Test connection" checks with Settings → Networking
-through `src/lib/server/validation/dns-settings-form.ts`; Pangolin's target
+through `src/lib/server/validation/dns/settings-form.ts`; Pangolin's target
 host/port and `pangolinOwnsAuth` aren't shown and are preserved; the Newt fields
 are shown and validated with the same `newtFieldsError`. Its Test buttons post
 `?/testCloudflare`/`?/testPangolin` from the same wizard form, and the page's
@@ -940,7 +940,7 @@ field is a writable `$derived` over `data`, so `update()` would reset everything
 typed so far. Secrets (`smtpPassword`, both API tokens) are stripped from the
 `values` echoed back on a failed finish.
 
-## Trusted origins (`src/lib/services/auth-origins.ts`)
+## Trusted origins (`src/lib/services/auth/origins.ts`)
 
 better-auth's `trustedOrigins` is a function reading `config` live, built by
 `trustedOriginsFor`: the `ORIGIN` env, the Dashboard URL, and `http(s)://` of
@@ -1004,7 +1004,7 @@ asks only for an email (the passkey button and passkey autofill/auto-prompt are
 unrestricted and still shown on this step), and "Continue" calls the
 `lookupSignIn` remote command (throttled to 20 calls/min per IP per command via
 a module-scope `Map`, `sign-in.remote.ts`'s `throttle`), backed by
-`src/lib/services/account-setup.service.ts`'s
+`src/lib/services/account/setup.service.ts`'s
 `AccountSetupService.lookup(email)`. That decides the next step, returned as a
 `SignInLookup` discriminated union:
 
@@ -1059,7 +1059,7 @@ available (a deleted provider, passkey on the wrong host) simply doesn't apply,
 `lookup` still falls back to the `"password"`/`"sso"` step it would pick anyway,
 so the page can never render with no way in.
 
-## Emailed codes and links (`src/lib/services/email-sign-in.ts`, `/auth/magic-link`)
+## Emailed codes and links (`src/lib/services/email/sign-in.ts`, `/auth/magic-link`)
 
 better-auth's `emailOTP` and `magicLink` plugins, registered always (no
 `rebuildAuth()` on toggle), plus a small `homerun-email-sign-in` plugin whose
@@ -1091,8 +1091,8 @@ set-a-password step. Verified live: `client@example.com` signed in by code and
 kept its `credential` row, and password sign-in still worked afterwards.
 
 **Two-factor still applies.** `twoFactor()`'s sign-in challenge only matches
-`/sign-in/email`; `twoFactorOnEverySignIn()` in `auth.ts` re-registers its after
-hook with a matcher over `TWO_FACTOR_SIGN_IN_PATHS` (password,
+`/sign-in/email`; `twoFactorOnEverySignIn()` in `auth/index.ts` re-registers its
+after hook with a matcher over `TWO_FACTOR_SIGN_IN_PATHS` (password,
 `/sign-in/email-otp`, `/magic-link/verify`). Verified against the dev app: an
 account with TOTP gets `{twoFactorRedirect: true}` and no session from a correct
 emailed code, and a session only after `verify-totp`. `security-setup`
@@ -1115,7 +1115,7 @@ another tab doesn't carry. Codes work there.
 **Sign-in page.** `lookup` carries `email: EmailSignIn` on every step, and has a
 new `"email-only"` step for an account with no `credential` row and no linked
 enabled provider (an invite accepted with codes). What the page does there is
-`emailOnlyStep` (`src/lib/auth-providers.ts`): straight to the code form, whose
+`emailOnlyStep` (`src/lib/auth/providers.ts`): straight to the code form, whose
 mount sends the code, only when codes are the only emailed method; with links on
 it shows a `"choose"` step with both buttons and sends nothing until one is
 clicked; links never count in the "Sign in with Homerun" flow. Other steps show
@@ -1151,7 +1151,7 @@ link proved the address) and redirects to `/auth/sign-in?email=…`, which
 pre-fills the email.
 
 **Login wall.** `"email-otp"` and `"magic-link"` join `"password"` and
-`"oauth:<name>"` in `src/lib/auth-providers.ts`; `signInMethodAvailable` is the
+`"oauth:<name>"` in `src/lib/auth/providers.ts`; `signInMethodAvailable` is the
 one check for the Security tab's save and `/app-auth`'s "any usable method".
 There's no identity row for an emailed method, and the session doesn't record
 how it was created, so `evaluate()` treats an allowed, currently available
@@ -1166,7 +1166,7 @@ at it through the real `/settings/email` action, signs a password-less app-only
 account in with the mailed code, checks strangers get no mail, and turns SMTP
 back off.
 
-## MCP server (`src/lib/server/mcp-server.ts`, `/api/v1/mcp`, `/.well-known/*`)
+## MCP server (`src/lib/server/mcp/server.ts`, `/api/v1/mcp`, `/.well-known/*`)
 
 AI agents manage Homerun through a streamable-HTTP MCP endpoint at
 `/api/v1/mcp`. Its tools don't touch DTOs: each one calls the REST API through
@@ -1178,12 +1178,12 @@ inner REST calls are gated by the caller's permissions.
 
 Tools are grouped per dashboard area, each group a
 `register<Area>Tools(server, api)` in its own
-`src/lib/server/mcp-<area>-tools.ts` (stacks, templates, environments and
+`src/lib/server/mcp/tools/<area>.ts` (stacks, templates, environments and
 release channels, previews, scans, volumes, cron jobs, status pages,
 notifications, redirects, object storage, workstations and their presets,
 versions, system (monitoring, system log, instance containers, Docker cleanup)
 and admin (DNS, registry, remote hosts, users, git providers)), with the service
-tools still in `mcp-server.ts`; `mcp-tool-kit.ts` holds the shared
+tools still in `mcp/server.ts`; `mcp/tool-kit.ts` holds the shared
 `asResult`/`errorResult` and annotations. A tool whose input matches a REST body
 reuses that route's zod schema (`cronJobApiBody`,
 `updateStatusPageApiBody.extend({ statusPageId })`…) instead of restating it, so
@@ -1214,10 +1214,10 @@ change a role can widen its own reach, which a prompt injection in a log line it
 reads could ask for. DNS records are the exception (no secret, and needed to put
 a service online). Revisit only with a reason stronger than "the REST API has
 it": `docs/mcp.md` documents the decision for operators. `INSTRUCTIONS` in
-`mcp-server.ts` names every tool by area, and `docs/mcp.md` has the same table:
+`mcp/server.ts` names every tool by area, and `docs/mcp.md` has the same table:
 a new tool goes in both. Deleting a service, a stack or an environment stays out
 on purpose. The workstation tools mask `env` themselves
-(`mcp-workstation-tools.ts`'s `envRedacted`), since `redactSecrets` only treats
+(`mcp/tools/workstation.ts`'s `envRedacted`), since `redactSecrets` only treats
 `envVars`/`vars` as env maps, and
 `update_workstation`/`update_workstation_preset` merge env changes through
 `mergeEnvChanges` like `update_cron_job`. `delete_workstation` is in, unlike a
@@ -1227,7 +1227,7 @@ service's delete: it keeps the home volume unless `deleteVolume` is set.
 row per tool asserting the REST method, path and body it sends, plus the
 summaries, filters and the redacted round-trips.
 
-Every value an agent reads goes through `mcp-redact.ts`'s `redactSecrets` first:
+Every value an agent reads goes through `mcp/redact.ts`'s `redactSecrets` first:
 `redactEnvValue` fully masks any name in the object's own `secretEnvKeys` (the
 lock toggle on a service's Environment Variables and a cron job's Configuration,
 `service.secretEnvKeys`/`cron_job.secretEnvKeys`, see Data model in
@@ -1271,11 +1271,11 @@ it only reads the job first when something it sends still carries the
 placeholder or env changes.
 
 Auth: `hooks.server.ts` treats a Bearer credential shaped like a JWT as an MCP
-access token (`verifyMcpAccessToken` in `auth.ts`: `jose` against the `jwks`
-table, issuer `oidcIssuer`, audience `mcpResource`, `typ: at+jwt`) and anything
-else as an API key. Real, tested finding: better-auth's own `auth.api.verifyJWT`
-can't be used, it always enforces an audience of the base URL, which no access
-token has. An anonymous call gets a 401 with
+access token (`verifyMcpAccessToken` in `auth/index.ts`: `jose` against the
+`jwks` table, issuer `oidcIssuer`, audience `mcpResource`, `typ: at+jwt`) and
+anything else as an API key. Real, tested finding: better-auth's own
+`auth.api.verifyJWT` can't be used, it always enforces an audience of the base
+URL, which no access token has. An anonymous call gets a 401 with
 `WWW-Authenticate: Bearer resource_metadata=".../.well-known/oauth-protected-resource/api/v1/mcp"`.
 **Dynamic registration for Gemini only, and CIMD.** Open RFC 7591 registration
 stored a client ID and secret for anything on the internet, with only a consent
@@ -1321,19 +1321,20 @@ CIMD sign-in isn't in the suite: the transport only fetches public HTTPS hosts.
 
 ## Homerun as an OIDC provider (`@better-auth/oauth-provider`, `src/lib/oidc-provider.ts`, `/idp`, `/auth/consent`)
 
-`oidcProviderPlugins()` in `auth.ts` adds better-auth's `jwt` plugin (RS256 key
-pairs in the `jwks` table, since plenty of apps' OIDC libraries reject the EdDSA
-default) and `mcp` from `@better-auth/mcp`, which is `oauthProvider` bound to
-the MCP endpoint as a protected resource and can't be registered next to a plain
-`oauthProvider` (`loginPage: "/auth/sign-in"`, `consentPage: "/auth/consent"`,
-scopes `openid profile email offline_access groups`, claims from
-`oidcClaimsFor`: `groups` is `[user.role]`, `preferred_username` the email's
-local part). `@better-auth/oauth-provider` is pinned to the installed
-better-auth version (1.7.7), like `@better-auth/cimd`; they move together.
-Issuer is `<config.auth.origin>/issuer` (the `jwt` plugin's `issuer`,
-`oidcIssuer()`), while the endpoints stay under `/api/v1/auth`
-(`oidcEndpointBase()`): the discovery document's `issuer` comes from the jwt
-option and its endpoints from `baseURL`, and the provider's `onRequest` answers
+`oidcProviderPlugins()` in `auth/index.ts` adds better-auth's `jwt` plugin
+(RS256 key pairs in the `jwks` table, since plenty of apps' OIDC libraries
+reject the EdDSA default) and `mcp` from `@better-auth/mcp`, which is
+`oauthProvider` bound to the MCP endpoint as a protected resource and can't be
+registered next to a plain `oauthProvider` (`loginPage: "/auth/sign-in"`,
+`consentPage: "/auth/consent"`, scopes
+`openid profile email offline_access groups`, claims from `oidcClaimsFor`:
+`groups` is `[user.role]`, `preferred_username` the email's local part).
+`@better-auth/oauth-provider` is pinned to the installed better-auth version
+(1.7.7), like `@better-auth/cimd`; they move together. Issuer is
+`<config.auth.origin>/issuer` (the `jwt` plugin's `issuer`, `oidcIssuer()`),
+while the endpoints stay under `/api/v1/auth` (`oidcEndpointBase()`): the
+discovery document's `issuer` comes from the jwt option and its endpoints from
+`baseURL`, and the provider's `onRequest` answers
 `<issuer path>/.well-known/openid-configuration` whatever path the request has,
 so `src/routes/issuer/.well-known/[...path]` just hands the request to
 `auth.handler` (as the root `.well-known` route does for
@@ -1380,7 +1381,7 @@ area; an app is created with no environment, and the API lets the last
 environment go (the dashboard doesn't) so a Terraform destroy, which removes
 environments before the app, goes through. Terraform: `homerun_oidc_app`,
 `homerun_oidc_app_environment`, `homerun_oidc_app_secret` (`secret`
-`returnedOnCreate`), in `resources-identity.ts`.
+`returnedOnCreate`), in `resources/identity.ts`.
 
 **Environments and secrets are Homerun's, not the provider's.**
 `oauth_client_environment` (name, callbacks, authorized origins, allow
@@ -1391,7 +1392,7 @@ test callback (`OauthAppService.syncCallbacks`, after every environment change),
 with `application_type: "native"` when any is loopback, since the provider
 refuses loopback callbacks on `web` clients. Its `client_secret` holds
 `homerun-secrets:<client id>`, and `storeClientSecret: { hash, verify }` in
-`auth.ts` makes the provider's own check look that client's secrets up
+`auth/index.ts` makes the provider's own check look that client's secrets up
 (`OauthClientSecretDTO.verify`); `hash` is the provider's own SHA-256/base64url,
 so a secret it generates at registration is moved into the table as is, and
 pre-existing hashes kept verifying through the migration. `rotateClientSecret`
@@ -1423,7 +1424,7 @@ code, token exchange, id_token claims, userinfo, consent):
    an OAuth access token.
 3. **Sign-in resume.** `/oauth2/authorize` without a session redirects to
    `/auth/sign-in?<original params>&sig=…`; `oauthProviderClient()` in
-   `auth-client.ts` adds the signed query to every non-GET auth call from that
+   `auth/client.ts` adds the signed query to every non-GET auth call from that
    page, and the provider's after-hook answers the sign-in (password, 2FA
    verify, passkey) with a redirect back into authorize. The sign-in page
    detects the flow (`sig` + `client_id`), names the app, shows "taking you

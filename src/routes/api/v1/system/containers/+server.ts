@@ -1,4 +1,4 @@
-import { apiCaller } from "#lib/server/api-route.js";
+import { apiCaller } from "#lib/server/api/route.js";
 import { DockerService } from "#lib/services/docker.service.js";
 
 export const GET = async ({ locals }) => {

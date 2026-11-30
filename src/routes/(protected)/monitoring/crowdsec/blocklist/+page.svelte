@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Users } from "@lucide/svelte";
 
-	import EntityToolbar from "#lib/components/entity-toolbar.svelte";
+	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";

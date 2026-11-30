@@ -34,7 +34,7 @@ func Run(ctx context.Context, job jobs.Job) (map[string]any, error) {
 	return map[string]any{"summary": summary}, nil
 }
 
-// CountsLine formats counts like countsLine in src/lib/image-scan.ts.
+// CountsLine formats counts like countsLine in src/lib/image/scan.ts.
 func CountsLine(c Counts) string {
 	return fmt.Sprintf("%d critical, %d high, %d medium, %d low, %d unknown", c.Critical, c.High, c.Medium, c.Low, c.Unknown)
 }

@@ -17,7 +17,7 @@ const {
 	mailMatches,
 	mailProxyDovecotConf,
 	mailProxyUserPatches,
-} = await import("../../../src/lib/services/docker/mail-container");
+} = await import("../../../src/lib/services/docker/mail/container");
 
 const state = {
 	certDomain: "mail.example.com",

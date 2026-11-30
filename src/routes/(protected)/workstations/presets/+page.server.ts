@@ -1,4 +1,4 @@
-import { WorkstationPresetDTO } from "#lib/dto/workstation-preset-dto.js";
+import { WorkstationPresetDTO } from "#lib/dto/workstation/preset-dto.js";
 
 export const load = async ({ parent }) => {
 	const { user } = await parent();

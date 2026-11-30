@@ -1,8 +1,8 @@
 import { serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceGitDTO } from "#lib/dto/service-git-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import type { PushedBranch } from "#lib/git-webhooks.js";
+import type { PushedBranch } from "#lib/git/webhooks.js";
 import { Logger } from "#lib/logger.js";
 import {
 	deployEnvironment,
@@ -13,16 +13,16 @@ import {
 	primaryHostname,
 	rewriteHostnames,
 	serviceHostnames,
-} from "#lib/service-domains.js";
+} from "#lib/service/domains.js";
 import { childSlug } from "#lib/slug.js";
 import { pushMatchesWatchPaths } from "#lib/watch-paths.js";
 
 import { CapacityService } from "./capacity.service.ts";
 import { DeploymentService } from "./deploy.service.ts";
 import { syncServiceDomainsDns } from "./dns.service.ts";
-import { GitHubReportService } from "./github-report.service.ts";
+import { GitHubReportService } from "./github/report.service.ts";
 import { mirroredSettings } from "./preview.service.ts";
-import { ServiceLifecycleService } from "./service-lifecycle.service.ts";
+import { ServiceLifecycleService } from "./service/lifecycle.service.ts";
 
 const logger = new Logger("Environments");
 

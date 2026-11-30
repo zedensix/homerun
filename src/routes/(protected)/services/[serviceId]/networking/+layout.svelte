@@ -3,7 +3,7 @@
 	import { page } from "$app/state";
 	import { Globe, Network, Plug, Zap } from "@lucide/svelte";
 
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import SectionNav from "#lib/components/section-nav.svelte";
 	import { visibleItems } from "#lib/ui-mode.js";
 

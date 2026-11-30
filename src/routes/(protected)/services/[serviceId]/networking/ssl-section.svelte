@@ -7,7 +7,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { domainHosts, isUnderDomain } from "#lib/service-domains.js";
+	import { domainHosts, isUnderDomain } from "#lib/service/domains.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	interface Props {

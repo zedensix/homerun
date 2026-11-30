@@ -2,7 +2,7 @@
 	import { AlertTriangle, ChevronDown } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
 

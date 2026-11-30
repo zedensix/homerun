@@ -9,7 +9,7 @@ import { WorkloadDetachError } from "#lib/services/docker/workload-removal.js";
 import {
 	ServiceLifecycleService,
 	StackBusyError,
-} from "#lib/services/service-lifecycle.service.js";
+} from "#lib/services/service/lifecycle.service.js";
 import {
 	StackSettingsError,
 	StackSettingsService,

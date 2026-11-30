@@ -13,7 +13,7 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { formatDotEnvValue } from "#lib/env-parse.js";
 	import { canarySlug } from "#lib/release-channels.js";
 	import { title } from "#lib/store/title.js";

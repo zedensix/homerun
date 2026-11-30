@@ -13,8 +13,10 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
-	import BrandMark from "#lib/components/brand-mark.svelte";
-	import Stepper, { type StepperStep } from "#lib/components/stepper.svelte";
+	import BrandMark from "#lib/components/brand/mark.svelte";
+	import Stepper, {
+		type StepperStep,
+	} from "#lib/components/stepper/stepper.svelte";
 	import { ONBOARDING_FIELD_STEP } from "#lib/onboarding-fields.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";

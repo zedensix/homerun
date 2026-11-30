@@ -4,7 +4,7 @@
 	import { Input } from "@zedensix/ui/input";
 	import type { Snippet } from "svelte";
 
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 
 	let {
 		open = $bindable(false),

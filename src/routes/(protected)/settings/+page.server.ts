@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
 import { passkeyRpId } from "#lib/security-policy.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
@@ -9,7 +9,7 @@ import {
 	checkbox,
 	nullableText,
 } from "#lib/server/validation/instance-settings-form.js";
-import { AccountSecurityService } from "#lib/services/account-security.service.js";
+import { AccountSecurityService } from "#lib/services/account/security.service.js";
 import {
 	InstanceSettingsError,
 	InstanceSettingsService,

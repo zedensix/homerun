@@ -1,14 +1,14 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { OauthClientDTO } from "#lib/dto/oauth-client-dto.js";
+import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
 import { Logger } from "#lib/logger.js";
-import { parseOauthAppSettings } from "#lib/server/oauth-app-form.js";
+import { parseOauthAppSettings } from "#lib/server/oauth/app-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	OauthAppError,
 	OauthAppService,
-} from "#lib/services/oauth-app.service.js";
+} from "#lib/services/oauth/app.service.js";
 
 const logger = new Logger("OidcProvider");
 

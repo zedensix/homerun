@@ -4,7 +4,7 @@ import {
 	isViewMode,
 	storedViewMode,
 	VIEW_MODE_KEY,
-} from "../../../src/lib/view-modes";
+} from "../../../src/lib/view/modes";
 
 describe("storedViewMode", () => {
 	test("reads the account's choice for a list", () => {

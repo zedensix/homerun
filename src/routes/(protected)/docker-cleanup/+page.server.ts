@@ -1,5 +1,5 @@
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { queueCleanup } from "#lib/services/docker-cleanup-queue.js";
+import { queueCleanup } from "#lib/services/docker/cleanup-queue.js";
 
 export const actions = {
 	pruneBuildCache: async ({ locals }) => {

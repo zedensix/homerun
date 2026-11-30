@@ -9,7 +9,7 @@ import type { RemoteRepository } from "#lib/services/backup/rclone.js";
 import {
 	type BackupObject,
 	S3BackupService,
-} from "#lib/services/s3-backup.service.js";
+} from "#lib/services/s3/backup.service.js";
 
 /** What's actually in the bucket for this volume : listed on demand, since it's a network round-trip the page shouldn't wait on to render. */
 export const getVolumeBackups = query(

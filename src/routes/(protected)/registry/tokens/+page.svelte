@@ -6,7 +6,7 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import { enhanceToast } from "#lib/toast.js";

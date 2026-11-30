@@ -1,7 +1,7 @@
-import { BuildCacheRegistryDTO } from "#lib/dto/build-cache-registry-dto.js";
-import { buildCacheRegistryApiJson } from "#lib/server/api-json.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { updateBuildCacheRegistryApiBody } from "#lib/server/validation/api-resources.js";
+import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
+import { buildCacheRegistryApiJson } from "#lib/server/api/json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { updateBuildCacheRegistryApiBody } from "#lib/server/validation/api/resources.js";
 
 export const GET = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

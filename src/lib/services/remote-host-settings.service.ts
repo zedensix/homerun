@@ -4,7 +4,7 @@ import {
 	isBuildConcurrency,
 	isBuildCpuLimit,
 	isBuildMemoryLimit,
-} from "#lib/build-servers.js";
+} from "#lib/build/servers.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { Logger } from "#lib/logger.js";
 import type { RemoteHost } from "#lib/server/db/schema.js";

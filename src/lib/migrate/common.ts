@@ -8,7 +8,7 @@ import {
 	slugifyComposeKey,
 } from "#lib/compose-import.js";
 import { parseDotEnv } from "#lib/env-parse.js";
-import { splitImageRef } from "#lib/image-ref.js";
+import { splitImageRef } from "#lib/image/ref.js";
 
 export type MigrationEntryKind = "application" | "compose" | "database";
 

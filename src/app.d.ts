@@ -3,7 +3,7 @@ import type { HTMLAnchorAttributes } from "svelte/elements";
 
 import type { Logger } from "#lib/logger.js";
 import type { Permissions } from "#lib/permissions.js";
-import type { AuthType } from "#lib/services/auth.js";
+import type { AuthType } from "#lib/services/auth/index.js";
 import type { SurfaceId } from "#lib/surfaces.js";
 
 /// <reference types="vite-plugin-pwa/client" />

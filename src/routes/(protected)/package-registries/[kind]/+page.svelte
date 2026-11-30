@@ -3,7 +3,7 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CodeBlock from "#lib/components/code-block.svelte";
+	import CodeBlock from "#lib/components/code/block.svelte";
 
 	const { data } = $props();
 

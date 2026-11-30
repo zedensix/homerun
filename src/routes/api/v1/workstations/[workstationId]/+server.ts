@@ -1,7 +1,7 @@
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
 import { Logger } from "#lib/logger.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { workstationApiJson } from "#lib/server/infrastructure-api-json.js";
+import { workstationApiJson } from "#lib/server/api/infrastructure-json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import {
 	updateWorkstationApiBody,
 	workstationColumns,

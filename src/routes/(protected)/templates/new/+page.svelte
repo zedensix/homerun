@@ -18,13 +18,13 @@
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount, untrack } from "svelte";
 
-	import EnvPasteButton from "#lib/components/env-paste-button.svelte";
+	import EnvPasteButton from "#lib/components/env/paste-button.svelte";
 	import PublishedPortsFields from "#lib/components/published-ports-fields.svelte";
 	import RuntimeFields from "#lib/components/runtime-fields.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import { mergeEnvRows, type ParsedEnvVar } from "#lib/env-parse.js";
 	import { title } from "#lib/store/title.js";
-	import { TEMPLATE_CATEGORIES } from "#lib/template-categories.js";
+	import { TEMPLATE_CATEGORIES } from "#lib/template/categories.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	const { data, form } = $props();

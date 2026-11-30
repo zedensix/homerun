@@ -3,7 +3,7 @@
 	import { ChevronRight } from "@lucide/svelte";
 
 	import { ChartHover } from "#lib/chart-hover.svelte.js";
-	import ChartTooltip from "#lib/components/chart-tooltip.svelte";
+	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { formatCount, formatPercent } from "#lib/metrics-format.js";
 	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";

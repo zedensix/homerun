@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { PER_PAGE_OPTIONS } from "#lib/list-sorts.js";
+import { PER_PAGE_OPTIONS } from "#lib/list/sorts.js";
 import { PALETTES } from "#lib/palettes.js";
 import { PRESETS } from "#lib/surfaces.js";
 import { TAB_LAYOUTS } from "#lib/tab-layout.js";

@@ -11,8 +11,8 @@ import {
 	BUILTIN_TEMPLATE_CATEGORIES,
 	parseBuiltinTemplates,
 } from "../../../src/lib/server/db/builtin-templates";
-import { iconProblem } from "../../../src/lib/service-icon";
-import { templateCategoryLabel } from "../../../src/lib/template-categories";
+import { iconProblem } from "../../../src/lib/service/icon";
+import { templateCategoryLabel } from "../../../src/lib/template/categories";
 
 const root = join(import.meta.dir, "../../..");
 

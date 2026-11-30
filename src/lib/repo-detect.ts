@@ -1,5 +1,5 @@
-import type { BuildMethod } from "#lib/build-methods.js";
-import type { DetectedConfig } from "#lib/image-config.js";
+import type { BuildMethod } from "#lib/build/methods.js";
+import type { DetectedConfig } from "#lib/image/config.js";
 
 export interface RepoSniff {
 	method: BuildMethod;

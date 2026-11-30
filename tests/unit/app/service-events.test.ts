@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	formatEventValue,
 	serviceChanges,
-} from "../../../src/lib/service-events";
+} from "../../../src/lib/service/events";
 
 describe("formatEventValue", () => {
 	test("reads booleans, lists, empties and objects as one short line", () => {

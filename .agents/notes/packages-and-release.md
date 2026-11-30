@@ -27,7 +27,7 @@ homerun worker's own in-process struct for the other two build kinds) carries an
 optional `Credential` (`{username, token}`) that `deploy/helpers.ts`'s
 `resolveGitCredential` fills, since the agent has no access to the git-provider
 tables. `authenticatedCloneURL` and `redactCloneURL` (`internal/agent/git.go`)
-are the only implementation left of what `src/lib/git-clone-url.ts` used to also
+are the only implementation left of what `src/lib/git/clone-url.ts` used to also
 carry (`authenticatedCloneUrl`/`redactCloneUrl`, deleted from the app once
 nothing there called them anymore), and every log line and error message goes
 through the redaction so a token can't reach the deployment log.
@@ -451,7 +451,7 @@ own runtime).
   build-tool script and checksums the homerun worker runs in either mode; golden
   files under `tests/unit/go/internal/agent/testdata/*.json` plus
   `tests/unit/app/agent-builder-parity.test.ts` (on the app side, now only
-  checking `src/lib/build-methods` against `builder-tools.json`'s method list
+  checking `src/lib/build/methods` against `builder-tools.json`'s method list
   and bake defaults, the form options the app still owns) keep the two from
   drifting on what the UI offers versus what the builder accepts. Env var
   renames from the standalone-agent era, no compat shim: `AGENT_TOKEN` →
@@ -790,7 +790,7 @@ does ship the compose plugin. **Not verified**: a real end-to-end update on an
 installed instance, and the CI changes above (nothing here can run GitHub
 Actions).
 
-**The dialog's live view** (`update-progress.svelte`, `update-pings.svelte`)
+**The dialog's live view** (`update/progress.svelte`, `update/pings.svelte`)
 polls `getUpdateProgress` (`SelfUpdateService.report()`: `progress()` split by
 `#lib/self-update-steps.js`'s `updateStepsFrom` on the script's `==>` lines, the
 running version, and `listInfraContainers` plus the updater) every 1.5 s, and

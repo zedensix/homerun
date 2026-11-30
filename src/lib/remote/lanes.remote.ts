@@ -2,8 +2,8 @@ import { query } from "$app/server";
 import { z } from "zod";
 
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceLogDTO } from "#lib/dto/service-log-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceLogDTO } from "#lib/dto/service/log-dto.js";
 import { TrafficSampleDTO } from "#lib/dto/traffic-sample-dto.js";
 import {
 	buildLane,

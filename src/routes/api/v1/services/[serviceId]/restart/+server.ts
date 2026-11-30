@@ -1,6 +1,6 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
-import { ServiceLifecycleService } from "#lib/services/service-lifecycle.service.js";
+import { ServiceLifecycleService } from "#lib/services/service/lifecycle.service.js";
 
 const logger = new Logger("API");
 

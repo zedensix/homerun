@@ -3,8 +3,8 @@ import { fail } from "@sveltejs/kit";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { DashboardIconsService } from "#lib/services/dashboard-icons.service.js";
-import { enqueueCleanup } from "#lib/services/docker-cleanup-queue.js";
-import { ImageMirrorGcService } from "#lib/services/image-mirror-gc.service.js";
+import { enqueueCleanup } from "#lib/services/docker/cleanup-queue.js";
+import { ImageMirrorGcService } from "#lib/services/image/mirror-gc.service.js";
 import { RegistryService } from "#lib/services/registry.service.js";
 
 function reason(error: unknown): string {

@@ -1,10 +1,10 @@
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { oauthProviderApiJson } from "#lib/server/identity-api-json.js";
+import { oauthProviderApiJson } from "#lib/server/api/identity-json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { createOauthProviderApiBody } from "#lib/server/validation/identity-api.js";
 import {
 	OauthProviderConfigError,
 	OauthProviderConfigService,
-} from "#lib/services/oauth-provider-config.service.js";
+} from "#lib/services/oauth/provider-config.service.js";
 
 export const GET = async ({ locals }) => {
 	const caller = apiCaller(locals);

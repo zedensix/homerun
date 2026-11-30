@@ -15,7 +15,7 @@
 	import { onMount } from "svelte";
 
 	import EnvironmentBadge from "#lib/components/environment-badge.svelte";
-	import ErrorLevelBadge from "#lib/components/error-level-badge.svelte";
+	import ErrorLevelBadge from "#lib/components/error/level-badge.svelte";
 	import {
 		breadcrumbText,
 		cleanCulprit,

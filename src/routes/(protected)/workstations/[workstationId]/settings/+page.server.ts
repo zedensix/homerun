@@ -2,19 +2,19 @@ import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
-import { WorkstationPresetDTO } from "#lib/dto/workstation-preset-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
+import { WorkstationPresetDTO } from "#lib/dto/workstation/preset-dto.js";
 import { Logger } from "#lib/logger.js";
 import { can } from "#lib/permissions.js";
 import { connectedGitProviders } from "#lib/server/git-connections.js";
-import { parseLoginWallForm } from "#lib/server/login-wall-form.js";
+import { parseLoginWallForm } from "#lib/server/login-wall/form.js";
 import {
 	loginWallAvailability,
 	loginWallOptions,
-} from "#lib/server/login-wall-options.js";
+} from "#lib/server/login-wall/options.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { saveWorkstationSection } from "#lib/server/workstation-actions.js";
-import { presetFromWorkstation } from "#lib/server/workstation-presets.js";
+import { saveWorkstationSection } from "#lib/server/workstation/actions.js";
+import { presetFromWorkstation } from "#lib/server/workstation/presets.js";
 import { WorkstationService } from "#lib/services/workstation.service.js";
 import {
 	WorkstationSettingsError,

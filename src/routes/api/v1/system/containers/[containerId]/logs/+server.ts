@@ -1,5 +1,5 @@
 import { stripAnsi } from "#lib/ansi.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { DockerService } from "#lib/services/docker.service.js";
 
 export const GET = async ({ locals, params, url }) => {

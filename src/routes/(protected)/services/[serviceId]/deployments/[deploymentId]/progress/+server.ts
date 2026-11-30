@@ -1,5 +1,5 @@
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 
 /**
  * Polled by the Overview tab while a deploy is in flight (including right

@@ -18,7 +18,7 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CodeEditor from "#lib/components/code-editor.svelte";
+	import CodeEditor from "#lib/components/code/editor.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import SaveButton from "#lib/components/save-button.svelte";

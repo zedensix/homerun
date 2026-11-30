@@ -1,8 +1,8 @@
 import { Logger } from "#lib/logger.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { versionedService } from "#lib/server/service-version-api.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { versionedService } from "#lib/server/service/version-api.js";
 import { servicePinApiBody } from "#lib/server/validation/operations-api.js";
-import { ImageVersionService } from "#lib/services/image-version.service.js";
+import { ImageVersionService } from "#lib/services/image/version.service.js";
 
 const logger = new Logger("API");
 

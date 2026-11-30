@@ -4,7 +4,7 @@ import type { ContainerSample } from "../../../src/lib/services/docker/container
 import {
 	DockerSwarmReplicasMixin,
 	sumReplicaSamples,
-} from "../../../src/lib/services/docker/swarm-replicas";
+} from "../../../src/lib/services/docker/swarm/replicas";
 
 function sample(cpuPercent: number, memUsedMb: number): ContainerSample {
 	return {

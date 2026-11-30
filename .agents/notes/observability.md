@@ -72,7 +72,7 @@ highlight for either.
 container, and its own `os`/`df` readings would describe that container's limits
 rather than the real machine's, which is exactly why this moved.
 `internal/hoststats`'s `StatsSampler` (Go, not to be confused with the
-`src/lib/services/stats/stats-sampler.ts` one below; shared with the agent, see
+`src/lib/services/stats/sampler.ts` one below; shared with the agent, see
 `packages-and-release.md`, so a remote host's row on the dashboard renders from
 the identical shape as the local one) reads `/proc/stat` and `/proc/meminfo`
 directly and shells out to `df -Pk .` for disk and `nvidia-smi` for a
@@ -106,13 +106,13 @@ biggest users" (or Memory, Disk) field.
 ## Recorded resource history (`stat_sample`, `StatSampleDTO`, `src/lib/remote/stats.remote.ts`)
 
 The live poll above keeps nothing, so the graphs read a recorded history
-instead. `StatsSampler` (`src/lib/services/stats/stats-sampler.ts`, a
-`BaseScheduler`) writes one `stat_sample` row a minute for the host and one per
-service with a running container (`DockerService.sampleContainerStats`, a
-non-streaming `docker stats` read), and prunes past a year every sixtieth tick.
-It's the one scheduler with `runOnStart = true`: without it a fresh instance
-shows an empty chart for a full minute, and unlike the due-date schedulers
-there's nothing to double-fire.
+instead. `StatsSampler` (`src/lib/services/stats/sampler.ts`, a `BaseScheduler`)
+writes one `stat_sample` row a minute for the host and one per service with a
+running container (`DockerService.sampleContainerStats`, a non-streaming
+`docker stats` read), and prunes past a year every sixtieth tick. It's the one
+scheduler with `runOnStart = true`: without it a fresh instance shows an empty
+chart for a full minute, and unlike the due-date schedulers there's nothing to
+double-fire.
 
 `StatSampleDTO.history(range, serviceId)` buckets that table per range at query
 time (`live` 15min/1min … `all` 1-day buckets) rather than maintaining rollup
@@ -141,7 +141,7 @@ A curated lifecycle event feed, one copy per account, deliberately separate from
 the `app_log`/Errors-tab system above: written explicitly at each event site
 rather than derived from logs, so it stays a short, meaningful list rather than
 every warn/error the app produces. The header's bell
-(`src/lib/components/notification-bell.svelte`) is a link to the
+(`src/lib/components/notification/bell.svelte`) is a link to the
 `/notifications` page with the unread badge; it used to be a Popover dropdown.
 `/notifications` is in `OPEN_ROUTES` (`permissions.ts`): every account reads its
 own feed, so no permission area gates it.
@@ -162,7 +162,7 @@ own feed, so no permission area gates it.
   used by `Logger.error`.
 - **Scheduled work reports once per run**: `NotificationChannelService`'s
   `#deliverGroup` writes `scheduledNotification(messages)`
-  (`notification-grouping.ts`) for every _scheduled_ group the grouper flushes,
+  (`notification/grouping.ts`) for every _scheduled_ group the grouper flushes,
   channels subscribed or not: a lone outcome keeps its title, service and
   detail; several become `Scheduled tasks: …` with `summaryFields` as the
   detail. Type `scheduled_failure` when any failed, else `scheduled_summary`;
@@ -173,7 +173,7 @@ own feed, so no permission area gates it.
   for the page) and `getUnreadNotifications` (unread count plus the newest five
   unread, for the bell; the dashboard home deliberately doesn't repeat them),
   and one command per mutation, each refreshing both queries server-side.
-- **Browser notifications** (`src/lib/notification-feed.ts`): the bell polls
+- **Browser notifications** (`src/lib/notification/feed.ts`): the bell polls
   `getUnreadNotifications` every 30s and, in tab-only mode, shows a
   `Notification` for each unread id it hadn't seen (seeded from the first
   result, so a reload doesn't replay old ones; `tag` is the row id so two tabs
@@ -191,7 +191,7 @@ A browser is a notification channel of kind `"browser"`, one row per browser,
 whose `target` is its push subscription as JSON (`{endpoint, keys}`), so it gets
 the channel events matrix, test, edit, enable and delete for free and the
 grouping/retry path above. `browser-notifications-button.svelte` →
-`enableBrowserPush` (`src/lib/browser-push.ts`) asks permission, waits on the
+`enableBrowserPush` (`src/lib/browser/push.ts`) asks permission, waits on the
 service worker SvelteKit auto-registers from `src/service-worker/index.ts`,
 subscribes with the instance's VAPID public key (re-subscribing when the stored
 subscription used an older key) and calls `registerBrowserPush`, which upserts
@@ -221,7 +221,7 @@ are sent by `prepareWorkerDeploy` through `notifyDeployStarted` once the
 deployment is marked pulling; never for a `cron` trigger, whose outcome goes
 into the scheduled run summary anyway.
 
-## Outbound notification channels (`notification_channel`, `NotificationChannelDTO`, `notification-channel.service.ts`)
+## Outbound notification channels (`notification_channel`, `NotificationChannelDTO`, `notification/channel.service.ts`)
 
 The account-wide counterpart to the in-app feed above: a `notification_channel`
 row is a `kind` (`"webhook"` generic JSON POST, `"discord"` embed, `"slack"`
@@ -236,7 +236,7 @@ opt-in edited on `/notifications/settings`. Channels sit under the open
 `OPEN_ROUTES`.
 
 `NotificationEvent` (`src/lib/types.ts`) and its catalog
-(`src/lib/notification-events.ts`, `NOTIFICATION_EVENTS`,
+(`src/lib/notification/events.ts`, `NOTIFICATION_EVENTS`,
 labels/groups/descriptions for the settings matrix) cover four pairs:
 `build.failed`/`build.succeeded` (a git-source service, any trigger),
 `update.failed`/`update.succeeded` (an image service redeployed by its own cron
@@ -259,7 +259,7 @@ account's enabled channels subscribed to that event
 see the jsonb trap in `data-and-config.md`), one delivery attempt per channel
 via `Promise.all`; a channel that throws is caught, logged and written to its
 own `lastError` rather than aborting the others, same posture as
-`status-alert.service.ts` below. **A failed delivery is retried through the job
+`status/alert.service.ts` below. **A failed delivery is retried through the job
 queue** (see `jobs-and-queue.md`): `#send` enqueues
 `deliveryRetryJob(channel, message)`, a `notification_delivery` job owned by the
 channel's user carrying `{channelId, message}` (`notificationDeliveryJobPayload`
@@ -272,7 +272,7 @@ failure after writing `lastError` so the worker schedules the next try.
 `sendTest` stays a single direct attempt. `notify`/ `notifyDeploy` are
 fire-and-forget (never awaited) so a channel outage can't fail the deploy or
 probe tick that triggered it. `deploy.service.ts` calls `notifyDeploy` from both
-`#recordFailure` and its success path; `status-alert.service.ts`'s
+`#recordFailure` and its success path; `status/alert.service.ts`'s
 `StatusAlertService.dispatch` calls the shared `dispatch` directly for uptime
 transitions, it no longer has its own delivery code (that used to be scoped to a
 status page's channels, see Status pages in `services-and-templates.md` for why
@@ -284,7 +284,7 @@ variants) and a Slack one to be an https
 (`validateChannelTarget`, `src/lib/server/validation/notification-channel.ts`).
 **A Telegram channel has two secrets and one `target` column**: the create form
 posts `telegramBotToken`/`telegramChatId`, `channelTargetFromForm` packs them as
-`<bot token>/<chat id>` (`src/lib/notification-channel-target.ts`, split back
+`<bot token>/<chat id>` (`src/lib/notification/channel-target.ts`, split back
 with `parseTelegramTarget` on the last `/`), validated as `\d+:[\w-]{30,}` and a
 numeric chat id or `@name`. The channels tab's `load` swaps every target for
 `channelTargetLabel`, so a Telegram row reaches the browser as `Chat <id>` and
@@ -294,7 +294,7 @@ never the request URL that carries the token. The payload builders
 `slackPayload`/`telegramPayload`) and `deployEvent`/`isFailureEvent` are pure
 and unit-tested in `tests/unit/app/notification-channel.test.ts`.
 
-**Grouping** (`src/lib/services/notification-grouping.ts`), opt-in per channel
+**Grouping** (`src/lib/services/notification/grouping.ts`), opt-in per channel
 (`groupMessages`, default false). `dispatch(message, { scheduled })` sends to
 every subscribed channel without it right away, and hands the message to a
 `NotificationGrouper` only when a subscribed channel has it or it's `scheduled`
@@ -315,7 +315,7 @@ in `afterEach`, since otherwise consecutive dispatches in one test file group.
 Backup outcomes are notified from `worker-jobs/backup.ts`'s finalize (a failure
 only once no retry is left), cron jobs from `worker-jobs/cron_job.ts`'s.
 
-**A message is built once, in `notification-messages.ts`, and every channel
+**A message is built once, in `notification/messages.ts`, and every channel
 renders the same shape**: `title`, `detail`, a list of `fields` (name/value) and
 a dashboard `link` (only when `auth.origin` is set). `deployMessage` fills the
 fields from the finished deployment row: stack, trigger (Manual/ Scheduled),
@@ -331,7 +331,7 @@ message would pass its 4096-character limit; email lists them as `Name: value`
 lines; a generic webhook gets the message object as-is. `notifyDeploy` loads the
 stack itself, so both deploy exits pass the same `{dep, ok, svc, trigger}`.
 
-## Uptime probes (`uptime_check`, `UptimeCheckDTO`, `src/lib/services/uptime/uptime-probe.ts`)
+## Uptime probes (`uptime_check`, `UptimeCheckDTO`, `src/lib/services/uptime/probe.ts`)
 
 Two probes a minute per service with `uptimeEnabled` (default
 `!isDatabaseImage(image)` in `ServiceDTO.create`, so off by default for a
@@ -445,7 +445,7 @@ linking into the service that owns it.
 `src/lib/components/heartbeat-strip.svelte` is the shared strip, also used by
 both status-page surfaces.
 
-**A state change also fires alerts** (`status-alert.service.ts`). The tick reads
+**A state change also fires alerts** (`status/alert.service.ts`). The tick reads
 `UptimeCheckDTO.latestByProbe` _before_ recording its own results, and
 `detectTransitions` compares the two: a probe with no previous beat is
 deliberately not a transition, or the first tick after a deploy (or after
@@ -481,7 +481,7 @@ dropped so SDKs don't retry. The pure parts live in `src/lib/error-tracking/`:
 (`normalizeEvent` trims everything: 60 frames, 5 chained exceptions, 50
 breadcrumbs, capped strings/contexts), `grouping.ts` (SDK `fingerprint` with
 `{{ default }}`, else exception type + in-app frames without line numbers, else
-the message with numbers/hex/uuids normalized), `source-links.ts` (strips build
+the message with numbers/hex/uuids normalized), `source/links.ts` (strips build
 roots like `/app/` and schemes like `webpack://` to a repo path, links it at the
 release SHA or the deployment live at event time for GitHub/GitLab/
 Gitea/Bitbucket), `dsn.ts` (public DSN from `config.auth.origin`, internal DSN
@@ -503,7 +503,7 @@ channel subscriptions) are capped at 10 per service per hour per kind
 can't hide a regression. `error-retention-scheduler.ts` prunes hourly: 100
 events kept per issue, 30 days of events, closed issues with nothing newer.
 Source maps (`error_source_map`, `ErrorSourceMapDTO`,
-`src/lib/error-tracking/source-maps.ts`): uploaded per service and release
+`src/lib/error-tracking/source/maps.ts`): uploaded per service and release
 through `POST /api/v1/services/:id/sourcemaps` (multipart, a field per map named
 after its path in the build output, `homerun services sourcemaps upload` walks a
 directory and batches), stored as text in Postgres, 10 releases kept. They're
@@ -515,7 +515,7 @@ is recomputed. Parsed maps are cached in memory by id (32). Resolving at ingest
 means a late upload doesn't fix stored events; that's the Sentry behavior too.
 Operator doc: `docs/error-tracking.md`.
 
-## Resource incidents (`src/lib/resource-incidents.ts`, `CapacityService`, `resource_incident`, Monitoring → Incidents)
+## Resource incidents (`src/lib/resource/incidents.ts`, `CapacityService`, `resource_incident`, Monitoring → Incidents)
 
 Modelled on baba (github.com/zedensix/baba, `internal/monitor`): each resource
 on each host has at most one incident. `ResourceIncidentTracker` is pure and
@@ -592,7 +592,7 @@ were a week) so availability covers the long ranges.
 `MonitoringService.forService(serviceId, range, zone)` sums a range: totals and
 a series from `traffic_sample`, `stat_sample` and `uptime_check`, bucketed by
 `bucketSecondsFor` (about 48 points, five-minute steps; inlined into the SQL
-like `StatSampleDTO.history`). `src/lib/monitoring-ranges.ts` owns the ranges:
+like `StatSampleDTO.history`). `src/lib/monitoring/ranges.ts` owns the ranges:
 **Today** starts at midnight in the viewer's time zone (`startOfDay`, via `Intl`
 offsets, DST-safe), read from a `tz` cookie the Monitoring view sets on mount
 (it invalidates once when the cookie was missing or different, so a first visit
@@ -615,7 +615,7 @@ scope, busiest first, for the **By service** table.
 Every range but all time also carries `previous`: the same totals over
 `previousWindow` (yesterday up to this time for today, the span right before for
 the fixed windows), through the DTOs' optional `until`.
-`src/lib/monitoring-changes.ts` turns the pair into a `Change` per metric
+`src/lib/monitoring/changes.ts` turns the pair into a `Change` per metric
 (`formatChange`: relative for counts, times and sizes, percentage points for
 error rate and uptime; `HIGHER_IS_BETTER` decides the colour, null for requests
 and bandwidth, which are neither good nor bad news).
@@ -663,7 +663,7 @@ serves the range scan, with `(workstation_id, time)` and `(system, time)` for
 the other owners. `ServiceLogDTO` and `LogHistoryService` take a `LogOwner`
 (`{ serviceId }`, `{ workstationId }` or `{ system }`), and
 `LogHistoryService.view` builds what every history page renders; the pages share
-`LogHistoryView` (`log-history-view.svelte`), the service one adding the
+`LogHistoryView` (`log/history-view.svelte`), the service one adding the
 revision filter: the service's Observability → Log history, a workstation's Logs
 → Log history and System Logs → `system-logs/history/[system]`. Only the service
 history has a REST route, CLI command and MCP tool. Meilisearch was considered
@@ -691,7 +691,7 @@ name or the trace id through a subquery, so a match keeps the whole trace). A
 trace page shows every span of the trace, any service, as long as one span is in
 scope.
 
-**Collector** (`DockerOtelMixin`, `docker/otel.ts` + `otel-container.ts`, run
+**Collector** (`DockerOtelMixin`, `docker/otel.ts` + `otel/container.ts`, run
 like Garage, see `docker.md`): `otel/opentelemetry-collector-contrib` pinned in
 `OTEL_IMAGE_TAG`. 0.162.0 was the latest release but Docker Hub never got that
 tag (only ghcr did), so it's 0.161.0; check the tag on Docker Hub before a bump.
@@ -758,7 +758,7 @@ hand) and removed by `unwatch`. It subscribes to `workflow_run`/`workflow_job`
 `pipelineWebhookSecret(AUTH_SECRET, repositoryId)`, checked with
 `verifyGitWebhook`, and a verified CI event enqueues the same `pipeline_sync`
 job as the repository's user. The REST API (`/api/v1/pipelines/...`, Services
-permission area), the MCP tools (`mcp-pipeline-tools.ts`) and
+permission area), the MCP tools (`mcp/tools/pipeline.ts`) and
 `homerun pipelines` (`internal/cli/pipelines.go`) read the same DTOs; run lists
 leave out `jobs`. A sync reads the latest 50 runs (GitHub/Gitea `actions/runs`,
 Gitea takes `limit` and 404s before 1.24; GitLab `pipelines` + per-pipeline

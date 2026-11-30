@@ -1,18 +1,18 @@
 import { fail } from "@sveltejs/kit";
 
-import { NotificationChannelDTO } from "#lib/dto/notification-channel-dto.js";
+import { NotificationChannelDTO } from "#lib/dto/notification/channel-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	channelTargetLabel,
 	parseTelegramTarget,
-} from "#lib/notification-channel-target.js";
+} from "#lib/notification/channel-target.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	channelTargetFromForm,
 	notificationChannelSchema,
 	validateChannelTarget,
 } from "#lib/server/validation/notification-channel.js";
-import { NotificationChannelService } from "#lib/services/notification-channel.service.js";
+import { NotificationChannelService } from "#lib/services/notification/channel.service.js";
 
 const logger = new Logger("NotificationChannels");
 

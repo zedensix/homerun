@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import type { WorkstationLoginWall } from "#lib/dto/workstation-dto.js";
-import { isDomainName, isTarget } from "#lib/server/validation/dns-forms.js";
-import type { WorkstationSettings } from "#lib/server/workstation-form.js";
-import { DOMAIN_RE } from "#lib/service-domains.js";
+import type { WorkstationLoginWall } from "#lib/dto/workstation/dto.js";
+import { isDomainName, isTarget } from "#lib/server/validation/dns/forms.js";
+import type { WorkstationSettings } from "#lib/server/workstation/form.js";
+import { DOMAIN_RE } from "#lib/service/domains.js";
 import { DNS_RECORD_TYPES } from "#lib/services/dns-providers/types.js";
 import { settings } from "#lib/settings.js";
 import {

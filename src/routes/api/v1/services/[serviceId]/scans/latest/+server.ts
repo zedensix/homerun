@@ -1,5 +1,5 @@
 import { ImageScanDTO } from "#lib/dto/image-scan-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 
 export const GET = async ({ params, locals }) => {
 	if (!locals.user) {

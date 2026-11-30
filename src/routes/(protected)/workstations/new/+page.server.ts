@@ -2,13 +2,13 @@ import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { WorkstationPresetDTO } from "#lib/dto/workstation-preset-dto.js";
+import { WorkstationPresetDTO } from "#lib/dto/workstation/preset-dto.js";
 import { can } from "#lib/permissions.js";
 import { connectedGitProviders } from "#lib/server/git-connections.js";
-import { loginWallOptions } from "#lib/server/login-wall-options.js";
+import { loginWallOptions } from "#lib/server/login-wall/options.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { parseNewWorkstation } from "#lib/server/workstation-form.js";
-import { workstationHosts } from "#lib/server/workstation-presets.js";
+import { parseNewWorkstation } from "#lib/server/workstation/form.js";
+import { workstationHosts } from "#lib/server/workstation/presets.js";
 import {
 	WorkstationSettingsError,
 	WorkstationSettingsService,

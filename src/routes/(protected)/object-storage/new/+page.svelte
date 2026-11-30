@@ -6,7 +6,7 @@
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
-	import ObjectStoreSelect from "#lib/components/object-store-select.svelte";
+	import ObjectStoreSelect from "#lib/components/object-store/select.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { enhanceToast } from "#lib/toast.js";

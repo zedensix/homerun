@@ -1,10 +1,10 @@
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { updateVolumeApiBody } from "#lib/server/validation/api-resources.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { updateVolumeApiBody } from "#lib/server/validation/api/resources.js";
 import {
 	VolumeSettingsError,
 	VolumeSettingsService,
-} from "#lib/services/volume-settings.service.js";
+} from "#lib/services/volume/settings.service.js";
 
 export const GET = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

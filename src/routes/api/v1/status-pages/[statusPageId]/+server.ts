@@ -1,11 +1,11 @@
 import { StatusPageDTO } from "#lib/dto/status-page-dto.js";
-import { statusPageApiJson } from "#lib/server/api-json.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { updateStatusPageApiBody } from "#lib/server/validation/api-resources.js";
+import { statusPageApiJson } from "#lib/server/api/json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { updateStatusPageApiBody } from "#lib/server/validation/api/resources.js";
 import {
 	StatusPageSettingsError,
 	StatusPageSettingsService,
-} from "#lib/services/status-page-settings.service.js";
+} from "#lib/services/status/page-settings.service.js";
 
 export const GET = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

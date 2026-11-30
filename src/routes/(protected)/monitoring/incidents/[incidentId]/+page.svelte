@@ -10,8 +10,8 @@
 		formatMs,
 		formatPercent,
 	} from "#lib/metrics-format.js";
-	import { formatDuration } from "#lib/resource-incidents.js";
-	import { RESOURCE_LABELS } from "#lib/resource-thresholds.js";
+	import { formatDuration } from "#lib/resource/incidents.js";
+	import { RESOURCE_LABELS } from "#lib/resource/thresholds.js";
 	import { title } from "#lib/store/title.js";
 
 	import IncidentChart from "./incident-chart.svelte";

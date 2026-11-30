@@ -13,12 +13,12 @@ const { Logger } = await import("../../../src/lib/logger");
 const { GitConnectionDTO } =
 	await import("../../../src/lib/dto/git-connection-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { GitProviderService } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 const { PREVIEW_COMMENT_MARKER, GitHubReportService, previewCommentBody } =
-	await import("../../../src/lib/services/github-report.service");
+	await import("../../../src/lib/services/github/report.service");
 
 type Preview = Parameters<typeof GitHubReportService.deployed>[0];
 type Deployment = Parameters<typeof GitHubReportService.deployed>[1];

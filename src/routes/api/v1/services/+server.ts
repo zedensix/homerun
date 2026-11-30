@@ -1,26 +1,26 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { TemplateDTO } from "#lib/dto/template-dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { HOST_ACCESS_MESSAGE, hostAccessRequested } from "#lib/host-access.js";
 import { Logger } from "#lib/logger.js";
 import { can } from "#lib/permissions.js";
-import { serviceApiJson } from "#lib/server/api-json.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
+import { serviceApiJson } from "#lib/server/api/json.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 import {
 	createServiceApiBody,
 	type CreateServiceApiInput,
 	createServiceFromTemplateApiBody,
 	type ServiceSettingsInput,
-} from "#lib/server/validation/api.js";
+} from "#lib/server/validation/api/index.js";
 import { CapacityService } from "#lib/services/capacity.service.js";
 import { attachDefaultDataVolume } from "#lib/services/default-volume.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 import { encryptSecret } from "#lib/services/secrets.js";
-import { ServiceLifecycleService } from "#lib/services/service-lifecycle.service.js";
+import { ServiceLifecycleService } from "#lib/services/service/lifecycle.service.js";
 import {
 	ServiceSettingsError,
 	ServiceSettingsService,
-} from "#lib/services/service-settings.service.js";
+} from "#lib/services/service/settings.service.js";
 import { createServiceFromTemplate } from "#lib/services/template-links.js";
 
 const logger = new Logger("API");

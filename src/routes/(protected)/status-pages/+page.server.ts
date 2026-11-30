@@ -1,4 +1,4 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StatusPageDTO } from "#lib/dto/status-page-dto.js";
 import { UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
 

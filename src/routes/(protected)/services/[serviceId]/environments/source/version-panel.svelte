@@ -14,12 +14,12 @@
 
 	import AnsiLine from "#lib/components/ansi-line.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
-	import DeployStepper from "#lib/components/deploy-stepper.svelte";
+	import DeployStepper from "#lib/components/deploy/stepper.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
 	import RunStatusBadge from "#lib/components/run-status-badge.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { isPhaseLine, TRIAL_PHASES } from "#lib/deploy-phases.js";
+	import { isPhaseLine, TRIAL_PHASES } from "#lib/deploy/phases.js";
 	import { timeAgo } from "#lib/formatting.js";
 	import {
 		isPinnableTag,
@@ -30,7 +30,7 @@
 		UPDATE_SCOPE_LABELS,
 		UPDATE_SCOPES,
 		type UpdateTrialStatus,
-	} from "#lib/image-versions.js";
+	} from "#lib/image/versions.js";
 	import type { Service } from "#lib/server/db/schema.js";
 	import { enhanceToast } from "#lib/toast.js";
 

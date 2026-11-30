@@ -18,7 +18,7 @@ import {
 	type MonitoringRange,
 	previousWindow,
 	rangeStart,
-} from "#lib/monitoring-ranges.js";
+} from "#lib/monitoring/ranges.js";
 
 /** A resource chart bucket, null where nothing was sampled. */
 type ResourceSlot = {

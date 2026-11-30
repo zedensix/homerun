@@ -1,6 +1,6 @@
 import { and, count, desc, eq, inArray, type SQL } from "drizzle-orm";
 
-import type { BuildServerChoice } from "#lib/build-servers.js";
+import type { BuildServerChoice } from "#lib/build/servers.js";
 import { db } from "#lib/server/db/lib.js";
 import { type RemoteHost, remoteHost } from "#lib/server/db/schema.js";
 import {
@@ -17,7 +17,7 @@ import { decryptSecret } from "#lib/services/secrets.js";
 import { settings } from "#lib/settings.js";
 
 import { BaseDTO } from "./base-dto";
-import { InstanceSettingsDTO } from "./instance-settings-dto";
+import { InstanceSettingsDTO } from "./instance-settings/dto";
 
 export interface NewRemoteHostInput {
 	agentTokenEnc?: string | null;

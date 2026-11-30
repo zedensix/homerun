@@ -5,7 +5,7 @@ import {
 	historyTrigger,
 	historyTriggerLabel,
 	isRollback,
-} from "#lib/deploy-trigger.js";
+} from "#lib/deploy/trigger.js";
 
 describe("historyTrigger", () => {
 	test("a rollback target wins over the job's trigger", () => {

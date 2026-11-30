@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { DEFAULT_ERROR_PAGES } from "#lib/error-pages.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {

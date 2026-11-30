@@ -1,5 +1,5 @@
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import type { GitProviderKind } from "#lib/server/db/schema.js";
 
 /** One git provider the user has connected, as the repo pickers take it. */

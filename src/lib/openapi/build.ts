@@ -39,7 +39,7 @@ function baseResponses(): Record<string, unknown> {
 /**
  * Builds the OpenAPI 3.1 document served at GET /api/v1/openapi.json.
  * Request bodies come straight from the same zod schemas that validate the
- * request at runtime (`#lib/server/validation/api.ts`, via `registry.ts`) :
+ * request at runtime (`#lib/server/validation/api/index.ts`, via `registry.ts`) :
  * response shapes are hand-mirrored (see schemas.ts's docstring for why).
  */
 export function buildOpenApiDocument(baseUrl: string): Record<string, unknown> {

@@ -18,7 +18,7 @@ const { NodeEnrollmentDTO } =
 	await import("../../../src/lib/dto/node-enrollment-dto");
 const { RemoteHostDTO } = await import("../../../src/lib/dto/remote-host-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { AgentClientService } =
 	await import("../../../src/lib/services/agent-client.service");
 const { DockerService } =

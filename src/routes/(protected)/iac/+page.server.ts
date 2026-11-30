@@ -1,7 +1,7 @@
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
-import { IacInventoryService } from "#lib/services/iac-inventory.service.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacInventoryService } from "#lib/services/iac/inventory.service.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 export const load = async () => {
 	const [projects, stores, scopes] = await Promise.all([

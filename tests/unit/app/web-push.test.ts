@@ -16,14 +16,14 @@ const {
 	vapidAuthorization,
 } = await import("../../../src/lib/server/web-push");
 const { pushPayload } =
-	await import("../../../src/lib/services/notification-channel.service");
+	await import("../../../src/lib/services/notification/channel.service");
 const { deployStartedMessage } =
-	await import("../../../src/lib/services/notification-messages");
+	await import("../../../src/lib/services/notification/messages");
 const { DEFAULT_BROWSER_EVENTS, deployStartedEvent, isFailureEvent } =
-	await import("../../../src/lib/notification-events");
-const { browserDeviceName } = await import("../../../src/lib/browser-device");
+	await import("../../../src/lib/notification/events");
+const { browserDeviceName } = await import("../../../src/lib/browser/device");
 const { channelTargetLabel, pushServiceHost } =
-	await import("../../../src/lib/notification-channel-target");
+	await import("../../../src/lib/notification/channel-target");
 const { channelTargetFromForm, validateChannelTarget } =
 	await import("../../../src/lib/server/validation/notification-channel");
 

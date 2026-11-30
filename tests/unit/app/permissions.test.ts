@@ -31,7 +31,7 @@ import {
 	appOnlyRejection,
 	permissionRejection,
 	serviceAccountRejection,
-} from "../../../src/lib/server/access-gate";
+} from "../../../src/lib/server/gate/access";
 
 function request(method: string, headers: Record<string, string> = {}) {
 	return { headers: new Headers(headers), method };

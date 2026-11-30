@@ -4,7 +4,7 @@
 	import { onMount } from "svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import JobQueuePanel from "#lib/components/job-queue-panel.svelte";
 	import { describeCronJobTarget } from "#lib/cron-job-script.js";
 	import { title } from "#lib/store/title.js";

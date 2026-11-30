@@ -1,7 +1,7 @@
 import { RepositoryDTO } from "#lib/dto/repository-dto.js";
 import { Logger } from "#lib/logger.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { watchRepositoryApiBody } from "#lib/server/validation/api.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { watchRepositoryApiBody } from "#lib/server/validation/api/index.js";
 import { PipelineService } from "#lib/services/pipeline.service.js";
 
 const logger = new Logger("API");

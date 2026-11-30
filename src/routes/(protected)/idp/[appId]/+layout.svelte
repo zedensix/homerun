@@ -10,8 +10,8 @@
 	} from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import CopyButton from "#lib/components/copy-button.svelte";
-	import OauthAppToggle from "#lib/components/oauth-app-toggle.svelte";
+	import CopyButton from "#lib/components/copy/button.svelte";
+	import OauthAppToggle from "#lib/components/oauth/app-toggle.svelte";
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";

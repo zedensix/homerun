@@ -4,7 +4,7 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import ApiKeyList from "#lib/components/api-key-list.svelte";
-	import BucketAccessKeys from "#lib/components/bucket-access-keys.svelte";
+	import BucketAccessKeys from "#lib/components/bucket/access-keys.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { usesHttpBackend } from "#lib/iac/tools.js";
 

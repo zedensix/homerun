@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { isDatabaseImage } from "../../../src/lib/service-link";
+import { isDatabaseImage } from "../../../src/lib/service/link";
 import {
 	fillSecretInEnv,
 	fillSecretInRuntime,
@@ -9,7 +9,7 @@ import {
 	secretEnvKeysOf,
 	secretTokensValid,
 	submittedSecret,
-} from "../../../src/lib/template-secrets";
+} from "../../../src/lib/template/secrets";
 
 const runtime = {
 	capAdd: [],

@@ -15,7 +15,7 @@ const { DockerService } =
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { UserService } = await import("../../../src/lib/services/user.service");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { Logger } = await import("../../../src/lib/logger");
 
 describe("deployedServices", () => {

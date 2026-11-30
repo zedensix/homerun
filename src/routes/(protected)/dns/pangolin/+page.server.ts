@@ -1,14 +1,14 @@
 import { fail } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	newtFieldsError,
 	pangolinInputFromForm,
 	testPangolinFromForm,
-} from "#lib/server/validation/dns-settings-form.js";
+} from "#lib/server/validation/dns/settings-form.js";
 import { applyAndRebuild } from "#lib/server/validation/instance-settings-form.js";
 import { PangolinService } from "#lib/services/pangolin.service.js";
 

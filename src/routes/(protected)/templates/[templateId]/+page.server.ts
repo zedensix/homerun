@@ -2,8 +2,8 @@ import { resolve } from "$app/paths";
 import { error, fail, redirect } from "@sveltejs/kit";
 
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { TemplateDTO } from "#lib/dto/template-dto.js";
-import { TemplateLinkDTO } from "#lib/dto/template-link-dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
+import { TemplateLinkDTO } from "#lib/dto/template/link-dto.js";
 import { can } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {

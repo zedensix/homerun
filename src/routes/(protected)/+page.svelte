@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from "svelte";
 
-	import { ActivityFeedClient } from "#lib/activity-feed.svelte.js";
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import { ActivityFeedClient } from "#lib/activity/feed.svelte.js";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import DeploymentsCard from "#lib/components/overview/deployments-card.svelte";
 	import HostCard from "#lib/components/overview/host-card.svelte";
 	import KpiRow from "#lib/components/overview/kpi-row.svelte";

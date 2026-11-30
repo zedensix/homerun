@@ -1,5 +1,5 @@
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { can } from "#lib/permissions.js";
 
 export const load = async ({ parent, locals }) => {

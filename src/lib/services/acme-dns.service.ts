@@ -12,7 +12,7 @@ import {
 	dnsChallengeSetup,
 } from "#lib/acme-dns.js";
 import { config, serviceDomain, setDnsChallengeDomains } from "#lib/config.js";
-import { DnsConnectionDTO } from "#lib/dto/dns-connection-dto.js";
+import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
 
@@ -20,7 +20,7 @@ import { normalizeName } from "./dns-providers/http.ts";
 import type { DnsProviderClient, DnsZone } from "./dns-providers/types.ts";
 import { DockerService } from "./docker.service.ts";
 import { RedirectService } from "./redirect.service.ts";
-import { StatusPageSettingsService } from "./status-page-settings.service.ts";
+import { StatusPageSettingsService } from "./status/page-settings.service.ts";
 
 const logger = new Logger("ACME");
 

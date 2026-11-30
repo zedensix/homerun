@@ -1,7 +1,7 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { objectStoreApiBody } from "#lib/server/validation/api-resources.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { objectStoreApiBody } from "#lib/server/validation/api/resources.js";
 import { parseObjectStoreForm } from "#lib/server/validation/object-store.js";
 import { ObjectStorageService } from "#lib/services/object-storage.service.js";
 

@@ -1,12 +1,12 @@
 import { fail } from "@sveltejs/kit";
 
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
-import { IacStateVersionDTO } from "#lib/dto/iac-state-version-dto.js";
-import { httpBackendBlock, pulumiLoginCommand } from "#lib/iac-state.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
+import { IacStateVersionDTO } from "#lib/dto/iac/state-version-dto.js";
+import { httpBackendBlock, pulumiLoginCommand } from "#lib/iac/state.js";
 import { usesHttpBackend } from "#lib/iac/tools.js";
 import { highlightCode } from "#lib/server/shiki.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 function reason(cause: unknown): string {
 	return cause instanceof Error ? cause.message : String(cause);

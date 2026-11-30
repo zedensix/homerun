@@ -6,12 +6,12 @@
 	import BulkActionBar from "#lib/components/bulk-action-bar.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import DeleteVolumesOption from "#lib/components/delete-volumes-option.svelte";
-	import type { ListSelection } from "#lib/list-selection.svelte.js";
+	import type { ListSelection } from "#lib/list/selection.svelte.js";
 	import {
 		plural,
 		SERVICE_ACTION_LABELS,
 		type ServiceAction,
-	} from "#lib/service-actions.js";
+	} from "#lib/service/actions.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	interface Props {

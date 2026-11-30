@@ -56,7 +56,7 @@ automatically, so a new write route documents it without a registry entry.
   panel, all over `ImageVersionService` (`describe` is the flat shape the
   `homerun_service_version` Terraform data source maps 1:1, `setWatch` the
   toggle the Source tab's `updateWatch` action calls too), refused with a 400 by
-  `versionedService` (`src/lib/server/service-version-api.ts`) for a git service
+  `versionedService` (`src/lib/server/service/version-api.ts`) for a git service
   or a preview/environment/canary, like the panel is hidden there. The watch
   switches are also plain `PATCH /services/{id}` fields (Terraform's
   `update_check_enabled`/`update_trial_enabled`); `derivedColumns` clears
@@ -76,7 +76,7 @@ automatically, so a new write route documents it without a registry entry.
 - `services/[serviceId]/previews/` (`GET`), `previews/[prNumber]/` (`GET`,
   `PUT`, `DELETE`) and `previews/[prNumber]/promote/` (`POST`, 202
   `{deploymentId, jobId, ...}`), backed by `PreviewApiService`
-  (`src/lib/services/preview-api.service.ts`, kept out of `preview.service.ts`),
+  (`src/lib/services/preview/api.service.ts`, kept out of `preview.service.ts`),
   their OpenAPI entries and response schemas in `src/lib/openapi/previews.ts`
   (spread into `registry.ts`'s `routes`, which is near the `max-lines` limit).
   Promote is `enqueueDeploy({trigger: "promote", rollbackOfDeploymentId})` with
@@ -84,7 +84,7 @@ automatically, so a new write route documents it without a registry entry.
   unscoped, so the parent reuses the preview's exact image, and
   `enqueueDeploy`'s `note` opens the deployment log with the provenance (no
   schema column). The `promote` trigger is what keeps it from being a rollback:
-  `isRollback` in `src/lib/deploy-trigger.ts` (history label and filter, the
+  `isRollback` in `src/lib/deploy/trigger.ts` (history label and filter, the
   REST `trigger` field, `#rollbackTarget`'s "itself a rollback" skip) excludes
   it, so auto-rollback watches it, it dedupes on `promote:<id>`, and its
   notification is `deploy.*`, not `build.*`. It has to happen before the merge,
@@ -174,17 +174,17 @@ caller sees a bare `ECONNRESET`. It bit `POST /api/v1/services/<id>/stop`
 (`docker stop`'s own grace period is also 10s) in CI only, since macOS doesn't
 enforce it the same way.
 
-## OpenAPI (`src/lib/openapi/`, `src/lib/server/validation/api.ts`)
+## OpenAPI (`src/lib/openapi/`, `src/lib/server/validation/api/index.ts`)
 
 `GET /api/v1/openapi.json` serves a real OpenAPI 3.1 document, generated (not
 hand-written) from `src/lib/openapi/build.ts` + `registry.ts`. Request bodies
 are the _actual_ zod schemas that validate each request at runtime
-(`src/lib/server/validation/api.ts`,
+(`src/lib/server/validation/api/index.ts`,
 `createServiceApiBody`/`updateServiceApiBody`/`createStackApiBody`, imported by
 both the route files and `registry.ts`), converted to JSON Schema via zod v4's
 native `z.toJSONSchema()`, one schema instance drives both validation and docs,
 so they can't silently drift apart the way a hand-maintained spec would.
-`src/lib/server/validation/api.ts` is deliberately separate from
+`src/lib/server/validation/api/index.ts` is deliberately separate from
 `src/lib/server/validation/service.ts`, that one's
 checkbox/`envKey[]`/`envValue[]` preprocessing is FormData-specific, these are
 the JSON-body shapes the REST API actually receives.
@@ -390,13 +390,13 @@ Swagger UI's own documented embed pattern.
 
 ## Infrastructure as code (`src/lib/iac/`, `terraform/provider/`, `(protected)/iac/`)
 
-**One mapping, three consumers.** `src/lib/iac/resources.ts` describes every
-`homerun_*` resource and data source: its REST paths, each attribute's API field
-and Terraform name, kind, and flags (`required`, `readOnly`, `writeOnly` for
-secrets, `createOnly` for `template_id`, `forceNew`, `ref`, `default`,
+**One mapping, three consumers.** `src/lib/iac/resources/index.ts` describes
+every `homerun_*` resource and data source: its REST paths, each attribute's API
+field and Terraform name, kind, and flags (`required`, `readOnly`, `writeOnly`
+for secrets, `createOnly` for `template_id`, `forceNew`, `ref`, `default`,
 `returnedOnCreate` for a generated secret only the create response carries, like
 a registry token's, which every read keeps from the state). A resource flagged
-`singleton` (the instance settings in `resources-settings.ts`) is one object at
+`singleton` (the instance settings in `resources/settings.ts`) is one object at
 a fixed `itemPath`: create PATCHes it, delete only forgets it, its id and only
 import id is `SINGLETON_ID` (`instance`), the drift check never lists it as
 unmanaged and generated projects never include it. Its REST side is a
@@ -409,7 +409,7 @@ IaC page's generator (`generate.ts`) and drift check (`drift.ts`) import it
 directly. Add a field once there and the provider, the generated HCL and the
 drift comparison all follow. A Terraform-reserved name (`provider`) gets an
 explicit `tf` (`dns_provider`). The same script writes the provider's Terraform
-Registry pages to `terraform/provider/docs/` from `provider-docs.ts` (one per
+Registry pages to `terraform/provider/docs/` from `provider/docs.ts` (one per
 resource and data source, in the registry's own layout), and the release job
 copies them to the mirror with the source; a new resource needs an entry in
 `RESOURCE_EXAMPLES`, which a unit test enforces.
@@ -498,7 +498,7 @@ through a mirror repo (see Terraform provider registries in
 only say to set the key and run `terraform init`.
 
 **The API behind it.** Every service setting goes through
-`ServiceSettingsService.apply` (`src/lib/services/service-settings.service.ts`),
+`ServiceSettingsService.apply` (`src/lib/services/service/settings.service.ts`),
 shared by `PATCH /services/:id`, `POST /services` (the fields
 `ServiceDTO.create` doesn't take, applied right after, the row deleted again on
 a refusal) and the dashboard's networking, security, previews and settings
@@ -507,11 +507,11 @@ It validates only the groups a call touches, so an old row in an odd state
 doesn't block an unrelated save. Stacks, volumes, status pages and git providers
 have the same kind of shared service (`stack-settings`, `volume-settings`,
 `status-page-settings`, `git-provider-config`). Responses never carry
-ciphertext: `src/lib/server/api-json.ts` turns rows into their API shape (`*Set`
+ciphertext: `src/lib/server/api/json.ts` turns rows into their API shape (`*Set`
 booleans instead), and `IacInventoryService` builds the page's inventory from
 those same functions, which is what keeps the generator and drift in the
 provider's shape. New routes use `apiCaller`/`readApiBody`/`apiError` from
-`src/lib/server/api-route.ts` and get their OpenAPI entries from `crudRoutes()`
+`src/lib/server/api/route.ts` and get their OpenAPI entries from `crudRoutes()`
 in `src/lib/openapi/resources.ts`.
 
 **Verified live** against a real built app, worker and Postgres: a 16-resource

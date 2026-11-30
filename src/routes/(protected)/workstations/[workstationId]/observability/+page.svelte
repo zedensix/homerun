@@ -2,7 +2,7 @@
 	import { Cpu, HardDrive, MemoryStick, Network } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import ChartHoverTarget from "#lib/components/chart-hover-target.svelte";
+	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import UsageChart from "#lib/components/usage-chart.svelte";

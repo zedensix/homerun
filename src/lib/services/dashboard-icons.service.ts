@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 
 import { config } from "#lib/config.js";
 import { Logger } from "#lib/logger.js";
-import { DASHBOARD_ICON_NAME, type IconTheme } from "#lib/service-icon.js";
+import { DASHBOARD_ICON_NAME, type IconTheme } from "#lib/service/icon.js";
 
 export const DASHBOARD_ICONS_CDN =
 	"https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons";

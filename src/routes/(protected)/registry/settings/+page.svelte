@@ -6,12 +6,12 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import SelfTestChecks from "#lib/components/self-test-checks.svelte";
 	import { formatBytes } from "#lib/formatting.js";
 	import { queuedJobToast } from "#lib/job-toast.js";
-	import type { RegistryCheck } from "#lib/registry-self-test.js";
+	import type { RegistryCheck } from "#lib/registry/self-test.js";
 	import { testRegistry } from "#lib/remote/registry.remote.js";
 	import { toastError } from "#lib/toast.js";
 

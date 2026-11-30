@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SCAN_SEVERITIES } from "#lib/image-scan.js";
+import { SCAN_SEVERITIES } from "#lib/image/scan.js";
 import {
 	authenticationSettingsApiBody,
 	errorPagesApiBody,

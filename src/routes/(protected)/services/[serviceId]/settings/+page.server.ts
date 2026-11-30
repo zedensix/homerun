@@ -1,19 +1,19 @@
 import { fail } from "@sveltejs/kit";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { TemplateDTO } from "#lib/dto/template-dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { Logger } from "#lib/logger.js";
 import { can } from "#lib/permissions.js";
 import { normalizeEnvironmentName } from "#lib/release-channels.js";
 import { listIconLibrary } from "#lib/server/icon-library.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { updateGeneralSchema } from "#lib/server/validation/service.js";
-import { runtimeOptionsFrom } from "#lib/service-runtime.js";
+import { runtimeOptionsFrom } from "#lib/service/runtime.js";
 import {
 	ServiceSettingsError,
 	ServiceSettingsService,
-} from "#lib/services/service-settings.service.js";
+} from "#lib/services/service/settings.service.js";
 
 const logger = new Logger("Services");
 

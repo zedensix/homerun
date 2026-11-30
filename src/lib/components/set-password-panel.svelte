@@ -5,7 +5,7 @@
 	import { Input } from "@zedensix/ui/input";
 	import { Spinner } from "@zedensix/ui/spinner";
 
-	import PasswordField from "#lib/components/password-field.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import { enhanceToast } from "#lib/toast.js";
 
 	interface Props {

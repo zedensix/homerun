@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Server } from "@lucide/svelte";
 
-	import { RESOURCE_LABELS } from "#lib/resource-thresholds.js";
+	import { RESOURCE_LABELS } from "#lib/resource/thresholds.js";
 	import type { HostWatch } from "#lib/services/capacity.service.js";
 
 	interface Props {

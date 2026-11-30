@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { fillUrlInEnv } from "../../../src/lib/template-url";
+import { fillUrlInEnv } from "../../../src/lib/template/url";
 
 describe("fillUrlInEnv", () => {
 	test("fills the public URL and its bare hostname", () => {

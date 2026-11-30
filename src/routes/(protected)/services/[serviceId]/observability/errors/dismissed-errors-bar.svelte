@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 
-	import type { ErrorDismissal } from "#lib/server/error-dismissal.js";
+	import type { ErrorDismissal } from "#lib/server/errors/dismissal.js";
 
 	const {
 		dismissal,

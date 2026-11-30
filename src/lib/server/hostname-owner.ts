@@ -1,18 +1,18 @@
 import { config, serviceDomain } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { PackageRegistryDTO } from "#lib/dto/package-registry-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { PackageRegistryDTO } from "#lib/dto/package-registry/dto.js";
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { StatusPageDTO } from "#lib/dto/status-page-dto.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
 import { PACKAGE_REGISTRY_INFO } from "#lib/package-registries.js";
 import { splitSource } from "#lib/redirects.js";
 import {
 	domainHosts,
 	serviceHostnames,
 	splitDomain,
-} from "#lib/service-domains.js";
+} from "#lib/service/domains.js";
 import { workstationHostname } from "#lib/workstations.js";
 
 /**

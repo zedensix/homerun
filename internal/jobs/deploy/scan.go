@@ -105,7 +105,7 @@ func describeBlockPolicy(policy BlockPolicy) string {
 	return threshold
 }
 
-// BlockReason mirrors evaluateScanPolicy in src/lib/image-scan.ts: the reason
+// BlockReason mirrors evaluateScanPolicy in src/lib/image/scan.ts: the reason
 // a scan blocks the deploy, or "" when it doesn't.
 func BlockReason(summary imagescan.Summary, policy BlockPolicy) string {
 	if policy.Severity == "" {

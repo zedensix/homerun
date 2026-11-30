@@ -1,12 +1,12 @@
 import { query } from "$app/server";
 import { z } from "zod";
 
-import { TemplateDTO } from "#lib/dto/template-dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 import {
 	getGitHubRepoInfo,
 	type GitHubRepoInfo,
-} from "#lib/services/github-repo.service.js";
+} from "#lib/services/github/repo.service.js";
 
 export const getTemplateRepo = query(
 	z.string(),

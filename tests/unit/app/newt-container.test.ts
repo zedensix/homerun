@@ -6,7 +6,7 @@ import {
 	NEWT_CONTAINER_NAME,
 	newtContainerSpec,
 	newtSwarmServiceSpec,
-} from "#lib/services/docker/newt.js";
+} from "#lib/services/docker/newt/index.js";
 
 const credentials = {
 	endpoint: "https://pangolin.example.com",

@@ -1,4 +1,4 @@
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
 import { Logger } from "#lib/logger.js";
 import { WorkerRequestError } from "#lib/server/worker-client.js";
 import { AgentRequestError } from "#lib/services/agent-client.service.js";

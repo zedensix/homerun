@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { hostname } from "node:os";
 
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { Logger } from "#lib/logger.js";
 import { type UpdateStep, updateStepsFrom } from "#lib/self-update-steps.js";
 import { APP_VERSION } from "#lib/server/app-version.js";

@@ -13,7 +13,7 @@ mock.module("$app/env", () => ({
 
 const { config } = await import("../../../src/lib/config");
 const { JobDTO } = await import("../../../src/lib/dto/job-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { TrafficSampleDTO } =
 	await import("../../../src/lib/dto/traffic-sample-dto");
 const { ERROR_PAGES_FILE } =
@@ -21,7 +21,7 @@ const { ERROR_PAGES_FILE } =
 const { DockerService } =
 	await import("../../../src/lib/services/docker.service");
 const { ServiceLifecycleService } =
-	await import("../../../src/lib/services/service-lifecycle.service");
+	await import("../../../src/lib/services/service/lifecycle.service");
 const { ScaleToZeroService } =
 	await import("../../../src/lib/services/scale-to-zero.service");
 

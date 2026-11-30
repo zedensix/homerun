@@ -9,7 +9,7 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import {
 		API_KEY_EXPIRY_OPTIONS,

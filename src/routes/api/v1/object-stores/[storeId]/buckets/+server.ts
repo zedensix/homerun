@@ -1,8 +1,8 @@
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
 import { PublicBucketDTO } from "#lib/dto/public-bucket-dto.js";
-import { bucketApiJson } from "#lib/server/api-json.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { bucketApiBody } from "#lib/server/validation/api-resources.js";
+import { bucketApiJson } from "#lib/server/api/json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { bucketApiBody } from "#lib/server/validation/api/resources.js";
 import { ObjectStorageService } from "#lib/services/object-storage.service.js";
 
 function reason(cause: unknown): string {

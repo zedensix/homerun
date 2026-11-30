@@ -1,8 +1,8 @@
-import { ErrorSourceMapDTO } from "#lib/dto/error-source-map-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ErrorSourceMapDTO } from "#lib/dto/error/source-map-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
 import { readSourceMapUpload } from "#lib/server/source-map-upload.js";
-import { sourceMapReleaseParam } from "#lib/server/validation/api.js";
+import { sourceMapReleaseParam } from "#lib/server/validation/api/index.js";
 
 const logger = new Logger("ErrorTracking");
 

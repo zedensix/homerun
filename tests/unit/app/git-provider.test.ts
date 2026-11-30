@@ -11,7 +11,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { GitProviderRefusedError, GitProviderService } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 const { config } = await import("../../../src/lib/config");
 
 interface FakeRow {

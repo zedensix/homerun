@@ -7,7 +7,7 @@
 	import { toast } from "svelte-sonner";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import NotificationRow from "#lib/components/notification-row.svelte";
+	import NotificationRow from "#lib/components/notification/row.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import {
 		deleteAllNotifications,

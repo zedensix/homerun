@@ -1,13 +1,13 @@
 import { error, fail } from "@sveltejs/kit";
 
 import { serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { canarySlug } from "#lib/release-channels.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { parseEnvOverrides } from "#lib/server/validation/env-overrides.js";
-import { defaultHostname } from "#lib/service-domains.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
+import { defaultHostname } from "#lib/service/domains.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 import {
 	ReleaseChannelError,
 	ReleaseChannelService,

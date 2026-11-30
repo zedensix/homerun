@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ScrollText } from "@lucide/svelte";
 
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { getCronJobRun } from "#lib/remote/cron-runs.remote.js";
 

@@ -19,7 +19,7 @@
 	import UiModePicker from "#lib/components/ui-mode-picker.svelte";
 	import { getReleaseStatus } from "#lib/remote/self-update.remote.js";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
-	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource-thresholds.js";
+	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource/thresholds.js";
 	import {
 		nextPasskeyRpId,
 		strandedPasskeyCount,

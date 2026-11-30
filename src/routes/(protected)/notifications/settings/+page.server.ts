@@ -1,10 +1,10 @@
-import { NotificationChannelDTO } from "#lib/dto/notification-channel-dto.js";
+import { NotificationChannelDTO } from "#lib/dto/notification/channel-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	pushEndpoint,
 	pushEndpointDigest,
-} from "#lib/notification-channel-target.js";
-import { isNotificationEvent } from "#lib/notification-events.js";
+} from "#lib/notification/channel-target.js";
+import { isNotificationEvent } from "#lib/notification/events.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 
 const logger = new Logger("NotificationSettings");

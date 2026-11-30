@@ -1,13 +1,13 @@
 import { fail } from "@sveltejs/kit";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	externalHostFor,
 	externalProbeSkipReason,
-} from "#lib/services/uptime/uptime-probe.js";
+} from "#lib/services/uptime/probe.js";
 
 const logger = new Logger("Services");
 

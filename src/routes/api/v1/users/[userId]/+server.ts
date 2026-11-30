@@ -1,5 +1,5 @@
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { userApiJson } from "#lib/server/identity-api-json.js";
+import { userApiJson } from "#lib/server/api/identity-json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { updateUserApiBody } from "#lib/server/validation/identity-api.js";
 import { UserService } from "#lib/services/user.service.js";
 import { SERVICE_ACCOUNT } from "#lib/user-types.js";

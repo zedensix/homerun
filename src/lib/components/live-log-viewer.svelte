@@ -24,7 +24,7 @@
 		logsUrl,
 	}: {
 		serviceId: string;
-		/** The container or swarm service to stream from, null when there's nothing deployed : see $lib/service-state.ts. Never gated on health, a failed workload's logs are exactly what's wanted. */
+		/** The container or swarm service to stream from, null when there's nothing deployed : see $lib/service/state.ts. Never gated on health, a failed workload's logs are exactly what's wanted. */
 		workloadId: string | null;
 		heightClass?: string;
 		/** Overrides the per-service stream, for a container that isn't one (see System Logs). */

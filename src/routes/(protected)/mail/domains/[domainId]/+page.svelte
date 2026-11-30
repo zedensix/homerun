@@ -15,7 +15,7 @@
 	import { toast } from "svelte-sonner";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CopyButton from "#lib/components/copy-button.svelte";
+	import CopyButton from "#lib/components/copy/button.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { enhanceToast, toastError } from "#lib/toast.js";
 

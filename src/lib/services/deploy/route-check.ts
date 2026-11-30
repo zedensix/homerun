@@ -3,8 +3,8 @@ import {
 	type ServiceDomainFields,
 	serviceHostnames,
 	splitDomain,
-} from "#lib/service-domains.js";
-import { isDatabaseImage } from "#lib/service-link.js";
+} from "#lib/service/domains.js";
+import { isDatabaseImage } from "#lib/service/link.js";
 
 import { certResolverFor } from "../docker/cert-resolver.ts";
 

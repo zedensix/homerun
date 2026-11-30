@@ -22,23 +22,23 @@
 
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import ServiceContextMenu from "#lib/components/service-context-menu.svelte";
-	import ServiceMenuHost from "#lib/components/service-menu-host.svelte";
-	import StackDiagram from "#lib/components/stack-diagram.svelte";
+	import ServiceContextMenu from "#lib/components/service/context-menu.svelte";
+	import ServiceMenuHost from "#lib/components/service/menu-host.svelte";
+	import StackDiagram from "#lib/components/stack/diagram.svelte";
 	import { SERVICE_STATUS_CONFIG, UNGROUPED_LABEL } from "#lib/constants.js";
 	import { stackHues } from "#lib/lanes.js";
-	import { ListSelection } from "#lib/list-selection.svelte.js";
-	import { BASE_SORTS } from "#lib/list-sorts.js";
+	import { ListSelection } from "#lib/list/selection.svelte.js";
+	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { getLanes } from "#lib/remote/lanes.remote.js";
 	import { syncServiceStatuses } from "#lib/remote/service-status.remote.js";
 	import { getServiceUsage } from "#lib/remote/stats.remote.js";
 	import type {
 		ServiceFacets,
 		ServiceListing,
-	} from "#lib/server/service-listing.js";
-	import { primaryHostname } from "#lib/service-domains.js";
+	} from "#lib/server/service/listing.js";
+	import { primaryHostname } from "#lib/service/domains.js";
 	import {
 		dependencyForest,
 		type DependencyNode,
@@ -46,7 +46,7 @@
 		matchesServiceQuery,
 		type PreviewRow,
 		previewsByParent,
-	} from "#lib/service-graph.js";
+	} from "#lib/service/graph.js";
 	import { ancestorIds, flattenStackTree } from "#lib/stack-tree.js";
 	import type { ContainerStatus } from "#lib/types.js";
 

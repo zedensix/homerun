@@ -5,7 +5,7 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import LogHistoryView from "#lib/components/log-history-view.svelte";
+	import LogHistoryView from "#lib/components/log/history-view.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();

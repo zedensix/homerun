@@ -6,7 +6,7 @@ import {
 	repoByIdPath,
 	repoByNamePath,
 	repoName,
-} from "../../../src/lib/git-repo-identity";
+} from "../../../src/lib/git/repo-identity";
 
 describe("repository lookups", () => {
 	test("read by id on every provider, Bitbucket under its workspace", () => {

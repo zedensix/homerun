@@ -12,7 +12,7 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { signOut } from "#lib/auth-client.js";
+	import { signOut } from "#lib/auth/client.js";
 	import AuthShell from "#lib/components/auth-shell.svelte";
 	import PasskeyPanel from "#lib/components/passkey-panel.svelte";
 	import SetPasswordPanel from "#lib/components/set-password-panel.svelte";

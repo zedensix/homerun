@@ -1,13 +1,13 @@
 import { posix } from "node:path";
 
-import type { BuildMethod } from "#lib/build-methods.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
+import type { BuildMethod } from "#lib/build/methods.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import {
 	type DetectedConfig,
 	emptyDetected,
 	parseDockerfile,
 	withManifest,
-} from "#lib/image-config.js";
+} from "#lib/image/config.js";
 import { Logger } from "#lib/logger.js";
 import { REPO_MARKERS, sniffRepo, withSniff } from "#lib/repo-detect.js";
 import {
@@ -23,7 +23,7 @@ import { resolveGitCredential } from "./deploy/helpers.ts";
 import {
 	ServiceSettingsService,
 	type SettingsActor,
-} from "./service-settings.service.ts";
+} from "./service/settings.service.ts";
 
 const logger = new Logger("Manifest");
 

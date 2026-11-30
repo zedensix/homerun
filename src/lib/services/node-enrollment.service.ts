@@ -1,4 +1,4 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import {
 	type EnrollmentRoles,
 	NodeEnrollmentDTO,

@@ -39,10 +39,10 @@ describe("SwarmDnsWatch tick", () => {
 		const { SwarmDnsWatch } =
 			await import("../../../src/lib/services/cron/swarm-dns-watch");
 		const { InstanceSettingsDTO } =
-			await import("../../../src/lib/dto/instance-settings-dto");
-		const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+			await import("../../../src/lib/dto/instance-settings/dto");
+		const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 		const { NotificationDTO } =
-			await import("../../../src/lib/dto/notification-dto");
+			await import("../../../src/lib/dto/notification/dto");
 		const { DockerService } =
 			await import("../../../src/lib/services/docker.service");
 		const svc = (slug: string) => ({
@@ -93,10 +93,10 @@ describe("SwarmDnsWatch edges", () => {
 		const { SwarmDnsWatch } =
 			await import("../../../src/lib/services/cron/swarm-dns-watch");
 		const { InstanceSettingsDTO } =
-			await import("../../../src/lib/dto/instance-settings-dto");
-		const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+			await import("../../../src/lib/dto/instance-settings/dto");
+		const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 		const { NotificationDTO } =
-			await import("../../../src/lib/dto/notification-dto");
+			await import("../../../src/lib/dto/notification/dto");
 		const { DockerService } =
 			await import("../../../src/lib/services/docker.service");
 		class Probe extends SwarmDnsWatch {

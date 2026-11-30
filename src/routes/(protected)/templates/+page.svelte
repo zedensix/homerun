@@ -6,19 +6,19 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
-	import EntityList from "#lib/components/entity-list.svelte";
+	import EntityList from "#lib/components/entity/list.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { templateCategoryIcon } from "#lib/constants.js";
-	import { BASE_SORTS } from "#lib/list-sorts.js";
+	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
-	import { templateCategoryLabel } from "#lib/template-categories.js";
+	import { templateCategoryLabel } from "#lib/template/categories.js";
 	import { enhanceToast } from "#lib/toast.js";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 

@@ -22,7 +22,7 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
-	import { NOTIFICATION_EVENTS } from "#lib/notification-events.js";
+	import { NOTIFICATION_EVENTS } from "#lib/notification/events.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";
 	import type { NotificationChannelKind } from "#lib/types.js";

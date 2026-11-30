@@ -3,7 +3,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
 import { PublicBucketDTO } from "#lib/dto/public-bucket-dto.js";
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
@@ -19,7 +19,7 @@ import {
 	publicBucketUrl,
 } from "#lib/public-bucket-routes.js";
 import type { ObjectStoreFormValues } from "#lib/server/validation/object-store.js";
-import { DOMAIN_RE } from "#lib/service-domains.js";
+import { DOMAIN_RE } from "#lib/service/domains.js";
 
 import { syncCoreHostDns } from "./dns.service.ts";
 import { DockerService } from "./docker.service.ts";
@@ -29,7 +29,7 @@ import {
 	GARAGE_CONTAINER_NAME,
 	GARAGE_S3_PORT,
 	type GarageDesiredState,
-} from "./docker/garage-container.ts";
+} from "./docker/garage/container.ts";
 import {
 	GarageAdminClient,
 	type GarageBucketKey,

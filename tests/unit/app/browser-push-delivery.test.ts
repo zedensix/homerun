@@ -11,11 +11,11 @@ const { PushSubscriptionGoneError, sendWebPush, toBase64Url } =
 const { WebPushService } =
 	await import("../../../src/lib/services/web-push.service");
 const { NotificationChannelService } =
-	await import("../../../src/lib/services/notification-channel.service");
+	await import("../../../src/lib/services/notification/channel.service");
 const { NotificationChannelDTO } =
-	await import("../../../src/lib/dto/notification-channel-dto");
+	await import("../../../src/lib/dto/notification/channel-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { QueueService } =
 	await import("../../../src/lib/services/queue.service");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");

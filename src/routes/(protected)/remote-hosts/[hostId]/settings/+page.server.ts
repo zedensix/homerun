@@ -1,8 +1,8 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { buildLimitField } from "#lib/build-servers.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { buildLimitField } from "#lib/build/servers.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";

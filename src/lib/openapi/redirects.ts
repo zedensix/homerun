@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { redirectApiBody } from "#lib/server/validation/api.js";
+import { redirectApiBody } from "#lib/server/validation/api/index.js";
 
 import type { ParamDef, RouteDef } from "./registry";
 import { errorResponse, successResponse } from "./schemas";

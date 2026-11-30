@@ -4,7 +4,7 @@ import {
 	BAKE_TARGET_PATTERN,
 	BUILD_ARG_NAME_PATTERN,
 	BUILD_METHODS,
-} from "#lib/build-methods.js";
+} from "#lib/build/methods.js";
 import {
 	type ExposedPort,
 	exposedPortsProblem,
@@ -16,8 +16,8 @@ import {
 	SCALE_TO_ZERO_MIN_MINUTES,
 } from "#lib/scale-to-zero.js";
 import { environmentNameField } from "#lib/server/validation/environment-name.js";
-import { isDomainEntry, normalizeDomain } from "#lib/service-domains.js";
-import { isRunAsUser } from "#lib/service-runtime.js";
+import { isDomainEntry, normalizeDomain } from "#lib/service/domains.js";
+import { isRunAsUser } from "#lib/service/runtime.js";
 import { splitShellWords } from "#lib/shell-words.js";
 import {
 	normalizePlacementConstraint,

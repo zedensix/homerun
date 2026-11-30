@@ -1,6 +1,6 @@
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
-import { parseLockInfo } from "#lib/iac-state.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
+import { parseLockInfo } from "#lib/iac/state.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 export const POST = async ({ locals, params, request }) => {
 	if (!locals.user) {

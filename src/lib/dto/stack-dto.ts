@@ -32,7 +32,7 @@ import {
 import { wouldCycle } from "#lib/stack-tree.js";
 
 import { BaseDTO } from "./base-dto";
-import { ServiceDTO } from "./service-dto";
+import { ServiceDTO } from "./service/dto";
 
 const logger = new Logger("StackDTO");
 
@@ -216,7 +216,7 @@ export class StackDTO extends BaseDTO<Stack> {
 	 * Deletes this stack and everything in it : removes every member
 	 * service's container or swarm service, deletes their deployment history,
 	 * deletes the services, then the stack itself and its Docker network. Same
-	 * explicit-cleanup precedent as account deletion (src/lib/services/auth.ts's
+	 * explicit-cleanup precedent as account deletion (src/lib/services/auth/index.ts's
 	 * beforeDelete hook): DB-level cascade alone would leak running containers.
 	 * A workload Docker reports as already gone counts as removed.
 	 *

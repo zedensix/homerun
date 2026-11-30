@@ -18,13 +18,13 @@
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
-	import MailCheckList from "#lib/components/mail-check-list.svelte";
+	import MailCheckList from "#lib/components/mail/check-list.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { queuedJobToast } from "#lib/job-toast.js";
-	import { type MailCheck, overallState } from "#lib/mail-doveadm.js";
-	import { MAIL_PORTS } from "#lib/mail.js";
+	import { type MailCheck, overallState } from "#lib/mail/doveadm.js";
+	import { MAIL_PORTS } from "#lib/mail/index.js";
 	import { enhanceToast } from "#lib/toast.js";
 
 	const { data, form } = $props();

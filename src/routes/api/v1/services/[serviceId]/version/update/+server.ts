@@ -1,6 +1,6 @@
-import { apiCaller, apiError } from "#lib/server/api-route.js";
-import { versionedService } from "#lib/server/service-version-api.js";
-import { ImageVersionService } from "#lib/services/image-version.service.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
+import { versionedService } from "#lib/server/service/version-api.js";
+import { ImageVersionService } from "#lib/services/image/version.service.js";
 
 export const POST = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

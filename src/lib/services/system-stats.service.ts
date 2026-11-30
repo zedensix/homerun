@@ -1,4 +1,4 @@
-import type { BuildCapacity } from "#lib/build-servers.js";
+import type { BuildCapacity } from "#lib/build/servers.js";
 import { WorkerClient } from "#lib/server/worker-client.js";
 
 export interface SystemStats {

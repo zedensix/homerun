@@ -1,10 +1,10 @@
-import { ErrorEventDTO } from "#lib/dto/error-event-dto.js";
-import { ErrorIssueDTO } from "#lib/dto/error-issue-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ErrorEventDTO } from "#lib/dto/error/event-dto.js";
+import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { frameLinks } from "#lib/error-tracking/frame-links.js";
 import { Logger } from "#lib/logger.js";
-import { errorIssueStatusApiBody } from "#lib/server/validation/api.js";
-import { ErrorTrackingService } from "#lib/services/error-tracking.service.js";
+import { errorIssueStatusApiBody } from "#lib/server/validation/api/index.js";
+import { ErrorTrackingService } from "#lib/services/error/tracking.service.js";
 
 const logger = new Logger("ErrorTracking");
 

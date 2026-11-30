@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { UserPreferencesDTO } from "#lib/dto/user-preferences-dto.js";
 import { requireUser } from "#lib/server/remote-auth.js";
-import { VIEW_MODE_KEY, VIEW_MODES } from "#lib/view-modes.js";
+import { VIEW_MODE_KEY, VIEW_MODES } from "#lib/view/modes.js";
 
 export const setViewMode = command(
 	z.object({

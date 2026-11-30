@@ -20,8 +20,10 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
-	import Stepper, { type StepperStep } from "#lib/components/stepper.svelte";
-	import WorkstationFields from "#lib/components/workstation-fields.svelte";
+	import Stepper, {
+		type StepperStep,
+	} from "#lib/components/stepper/stepper.svelte";
+	import WorkstationFields from "#lib/components/workstation/fields.svelte";
 	import { workstationDomainOwner } from "#lib/remote/workstations.remote.js";
 	import { slugify } from "#lib/slug.js";
 	import { title } from "#lib/store/title.js";

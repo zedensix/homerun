@@ -7,8 +7,8 @@
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
-	import IacScopePicker from "#lib/components/iac-scope-picker.svelte";
-	import IacToolPicker from "#lib/components/iac-tool-picker.svelte";
+	import IacScopePicker from "#lib/components/iac/scope-picker.svelte";
+	import IacToolPicker from "#lib/components/iac/tool-picker.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { enhanceToast } from "#lib/toast.js";

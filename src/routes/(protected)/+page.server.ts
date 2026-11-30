@@ -1,14 +1,14 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { TemplateDTO } from "#lib/dto/template-dto.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
 import { serviceLabel } from "#lib/formatting.js";
 import { can } from "#lib/permissions.js";
-import { describeReading } from "#lib/resource-thresholds.js";
-import { monitoringRequest } from "#lib/server/monitoring-request.js";
+import { describeReading } from "#lib/resource/thresholds.js";
+import { monitoringRequest } from "#lib/server/monitoring/request.js";
 import { CapacityService } from "#lib/services/capacity.service.js";
 import { MonitoringService } from "#lib/services/monitoring.service.js";
-import { isProbed } from "#lib/services/uptime/uptime-probe.js";
+import { isProbed } from "#lib/services/uptime/probe.js";
 import { SIMPLE_FRONT_PAGE_TEMPLATES } from "#lib/ui-mode.js";
 
 /** Each service's dashboard label, its stack's name in front, keyed by service id. */

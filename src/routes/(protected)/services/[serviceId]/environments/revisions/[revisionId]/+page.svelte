@@ -8,11 +8,11 @@
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import EnvironmentBadge from "#lib/components/environment-badge.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
-	import { historyTriggerLabel } from "#lib/deploy-trigger.js";
+	import StatusBadge from "#lib/components/status/badge.svelte";
+	import { historyTriggerLabel } from "#lib/deploy/trigger.js";
 	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";

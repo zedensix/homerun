@@ -2,8 +2,8 @@ import type { Inventory } from "#lib/iac/generate.js";
 import {
 	oauthProviderApiJson,
 	userApiJson,
-} from "#lib/server/identity-api-json.js";
-import { OauthProviderConfigService } from "#lib/services/oauth-provider-config.service.js";
+} from "#lib/server/api/identity-json.js";
+import { OauthProviderConfigService } from "#lib/services/oauth/provider-config.service.js";
 import { UserService } from "#lib/services/user.service.js";
 import { SERVICE_ACCOUNT } from "#lib/user-types.js";
 

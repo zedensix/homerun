@@ -28,7 +28,7 @@ split: static finders return per-row instances, instance methods mutate that
 row.
 
 - Static finders: `get(id)`, `list()`, and whatever listing/filtering shapes the
-  route actually needs (look at `service-dto.ts`/`stack-dto.ts` for the pattern
+  route actually needs (look at `service/dto.ts`/`stack-dto.ts` for the pattern
   of a `listWithX` join helper vs a plain `list`).
 - **Resources are shared across every account.** A shared resource's finders
   (services, stacks, volumes, templates, cron jobs and the like) never filter by
@@ -88,7 +88,7 @@ location.
 If the route accepts a form submission, add/extend a zod schema under
 `src/lib/server/validation/`. If it's also exposed on the REST API
 (`src/routes/api/v1/`), the JSON-body shape is a **separate** schema under
-`src/lib/server/validation/api.ts` (form-specific preprocessing like
+`src/lib/server/validation/api/index.ts` (form-specific preprocessing like
 `envKey[]`/`envValue[]` checkbox handling doesn't belong there) — see the
 OpenAPI section of CLAUDE.md if this route needs to show up in the generated
 spec (`src/lib/openapi/registry.ts` + `schemas.ts`, both hand-maintained, keep

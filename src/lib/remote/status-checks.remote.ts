@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { Logger } from "#lib/logger.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
-import { StatusCheckService } from "#lib/services/status-check.service.js";
+import { StatusCheckService } from "#lib/services/status/check.service.js";
 
 const logger = new Logger("StatusChecks");
 

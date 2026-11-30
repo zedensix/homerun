@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { GraphServiceInfo } from "#lib/service-graph.js";
+	import type { GraphServiceInfo } from "#lib/service/graph.js";
 	import type { RevisionHealth } from "#lib/types.js";
 
 	export type TableService = GraphServiceInfo & {
@@ -34,19 +34,19 @@
 	import type { Snippet } from "svelte";
 
 	import { clockLabel } from "#lib/chart-hover.js";
-	import ChartHoverTarget from "#lib/components/chart-hover-target.svelte";
+	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import PreviewRows from "#lib/components/preview-rows.svelte";
 	import RingGauge from "#lib/components/ring-gauge.svelte";
 	import Sparkline from "#lib/components/sparkline.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import { formatBytes } from "#lib/formatting.js";
 	import { type Lane, laneBucketRange } from "#lib/lanes.js";
-	import type { ListSelection } from "#lib/list-selection.svelte.js";
+	import type { ListSelection } from "#lib/list/selection.svelte.js";
 	import { formatCount, formatPercent } from "#lib/metrics-format.js";
 	import type { ServiceUsage } from "#lib/remote/stats.remote.js";
-	import type { PreviewRow } from "#lib/service-graph.js";
-	import { hasIconImage } from "#lib/service-icon.js";
+	import type { PreviewRow } from "#lib/service/graph.js";
+	import { hasIconImage } from "#lib/service/icon.js";
 	import type { ContainerStatus } from "#lib/types.js";
 
 	interface Props {

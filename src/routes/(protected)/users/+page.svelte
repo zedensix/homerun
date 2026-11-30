@@ -8,9 +8,9 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import { BASE_SORTS } from "#lib/list-sorts.js";
+	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { ROLE_OPTIONS, roleLabel } from "#lib/permissions.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanceToast } from "#lib/toast.js";

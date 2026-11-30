@@ -6,7 +6,7 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityToolbar from "#lib/components/entity-toolbar.svelte";
+	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";

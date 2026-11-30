@@ -1,4 +1,4 @@
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { RegistryService } from "#lib/services/registry.service.js";
 import { SettingsApiService } from "#lib/services/settings-api.service.js";
 

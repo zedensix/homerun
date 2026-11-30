@@ -4,9 +4,9 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import type { SourceMapRelease } from "#lib/dto/error-source-map-dto.js";
+	import type { SourceMapRelease } from "#lib/dto/error/source-map-dto.js";
 	import { timeAgo } from "#lib/formatting.js";
 	import { enhanceToast } from "#lib/toast.js";
 

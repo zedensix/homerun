@@ -1,12 +1,12 @@
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { volumeApiBody } from "#lib/server/validation/api-resources.js";
-import { nextCronRun } from "#lib/services/cron/cron-expression.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { volumeApiBody } from "#lib/server/validation/api/resources.js";
+import { nextCronRun } from "#lib/services/cron/expression.js";
 import {
 	VolumeSettingsError,
 	VolumeSettingsService,
-} from "#lib/services/volume-settings.service.js";
+} from "#lib/services/volume/settings.service.js";
 
 export const GET = async ({ locals, url }) => {
 	if (!locals.user) {

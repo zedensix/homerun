@@ -4,8 +4,8 @@
 	import { Database, FileCode2, History, Lock } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import BucketConnection from "#lib/components/bucket-connection.svelte";
-	import CodeBlock from "#lib/components/code-block.svelte";
+	import BucketConnection from "#lib/components/bucket/connection.svelte";
+	import CodeBlock from "#lib/components/code/block.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { formatBytes, timeAgo } from "#lib/formatting.js";

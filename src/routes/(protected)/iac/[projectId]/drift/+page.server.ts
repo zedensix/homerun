@@ -1,9 +1,9 @@
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
 import { detectDrift } from "#lib/iac/drift.js";
 import { detectPulumiDrift } from "#lib/iac/pulumi.js";
 import { usesHttpBackend } from "#lib/iac/tools.js";
-import { IacInventoryService } from "#lib/services/iac-inventory.service.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacInventoryService } from "#lib/services/iac/inventory.service.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 function reason(cause: unknown): string {
 	return cause instanceof Error ? cause.message : String(cause);

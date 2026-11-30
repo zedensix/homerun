@@ -7,7 +7,7 @@ import {
 	MIRROR_INTERNAL_PORT,
 	MIRROR_LABEL,
 	MIRROR_ROUTER,
-} from "./image-scan-refs.ts";
+} from "./image-scan/refs.ts";
 
 /** How the registry container should currently be configured. */
 export interface RegistryDesiredState {

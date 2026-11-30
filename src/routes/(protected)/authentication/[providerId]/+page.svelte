@@ -8,7 +8,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import OauthProviderFields, {
 		type ProviderFieldValues,
-	} from "#lib/components/oauth-provider-fields.svelte";
+	} from "#lib/components/oauth/provider-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";

@@ -14,7 +14,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { GitProviderService, refusalFrom } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 
 const gitea: GitProviderConfig = {
 	baseUrl: "https://gitea.example.com",

@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 
-	import LogHistoryView from "#lib/components/log-history-view.svelte";
+	import LogHistoryView from "#lib/components/log/history-view.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();

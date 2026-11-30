@@ -16,19 +16,19 @@
 	import { toast } from "svelte-sonner";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
-	import CopyButton from "#lib/components/copy-button.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
+	import CopyButton from "#lib/components/copy/button.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityList, {
 		type EntityRow,
-	} from "#lib/components/entity-list.svelte";
+	} from "#lib/components/entity/list.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
-	import OauthAppCredentials from "#lib/components/oauth-app-credentials.svelte";
-	import OauthAppToggle from "#lib/components/oauth-app-toggle.svelte";
+	import OauthAppCredentials from "#lib/components/oauth/app-credentials.svelte";
+	import OauthAppToggle from "#lib/components/oauth/app-toggle.svelte";
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 

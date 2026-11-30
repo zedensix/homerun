@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	import BrandLogo from "#lib/components/brand-logo.svelte";
+	import BrandLogo from "#lib/components/brand/logo.svelte";
 	import PoweredBy from "#lib/components/powered-by.svelte";
 	import { type AuthBranding, brandAccentStyle } from "#lib/error-pages.js";
 
-	import ErrorBoundary from "./error-boundary.svelte";
+	import ErrorBoundary from "./error/boundary.svelte";
 
 	interface Props {
 		below?: Snippet;

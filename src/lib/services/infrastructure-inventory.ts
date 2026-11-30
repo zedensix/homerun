@@ -1,7 +1,7 @@
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
-import { WorkstationPresetDTO } from "#lib/dto/workstation-preset-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
+import { WorkstationPresetDTO } from "#lib/dto/workstation/preset-dto.js";
 import type { Inventory, LiveObject } from "#lib/iac/generate.js";
 import { Logger } from "#lib/logger.js";
 import {
@@ -9,8 +9,8 @@ import {
 	remoteHostApiJson,
 	workstationApiJson,
 	workstationPresetApiJson,
-} from "#lib/server/infrastructure-api-json.js";
-import { DomainDnsService } from "#lib/services/domain-dns.service.js";
+} from "#lib/server/api/infrastructure-json.js";
+import { DomainDnsService } from "#lib/services/domain/dns.service.js";
 
 const logger = new Logger("IaC");
 

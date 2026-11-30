@@ -9,7 +9,7 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import { testAgentConnection } from "#lib/remote/remote-hosts.remote.js";
 	import { title } from "#lib/store/title.js";

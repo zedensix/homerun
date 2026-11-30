@@ -1,6 +1,6 @@
 import { config } from "#lib/config.js";
-import { OauthClientEnvironmentDTO } from "#lib/dto/oauth-client-environment-dto.js";
-import { OauthClientSecretDTO } from "#lib/dto/oauth-client-secret-dto.js";
+import { OauthClientEnvironmentDTO } from "#lib/dto/oauth/client-environment-dto.js";
+import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
 import {
 	geminiRegistration,
 	matchesCallback,

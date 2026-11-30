@@ -6,8 +6,8 @@
 	import type { Snippet } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { signIn } from "#lib/auth-client.js";
-	import PasswordField from "#lib/components/password-field.svelte";
+	import { signIn } from "#lib/auth/client.js";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import {
 		completeAccountSetup,
 		resendSetupCode,

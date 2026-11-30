@@ -4,7 +4,7 @@ import {
 	isRunAsUser,
 	runtimeOptionsFrom,
 	runtimeOptionsSummary,
-} from "../../../src/lib/service-runtime";
+} from "../../../src/lib/service/runtime";
 import {
 	capabilityName,
 	deviceMappingFor,
