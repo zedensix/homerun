@@ -17,3 +17,4 @@ extend-exclude = [
 unparseable = "unparseable"
 Strem = "Strem"
 HELO = "HELO"
+gud = "gud"
