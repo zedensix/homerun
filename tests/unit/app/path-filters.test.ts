@@ -16,7 +16,7 @@ const {
 	pathPatternRegex,
 	pathPatternsProblem,
 	pathPatternsRegex,
-} = await import("../../../src/lib/path-patterns");
+} = await import("../../../src/lib/auth/path-patterns");
 const {
 	AUTH_PATHS_ROUTER_PRIORITY,
 	BLOCKED_ROUTER_PRIORITY,
@@ -25,7 +25,8 @@ const {
 } = await import("../../../src/lib/services/docker/labels");
 const { blockedProofToken, errorPagesConfig, validBlockedProof } =
 	await import("../../../src/lib/services/docker/error-pages");
-const { REDIRECT_ROUTER_PRIORITY } = await import("../../../src/lib/redirects");
+const { REDIRECT_ROUTER_PRIORITY } =
+	await import("../../../src/lib/traefik/redirects");
 
 function matches(path: string, patterns: string[]): boolean {
 	return patterns.some((pattern) =>

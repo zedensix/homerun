@@ -1,6 +1,6 @@
 import type { z } from "zod";
 
-import type { Permissions } from "#lib/permissions.js";
+import type { Permissions } from "#lib/auth/permissions.js";
 
 /** A JSON `{ error }` response with `status`. */
 export function apiError(message: string, status = 400): Response {

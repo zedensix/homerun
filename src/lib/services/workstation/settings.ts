@@ -19,14 +19,14 @@ import { workstationHostProblem } from "#lib/server/workstation/presets.js";
 import { encryptSecret } from "#lib/services/secrets.js";
 import { WorkstationService } from "#lib/services/workstation.service.js";
 import { WorkstationSignInService } from "#lib/services/workstation/sign-in.js";
-import { slugify, uniqueSlug } from "#lib/slug.js";
+import { slugify, uniqueSlug } from "#lib/util/slug.js";
 import {
 	type AutoStopMode,
 	DEFAULT_WORKSTATION_HOME,
 	DEFAULT_WORKSTATION_IMAGE,
 	DEFAULT_WORKSTATION_PORT,
 	defaultWorkstationDomain,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 const logger = new Logger("Workstation");
 

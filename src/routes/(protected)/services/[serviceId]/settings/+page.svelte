@@ -14,11 +14,11 @@
 
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { PULL_POLICIES } from "#lib/pull-policy.js";
+	import { PULL_POLICIES } from "#lib/deploy/pull-policy.js";
 	import { defaultHostname } from "#lib/service/domains.js";
 	import { isDeployed } from "#lib/service/state.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import IdentitySection from "./identity-section.svelte";
 	import SaveAsTemplateSection from "./save-as-template-section.svelte";

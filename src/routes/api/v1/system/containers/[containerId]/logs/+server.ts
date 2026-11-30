@@ -1,6 +1,6 @@
-import { stripAnsi } from "#lib/ansi.js";
 import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { DockerService } from "#lib/services/docker.service.js";
+import { stripAnsi } from "#lib/ui/ansi.js";
 
 export const GET = async ({ locals, params, url }) => {
 	const caller = apiCaller(locals);

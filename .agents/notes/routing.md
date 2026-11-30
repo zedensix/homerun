@@ -28,7 +28,7 @@ with the main form, type and icon, stack and save-as-template; Automation is
 schedule; Danger zone is `settings/danger`, the delete, which alone loads the
 service's active jobs). In simple mode (see `ui.md`) every tab stays but several
 sections don't: each section layout filters its sections through `visibleItems`
-from `src/lib/ui-mode.ts`. Revisions is the deployment history that used to sit
+from `src/lib/ui/mode.ts`. Revisions is the deployment history that used to sit
 at the bottom of Overview, now with the `image:tag` that ran, its digest, how
 long it took and, for a git build, the commit linked to the provider. `logs/`
 still exists as a **route without a page**: its `+server.ts` is the SSE stream
@@ -271,7 +271,7 @@ deep-linking into `/settings`.
   and `.../progress/+server.ts`, the older `{log, status}` JSON endpoint, now
   the client's fallback when the stream can't be held open. The client
   pre-generates the deployment id itself (`randomId()` from
-  `src/lib/random-id.ts`, set on the form via
+  `src/lib/util/random-id.ts`, set on the form via
   `formData.set("deploymentId", ...)` in `use:enhance`'s pre-submit callback) so
   it can start listening _before_ the deploy request even resolves, which is why
   the stream waits for the row instead of 404ing. **It must not call
@@ -334,29 +334,29 @@ with more than one dependent names them ("used by", from the page's `usedBy`
 map). Status is a `StatusDot` (`SERVICE_STATUS_CONFIG[...].dot`), not a badge
 per row. Card view (`StackDiagram`) is the same graph as nested boxes per
 substack, arrows drawn from consumer to dependency with
-`src/lib/diagram-edges.ts`'s `edgePaths` (measures each rendered card, spreads
-same-side arrows so none overlap, redrawn on `ResizeObserver`), everything
-outside the tree collected into one "Outside this stack" box, hovering a card
-highlighting only its own edges. A card can also be dragged (pointer events, not
-native drag-and-drop) to an arbitrary offset kept in `localStorage` per stack
-(`homerun:stack-diagram:<stackId>`, `stack/diagram.svelte`'s
-`offsets`/`saveOffsets`), so a manually untangled layout survives a reload;
-**Reset layout** clears it and re-measures. Both views fall back to
-`EntityList`'s flat search results the moment the search box has anything in it,
-since a matched-and-filtered set has no tree structure worth drawing, and the
-same fallback is one click away without searching: the **Architecture** switch
-next to the view toggle (`localStorage` `homerun:stack-architecture`, default
-on) turns the graph off in favour of a plain list/cards, same as `EntityList`'s
-search fallback. `ServiceTree`'s rows stay one line on every width, dropping the
-slug below `sm:`, the image below `md:` and "used by" below `lg:`.
-Right-clicking a service in either view also offers **Unlink from**
-(`ServiceContextMenu`'s `onunlink`/`UnlinkDialog`, the same `unlink` action
-Overview's Connections panel uses, see above), and right-clicking a stack row on
-`/stacks` or a substack heading here offers **Move into…** (`StackMoveDialog`,
-the same `?/move` action as the Settings tab's "Nested in" section). `/stacks`'
-own list marks each row with its `substackCount` (`descendantIds(id).length`)
-and shows only top-level stacks unless a search is on
-(`StackDTO.listWithServiceCountsPaged`'s `topLevelOnly`).
+`src/lib/ui/diagram-edges.ts`'s `edgePaths` (measures each rendered card,
+spreads same-side arrows so none overlap, redrawn on `ResizeObserver`),
+everything outside the tree collected into one "Outside this stack" box,
+hovering a card highlighting only its own edges. A card can also be dragged
+(pointer events, not native drag-and-drop) to an arbitrary offset kept in
+`localStorage` per stack (`homerun:stack-diagram:<stackId>`,
+`stack/diagram.svelte`'s `offsets`/`saveOffsets`), so a manually untangled
+layout survives a reload; **Reset layout** clears it and re-measures. Both views
+fall back to `EntityList`'s flat search results the moment the search box has
+anything in it, since a matched-and-filtered set has no tree structure worth
+drawing, and the same fallback is one click away without searching: the
+**Architecture** switch next to the view toggle (`localStorage`
+`homerun:stack-architecture`, default on) turns the graph off in favour of a
+plain list/cards, same as `EntityList`'s search fallback. `ServiceTree`'s rows
+stay one line on every width, dropping the slug below `sm:`, the image below
+`md:` and "used by" below `lg:`. Right-clicking a service in either view also
+offers **Unlink from** (`ServiceContextMenu`'s `onunlink`/`UnlinkDialog`, the
+same `unlink` action Overview's Connections panel uses, see above), and
+right-clicking a stack row on `/stacks` or a substack heading here offers **Move
+into…** (`StackMoveDialog`, the same `?/move` action as the Settings tab's
+"Nested in" section). `/stacks`' own list marks each row with its
+`substackCount` (`descendantIds(id).length`) and shows only top-level stacks
+unless a search is on (`StackDTO.listWithServiceCountsPaged`'s `topLevelOnly`).
 
 `/services` has three views, picked by `?view=` and switched from the segmented
 List / Dependencies / Diagram control: `list` is the paged, grouped-by-stack

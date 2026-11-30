@@ -1,7 +1,10 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { intersectPermissions, permissionsFromForm } from "#lib/permissions.js";
+import {
+	intersectPermissions,
+	permissionsFromForm,
+} from "#lib/auth/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { ServiceAccountService } from "#lib/services/service/account.service.js";
 

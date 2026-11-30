@@ -7,7 +7,7 @@
 
 	import { authClient } from "#lib/auth/client.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Provider {
 		accountId: string | null;

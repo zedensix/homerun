@@ -13,7 +13,7 @@
 		type ServiceDomainFields,
 		serviceHostnames,
 	} from "#lib/service/domains.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		baseDomain: string;

@@ -34,7 +34,7 @@ import {
 	WORKSTATION_STATES,
 	workstationHostname,
 	workstationStateLabel,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 function form(fields: Record<string, string>): FormData {
 	const data = new FormData();

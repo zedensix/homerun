@@ -5,8 +5,8 @@
 
 	import EnvironmentBadge from "#lib/components/environment-badge.svelte";
 	import StatusBadge from "#lib/components/status/badge.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 

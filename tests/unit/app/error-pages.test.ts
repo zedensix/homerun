@@ -15,7 +15,7 @@ const {
 	isHexColor,
 	renderErrorPage,
 	withErrorPageDefaults,
-} = await import("../../../src/lib/error-pages");
+} = await import("../../../src/lib/traefik/error-pages");
 const { ERROR_PAGES_MIDDLEWARE, errorPagesConfig, errorPagesTarget } =
 	await import("../../../src/lib/services/docker/error-pages");
 const { buildContainerLabels } =

@@ -1,9 +1,4 @@
 import { config } from "#lib/config.js";
-import { isRollback } from "#lib/deploy/trigger.js";
-import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { NotificationDTO } from "#lib/dto/notification/dto.js";
-import { ServiceDTO } from "#lib/dto/service/dto.js";
-import { Logger } from "#lib/logger.js";
 import {
 	diagnosisLines,
 	type ExitDiagnosis,
@@ -16,7 +11,12 @@ import {
 	withExitMeaning,
 	withReadiness,
 	type WorkloadHealthSample,
-} from "#lib/revisions.js";
+} from "#lib/deploy/revisions.js";
+import { isRollback } from "#lib/deploy/trigger.js";
+import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { Logger } from "#lib/logger.js";
 import type { Deployment } from "#lib/server/db/schema.js";
 
 import { DockerService } from "../docker.service.ts";

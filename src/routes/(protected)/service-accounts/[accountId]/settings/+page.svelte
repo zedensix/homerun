@@ -5,13 +5,13 @@
 	import { Input } from "@zedensix/ui/input";
 	import { onMount } from "svelte";
 
+	import type { Permissions } from "#lib/auth/permissions.js";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PermissionPicker from "#lib/components/permission-picker.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import type { Permissions } from "#lib/permissions.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

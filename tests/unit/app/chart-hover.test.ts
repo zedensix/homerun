@@ -8,8 +8,8 @@ import {
 	nearestPoint,
 	pointerRatio,
 	stepIndex,
-} from "../../../src/lib/chart-hover";
-import { ChartHover } from "../../../src/lib/chart-hover.svelte";
+} from "../../../src/lib/ui/chart-hover";
+import { ChartHover } from "../../../src/lib/ui/chart-hover.svelte";
 
 describe("pointerRatio", () => {
 	test("reads the pointer as a share of the element, clamped to its edges", () => {

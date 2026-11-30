@@ -10,13 +10,13 @@
 	import WorkstationEditorFields from "#lib/components/workstation/editor-fields.svelte";
 	import WorkstationGitFields from "#lib/components/workstation/git-fields.svelte";
 	import WorkstationRepoFields from "#lib/components/workstation/repo-fields.svelte";
+	import type { ConnectedGitProvider } from "#lib/server/git-connections.js";
+	import type { loginWallOptions } from "#lib/server/login-wall/options.js";
 	import {
 		type DevcontainerConfig,
 		mergeDevcontainerForm,
-	} from "#lib/devcontainer.js";
-	import type { ConnectedGitProvider } from "#lib/server/git-connections.js";
-	import type { loginWallOptions } from "#lib/server/login-wall/options.js";
-	import type { WorkstationFieldValues } from "#lib/workstations.js";
+	} from "#lib/workstation/devcontainer.js";
+	import type { WorkstationFieldValues } from "#lib/workstation/index.js";
 
 	interface Props {
 		children: Snippet;

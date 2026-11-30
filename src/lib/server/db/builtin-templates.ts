@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
 	type PublishedPort,
 	publishedPortsProblem,
-} from "#lib/published-ports.js";
+} from "#lib/service/published-ports.js";
 import {
 	isRunAsUser,
 	type ServiceRuntimeOptions,

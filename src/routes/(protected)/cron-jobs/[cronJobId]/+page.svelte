@@ -11,7 +11,7 @@
 	import {
 		cronJobRunTriggerLabel,
 		latestCronJobRun,
-	} from "#lib/cron-job-script.js";
+	} from "#lib/cron/job-script.js";
 	import { getCronJobRuns } from "#lib/remote/cron-runs.remote.js";
 	import { formatDuration } from "#lib/resource/incidents.js";
 

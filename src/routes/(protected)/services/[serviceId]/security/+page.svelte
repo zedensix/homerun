@@ -6,7 +6,7 @@
 	import Alert from "#lib/components/alert.svelte";
 	import LoginWallSection from "#lib/components/login-wall-section.svelte";
 	import { title } from "#lib/store/title.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
 
 	import BlockedPathsPanel from "./blocked-paths-panel.svelte";
 	import FindingsTable from "./findings-table.svelte";

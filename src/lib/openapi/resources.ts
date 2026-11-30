@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { DESTINATION_TYPES } from "#lib/backup/destinations.js";
-import { CRON_JOB_KINDS, SCRIPT_RUNTIMES } from "#lib/cron-job-script.js";
+import { CRON_JOB_KINDS, SCRIPT_RUNTIMES } from "#lib/cron/job-script.js";
 import {
 	markNotificationsReadApiBody,
 	updateStackApiBody,

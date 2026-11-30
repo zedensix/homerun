@@ -8,9 +8,9 @@
 	import CodeBlock from "#lib/components/code/block.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { formatBytes, timeAgo } from "#lib/formatting.js";
 	import { IAC_TOOL_INFO } from "#lib/iac/tools.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

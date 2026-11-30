@@ -9,8 +9,8 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { ERROR_PAGE_KINDS } from "#lib/error-pages.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { ERROR_PAGE_KINDS } from "#lib/traefik/error-pages.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

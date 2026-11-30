@@ -8,7 +8,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import DeleteVolumesOption from "#lib/components/delete-volumes-option.svelte";
 	import type { ActiveJob } from "#lib/services/service/lifecycle.service.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		activeJobs: ActiveJob[];

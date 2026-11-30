@@ -7,7 +7,7 @@ import {
 	type PermissionArea,
 	permissionDeniedMessage,
 	type PermissionLevel,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
 import type { AuthType } from "#lib/services/auth/index.js";
 
 /**

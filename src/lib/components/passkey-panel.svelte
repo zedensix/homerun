@@ -8,7 +8,7 @@
 
 	import { authClient } from "#lib/auth/client.js";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface PasskeyRow {
 		backedUp: boolean;

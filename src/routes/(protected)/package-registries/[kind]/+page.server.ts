@@ -1,4 +1,4 @@
-import { packageRegistryUsage } from "#lib/package-registries.js";
+import { packageRegistryUsage } from "#lib/registry/package-registries.js";
 import { highlightCode } from "#lib/server/shiki.js";
 
 export const load = async ({ parent }) => {

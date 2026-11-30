@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { appendCapped, MAX_LOG_LINES } from "../../../src/lib/log-buffer";
+import { appendCapped, MAX_LOG_LINES } from "../../../src/lib/ui/log-buffer";
 
 describe("appendCapped", () => {
 	test("appends under the limit without dropping anything", () => {

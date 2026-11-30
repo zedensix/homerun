@@ -15,10 +15,10 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { formatBytes } from "#lib/formatting.js";
-	import { objectCountLabel } from "#lib/object-storage.js";
+	import { objectCountLabel } from "#lib/storage/object-storage.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

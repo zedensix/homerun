@@ -7,7 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RunStatusBadge from "#lib/components/run-status-badge.svelte";
 	import SectionNav from "#lib/components/section-nav.svelte";
-	import { cronJobRunTriggerLabel } from "#lib/cron-job-script.js";
+	import { cronJobRunTriggerLabel } from "#lib/cron/job-script.js";
 	import { getCronJobRun } from "#lib/remote/cron-runs.remote.js";
 	import { formatDuration } from "#lib/resource/incidents.js";
 

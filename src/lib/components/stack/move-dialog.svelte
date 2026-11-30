@@ -12,8 +12,12 @@
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
-	import { descendantIds, type StackNode, stackPath } from "#lib/stack-tree.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import {
+		descendantIds,
+		type StackNode,
+		stackPath,
+	} from "#lib/service/stack-tree.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let {
 		open = $bindable(false),

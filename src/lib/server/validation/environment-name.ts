@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { environmentNameProblem } from "#lib/release-channels.js";
+import { environmentNameProblem } from "#lib/deploy/release-channels.js";
 
 export const environmentNameField = z
 	.string()

@@ -20,7 +20,6 @@
 	import RunStatusBadge from "#lib/components/run-status-badge.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { isPhaseLine, TRIAL_PHASES } from "#lib/deploy/phases.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		isPinnableTag,
 		parseUpdateScope,
@@ -32,7 +31,8 @@
 		type UpdateTrialStatus,
 	} from "#lib/image/versions.js";
 	import type { Service } from "#lib/server/db/schema.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		labelClass: string;

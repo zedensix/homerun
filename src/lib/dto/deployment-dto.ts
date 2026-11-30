@@ -15,13 +15,13 @@ import {
 	sql,
 } from "drizzle-orm";
 
-import { DEPLOY_TRIGGERS, type DeployTrigger } from "#lib/deploy/trigger.js";
-import type { RevisionConfig } from "#lib/revision-config.js";
+import type { RevisionConfig } from "#lib/deploy/revision-config.js";
 import {
 	CLEARED_ON_SUPERSEDE,
 	retainedRevisions,
 	type RevisionLike,
-} from "#lib/revisions.js";
+} from "#lib/deploy/revisions.js";
+import { DEPLOY_TRIGGERS, type DeployTrigger } from "#lib/deploy/trigger.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type Deployment,

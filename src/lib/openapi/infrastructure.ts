@@ -12,7 +12,7 @@ import {
 	workstationApiBody,
 	workstationPresetApiBody,
 } from "#lib/server/validation/infrastructure-api.js";
-import { AUTO_STOP_MODES } from "#lib/workstations.js";
+import { AUTO_STOP_MODES } from "#lib/workstation/index.js";
 
 import type { ParamDef, RouteDef } from "./registry";
 import { errorResponse } from "./schemas";

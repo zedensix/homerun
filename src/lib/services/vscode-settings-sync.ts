@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { stripJsonc } from "#lib/devcontainer.js";
 import { openVsxHas } from "#lib/services/open-vsx.js";
-import { EXTENSION_ID_RE } from "#lib/workstations.js";
+import { stripJsonc } from "#lib/workstation/devcontainer.js";
+import { EXTENSION_ID_RE } from "#lib/workstation/index.js";
 
 const SYNC_STORE_URL = "https://vscode-sync.trafficmanager.net";
 

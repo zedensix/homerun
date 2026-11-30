@@ -2,10 +2,10 @@
 	import { resolve } from "$app/paths";
 	import { ChevronRight, Globe } from "@lucide/svelte";
 
-	import { formatBytes } from "#lib/formatting.js";
-	import { objectCountLabel } from "#lib/object-storage.js";
 	import { getBucketUsages } from "#lib/remote/object-storage.remote.js";
 	import type { BucketRow } from "#lib/services/object-storage.service.js";
+	import { objectCountLabel } from "#lib/storage/object-storage.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
 
 	const { rows }: { rows: BucketRow[] } = $props();
 

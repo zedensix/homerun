@@ -1,6 +1,9 @@
-import { challengeDomainFor, DNS_CHALLENGE_RESOLVER } from "#lib/acme-dns.js";
 import { config } from "#lib/config.js";
 import { MAIL_PORTS, type MailRelay } from "#lib/mail/index.js";
+import {
+	challengeDomainFor,
+	DNS_CHALLENGE_RESOLVER,
+} from "#lib/traefik/acme-dns.js";
 
 import { certResolverFor } from "../cert-resolver.ts";
 import { MIRROR_LABEL } from "../image-scan/refs.ts";

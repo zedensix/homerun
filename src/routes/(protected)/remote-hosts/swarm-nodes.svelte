@@ -6,7 +6,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import type { NodeEnrollmentSummary } from "#lib/dto/node-enrollment-dto.js";
 	import type { SwarmNodeInfo } from "#lib/services/docker.service.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import NodeLabelsDialog from "./node-labels-dialog.svelte";
 

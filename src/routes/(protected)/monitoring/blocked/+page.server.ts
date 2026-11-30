@@ -1,10 +1,10 @@
 import { fail } from "@sveltejs/kit";
 
+import { can, permissionDeniedMessage } from "#lib/auth/permissions.js";
 import { BlockedHitDTO } from "#lib/dto/blocked-hit-dto.js";
 import { IpBanDTO } from "#lib/dto/ip-ban-dto.js";
 import { bannableIp, normalizeIp } from "#lib/ip/bans.js";
 import { Logger } from "#lib/logger.js";
-import { can, permissionDeniedMessage } from "#lib/permissions.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { IpBanService } from "#lib/services/ip/ban.service.js";

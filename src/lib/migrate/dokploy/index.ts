@@ -6,7 +6,7 @@ import {
 	type ComposeFileDraft,
 	type ComposeServiceDraft,
 	type ComposeVolumeDraft,
-} from "#lib/compose-import.js";
+} from "#lib/service/compose-import.js";
 import { normalizeDomain } from "#lib/service/domains.js";
 
 import {

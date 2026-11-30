@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { bindVolumeName } from "../../../src/lib/compose-import";
 import { splitImageRef } from "../../../src/lib/image/ref";
+import { bindVolumeName } from "../../../src/lib/service/compose-import";
 
 describe("splitImageRef", () => {
 	test("defaults an untagged reference to latest", () => {

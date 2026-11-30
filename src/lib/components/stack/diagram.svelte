@@ -14,14 +14,14 @@
 	import LaneStrip from "#lib/components/lane-strip.svelte";
 	import StatusBadge from "#lib/components/status/badge.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import { type Box, edgePaths } from "#lib/diagram-edges.js";
-	import type { Lane } from "#lib/lanes.js";
+	import type { Lane } from "#lib/monitoring/lanes.js";
 	import {
 		dependencyLayers,
 		type GraphServiceInfo,
 	} from "#lib/service/graph.js";
-	import type { StackNode } from "#lib/stack-tree.js";
+	import type { StackNode } from "#lib/service/stack-tree.js";
 	import type { ContainerStatus } from "#lib/types.js";
+	import { type Box, edgePaths } from "#lib/ui/diagram-edges.js";
 
 	interface Props {
 		deps: Record<string, string[]>;

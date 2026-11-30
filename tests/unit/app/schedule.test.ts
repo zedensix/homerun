@@ -4,7 +4,7 @@ import {
 	describeSchedule,
 	scheduleFromCron,
 	scheduleToCron,
-} from "#lib/schedule.js";
+} from "#lib/cron/schedule.js";
 
 describe("scheduleFromCron", () => {
 	test("reads the four simple patterns back", () => {

@@ -76,10 +76,10 @@ they now fail for different reasons with different fixes, see
   deliberate exception, see below), this app must never touch a container it
   didn't create. The public subdomain is `<slug>.<baseDomain>`
   (`defaultHostname`, `src/lib/service/domains.ts`); `slug` itself is
-  stack-scoped at creation time (`src/lib/slug.ts`'s `stackScopedSlug`: prefixed
-  with the stack's own slug unless it already is one, so a stack's slug is never
-  doubled into the hostname), not re-prefixed again here — see Stack-scoped
-  slugs in `services-and-templates.md`. `serviceHostnames()`
+  stack-scoped at creation time (`src/lib/util/slug.ts`'s `stackScopedSlug`:
+  prefixed with the stack's own slug unless it already is one, so a stack's slug
+  is never doubled into the hostname), not re-prefixed again here — see
+  Stack-scoped slugs in `services-and-templates.md`. `serviceHostnames()`
   (`src/lib/service/domains.ts`) resolves the full hostname list — the default
   hostname first when `defaultDomainEnabled`, then each of `domains` — and one
   Traefik router is added per hostname (router name `<slug>` for the first,
@@ -223,7 +223,7 @@ they now fail for different reasons with different fixes, see
     from its stdout, every raw-log-line surface (the live log viewer, deploy
     progress panel, deployment history, Observability → Events) renders each
     line through `src/lib/components/ansi-line.svelte` (backed by
-    `src/lib/ansi.ts`'s `parseAnsiLine()`), which splits a line into styled
+    `src/lib/ui/ansi.ts`'s `parseAnsiLine()`), which splits a line into styled
     `<span>`s rather than using `{@html}`, no injection surface even though the
     source is a live container's own output.
 - `reconcile.ts`, `DockerReconcileMixin`, `syncServiceStatus`: poll-on-page-load
@@ -330,7 +330,7 @@ they now fail for different reasons with different fixes, see
   (`DeploymentDTO.listRetainedRevisions`, the newest
   `instance_settings.retainedImagesPerService` (null = `RETAINED_REVISIONS`, 5;
   1 to 50 on Settings → Docker) distinct images per service,
-  `src/lib/revisions.ts`), and the last `MIRROR_GC_SCANS_PER_SERVICE` (2)
+  `src/lib/deploy/revisions.ts`), and the last `MIRROR_GC_SCANS_PER_SERVICE` (2)
   distinct mirror-scan digests (`planMirrorGc`, which diffs this keep set
   against the registry's actual inventory, is now `internal/registryapi.PlanGC`
   in Go, see above; `MirrorRegistryClient` there does catalog (Link paging) →
@@ -586,18 +586,18 @@ overlay), terminal/stats/pre-backup on remote replicas. The Settings → Docker
 page lists these.
 
 **Placement** (`service.swarmPlacement`, jsonb
-`{ roles, constraints, preferences }`, `src/lib/swarm-placement.ts`): edited on
-Container → Compute next to replicas and through the API's `swarmPlacement`.
-`swarmPlacementSpec` maps it onto `TaskTemplate.Placement`: a single role adds
-`node.role==<role>`, each `key==value`/`key!=value` becomes a `node.labels.`
-constraint, each preference key a `spread=node.labels.<key>`; the default (both
-roles, nothing else) leaves `Placement` unset. Constraints and preferences are
-stored normalized (no spacing, no `node.labels.` prefix). The Go worker passes
-`TaskTemplate` through untouched, and `rollOutSwarm` sends the whole spec, so
-clearing placement clears it on the next deploy. Node labels are set from Remote
-Hosts → Swarm nodes: `DockerService.setSwarmNodeLabels` → the worker's
-`PUT /v1/swarm/nodes/{id}/labels` → `dockerapi.SetSwarmNodeLabels`, which
-re-reads the node spec and version and replaces only `Labels`.
+`{ roles, constraints, preferences }`, `src/lib/deploy/swarm-placement.ts`):
+edited on Container → Compute next to replicas and through the API's
+`swarmPlacement`. `swarmPlacementSpec` maps it onto `TaskTemplate.Placement`: a
+single role adds `node.role==<role>`, each `key==value`/`key!=value` becomes a
+`node.labels.` constraint, each preference key a `spread=node.labels.<key>`; the
+default (both roles, nothing else) leaves `Placement` unset. Constraints and
+preferences are stored normalized (no spacing, no `node.labels.` prefix). The Go
+worker passes `TaskTemplate` through untouched, and `rollOutSwarm` sends the
+whole spec, so clearing placement clears it on the next deploy. Node labels are
+set from Remote Hosts → Swarm nodes: `DockerService.setSwarmNodeLabels` → the
+worker's `PUT /v1/swarm/nodes/{id}/labels` → `dockerapi.SetSwarmNodeLabels`,
+which re-reads the node spec and version and replaces only `Labels`.
 
 **Per-replica stats.** `DockerSwarmMixin.listSwarmReplicas(swarmServiceId)`
 lists the service's tasks (slot, node hostname, state, container id) and samples
@@ -1058,11 +1058,11 @@ itself instead: `src/routes/public/[storeId]/[bucket]/[...key]/+server.ts`
 the store's key through `ObjectStoreClient.objectResponse` (range passed on) and
 streams the body back with only its content headers. When the built-in store is
 published at a hostname, `ObjectStorageService.syncPublicRoutes()` writes
-`homerun-public-buckets.yml` (`src/lib/public-bucket-routes.ts`) into Traefik's
-dynamic config: per public bucket, a router at priority 9300 (above Garage's
-label router) matching unsigned `GET`/`HEAD` under `/<bucket>/` on that host,
-with an `addPrefix` of `/public/<storeId>` onto the app, so the bucket page
-shows `https://<host>/<bucket>/<key>`. Signed requests (an `Authorization`
+`homerun-public-buckets.yml` (`src/lib/traefik/public-bucket-routes.ts`) into
+Traefik's dynamic config: per public bucket, a router at priority 9300 (above
+Garage's label router) matching unsigned `GET`/`HEAD` under `/<bucket>/` on that
+host, with an `addPrefix` of `/public/<storeId>` onto the app, so the bucket
+page shows `https://<host>/<bucket>/<key>`. Signed requests (an `Authorization`
 header or `X-Amz-Signature` query) never match and still reach Garage. It's
 resynced on every `ObjectStorageService.setPublic`, bucket delete, host change,
 disable and `reassertBuiltin`, so always change the flag through the service,
@@ -1358,8 +1358,8 @@ next save.
 
 **The instance certificate** (Settings → TLS, `instance_settings.tlsCertEnc`/
 `tlsKeyEnc` plus `tlsCertNames`/`tlsCertExpiresAt`/`tlsCertIssuer` read off it
-by `src/lib/tls-certificate.ts`'s `inspectCertificate`, which also checks the
-key matches) is written by `syncInstanceCertificate` as
+by `src/lib/traefik/tls-certificate.ts`'s `inspectCertificate`, which also
+checks the key matches) is written by `syncInstanceCertificate` as
 `homerun-instance-tls.yml`, the store's `defaultCertificate`. Traefik prefers a
 router's resolver certificate over the default, so `certResolverFor` returns
 null for any host `certificateCovers` (`config.traefik.instanceCertNames`,
@@ -1368,7 +1368,7 @@ on redeploy, and the tab offers `redeployCovered`. Verified against a real
 `traefik:v3`: the inline default certificate is what `openssl s_client` gets for
 a covered host.
 
-## Redirects (`src/lib/redirects.ts`, `services/redirect.service.ts`)
+## Redirects (`src/lib/traefik/redirects.ts`, `services/redirect.service.ts`)
 
 The `redirect` table (source host plus optional path prefix, destination,
 keepPath, permanent, enabled) is published as one file-provider file,
@@ -1426,7 +1426,7 @@ correct byte-for-byte content, plus correct removal on clear. **Not verified**:
 Traefik itself picking up the config, since that requires the live container
 change this app deliberately doesn't make.
 
-## Scale to zero (`service.scaleToZeroMinutes`/`sleepingSince`/`wokenAt`, `ScaleToZeroService`, `src/lib/scale-to-zero.ts`)
+## Scale to zero (`service.scaleToZeroMinutes`/`sleepingSince`/`wokenAt`, `ScaleToZeroService`, `src/lib/service/scale-to-zero.ts`)
 
 Knative-style, built on two things that already existed. **Idle** is Traefik's
 request metrics, not a connection count: `StatsSampler` calls
@@ -1495,7 +1495,7 @@ it on every random host. A 404 checks whether any service routes the host
 behind Pangolin, a host without its resource never reaches this Traefik, so the
 catch-all couldn't show "not available yet" during a first deploy.
 
-## Blocked paths, login wall paths and IP bans (`src/lib/path-patterns.ts`, `src/lib/ip/bans.ts`, `IpBanService`)
+## Blocked paths, login wall paths and IP bans (`src/lib/auth/path-patterns.ts`, `src/lib/ip/bans.ts`, `IpBanService`)
 
 `service.blockedPaths`, `authPathsMode` (`all`/`only`/`except`) and `authPaths`
 are routing labels, so saving them redeploys (`pathFiltersChanged` +
@@ -1556,11 +1556,11 @@ Uncapped per address now: an unbannable flood (a Cloudflare edge) grows the
 table for 7 days. **Mean mode and Disrespect mode**
 (`ipBans.meanMode`/`disrespectMode`, the jsonb so no migration) only change the
 blocked handler's answer, after the hit is recorded: `baitFor`
-(`src/lib/bait.ts`, pure) matches Traefik's `X-Replaced-Path` (the original path
-`replacePath` keeps) against secret-shaped paths and returns a fake file served
-`200`, with random realistic secrets, or insults under Disrespect; a non-bait
-path under Disrespect gets a plain-text insult `403`, otherwise the usual
-blocked page. No trickle/tarpit: a slow response would hold Bun's own
+(`src/lib/ip/bait.ts`, pure) matches Traefik's `X-Replaced-Path` (the original
+path `replacePath` keeps) against secret-shaped paths and returns a fake file
+served `200`, with random realistic secrets, or insults under Disrespect; a
+non-bait path under Disrespect gets a plain-text insult `403`, otherwise the
+usual blocked page. No trickle/tarpit: a slow response would hold Bun's own
 connections open, so the junk for an archive is a fixed 512 KiB. `bannableIp`
 refuses private, loopback, link-local, CGNAT, multicast and unspecified ranges
 (a Pangolin tunnel or Docker network) and Cloudflare's published edge ranges
@@ -1811,8 +1811,8 @@ the deadline) is set from the Overview, not the start form, so it sticks across
 starts. `start` arms `autoStopAt`, `stop` clears it, and
 `WorkstationAutoStopScheduler` (a `BaseScheduler` under `CronService`) runs
 `WorkstationService.autoStop` over `listAutoStopping()` every minute; the
-decision itself is the pure `autoStopStep` in `src/lib/workstations.ts`. Idle
-means no established connection to the IDE port, counted by the Go
+decision itself is the pure `autoStopStep` in `src/lib/workstation/index.ts`.
+Idle means no established connection to the IDE port, counted by the Go
 `GET /v1/workstations/{id}/connections` from `cat /proc/net/tcp{,6}` exec'd in
 the container: image-agnostic (code-server's own heartbeat isn't), and an open
 tab is "in use" because the IDE keeps a websocket. Traefik's pooled upstream
@@ -1914,15 +1914,16 @@ repo fields' `onrepochange` and hands it to `DevcontainerDetection`, which
 debounces it and runs the `detectDevcontainer` remote query (`providerForGitUrl`
 → the user's connection → `GitProviderService.readFile` on
 `.devcontainer/devcontainer.json`, then `.devcontainer.json`).
-`src/lib/devcontainer.ts` is the pure half: a string-aware JSONC strip,
-`parseDevcontainer` (vscode extensions/settings, `containerEnv`/`remoteEnv`
-minus `${...}` values, the container-shaped keys listed as `unsupported`),
-`applyDevcontainer` and `mergeDevcontainerForm`. Apply reads the form's current
-values through `FormData` before merging, then re-keys the Editor and Container
-sections, so nothing typed there is lost. The Settings tab detects too: since
-its sections are separate forms, its Apply merges both forms' `FormData`,
-re-keys the two sections, then submits a hidden `?/devcontainer` form whose
-`onSubmit` fills in the merged values (`appendDevcontainerForm`), saved by
+`src/lib/workstation/devcontainer.ts` is the pure half: a string-aware JSONC
+strip, `parseDevcontainer` (vscode extensions/settings,
+`containerEnv`/`remoteEnv` minus `${...}` values, the container-shaped keys
+listed as `unsupported`), `applyDevcontainer` and `mergeDevcontainerForm`. Apply
+reads the form's current values through `FormData` before merging, then re-keys
+the Editor and Container sections, so nothing typed there is lost. The Settings
+tab detects too: since its sections are separate forms, its Apply merges both
+forms' `FormData`, re-keys the two sections, then submits a hidden
+`?/devcontainer` form whose `onSubmit` fills in the merged values
+(`appendDevcontainerForm`), saved by
 `saveWorkstationSection(..., "editor", "container")` in one write.
 
 **Deleting a remote host** goes through `RemoteHostSettingsService.remove` (the

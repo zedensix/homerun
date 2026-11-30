@@ -19,8 +19,8 @@
 		SCRIPT_RUNTIMES,
 		scriptPath,
 		type ScriptRuntime,
-	} from "#lib/cron-job-script.js";
-	import { languageFor } from "#lib/highlight.js";
+	} from "#lib/cron/job-script.js";
+	import { languageFor } from "#lib/ui/highlight.js";
 
 	interface Option {
 		id: string;

@@ -5,7 +5,7 @@ import {
 	nearestPoint,
 	pointerRatio,
 	stepIndex,
-} from "#lib/chart-hover.js";
+} from "#lib/ui/chart-hover.js";
 
 /**
  * Which entry of a chart is under the pointer, the keyboard or a tap. Bars,

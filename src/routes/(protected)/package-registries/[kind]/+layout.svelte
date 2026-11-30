@@ -4,7 +4,7 @@
 	import { Package, Settings2, Ticket } from "@lucide/svelte";
 
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
-	import { PACKAGE_REGISTRY_INFO } from "#lib/package-registries.js";
+	import { PACKAGE_REGISTRY_INFO } from "#lib/registry/package-registries.js";
 	import { title } from "#lib/store/title.js";
 
 	const { children, data } = $props();

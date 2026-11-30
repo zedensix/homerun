@@ -3,7 +3,7 @@
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
 
-	import { SECRET_MASK } from "#lib/formatting.js";
+	import { SECRET_MASK } from "#lib/ui/formatting.js";
 
 	interface Props {
 		autocomplete?: "current-password" | "new-password";

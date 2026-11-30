@@ -15,7 +15,7 @@
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { getWorkstationUsage } from "#lib/remote/stats.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();

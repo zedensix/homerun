@@ -1,5 +1,5 @@
-import { ERROR_PAGE_KINDS, forwardedHost } from "#lib/error-pages.js";
 import { ErrorPageService } from "#lib/services/error/page.service.js";
+import { ERROR_PAGE_KINDS, forwardedHost } from "#lib/traefik/error-pages.js";
 
 export const GET = async ({ params, request, url }) => {
 	const status = Number(params.status);

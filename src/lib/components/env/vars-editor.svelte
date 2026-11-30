@@ -13,8 +13,8 @@
 		type ParsedEnvVar,
 		plainEnvRow,
 		toggleEnvRowSecret,
-	} from "#lib/env-parse.js";
-	import { SECRET_MASK } from "#lib/formatting.js";
+	} from "#lib/service/env-parse.js";
+	import { SECRET_MASK } from "#lib/ui/formatting.js";
 
 	const {
 		buildEnvKeys,

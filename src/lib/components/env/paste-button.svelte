@@ -4,7 +4,7 @@
 	import { toast } from "svelte-sonner";
 
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
-	import { type ParsedEnvVar, parseDotEnv } from "#lib/env-parse.js";
+	import { type ParsedEnvVar, parseDotEnv } from "#lib/service/env-parse.js";
 
 	const { onImport }: { onImport: (rows: ParsedEnvVar[]) => void } = $props();
 

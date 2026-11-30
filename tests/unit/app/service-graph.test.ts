@@ -22,7 +22,7 @@ import {
 	flattenStackTree,
 	stackPath,
 	wouldCycle,
-} from "../../../src/lib/stack-tree";
+} from "../../../src/lib/service/stack-tree";
 
 const vortex: {
 	envVars: Record<string, string>;

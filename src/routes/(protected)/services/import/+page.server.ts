@@ -1,16 +1,19 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
+import { StackDTO } from "#lib/dto/stack-dto.js";
+import { Logger } from "#lib/logger.js";
+import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	ComposeParseError,
 	type ComposeServiceDraft,
 	parseComposeFile,
-} from "#lib/compose-import.js";
-import { StackDTO } from "#lib/dto/stack-dto.js";
-import { HOST_ACCESS_MESSAGE, hostAccessRequested } from "#lib/host-access.js";
-import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
-import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
+} from "#lib/service/compose-import.js";
+import {
+	HOST_ACCESS_MESSAGE,
+	hostAccessRequested,
+} from "#lib/service/host-access.js";
 import { CapacityService } from "#lib/services/capacity.service.js";
 import { ComposeImportService } from "#lib/services/compose-import.service.js";
 

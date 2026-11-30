@@ -2,6 +2,7 @@ import { posix } from "node:path";
 
 import type { BuildMethod } from "#lib/build/methods.js";
 import type { ServiceDTO } from "#lib/dto/service/dto.js";
+import { REPO_MARKERS, sniffRepo, withSniff } from "#lib/git/repo-detect.js";
 import {
 	type DetectedConfig,
 	emptyDetected,
@@ -9,7 +10,6 @@ import {
 	withManifest,
 } from "#lib/image/config.js";
 import { Logger } from "#lib/logger.js";
-import { REPO_MARKERS, sniffRepo, withSniff } from "#lib/repo-detect.js";
 import {
 	manifestFields,
 	type ManifestInput,

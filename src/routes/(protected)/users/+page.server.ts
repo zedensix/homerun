@@ -1,15 +1,15 @@
 import { fail } from "@sveltejs/kit";
 
-import { config, isSmtpEnabled } from "#lib/config.js";
-import { InvitationDTO } from "#lib/dto/invitation-dto.js";
-import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
-import { Logger } from "#lib/logger.js";
 import {
 	asAuthRole,
 	isUserRole,
 	permissionsFromForm,
 	roleLabel,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
+import { config, isSmtpEnabled } from "#lib/config.js";
+import { InvitationDTO } from "#lib/dto/invitation-dto.js";
+import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
+import { Logger } from "#lib/logger.js";
 import { brandedEmail } from "#lib/server/email-layout.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";

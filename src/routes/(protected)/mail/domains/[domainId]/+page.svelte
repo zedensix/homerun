@@ -17,7 +17,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import CopyButton from "#lib/components/copy/button.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { enhanceToast, toastError } from "#lib/toast.js";
+	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

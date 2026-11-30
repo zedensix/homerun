@@ -13,8 +13,8 @@
 	import CopyButton from "#lib/components/copy/button.svelte";
 	import OauthAppToggle from "#lib/components/oauth/app-toggle.svelte";
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data, children } = $props();
 	const app = $derived(data.app);

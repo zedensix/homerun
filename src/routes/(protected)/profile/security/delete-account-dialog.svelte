@@ -9,7 +9,7 @@
 
 	import { authClient } from "#lib/auth/client.js";
 	import PasswordField from "#lib/components/password/field.svelte";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	let open = $state(false);
 	let password = $state("");

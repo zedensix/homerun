@@ -1,5 +1,5 @@
-import { parseDotEnv } from "#lib/env-parse.js";
-import { EXTENSION_ID_RE } from "#lib/workstations.js";
+import { parseDotEnv } from "#lib/service/env-parse.js";
+import { EXTENSION_ID_RE } from "#lib/workstation/index.js";
 
 export const DEVCONTAINER_PATHS = [
 	".devcontainer/devcontainer.json",

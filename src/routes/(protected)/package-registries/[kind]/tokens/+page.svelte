@@ -6,8 +6,8 @@
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import { timeAgo } from "#lib/formatting.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

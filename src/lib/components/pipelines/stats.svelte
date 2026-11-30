@@ -2,12 +2,12 @@
 	import { BarChart3 } from "@lucide/svelte";
 
 	import type { PipelineStats } from "#lib/dto/pipeline-run-dto.js";
-	import { formatCount, formatPercent } from "#lib/metrics-format.js";
 	import {
 		formatCompactDuration,
 		formatRunDuration,
 		formatUsd,
 	} from "#lib/pipelines/list.js";
+	import { formatCount, formatPercent } from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		allTime: PipelineStats;

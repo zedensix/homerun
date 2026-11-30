@@ -1,10 +1,10 @@
 import { serviceDomain } from "#lib/config.js";
+import { canarySlug, tagPatternProblem } from "#lib/deploy/release-channels.js";
 import type { DeployTrigger } from "#lib/deploy/trigger.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
-import { canarySlug, tagPatternProblem } from "#lib/release-channels.js";
 import { serviceDomainConflicts } from "#lib/server/hostname-owner.js";
 import {
 	defaultHostname,

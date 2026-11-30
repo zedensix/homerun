@@ -15,7 +15,7 @@
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	import EnrollDialog from "./enroll-dialog.svelte";

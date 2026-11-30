@@ -80,7 +80,7 @@ loop via `replacementCycle`), wrapped by the MCP
 `data-and-config.md`) nests a stack inside another, to any depth. It's a pure
 grouping/display relationship: a substack keeps its own Docker network, and
 nesting changes nothing about how services reach each other (still plain slug,
-same as any two stacks). `src/lib/stack-tree.ts` holds the pure helpers:
+same as any two stacks). `src/lib/service/stack-tree.ts` holds the pure helpers:
 `ancestorIds`/`wouldCycle` (used by `StackDTO.setParent` to refuse nesting a
 stack inside itself or one of its own descendants), `descendantIds` (a stack's
 own settings page excludes itself and its descendants from the "Nested in"
@@ -95,7 +95,7 @@ moment a search is on, so a nested stack is still findable) with each row's
 
 A service created inside a stack — from the wizard or from a template, including
 a template's linked companions — gets that stack's slug as a prefix:
-`src/lib/slug.ts`'s `stackScopedSlug(stackSlug, slug)` is
+`src/lib/util/slug.ts`'s `stackScopedSlug(stackSlug, slug)` is
 `${stackSlug}-${slug}`, unless `slug` already is or already starts with
 `${stackSlug}-` (so resubmitting a form, or a template link building on an
 already-scoped primary slug, never doubles the prefix).
@@ -333,12 +333,12 @@ HEAD commit with no checks yet) and a Forgejo instance answering 403 without a
 token (a permanent error). **Not verified**: GitLab and Bitbucket against real
 instances, and a full deploy blocked by a real failing check.
 
-## Revisions and rollback (`src/lib/revisions.ts`, `RevisionService`, `RevisionHealthService`, `deploy/revision-step.ts`)
+## Revisions and rollback (`src/lib/deploy/revisions.ts`, `RevisionService`, `RevisionHealthService`, `deploy/revision-step.ts`)
 
 A revision is a `deployment` row (see `data-and-config.md`), recorded by
 `#recordSuccess`: `imageRef` from the resolved `image:tag` with any `@digest`
 split off into `imageDigest`, `imageId` from inspecting the run ref, and
-`health: "watching"`. Pure logic in `src/lib/revisions.ts`, covered by
+`health: "watching"`. Pure logic in `src/lib/deploy/revisions.ts`, covered by
 `tests/unit/app/revisions.test.ts`: `previousRevision` (newest older revision
 whose image key, `imageId` then digest then ref, differs from the current one,
 skipping `unhealthy`/`rolled_back`), `retainedRevisions` (newest `limit`
@@ -358,7 +358,7 @@ recorded `imageId`, and otherwise fails saying to redeploy. It writes the
 revision's `image`/`tag` back onto the service.
 
 **Config snapshot.** Every deploy writes `deployment.configSnapshot`
-(`RevisionConfig` in `src/lib/revision-config.ts`: env vars, cpu/memory,
+(`RevisionConfig` in `src/lib/deploy/revision-config.ts`: env vars, cpu/memory,
 replicas, containerPort/portProtocol, networkMode, dnsResolvable) right after
 the config phase, before the plan is built. A rollback enqueued with
 `restoreConfig` (`deployment.restoreConfig`, only ever true on a rollback row)
@@ -557,11 +557,11 @@ trial status/message, `notifiedKey` so an update is announced once). The UI is
 - The scheduler ticks every 10 minutes and checks services last checked over 6
   hours ago, one at a time.
 
-## Compose import (`src/lib/compose-import.ts`, `src/lib/services/compose-import.service.ts`, `(protected)/services/import/`)
+## Compose import (`src/lib/service/compose-import.ts`, `src/lib/services/compose-import.service.ts`, `(protected)/services/import/`)
 
 Paste a `docker-compose.yaml`, get Homerun rows. Two halves, deliberately split:
-`src/lib/compose-import.ts` is a **pure parser** (the `yaml` package, no DB, no
-Docker) turning compose text into a `ComposeImportPlan`
+`src/lib/service/compose-import.ts` is a **pure parser** (the `yaml` package, no
+DB, no Docker) turning compose text into a `ComposeImportPlan`
 (`services: ComposeServiceDraft[]`, plus file-level `warnings`/`networkNames`/
 `volumeNames`), covered directly by `tests/unit/app/compose-import.test.ts`;
 `compose-import.service.ts` is the row-creating half (`ComposeImportService`, a
@@ -581,7 +581,7 @@ and the long `{target, protocol}` form), `restart` (`on-failure:3` →
 `on-failure`), `volumes` (short and long syntax), `depends_on`,
 `network_mode: host`, `container_name`, `deploy.resources.limits.cpus`/`memory`
 (and the legacy `cpus`/`mem_limit`), and the runtime options (`command`,
-`entrypoint` via `src/lib/shell-words.ts`'s `argvFrom`, `labels` minus
+`entrypoint` via `src/lib/util/shell-words.ts`'s `argvFrom`, `labels` minus
 `traefik.*`/ `homerun.*`, `cap_add`, `devices` short and long form,
 `privileged`, `user` when it passes `isRunAsUser`, otherwise a warning).
 Everything else is a **warning on the preview, not a silent drop**: `build:`,
@@ -602,12 +602,12 @@ writes next to the compose file.
 Drafts also carry `registry` (plaintext credentials, encrypted by
 `ComposeImportService` on insert) and `files` (content to bind-mount): the
 service writes every file to `/var/lib/homerun/files/<slug>/<n>-<name>` as one
-in-memory ustar (`src/lib/tar.ts`) through `DockerService.extractIntoVolume`
-(`putArchive` on a stopped `alpine` helper with that host directory bound, no
-size limit) and attaches each as a read-only bind storage volume. Only Migrate
-produces either.
+in-memory ustar (`src/lib/storage/tar.ts`) through
+`DockerService.extractIntoVolume` (`putArchive` on a stopped `alpine` helper
+with that host directory bound, no size limit) and attaches each as a read-only
+bind storage volume. Only Migrate produces either.
 
-**Host access is admin-only** (`src/lib/host-access.ts`): `privileged`,
+**Host access is admin-only** (`src/lib/service/host-access.ts`): `privileged`,
 `devices`, `capAdd` and `envFiles` are host-root-equivalent.
 `hostAccessRequested` gates a create (REST `POST /services`, compose import,
 `ComposeImportService.importPlan` via its `allowHostAccess` input, which Migrate
@@ -908,8 +908,8 @@ actions, via `buildTemplateLinkContext`/`createLinkedServices`) : if the service
 being created has no stack yet, one is auto-created (named after it) so the
 whole stack shows up grouped ; each linked service gets a deterministic slug
 (`<primary-slug>-<alias>`, de-duplicated against existing services via
-`src/lib/slug.ts`'s `uniqueSlug`/`suffixedSlug`, the one retry-loop shared by
-every slug-generating caller: compose import, migration import, and stack
+`src/lib/util/slug.ts`'s `uniqueSlug`/`suffixedSlug`, the one retry-loop shared
+by every slug-generating caller: compose import, migration import, and stack
 creation here, replacing four near-identical private implementations) and
 deploys from its own template's image/tag/port/envVars/resources, created
 `dnsResolvable: false` by default (a database/cache/worker doesn't usually want
@@ -946,8 +946,8 @@ privileged, devices, capAdd or envFiles on `templates/new` (403,
 `hostAccessRequested`), and
 `templateHostAccessRefusal(template, links, hostAccess)`
 (`src/lib/services/template-links.ts`, built on `templatesNeedingHostAccess` +
-`templateHostAccessMessage` in `src/lib/host-access.ts`) refuses such a deploy
-when the primary **or any linked companion** needs it. It runs after
+`templateHostAccessMessage` in `src/lib/service/host-access.ts`) refuses such a
+deploy when the primary **or any linked companion** needs it. It runs after
 `buildTemplateLinkContext` but before a stack or any service is created, so a
 refusal leaves nothing behind: `quickDeployFromTemplate` returns a 403,
 `services/new`'s `prepareLinkedStack` returns a 403 `fail`. The details page and
@@ -1499,10 +1499,10 @@ no delete any more. Reconnecting is just the connect route again, with
 `GitWebhookService.retryAfterReconnect` re-registers webhooks that failed.
 
 **GitHub is registered as a GitHub App through the manifest flow, never by
-pasting credentials** (`src/lib/github-app.ts`). The `createGithubApp` action
-picks the provider id up front and returns `githubAppRegistration(...)`: a form
-target on `github.com/settings/apps/new` (or an organization's) carrying a
-`createState(providerId, userId)` state, and the manifest JSON, with
+pasting credentials** (`src/lib/git/github-app.ts`). The `createGithubApp`
+action picks the provider id up front and returns `githubAppRegistration(...)`:
+a form target on `github.com/settings/apps/new` (or an organization's) carrying
+a `createState(providerId, userId)` state, and the manifest JSON, with
 `redirect_url` = `/api/v1/git-providers/<id>/github-app` and `callback_urls` =
 that provider's usual `/callback`. The page then posts that form to GitHub
 itself. GitHub sends the admin back with a one-time `code`, the `github-app`
@@ -1721,7 +1721,7 @@ protected constructor, to keep `service/dto.ts` under the file length limit.
 **Not verified against real providers**, same caveat as push-to-deploy.
 
 The branch filter is `previewBranchInclude`/`previewBranchExclude` (jsonb glob
-lists, `src/lib/preview-branches.ts`'s `previewBranchAllowed`, reusing
+lists, `src/lib/deploy/preview-branches.ts`'s `previewBranchAllowed`, reusing
 `matchesTagPattern`): exclusions win, an empty include list lets everything
 through, and an event with no branch only passes when both lists are empty.
 `handle` checks it after the fork check and the close branch, and a filtered
@@ -1767,7 +1767,7 @@ longer forces `previewsEnabled` off for an image service; instead any change of
 `buildSource` (Source tab or `ServiceSettingsService#resync`) deletes every
 existing preview, since they ran the old source.
 
-## Release channels (`service.channels*` columns, `channelCanary`, `ReleaseChannelService`, `src/lib/release-channels.ts`)
+## Release channels (`service.channels*` columns, `channelCanary`, `ReleaseChannelService`, `src/lib/deploy/release-channels.ts`)
 
 Opt-in per git service (`channelsEnabled`, off by default): the service itself
 is **stable**, deployed from pushed tags matching `channelTagPattern` (glob,

@@ -2,13 +2,13 @@ import { error, fail } from "@sveltejs/kit";
 
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
 import { PublicBucketDTO } from "#lib/dto/public-bucket-dto.js";
-import { MAX_EXPIRATION_DAYS } from "#lib/object-storage.js";
 import {
 	createBucketKeyAction,
 	revokeBucketKeyAction,
 } from "#lib/server/bucket-key-actions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { ObjectStorageService } from "#lib/services/object-storage.service.js";
+import { MAX_EXPIRATION_DAYS } from "#lib/storage/object-storage.js";
 
 function reason(cause: unknown): string {
 	return cause instanceof Error ? cause.message : String(cause);

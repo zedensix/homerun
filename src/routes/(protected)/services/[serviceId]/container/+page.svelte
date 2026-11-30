@@ -10,15 +10,15 @@
 	import AdvancedDisclosure from "#lib/components/advanced-disclosure.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { timeAgo } from "#lib/formatting.js";
-	import { scaleToZeroLabel } from "#lib/scale-to-zero.js";
-	import { title } from "#lib/store/title.js";
 	import {
 		isDefaultSwarmPlacement,
 		swarmPlacementFrom,
-	} from "#lib/swarm-placement.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	} from "#lib/deploy/swarm-placement.js";
+	import { scaleToZeroLabel } from "#lib/service/scale-to-zero.js";
+	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { visibleIn } from "#lib/ui/mode.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 	const svc = $derived(data.service);

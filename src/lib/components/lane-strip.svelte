@@ -1,11 +1,15 @@
 <script lang="ts">
 	import { cn } from "@zedensix/ui/utils";
 
-	import { clockLabel } from "#lib/chart-hover.js";
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
-	import { type Lane, LANE_BUCKETS, laneBucketRange } from "#lib/lanes.js";
-	import { formatCount, formatPercent } from "#lib/metrics-format.js";
+	import {
+		type Lane,
+		LANE_BUCKETS,
+		laneBucketRange,
+	} from "#lib/monitoring/lanes.js";
+	import { clockLabel } from "#lib/ui/chart-hover.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
+	import { formatCount, formatPercent } from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		class?: string;

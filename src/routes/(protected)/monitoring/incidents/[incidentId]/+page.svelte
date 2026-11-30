@@ -4,15 +4,15 @@
 	import { onMount } from "svelte";
 
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { formatDuration } from "#lib/resource/incidents.js";
+	import { RESOURCE_LABELS } from "#lib/resource/thresholds.js";
+	import { title } from "#lib/store/title.js";
 	import {
 		formatChange,
 		formatCount,
 		formatMs,
 		formatPercent,
-	} from "#lib/metrics-format.js";
-	import { formatDuration } from "#lib/resource/incidents.js";
-	import { RESOURCE_LABELS } from "#lib/resource/thresholds.js";
-	import { title } from "#lib/store/title.js";
+	} from "#lib/ui/metrics-format.js";
 
 	import IncidentChart from "./incident-chart.svelte";
 

@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { entryX } from "#lib/chart-hover.js";
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 	import type { IncidentSample } from "#lib/resource/incidents.js";
 	import {
@@ -9,6 +7,8 @@
 		type ResourceKind,
 		type Threshold,
 	} from "#lib/resource/thresholds.js";
+	import { entryX } from "#lib/ui/chart-hover.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
 
 	interface Props {
 		/** The resource the incident is about, drawn on top with its limits. */

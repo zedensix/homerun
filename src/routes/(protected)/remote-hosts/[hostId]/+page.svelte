@@ -7,7 +7,7 @@
 
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const host = $derived(data.host);

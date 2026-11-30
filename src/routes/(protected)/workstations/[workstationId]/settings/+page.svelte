@@ -22,15 +22,15 @@
 	import WorkstationEditorFields from "#lib/components/workstation/editor-fields.svelte";
 	import WorkstationGitFields from "#lib/components/workstation/git-fields.svelte";
 	import WorkstationRepoFields from "#lib/components/workstation/repo-fields.svelte";
+	import { testWorkstation } from "#lib/remote/workstations.remote.js";
+	import { title } from "#lib/store/title.js";
+	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 	import {
 		appendDevcontainerForm,
 		type DevcontainerConfig,
 		mergeDevcontainerForm,
-	} from "#lib/devcontainer.js";
-	import { testWorkstation } from "#lib/remote/workstations.remote.js";
-	import { title } from "#lib/store/title.js";
-	import { enhanceToast, toastError } from "#lib/toast.js";
-	import type { WorkstationCheck } from "#lib/workstation-self-test.js";
+	} from "#lib/workstation/devcontainer.js";
+	import type { WorkstationCheck } from "#lib/workstation/self-test.js";
 
 	const { data, form } = $props();
 	const ws = $derived(data.workstation);

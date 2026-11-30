@@ -347,19 +347,19 @@ pattern for any new skill.
     and `src/lib/components/profile-menu.svelte` are the reference
     implementations. Validate inside the callback and `throw` there too, rather
     than toasting early and returning, so there's one path in and one path out.
-  - **A `use:enhance` form** uses `enhanceToast({...})` from `src/lib/toast.ts`,
-    which bridges enhance's callback shape onto a real promise. It takes
-    `loading`/`success`/`error` (where `success` may be a `(data) => string`
-    reading the action's returned data), optional sonner `action`/`description`,
-    `reset` (forwarded to `update()`, which is always called with
-    `navigate: false`: kit 3's `enhance` otherwise navigates to another route's
-    page when a form posts to that route's action, and every form here stays on
-    its page), and the lifecycle hooks `onStart`/`onSubmit` (pre-submit,
-    receives the `FormData`, for things like stamping a client-generated
-    deployment id) /`onSettled`/`onSuccess`/`onFailure` (both receive the
-    action's data) /`onComplete` (runs _after_ `update()`, for a trailing
-    `refreshAll()`). `saveToast("<Section> settings")` is the shorthand for the
-    settings-style "save this section" form. Put pending-state resets in
+  - **A `use:enhance` form** uses `enhanceToast({...})` from
+    `src/lib/ui/toast.ts`, which bridges enhance's callback shape onto a real
+    promise. It takes `loading`/`success`/`error` (where `success` may be a
+    `(data) => string` reading the action's returned data), optional sonner
+    `action`/`description`, `reset` (forwarded to `update()`, which is always
+    called with `navigate: false`: kit 3's `enhance` otherwise navigates to
+    another route's page when a form posts to that route's action, and every
+    form here stays on its page), and the lifecycle hooks `onStart`/`onSubmit`
+    (pre-submit, receives the `FormData`, for things like stamping a
+    client-generated deployment id) /`onSettled`/`onSuccess`/`onFailure` (both
+    receive the action's data) /`onComplete` (runs _after_ `update()`, for a
+    trailing `refreshAll()`). `saveToast("<Section> settings")` is the shorthand
+    for the settings-style "save this section" form. Put pending-state resets in
     `onSettled`, not in a hand-written callback. `enhanceToast` already extracts
     a failure's message from either `data.error` or the first entry of this
     repo's zod-shaped `data.errors` field map, so a route never needs to dig

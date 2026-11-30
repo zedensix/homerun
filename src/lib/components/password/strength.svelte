@@ -2,7 +2,7 @@
 	import {
 		getPasswordStrength,
 		getPasswordStrengthMeta,
-	} from "#lib/formatting.js";
+	} from "#lib/ui/formatting.js";
 
 	interface Props {
 		password: string;

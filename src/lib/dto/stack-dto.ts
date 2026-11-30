@@ -24,12 +24,12 @@ import {
 	searchCondition,
 	sortOrder,
 } from "#lib/server/list-query.js";
+import { wouldCycle } from "#lib/service/stack-tree.js";
 import { DockerService } from "#lib/services/docker.service.js";
 import {
 	tryRemoveWorkload,
 	WorkloadDetachError,
 } from "#lib/services/docker/workload-removal.js";
-import { wouldCycle } from "#lib/stack-tree.js";
 
 import { BaseDTO } from "./base-dto";
 import { ServiceDTO } from "./service/dto";

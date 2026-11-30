@@ -8,9 +8,9 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { formatBytes } from "#lib/formatting.js";
 	import { getVolumeBackups } from "#lib/remote/backups.remote.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		destinationName: string;

@@ -1,10 +1,13 @@
+import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
 import type { BuildMethod } from "#lib/build/methods.js";
 import type { BuildServerChoice } from "#lib/build/servers.js";
-import type { AuthPathsMode } from "#lib/path-patterns.js";
-import type { ExposedPort, PublishedPort } from "#lib/published-ports.js";
+import { swarmPlacementFrom } from "#lib/deploy/swarm-placement.js";
 import type { Service } from "#lib/server/db/schema.js";
+import type {
+	ExposedPort,
+	PublishedPort,
+} from "#lib/service/published-ports.js";
 import type { runtimeOptionsFrom } from "#lib/service/runtime.js";
-import { swarmPlacementFrom } from "#lib/swarm-placement.js";
 import type { PullPolicy } from "#lib/types.js";
 
 /** Fields a caller supplies to insert a new service row. */

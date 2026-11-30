@@ -11,6 +11,10 @@
 		SelectTrigger,
 	} from "@zedensix/ui/select";
 
+	import {
+		nextPasskeyRpId,
+		strandedPasskeyCount,
+	} from "#lib/auth/security-policy.js";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
@@ -20,12 +24,8 @@
 	import { getReleaseStatus } from "#lib/remote/self-update.remote.js";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
 	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource/thresholds.js";
-	import {
-		nextPasskeyRpId,
-		strandedPasskeyCount,
-	} from "#lib/security-policy.js";
-	import { enhanceToast, saveToast } from "#lib/toast.js";
-	import { DEFAULT_UI_MODE } from "#lib/ui-mode.js";
+	import { DEFAULT_UI_MODE } from "#lib/ui/mode.js";
+	import { enhanceToast, saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

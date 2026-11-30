@@ -93,7 +93,7 @@ two deploys of the same service racing each other, and what keeps a
   changes run in order) and logged line by line with `JobDTO.appendLog`. The
   form actions run the cheap checks first (`builtinPublicHostProblem`,
   `authProblem`, `publicHostProblem`) so a typo fails at once, then return the
-  `jobId`; `queuedJobToast` (`src/lib/job-toast.ts`) turns that into a "View
+  `jobId`; `queuedJobToast` (`src/lib/ui/job-toast.ts`) turns that into a "View
   task" button opening `/scheduling/jobs/[jobId]`
   (`jobHandlers: Partial<Record<JobType, JobHandler>>`, so a Go-executed type
   simply has no entry). A handler still parses its own payload through a zod
@@ -143,7 +143,7 @@ banner is suppressed during a first deploy.
   `queueCleanup` in `src/lib/services/docker/cleanup-queue.ts`), like every
   other dashboard-triggered job; the toast's "View task" opens the job's page,
   which shows the reclaimed-space summary (`describeCleanupResult`,
-  `src/lib/cleanup-result.ts`) next to its log.
+  `src/lib/ui/cleanup-result.ts`) next to its log.
 - `job.worker_version` records which build ran a job: the Go worker stamps
   `buildinfo.Version` when it claims one (`PGStore.Claim`), the app stamps
   `APP_VERSION` before running an in-process handler. Unlike `worker_id` it's
@@ -237,9 +237,9 @@ A user-defined scheduled task that isn't tied to a service, unlike
 - **`kind: "image"`** runs a throwaway container: image + tag, an optional
   command override, env vars, and optional private-registry credentials
   (`registryPasswordEnc`, same AES-256-GCM scheme as everything else). The
-  command override is parsed by `src/lib/command-parse.ts`'s `parseCommand`, a
-  small pure tokenizer (quotes group, backslash escapes, and a leading `[` is
-  taken as Docker-style JSON exec form), tested in
+  command override is parsed by `src/lib/service/command-parse.ts`'s
+  `parseCommand`, a small pure tokenizer (quotes group, backslash escapes, and a
+  leading `[` is taken as Docker-style JSON exec form), tested in
   `tests/unit/app/command-parse.test.ts`.
 - **`kind: "exec"`** ("Host command") runs on the Docker host itself, not in the
   app's container: a throwaway `alpine:3` helper, `privileged: true`,
@@ -260,7 +260,7 @@ A user-defined scheduled task that isn't tied to a service, unlike
 
 - **`kind: "script"`** ("Source code") is inline source (`cron_job.source`) run
   on a fixed runtime image (`cron_job.runtime`, the table is
-  `SCRIPT_RUNTIME_SPECS` in `src/lib/cron-job-script.ts`: Bun, Node, Deno,
+  `SCRIPT_RUNTIME_SPECS` in `src/lib/cron/job-script.ts`: Bun, Node, Deno,
   Python, `sh`, all official Alpine images). It isn't a separate executor:
   `CronJobService`'s `#containerFor` turns it into an ordinary container spec,
   the source becoming the first config file (`/homerun/main.<ext>`) and the
@@ -325,7 +325,7 @@ trace (`TraceSpanDTO.spansOfJob`, the same lookup as the Scheduling job page),
 and how the Runs tab tells a queued run from the previous one: `getCronJobRuns`
 also returns the cron job's active queue job
 (`JobDTO.findActive("cron_job", "cron_job:<id>")`), and `latestCronJobRun`
-(`cron-job-script.ts`) shows "waiting" until a run row carrying that job id
+(`cron/job-script.ts`) shows "waiting" until a run row carrying that job id
 exists, then that run with its live output. **Run now** navigates to Runs and
 `refresh()`es `getCronJobRuns` on success, which is what starts the poll; it
 keeps polling while something is waiting or unfinished. The Traces tab
@@ -579,18 +579,18 @@ the confirm dialog's text follows both toggles.
 
 **Restoring from a service's Storage tab** (`restoreVolumeBackup` in
 `src/lib/services/backup/volume/restore.ts`, the `restoreBackup` action,
-`RESTORE_MODES` in `src/lib/restore-modes.ts`): `replace` is a plain restore
-job; `backupFirst` chains the restore on a backup job (`dependsOnJobId`), so a
-failed backup cancels it. `revision` creates a new Docker volume with the old
-one's backup settings, restores into it, and enqueues a deploy that depends on
-the restore and carries `mountSwap` in its payload (its own dedupe key, so it
-never coalesces into another queued deploy and loses the swap). The swap is
-applied in that deploy's prepare step (`swapRestoredVolume`), not when it's
-queued, so a failed restore leaves the service mounted on the old volume. Every
-deploy's `configSnapshot` records `volumeMounts`, and a rollback with
-`restoreConfig` puts them back; the swap also backfills them onto the revision
-it replaces when that one predates the field. A dependent job cancelled by a
-failure or a cancel used to leave a deploy's deployment `pending` forever:
+`RESTORE_MODES` in `src/lib/backup/restore-modes.ts`): `replace` is a plain
+restore job; `backupFirst` chains the restore on a backup job
+(`dependsOnJobId`), so a failed backup cancels it. `revision` creates a new
+Docker volume with the old one's backup settings, restores into it, and enqueues
+a deploy that depends on the restore and carries `mountSwap` in its payload (its
+own dedupe key, so it never coalesces into another queued deploy and loses the
+swap). The swap is applied in that deploy's prepare step (`swapRestoredVolume`),
+not when it's queued, so a failed restore leaves the service mounted on the old
+volume. Every deploy's `configSnapshot` records `volumeMounts`, and a rollback
+with `restoreConfig` puts them back; the swap also backfills them onto the
+revision it replaces when that one predates the field. A dependent job cancelled
+by a failure or a cancel used to leave a deploy's deployment `pending` forever:
 `closeCancelledDeploys` fails it and re-syncs the service, from the worker's
 failure path and from `cancelBackupRun`.
 `tests/integration/volume-restore.test.ts` runs the revision and backup-first

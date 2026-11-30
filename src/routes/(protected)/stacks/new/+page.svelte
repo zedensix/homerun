@@ -9,9 +9,9 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import { stackScopedSlug } from "#lib/slug.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
+	import { stackScopedSlug } from "#lib/util/slug.js";
 
 	const { data, form } = $props();
 

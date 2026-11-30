@@ -29,10 +29,10 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import SelectAllRow from "#lib/components/select-all-row.svelte";
 	import { sdkSnippets } from "#lib/error-tracking/snippets.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import { ListSelection } from "#lib/list/selection.svelte.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	import SourceMapsPanel from "./source-maps-panel.svelte";

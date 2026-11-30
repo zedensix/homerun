@@ -15,7 +15,7 @@
 	import { pushEndpointDigest } from "#lib/notification/channel-target.js";
 	import { NOTIFICATION_EVENTS } from "#lib/notification/events.js";
 	import { title } from "#lib/store/title.js";
-	import { saveToast } from "#lib/toast.js";
+	import { saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

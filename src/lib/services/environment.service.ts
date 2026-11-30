@@ -1,21 +1,21 @@
 import { serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service/dto.js";
-import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
-import { StackDTO } from "#lib/dto/stack-dto.js";
-import type { PushedBranch } from "#lib/git/webhooks.js";
-import { Logger } from "#lib/logger.js";
 import {
 	deployEnvironment,
 	newEnvironmentProblem,
-} from "#lib/release-channels.js";
+} from "#lib/deploy/release-channels.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
+import { StackDTO } from "#lib/dto/stack-dto.js";
+import { pushMatchesWatchPaths } from "#lib/git/watch-paths.js";
+import type { PushedBranch } from "#lib/git/webhooks.js";
+import { Logger } from "#lib/logger.js";
 import { serviceDomainConflicts } from "#lib/server/hostname-owner.js";
 import {
 	primaryHostname,
 	rewriteHostnames,
 	serviceHostnames,
 } from "#lib/service/domains.js";
-import { childSlug } from "#lib/slug.js";
-import { pushMatchesWatchPaths } from "#lib/watch-paths.js";
+import { childSlug } from "#lib/util/slug.js";
 
 import { CapacityService } from "./capacity.service.ts";
 import { DeploymentService } from "./deploy.service.ts";

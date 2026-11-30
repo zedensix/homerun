@@ -4,18 +4,18 @@
 	import { LockKeyhole } from "@lucide/svelte";
 	import { Textarea } from "@zedensix/ui/textarea";
 
+	import { roleLabel } from "#lib/auth/permissions.js";
 	import {
 		EMAIL_OTP_METHOD,
 		type EmailSignIn,
 		MAGIC_LINK_METHOD,
 	} from "#lib/auth/providers.js";
+	import { isServiceAccount } from "#lib/auth/user-types.js";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { roleLabel } from "#lib/permissions.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { isServiceAccount } from "#lib/user-types.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		action?: string;

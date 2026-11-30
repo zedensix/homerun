@@ -8,7 +8,7 @@ import {
 	strandedPasskeyCount,
 	totpSecretFromUri,
 	unmetSecurityRequirements,
-} from "../../../src/lib/security-policy";
+} from "../../../src/lib/auth/security-policy";
 
 describe("unmetSecurityRequirements", () => {
 	const none = { passkeyCount: 0, twoFactorEnabled: false };

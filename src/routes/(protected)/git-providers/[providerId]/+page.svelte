@@ -9,7 +9,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { disconnectGitProvider } from "#lib/remote/git-repos.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

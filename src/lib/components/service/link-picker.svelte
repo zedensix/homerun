@@ -15,7 +15,7 @@
 	import ServicePicker, {
 		type PickableService,
 	} from "#lib/components/service/picker.svelte";
-	import type { ParsedEnvVar } from "#lib/env-parse.js";
+	import type { ParsedEnvVar } from "#lib/service/env-parse.js";
 	import {
 		buildLinkEnv,
 		defaultUrlKey,

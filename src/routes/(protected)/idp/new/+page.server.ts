@@ -1,13 +1,13 @@
 import { fail } from "@sveltejs/kit";
 
-import { config } from "#lib/config.js";
-import { Logger } from "#lib/logger.js";
 import {
 	mcpAllowed,
 	mcpResource,
 	oidcEndpointBase,
 	oidcIssuer,
-} from "#lib/oidc-provider.js";
+} from "#lib/auth/oidc-provider.js";
+import { config } from "#lib/config.js";
+import { Logger } from "#lib/logger.js";
 import { parseOauthAppForm } from "#lib/server/oauth/app-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {

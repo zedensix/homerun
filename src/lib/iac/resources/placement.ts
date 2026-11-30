@@ -1,5 +1,5 @@
+import { DEFAULT_SWARM_PLACEMENT } from "#lib/deploy/swarm-placement.js";
 import type { IacAttribute, IacKind } from "#lib/iac/resources/index.js";
-import { DEFAULT_SWARM_PLACEMENT } from "#lib/swarm-placement.js";
 
 type AttributeFactory = (
 	name: string,

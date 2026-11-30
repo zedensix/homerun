@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { and, desc, eq, gt, isNull, lt, or } from "drizzle-orm";
 
-import { CLIENT_SECRET_MARKER } from "#lib/oidc-provider.js";
+import { CLIENT_SECRET_MARKER } from "#lib/auth/oidc-provider.js";
 import {
 	generateClientSecret,
 	hashClientSecret,

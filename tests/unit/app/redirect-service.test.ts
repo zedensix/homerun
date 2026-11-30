@@ -23,7 +23,7 @@ const { config } = await import("../../../src/lib/config");
 const { Logger } = await import("../../../src/lib/logger");
 const { RedirectDTO } = await import("../../../src/lib/dto/redirect-dto");
 const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
-const { REDIRECTS_FILE } = await import("../../../src/lib/redirects");
+const { REDIRECTS_FILE } = await import("../../../src/lib/traefik/redirects");
 const dnsModule = await import("../../../src/lib/services/dns.service");
 const { RedirectService, redirectHost } =
 	await import("../../../src/lib/services/redirect.service");

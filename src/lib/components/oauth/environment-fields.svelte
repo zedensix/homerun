@@ -1,8 +1,11 @@
 <script lang="ts">
+	import {
+		callbackUrlProblem,
+		originProblem,
+	} from "#lib/auth/oidc-provider.js";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import UrlListInput from "#lib/components/url-list-input.svelte";
-	import { callbackUrlProblem, originProblem } from "#lib/oidc-provider.js";
 
 	export interface OauthEnvironmentFieldValues {
 		allowedOrigins: string[];

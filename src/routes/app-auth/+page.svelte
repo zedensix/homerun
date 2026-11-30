@@ -10,9 +10,9 @@
 	import BrandLogo from "#lib/components/brand/logo.svelte";
 	import BrandMark from "#lib/components/brand/mark.svelte";
 	import PoweredBy from "#lib/components/powered-by.svelte";
-	import { brandAccentStyle } from "#lib/error-pages.js";
 	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	import { brandAccentStyle } from "#lib/traefik/error-pages.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

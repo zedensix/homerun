@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
+import { can, permissionDeniedMessage } from "#lib/auth/permissions.js";
 import { Logger } from "#lib/logger.js";
-import { can, permissionDeniedMessage } from "#lib/permissions.js";
 import { type ListQuery, parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { CrowdsecService } from "#lib/services/crowdsec.service.js";

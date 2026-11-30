@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { hasAllPermissions } from "#lib/auth/permissions.js";
 import {
 	config,
 	envDefaultsForDisplay,
@@ -8,7 +9,6 @@ import {
 } from "#lib/config.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
-import { hasAllPermissions } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { normalizeBaseDomain } from "#lib/server/validation/base-domain.js";
 import {

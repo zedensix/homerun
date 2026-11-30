@@ -9,7 +9,7 @@
 		DEFAULT_WORKSTATION_HOME,
 		DEFAULT_WORKSTATION_IMAGE,
 		DEFAULT_WORKSTATION_PORT,
-	} from "#lib/workstations.js";
+	} from "#lib/workstation/index.js";
 
 	interface Props {
 		trailing?: Snippet;

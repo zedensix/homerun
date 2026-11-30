@@ -3,7 +3,7 @@
 	import { resolve } from "$app/paths";
 	import { Switch } from "@zedensix/ui/switch";
 
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		app: { disabled: boolean; id: string; name: string };

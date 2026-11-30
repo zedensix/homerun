@@ -38,13 +38,13 @@ import {
 	statusPageApiJson,
 } from "#lib/server/api/json.js";
 import { zipFiles } from "#lib/server/zip.js";
+import { stackPath } from "#lib/service/stack-tree.js";
 import { GitProviderConfigService } from "#lib/services/git/provider-config.service.js";
 import { identityInventory } from "#lib/services/identity-inventory.js";
 import { infrastructureInventory } from "#lib/services/infrastructure-inventory.js";
 import { ObjectStorageService } from "#lib/services/object-storage.service.js";
 import { ServiceAccountService } from "#lib/services/service/account.service.js";
 import { SettingsApiService } from "#lib/services/settings-api.service.js";
-import { stackPath } from "#lib/stack-tree.js";
 
 const logger = new Logger("IaC");
 

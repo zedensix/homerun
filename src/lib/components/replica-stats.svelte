@@ -2,8 +2,8 @@
 	import { onMount } from "svelte";
 
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { formatBytes } from "#lib/formatting.js";
 	import { getReplicaStats } from "#lib/remote/stats.remote.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
 
 	const POLL_MS = 5000;
 

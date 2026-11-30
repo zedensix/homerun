@@ -5,7 +5,7 @@ import {
 	CLIENT_SECRET_MARKER,
 	OIDC_SCOPES,
 	OIDC_TEST_CALLBACK_PATH,
-} from "#lib/oidc-provider.js";
+} from "#lib/auth/oidc-provider.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type OauthClient,

@@ -1,11 +1,11 @@
 import { fail } from "@sveltejs/kit";
 
-import { Logger } from "#lib/logger.js";
 import {
 	API_KEY_EXPIRY_OPTIONS,
 	type Permissions,
 	toApiKeyPermissions,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
+import { Logger } from "#lib/logger.js";
 import { auth } from "#lib/services/auth/index.js";
 
 const logger = new Logger("ApiKeys");

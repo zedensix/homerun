@@ -4,7 +4,7 @@
 	import Alert from "#lib/components/alert.svelte";
 	import CronJobFields from "#lib/components/cron-job/fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 	const job = $derived(data.job);

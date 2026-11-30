@@ -10,7 +10,7 @@
 	import { labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { importSettingsSync } from "#lib/remote/workstations.remote.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		trailing?: Snippet;

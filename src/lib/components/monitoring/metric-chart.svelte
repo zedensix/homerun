@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { clampX, entryX } from "#lib/chart-hover.js";
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
+	import { clampX, entryX } from "#lib/ui/chart-hover.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
 
 	interface Point {
 		at: Date;

@@ -9,7 +9,7 @@
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import type { GarageBucketKey } from "#lib/services/s3/garage-admin.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		createdKey: {

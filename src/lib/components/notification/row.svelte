@@ -2,7 +2,6 @@
 	import { X } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		isFailureNotification,
 		notificationHref,
@@ -11,6 +10,7 @@
 		markNotificationRead,
 		type NotificationFeedItem,
 	} from "#lib/remote/notifications.remote.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface Props {
 		item: NotificationFeedItem;

@@ -2,7 +2,7 @@ import { and, gte, inArray, lt, max, min, sql } from "drizzle-orm";
 
 import { db } from "#lib/server/db/lib.js";
 import { type TrafficSample, trafficSample } from "#lib/server/db/schema.js";
-import type { TrafficCounters } from "#lib/traffic-metrics.js";
+import type { TrafficCounters } from "#lib/traefik/traffic-metrics.js";
 
 import { BaseDTO } from "./base-dto";
 

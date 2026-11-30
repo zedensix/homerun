@@ -9,6 +9,7 @@ import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { parseWatchPaths } from "#lib/git/watch-paths.js";
 import { parseUpdateScope } from "#lib/image/versions.js";
 import { Logger } from "#lib/logger.js";
 import { connectedGitProviders } from "#lib/server/git-connections.js";
@@ -22,7 +23,6 @@ import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 import { ImageVersionService } from "#lib/services/image/version.service.js";
 import { PreviewService } from "#lib/services/preview.service.js";
 import { encryptSecret } from "#lib/services/secrets.js";
-import { parseWatchPaths } from "#lib/watch-paths.js";
 
 const logger = new Logger("Services");
 

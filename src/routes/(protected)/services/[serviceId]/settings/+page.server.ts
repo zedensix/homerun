@@ -1,11 +1,11 @@
 import { fail } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
+import { normalizeEnvironmentName } from "#lib/deploy/release-channels.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
-import { normalizeEnvironmentName } from "#lib/release-channels.js";
 import { listIconLibrary } from "#lib/server/icon-library.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { updateGeneralSchema } from "#lib/server/validation/service.js";

@@ -10,7 +10,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

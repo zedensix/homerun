@@ -1,9 +1,9 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { can, permissionDeniedMessage } from "#lib/auth/permissions.js";
 import { normalizeIp } from "#lib/ip/bans.js";
 import { Logger } from "#lib/logger.js";
-import { can, permissionDeniedMessage } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { CrowdsecService } from "#lib/services/crowdsec.service.js";
 

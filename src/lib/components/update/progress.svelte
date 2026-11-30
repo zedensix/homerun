@@ -19,13 +19,13 @@
 	import AnsiLine from "#lib/components/ansi-line.svelte";
 	import UpdatePings from "#lib/components/update/pings.svelte";
 	import { getUpdateProgress } from "#lib/remote/self-update.remote.js";
+	import type { UpdateReport } from "#lib/services/self-update.service.js";
 	import {
 		UPDATE_STEPS,
 		type UpdateStep,
 		type UpdateStepId,
 		type UpdateStepState,
-	} from "#lib/self-update-steps.js";
-	import type { UpdateReport } from "#lib/services/self-update.service.js";
+	} from "#lib/update/steps.js";
 
 	interface Props {
 		from: string;

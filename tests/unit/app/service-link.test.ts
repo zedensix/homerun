@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { SECRET_MASK } from "../../../src/lib/formatting";
 import {
 	buildLinkEnv,
 	buildLinkUrl,
@@ -14,6 +13,7 @@ import {
 	maskUrlPassword,
 	requirePassword,
 } from "../../../src/lib/service/link";
+import { SECRET_MASK } from "../../../src/lib/ui/formatting";
 
 const postgres = {
 	containerPort: 5432,

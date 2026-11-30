@@ -8,7 +8,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getOrphanBackups } from "#lib/remote/backups.remote.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { destinationId }: { destinationId: string } = $props();
 

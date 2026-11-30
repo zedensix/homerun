@@ -9,8 +9,8 @@ import {
 	permissionDeniedMessage,
 	type Permissions,
 	requiredPermission,
-} from "#lib/permissions.js";
-import { SERVICE_ACCOUNT_MESSAGE } from "#lib/user-types.js";
+} from "#lib/auth/permissions.js";
+import { SERVICE_ACCOUNT_MESSAGE } from "#lib/auth/user-types.js";
 
 type RefusedRequest = Pick<Request, "headers" | "method">;
 

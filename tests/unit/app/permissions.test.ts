@@ -26,7 +26,7 @@ import {
 	roleLabel,
 	samePermissions,
 	toApiKeyPermissions,
-} from "../../../src/lib/permissions";
+} from "../../../src/lib/auth/permissions";
 import {
 	appOnlyRejection,
 	permissionRejection,

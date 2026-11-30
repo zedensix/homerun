@@ -1,3 +1,4 @@
+import { can, type Permissions } from "#lib/auth/permissions.js";
 import {
 	type CronJobFile,
 	type CronJobKind,
@@ -8,9 +9,8 @@ import {
 	MAX_CRON_JOB_FILE_BYTES,
 	MAX_CRON_JOB_FILES,
 	type ScriptRuntime,
-} from "#lib/cron-job-script.js";
+} from "#lib/cron/job-script.js";
 import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
-import { can, type Permissions } from "#lib/permissions.js";
 import type { CronJob } from "#lib/server/db/schema.js";
 import {
 	type CronJobInput,

@@ -1,11 +1,9 @@
 import { eq } from "drizzle-orm";
 
 import type { EmailSignIn } from "#lib/auth/providers.js";
+import type { SecurityPolicy } from "#lib/auth/security-policy.js";
 import type { BuildServerSettings } from "#lib/build/servers.js";
-import {
-	type ErrorPagesSettings,
-	withErrorPageDefaults,
-} from "#lib/error-pages.js";
+import { RETAINED_REVISIONS } from "#lib/deploy/revisions.js";
 import type { BlockSeverity, ScanBlockPolicy } from "#lib/image/scan.js";
 import { type IpBanSettings, withIpBanDefaults } from "#lib/ip/bans.js";
 import {
@@ -16,8 +14,6 @@ import {
 	type ResourceThresholds,
 	withDefaults,
 } from "#lib/resource/thresholds.js";
-import { RETAINED_REVISIONS } from "#lib/revisions.js";
-import type { SecurityPolicy } from "#lib/security-policy.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type CoreServiceSettings,
@@ -32,7 +28,11 @@ import type { CrowdsecCredentials } from "#lib/services/crowdsec.service.js";
 import type { NewtCredentials } from "#lib/services/docker/newt/index.js";
 import { decryptSecret, encryptSecret } from "#lib/services/secrets.js";
 import type { TracingColumns } from "#lib/tracing/settings.js";
-import type { UpdateChannel } from "#lib/update-channel.js";
+import {
+	type ErrorPagesSettings,
+	withErrorPageDefaults,
+} from "#lib/traefik/error-pages.js";
+import type { UpdateChannel } from "#lib/update/channel.js";
 
 import { BaseDTO } from "../base-dto";
 import { blankInstanceSettings } from "./blank";

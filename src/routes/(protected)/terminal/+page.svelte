@@ -10,7 +10,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
-	import { saveToast } from "#lib/toast.js";
+	import { saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

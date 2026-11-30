@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	publicBucketsConfig,
 	publicBucketUrl,
-} from "../../../src/lib/public-bucket-routes";
+} from "../../../src/lib/traefik/public-bucket-routes";
 
 const base = {
 	certResolver: "letsencrypt",

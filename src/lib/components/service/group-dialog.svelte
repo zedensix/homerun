@@ -7,7 +7,7 @@
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		/** Path of the route whose form actions handle this dialog, e.g. `/services`; empty for the current route. */

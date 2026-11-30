@@ -1,8 +1,8 @@
 import { resolve } from "$app/paths";
 import { error } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
-import { can } from "#lib/permissions.js";
 import { browserOrigin } from "#lib/server/canonical-origin.js";
 import { GitProviderConfigService } from "#lib/services/git/provider-config.service.js";
 

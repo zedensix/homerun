@@ -4,7 +4,7 @@
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import PangolinSection from "./pangolin-section.svelte";
 

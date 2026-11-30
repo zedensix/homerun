@@ -1,5 +1,5 @@
-import type { ParsedEnvVar } from "#lib/env-parse.js";
-import { SECRET_MASK } from "#lib/formatting.js";
+import type { ParsedEnvVar } from "#lib/service/env-parse.js";
+import { SECRET_MASK } from "#lib/ui/formatting.js";
 
 export type LinkFormat = "url" | "postgresql" | "jdbc" | "vars";
 

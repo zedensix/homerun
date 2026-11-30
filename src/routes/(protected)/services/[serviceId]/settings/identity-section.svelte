@@ -17,7 +17,7 @@
 		TEMPLATE_CATEGORIES,
 		templateCategoryLabel,
 	} from "#lib/template/categories.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		icons: { group: string; icon: string; name: string }[];

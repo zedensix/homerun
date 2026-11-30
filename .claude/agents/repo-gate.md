@@ -89,7 +89,7 @@ narrow, specific triggers:
   `async <name>Callback()` that throws on failure plus an outer
   `toast.promise(...)` wrapper (see `auth/sign-in/+page.svelte`); a
   `use:enhance` form uses `enhanceToast({...})` (or `saveToast(...)`) from
-  `src/lib/toast.ts`, with pending-state resets in its `onSettled` hook. Only
+  `src/lib/ui/toast.ts`, with pending-state resets in its `onSettled` hook. Only
   three exceptions: a synchronous result with nothing to await (a clipboard
   copy, `env/paste-button.svelte`'s parse), a background load that renders its
   own inline spinner (`loadRepos()`), and a long-lived stream reporting through

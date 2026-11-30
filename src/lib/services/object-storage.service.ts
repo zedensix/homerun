@@ -8,18 +8,18 @@ import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
 import { PublicBucketDTO } from "#lib/dto/public-bucket-dto.js";
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
 import { Logger } from "#lib/logger.js";
+import type { ObjectStoreFormValues } from "#lib/server/validation/object-store.js";
+import { DOMAIN_RE } from "#lib/service/domains.js";
 import {
 	bucketNameProblem,
 	BUILTIN_STORE_NAME,
 	GARAGE_REGION,
-} from "#lib/object-storage.js";
+} from "#lib/storage/object-storage.js";
 import {
 	PUBLIC_BUCKETS_FILE,
 	publicBucketsConfig,
 	publicBucketUrl,
-} from "#lib/public-bucket-routes.js";
-import type { ObjectStoreFormValues } from "#lib/server/validation/object-store.js";
-import { DOMAIN_RE } from "#lib/service/domains.js";
+} from "#lib/traefik/public-bucket-routes.js";
 
 import { syncCoreHostDns } from "./dns.service.ts";
 import { DockerService } from "./docker.service.ts";

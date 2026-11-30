@@ -7,7 +7,7 @@
 
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityList from "#lib/components/entity/list.svelte";
-	import { queuedJobToast } from "#lib/job-toast.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();

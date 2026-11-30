@@ -1,6 +1,6 @@
+import { can } from "#lib/auth/permissions.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { serviceApiJson } from "#lib/server/api/json.js";
 import { updateServiceApiBody } from "#lib/server/validation/api/index.js";
 import { DockerService } from "#lib/services/docker.service.js";

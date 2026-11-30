@@ -21,7 +21,7 @@ import {
 	linkRoles,
 } from "#lib/service/link.js";
 import { ServiceLifecycleService } from "#lib/services/service/lifecycle.service.js";
-import { uniqueSlug } from "#lib/slug.js";
+import { uniqueSlug } from "#lib/util/slug.js";
 
 const logger = new Logger("Services");
 

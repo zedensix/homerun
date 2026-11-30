@@ -13,7 +13,7 @@
 		type PermissionLevel,
 		type Permissions,
 		samePermissions,
-	} from "#lib/permissions.js";
+	} from "#lib/auth/permissions.js";
 
 	interface Props {
 		disabled?: boolean;

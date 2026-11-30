@@ -13,7 +13,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import type { IacTool } from "#lib/iac/tools.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

@@ -7,7 +7,7 @@ import {
 	getPasswordStrengthMeta,
 	SECRET_MASK,
 	timeAgo,
-} from "../../../src/lib/formatting";
+} from "../../../src/lib/ui/formatting";
 
 describe("formatBytes", () => {
 	test("scales to the largest whole unit, one decimal under ten", () => {

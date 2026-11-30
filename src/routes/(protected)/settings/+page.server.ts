@@ -1,9 +1,9 @@
 import { fail } from "@sveltejs/kit";
 
+import { passkeyRpId } from "#lib/auth/security-policy.js";
 import { config } from "#lib/config.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
-import { passkeyRpId } from "#lib/security-policy.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	checkbox,
@@ -14,8 +14,8 @@ import {
 	InstanceSettingsError,
 	InstanceSettingsService,
 } from "#lib/services/instance-settings.service.js";
-import { isUiMode } from "#lib/ui-mode.js";
-import { isUpdateChannel } from "#lib/update-channel.js";
+import { isUiMode } from "#lib/ui/mode.js";
+import { isUpdateChannel } from "#lib/update/channel.js";
 
 const logger = new Logger("InstanceSettings");
 

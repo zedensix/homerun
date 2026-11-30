@@ -6,12 +6,12 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import UsageChart from "#lib/components/usage-chart.svelte";
-	import { formatBytes } from "#lib/formatting.js";
 	import {
 		workstationDiskUsage,
 		workstationLiveStats,
 	} from "#lib/remote/workstations.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 	const ws = $derived(data.workstation);

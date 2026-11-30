@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 
-import type { PackageRegistryKind } from "#lib/package-registries.js";
+import type { PackageRegistryKind } from "#lib/registry/package-registries.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type PackageRegistry,

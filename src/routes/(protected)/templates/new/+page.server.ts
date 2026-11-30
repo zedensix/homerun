@@ -1,11 +1,10 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { TemplateLinkDTO } from "#lib/dto/template/link-dto.js";
-import { HOST_ACCESS_MESSAGE, hostAccessRequested } from "#lib/host-access.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	parseEnvVars,
@@ -17,7 +16,11 @@ import {
 	createTemplateSchema,
 	parseTags,
 } from "#lib/server/validation/template.js";
-import { slugify } from "#lib/slug.js";
+import {
+	HOST_ACCESS_MESSAGE,
+	hostAccessRequested,
+} from "#lib/service/host-access.js";
+import { slugify } from "#lib/util/slug.js";
 
 const logger = new Logger("Templates");
 

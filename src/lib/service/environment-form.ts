@@ -1,5 +1,5 @@
-import { parseDotEnv } from "#lib/env-parse.js";
 import { DOMAIN_RE } from "#lib/service/domains.js";
+import { parseDotEnv } from "#lib/service/env-parse.js";
 
 /**
  * An environment's source, domain and variable overrides from the

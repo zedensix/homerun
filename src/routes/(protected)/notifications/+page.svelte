@@ -16,7 +16,7 @@
 		markAllNotificationsRead,
 	} from "#lib/remote/notifications.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const feed = getNotifications();
 

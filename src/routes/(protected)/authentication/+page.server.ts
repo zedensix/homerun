@@ -1,9 +1,12 @@
 import { oauthMethod } from "#lib/auth/providers.js";
+import {
+	PASSKEY_SIGN_IN,
+	PASSWORD_SIGN_IN,
+} from "#lib/auth/sign-in-methods.js";
 import { isSmtpEnabled } from "#lib/config.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { checkbox } from "#lib/server/validation/instance-settings-form.js";
-import { PASSKEY_SIGN_IN, PASSWORD_SIGN_IN } from "#lib/sign-in-methods.js";
 
 const PREFERRED_FIELD_PREFIX = "preferred:";
 

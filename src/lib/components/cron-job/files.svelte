@@ -7,8 +7,8 @@
 	import CodeEditor from "#lib/components/code/editor.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import type { CronJobFile } from "#lib/cron-job-script.js";
-	import { languageFor } from "#lib/highlight.js";
+	import type { CronJobFile } from "#lib/cron/job-script.js";
+	import { languageFor } from "#lib/ui/highlight.js";
 
 	const { files }: { files: CronJobFile[] } = $props();
 

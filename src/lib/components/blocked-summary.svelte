@@ -6,7 +6,7 @@
 		BannedPerService,
 		BlockedSummary,
 	} from "#lib/dto/blocked-hit-dto.js";
-	import { formatBytes } from "#lib/formatting.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
 
 	interface Props {
 		baiting: boolean;

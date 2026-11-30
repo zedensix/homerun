@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { buildCacheChoice } from "#lib/build/cache.js";
 import { config, serviceDomain } from "#lib/config.js";
 import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
@@ -14,7 +15,6 @@ import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { TemplateLinkDTO } from "#lib/dto/template/link-dto.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { connectedGitProviders } from "#lib/server/git-connections.js";
 import { serviceDomainConflicts } from "#lib/server/hostname-owner.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
@@ -37,7 +37,6 @@ import {
 	resolveEnvVarsWithLinks,
 	templateHostAccessRefusal,
 } from "#lib/services/template-links.js";
-import { splitShellWords } from "#lib/shell-words.js";
 import {
 	fillSecretInEnv,
 	fillSecretInRuntime,
@@ -46,6 +45,7 @@ import {
 	submittedSecret,
 } from "#lib/template/secrets.js";
 import { fillUrlInEnv } from "#lib/template/url.js";
+import { splitShellWords } from "#lib/util/shell-words.js";
 
 const logger = new Logger("Services");
 

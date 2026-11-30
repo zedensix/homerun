@@ -6,7 +6,7 @@ import {
 	type CronJobKind,
 	type CronJobMount,
 	type ScriptRuntime,
-} from "#lib/cron-job-script.js";
+} from "#lib/cron/job-script.js";
 import { db } from "#lib/server/db/lib.js";
 import { type CronJob, cronJob } from "#lib/server/db/schema.js";
 import {

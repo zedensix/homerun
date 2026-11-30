@@ -10,19 +10,19 @@
 	} from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import { formatBytes } from "#lib/formatting.js";
-	import {
-		formatCount as count,
-		formatMb as mb,
-		formatMs as ms,
-		formatPercent as percent,
-	} from "#lib/metrics-format.js";
 	import { monitoringChanges } from "#lib/monitoring/changes.js";
 	import {
 		MONITORING_RANGES,
 		type MonitoringRange,
 	} from "#lib/monitoring/ranges.js";
 	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import {
+		formatCount as count,
+		formatMb as mb,
+		formatMs as ms,
+		formatPercent as percent,
+	} from "#lib/ui/metrics-format.js";
 
 	import ChangeBadge from "./change-badge.svelte";
 	import MetricChart from "./metric-chart.svelte";

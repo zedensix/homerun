@@ -1,4 +1,4 @@
-import { intersectPermissions } from "#lib/permissions.js";
+import { intersectPermissions } from "#lib/auth/permissions.js";
 import { updateServiceAccountApiBody } from "#lib/server/validation/api/index.js";
 import { ServiceAccountService } from "#lib/services/service/account.service.js";
 

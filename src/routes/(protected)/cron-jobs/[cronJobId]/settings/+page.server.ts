@@ -1,8 +1,8 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import {
 	manageableCronJob,
 	parseCronJobSection,

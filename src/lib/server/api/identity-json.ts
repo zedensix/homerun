@@ -1,9 +1,9 @@
+import { oidcDiscoveryUrl } from "#lib/auth/oidc-provider.js";
+import { parsePermissions } from "#lib/auth/permissions.js";
 import { config } from "#lib/config.js";
 import type { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
 import type { OauthClientEnvironmentDTO } from "#lib/dto/oauth/client-environment-dto.js";
 import type { OauthClientSecretSummary } from "#lib/dto/oauth/client-secret-dto.js";
-import { oidcDiscoveryUrl } from "#lib/oidc-provider.js";
-import { parsePermissions } from "#lib/permissions.js";
 import type { InstanceOauthProvider, User } from "#lib/server/db/schema.js";
 
 /**

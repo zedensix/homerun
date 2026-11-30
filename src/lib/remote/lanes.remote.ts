@@ -10,7 +10,7 @@ import {
 	type Lane,
 	LANE_BUCKET_SECONDS,
 	laneStart,
-} from "#lib/lanes.js";
+} from "#lib/monitoring/lanes.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 
 export const getLanes = query(

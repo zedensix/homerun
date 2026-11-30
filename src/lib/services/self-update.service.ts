@@ -6,7 +6,6 @@ import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
 import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { Logger } from "#lib/logger.js";
-import { type UpdateStep, updateStepsFrom } from "#lib/self-update-steps.js";
 import { APP_VERSION } from "#lib/server/app-version.js";
 import { isNotFound, WorkerClient } from "#lib/server/worker-client.js";
 import { DockerService } from "#lib/services/docker.service.js";
@@ -15,7 +14,8 @@ import {
 	quietUptimeProbes,
 	resumeUptimeProbes,
 } from "#lib/services/uptime/quiet.js";
-import type { UpdateChannel } from "#lib/update-channel.js";
+import type { UpdateChannel } from "#lib/update/channel.js";
+import { type UpdateStep, updateStepsFrom } from "#lib/update/steps.js";
 
 import {
 	COMPOSE_PROJECT_LABEL,

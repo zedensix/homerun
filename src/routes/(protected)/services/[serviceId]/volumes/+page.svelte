@@ -17,7 +17,7 @@
 	import { getUnknownHostVolumes } from "#lib/remote/docker-infra.remote.js";
 	import { getVolumeSizes } from "#lib/remote/volume-sizes.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import EditMount from "./edit-mount.svelte";
 	import MountBackup from "./mount-backup.svelte";

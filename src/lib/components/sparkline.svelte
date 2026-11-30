@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 
-	import { entryX } from "#lib/chart-hover.js";
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
+	import { entryX } from "#lib/ui/chart-hover.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
 
 	interface Props {
 		class?: string;

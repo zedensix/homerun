@@ -6,7 +6,7 @@
 	import LaneStrip from "#lib/components/lane-strip.svelte";
 	import StatusDot from "#lib/components/status/dot.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import type { Lane } from "#lib/lanes.js";
+	import type { Lane } from "#lib/monitoring/lanes.js";
 	import type {
 		DependencyNode,
 		GraphServiceInfo,

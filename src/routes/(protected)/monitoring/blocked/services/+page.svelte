@@ -5,7 +5,7 @@
 	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { formatPercent } from "#lib/metrics-format.js";
+	import { formatPercent } from "#lib/ui/metrics-format.js";
 
 	const { data } = $props();
 

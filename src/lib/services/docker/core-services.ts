@@ -2,16 +2,16 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import { join } from "node:path";
 
+import { config } from "#lib/config.js";
+import { Logger } from "#lib/logger.js";
+import { WorkerRequestError } from "#lib/server/worker-client.js";
 import {
 	applyEnv,
 	DNS_CHALLENGE_RESOLVER,
 	dnsChallengeFlags,
 	type DnsChallengeSetup,
 	httpreqEnv,
-} from "#lib/acme-dns.js";
-import { config } from "#lib/config.js";
-import { Logger } from "#lib/logger.js";
-import { WorkerRequestError } from "#lib/server/worker-client.js";
+} from "#lib/traefik/acme-dns.js";
 
 import {
 	quietUptimeProbes,

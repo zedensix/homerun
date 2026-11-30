@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { SECRET_MASK } from "../../../src/lib/formatting";
 import {
 	type GeneratedFile,
 	generateStructure,
@@ -12,6 +11,7 @@ import {
 	scopeToStack,
 	terraformName,
 } from "../../../src/lib/iac/generate";
+import { SECRET_MASK } from "../../../src/lib/ui/formatting";
 
 const inventory: Inventory = {
 	homerun_bucket: [

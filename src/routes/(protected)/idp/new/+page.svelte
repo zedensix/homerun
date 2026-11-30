@@ -5,6 +5,7 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
+	import { CLAUDE_MCP_CALLBACK } from "#lib/auth/oidc-provider.js";
 	import Alert from "#lib/components/alert.svelte";
 	import OauthAppCredentials from "#lib/components/oauth/app-credentials.svelte";
 	import OauthAppFields, {
@@ -13,9 +14,8 @@
 	import OauthEnvironmentFields, {
 		type OauthEnvironmentFieldValues,
 	} from "#lib/components/oauth/environment-fields.svelte";
-	import { CLAUDE_MCP_CALLBACK } from "#lib/oidc-provider.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

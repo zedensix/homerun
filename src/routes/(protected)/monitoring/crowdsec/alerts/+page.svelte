@@ -4,7 +4,7 @@
 	import Pagination from "#lib/components/pagination.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { timeAgo } from "#lib/formatting.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 </script>

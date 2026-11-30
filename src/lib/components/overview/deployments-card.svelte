@@ -18,7 +18,7 @@
 	import StatusBadge from "#lib/components/status/badge.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import { historyTrigger, historyTriggerLabel } from "#lib/deploy/trigger.js";
-	import { timeAgo } from "#lib/formatting.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface Props {
 		/** The clock the running deploys' durations tick against. */

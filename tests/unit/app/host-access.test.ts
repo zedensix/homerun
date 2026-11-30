@@ -5,7 +5,7 @@ import {
 	hostAccessRequested,
 	templateHostAccessMessage,
 	templatesNeedingHostAccess,
-} from "../../../src/lib/host-access";
+} from "../../../src/lib/service/host-access";
 import { runtimeOptionsSummary } from "../../../src/lib/service/runtime";
 
 describe("host access gate", () => {

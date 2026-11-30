@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 
 import { and, eq, gt, isNull } from "drizzle-orm";
 
-import type { Role } from "#lib/permissions.js";
+import type { Role } from "#lib/auth/permissions.js";
 import { db } from "#lib/server/db/lib.js";
 import type { Invitation } from "#lib/server/db/schema.js";
 import { invitation } from "#lib/server/db/schema.js";

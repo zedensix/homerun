@@ -1,7 +1,7 @@
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
-import { splitSource } from "#lib/redirects.js";
 import { coreHosts } from "#lib/server/hostname-owner.js";
 import { redirectSchema } from "#lib/server/validation/redirect.js";
+import { splitSource } from "#lib/traefik/redirects.js";
 
 /**
  * Validates a redirect (the form's entries, or an API body merged over the

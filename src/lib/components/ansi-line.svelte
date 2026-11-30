@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { parseAnsiLine } from "#lib/ansi.js";
+	import { parseAnsiLine } from "#lib/ui/ansi.js";
 
 	const { line }: { line: string } = $props();
 

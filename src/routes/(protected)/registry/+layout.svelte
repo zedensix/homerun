@@ -5,8 +5,8 @@
 	import { onMount } from "svelte";
 
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
-	import { formatBytes } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
 
 	const { children, data } = $props();
 

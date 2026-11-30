@@ -3,7 +3,7 @@ import { error } from "@sveltejs/kit";
 
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { ancestorIds, descendantIds } from "#lib/stack-tree.js";
+import { ancestorIds, descendantIds } from "#lib/service/stack-tree.js";
 
 export const load = async ({ params, parent }) => {
 	await parent();

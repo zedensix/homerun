@@ -1,4 +1,4 @@
-import { mayVisit, type Permissions } from "#lib/permissions.js";
+import { mayVisit, type Permissions } from "#lib/auth/permissions.js";
 
 export const SEARCH_MIN_LENGTH = 2;
 

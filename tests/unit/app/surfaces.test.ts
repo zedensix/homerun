@@ -5,7 +5,7 @@ import {
 	effectiveSurface,
 	isPreset,
 	PRESETS,
-} from "../../../src/lib/surfaces";
+} from "../../../src/lib/ui/surfaces";
 
 describe("effectiveSurface", () => {
 	test("a preset wins, anything else is Lanes", () => {

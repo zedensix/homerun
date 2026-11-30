@@ -1,3 +1,4 @@
+import { PERMISSION_AREAS, PERMISSION_LEVELS } from "#lib/auth/permissions.js";
 import { buildTargetAttributes } from "#lib/iac/resources/build.js";
 import {
 	IAC_IDENTITY_RESOURCES,
@@ -7,7 +8,6 @@ import { infrastructureResources } from "#lib/iac/resources/infrastructure.js";
 import { swarmPlacementAttribute } from "#lib/iac/resources/placement.js";
 import { IAC_SETTINGS_RESOURCES } from "#lib/iac/resources/settings.js";
 import * as versions from "#lib/iac/resources/versions.js";
-import { PERMISSION_AREAS, PERMISSION_LEVELS } from "#lib/permissions.js";
 
 export type IacKind =
 	| "bool"

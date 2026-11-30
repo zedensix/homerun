@@ -26,8 +26,8 @@
 	import OauthAppCredentials from "#lib/components/oauth/app-credentials.svelte";
 	import OauthAppToggle from "#lib/components/oauth/app-toggle.svelte";
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();

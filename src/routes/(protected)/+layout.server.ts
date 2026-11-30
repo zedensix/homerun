@@ -1,19 +1,19 @@
 import { resolve } from "$app/paths";
 import { error, redirect } from "@sveltejs/kit";
 
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
-import { UserPreferencesDTO } from "#lib/dto/user-preferences-dto.js";
 import {
 	can,
 	hasAllPermissions,
 	hasAnyWrite,
 	permissionDeniedMessage,
 	requiredPermission,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { UserPreferencesDTO } from "#lib/dto/user-preferences-dto.js";
 import { AccountSecurityService } from "#lib/services/account/security.service.js";
 import { AdminService } from "#lib/services/admin.service.js";
-import { effectiveSurface } from "#lib/surfaces.js";
-import { DEFAULT_UI_MODE, effectiveUiMode } from "#lib/ui-mode.js";
+import { DEFAULT_UI_MODE, effectiveUiMode } from "#lib/ui/mode.js";
+import { effectiveSurface } from "#lib/ui/surfaces.js";
 
 export const load = async ({ locals, route, url }) => {
 	if (!locals.user) {

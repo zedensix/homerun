@@ -10,7 +10,7 @@
 	} from "@zedensix/ui/select";
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
-	import type { PublishedPort } from "#lib/published-ports.js";
+	import type { PublishedPort } from "#lib/service/published-ports.js";
 
 	interface Props {
 		defaultContainerPort?: number | string;

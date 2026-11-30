@@ -10,7 +10,6 @@
 	import Pagination from "#lib/components/pagination.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import type { PipelineRunRow } from "#lib/dto/pipeline-run-dto.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		formatRunDuration,
 		formatUsd,
@@ -18,6 +17,7 @@
 		PIPELINE_STATUS_LABELS,
 	} from "#lib/pipelines/list.js";
 	import { PIPELINE_STATUSES } from "#lib/pipelines/types.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	import PipelineStatusBadge from "./status-badge.svelte";
 

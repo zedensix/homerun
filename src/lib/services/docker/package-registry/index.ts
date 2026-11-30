@@ -1,6 +1,6 @@
 import { config } from "#lib/config.js";
 import { Logger } from "#lib/logger.js";
-import type { PackageRegistryKind } from "#lib/package-registries.js";
+import type { PackageRegistryKind } from "#lib/registry/package-registries.js";
 import { isNotFound } from "#lib/server/worker-client.js";
 
 import type { BaseDockerService, Constructor } from "../base.ts";

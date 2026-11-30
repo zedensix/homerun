@@ -1,10 +1,10 @@
 import { error, fail } from "@sveltejs/kit";
 
+import { ENVIRONMENT_PRESETS } from "#lib/deploy/release-channels.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
-import { environmentFormInput } from "#lib/environment-form.js";
 import { Logger } from "#lib/logger.js";
-import { ENVIRONMENT_PRESETS } from "#lib/release-channels.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
+import { environmentFormInput } from "#lib/service/environment-form.js";
 import {
 	EnvironmentError,
 	EnvironmentService,

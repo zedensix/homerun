@@ -11,7 +11,7 @@
 		type ProviderFieldValues,
 	} from "#lib/components/oauth/provider-fields.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

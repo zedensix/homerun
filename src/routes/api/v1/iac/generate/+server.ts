@@ -1,7 +1,7 @@
+import { can, permissionDeniedMessage } from "#lib/auth/permissions.js";
 import { config } from "#lib/config.js";
 import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
 import { parseScope } from "#lib/iac/generate.js";
-import { can, permissionDeniedMessage } from "#lib/permissions.js";
 import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { IacInventoryService } from "#lib/services/iac/inventory.service.js";
 

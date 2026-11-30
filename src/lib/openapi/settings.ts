@@ -11,8 +11,8 @@ import {
 	smtpSettingsApiBody,
 	tlsSettingsApiBody,
 } from "#lib/server/validation/settings-api.js";
-import { UI_MODES } from "#lib/ui-mode.js";
-import { UPDATE_CHANNELS } from "#lib/update-channel.js";
+import { UI_MODES } from "#lib/ui/mode.js";
+import { UPDATE_CHANNELS } from "#lib/update/channel.js";
 
 import type { ParamDef, ResponseDef, RouteDef } from "./registry";
 import { errorResponse } from "./schemas";

@@ -1,4 +1,3 @@
-import { stripAnsi } from "#lib/ansi.js";
 import { config, serviceDomain } from "#lib/config.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { type ProbeResult, UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
@@ -7,6 +6,7 @@ import {
 	type ServiceDomainFields,
 } from "#lib/service/domains.js";
 import { isDatabaseImage } from "#lib/service/link.js";
+import { stripAnsi } from "#lib/ui/ansi.js";
 
 import { BaseScheduler } from "../cron/base-scheduler.ts";
 import { DockerService } from "../docker.service.ts";

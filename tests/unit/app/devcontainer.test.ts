@@ -9,7 +9,7 @@ import {
 	parseDevcontainer,
 	repoPathOf,
 	stripJsonc,
-} from "#lib/devcontainer.js";
+} from "#lib/workstation/devcontainer.js";
 
 const SAMPLE = `{
 	// A comment, and a URL that isn't one: "https://example.com"

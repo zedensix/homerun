@@ -7,7 +7,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import CronJobSettingsFields from "#lib/components/cron-job/settings-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 	const job = $derived(data.job);

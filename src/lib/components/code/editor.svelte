@@ -1,7 +1,10 @@
 <script lang="ts">
 	import type { HTMLTextareaAttributes } from "svelte/elements";
 
-	import { type HighlightLanguage, loadHighlighter } from "#lib/highlight.js";
+	import {
+		type HighlightLanguage,
+		loadHighlighter,
+	} from "#lib/ui/highlight.js";
 
 	const MAX_HIGHLIGHT_CHARS = 200_000;
 

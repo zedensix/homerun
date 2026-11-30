@@ -12,7 +12,7 @@ import {
 	DEFAULT_WORKSTATION_IMAGE,
 	DEFAULT_WORKSTATION_PORT,
 	EXTENSION_ID_RE,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 const text = z.string().trim();
 const nullableText = text.nullable().optional();

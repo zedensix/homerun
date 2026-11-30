@@ -5,8 +5,8 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PublishedPortsFields from "#lib/components/published-ports-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import type { PublishedPort } from "#lib/published-ports.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import type { PublishedPort } from "#lib/service/published-ports.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		svc: {

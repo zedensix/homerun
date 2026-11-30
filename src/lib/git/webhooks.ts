@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 import type { GitProviderKind } from "#lib/server/db/schema.js";
-import { childSlug } from "#lib/slug.js";
+import { childSlug } from "#lib/util/slug.js";
 
 export const GIT_WEBHOOK_PATH = "/api/v1/webhooks/git";
 

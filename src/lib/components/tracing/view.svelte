@@ -5,12 +5,12 @@
 	import TraceWaterfall, {
 		type WaterfallSpan,
 	} from "#lib/components/tracing/waterfall.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		buildWaterfall,
 		formatSpanDuration,
 		STATUS_ERROR,
 	} from "#lib/tracing/waterfall.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface Props {
 		backHref: string;

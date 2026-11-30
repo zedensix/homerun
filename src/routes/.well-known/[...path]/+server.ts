@@ -1,5 +1,5 @@
+import { rebaseOnOrigin } from "#lib/auth/oidc-provider.js";
 import { config } from "#lib/config.js";
-import { rebaseOnOrigin } from "#lib/oidc-provider.js";
 import { auth } from "#lib/services/auth/index.js";
 
 export const GET = async ({ request }) =>

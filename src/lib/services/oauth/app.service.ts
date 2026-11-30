@@ -1,3 +1,10 @@
+import {
+	CLAUDE_MCP_CALLBACK,
+	environmentProblem,
+	mcpAllowed,
+	mcpResource,
+	registeredCallbacks,
+} from "#lib/auth/oidc-provider.js";
 import { config } from "#lib/config.js";
 import {
 	type OauthClientChanges,
@@ -8,13 +15,6 @@ import {
 	OauthClientEnvironmentDTO,
 } from "#lib/dto/oauth/client-environment-dto.js";
 import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
-import {
-	CLAUDE_MCP_CALLBACK,
-	environmentProblem,
-	mcpAllowed,
-	mcpResource,
-	registeredCallbacks,
-} from "#lib/oidc-provider.js";
 
 /** A change to an app Homerun refuses, with a message fit for the person or API caller who asked. */
 export class OauthAppError extends Error {}

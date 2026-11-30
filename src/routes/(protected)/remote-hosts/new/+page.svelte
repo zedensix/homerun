@@ -13,7 +13,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import { testAgentConnection } from "#lib/remote/remote-hosts.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast, toastError } from "#lib/toast.js";
+	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

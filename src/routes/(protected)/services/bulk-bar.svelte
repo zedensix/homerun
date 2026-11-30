@@ -12,7 +12,7 @@
 		SERVICE_ACTION_LABELS,
 		type ServiceAction,
 	} from "#lib/service/actions.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		selection: ListSelection;

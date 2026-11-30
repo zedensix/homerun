@@ -1,11 +1,11 @@
+import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
 import { config } from "#lib/config.js";
-import { Logger } from "#lib/logger.js";
-import type { AuthPathsMode } from "#lib/path-patterns.js";
-import type { PublishedPort } from "#lib/published-ports.js";
 import {
 	type SwarmPlacement,
 	swarmPlacementSpec,
-} from "#lib/swarm-placement.js";
+} from "#lib/deploy/swarm-placement.js";
+import { Logger } from "#lib/logger.js";
+import type { PublishedPort } from "#lib/service/published-ports.js";
 import type { ContainerStatus } from "#lib/types.js";
 
 import type { BaseDockerService, Constructor } from "../base.ts";

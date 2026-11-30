@@ -5,7 +5,7 @@ import {
 	restorableRuntimeOptions,
 	type RevisionConfigSource,
 	snapshotRevisionConfig,
-} from "#lib/revision-config.js";
+} from "#lib/deploy/revision-config.js";
 
 function source(
 	overrides: Partial<RevisionConfigSource> = {},

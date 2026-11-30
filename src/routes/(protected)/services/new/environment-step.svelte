@@ -6,12 +6,12 @@
 	import EnvPasteButton from "#lib/components/env/paste-button.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import ServiceLinkPicker from "#lib/components/service/link-picker.svelte";
-	import { mergeEnvRows, type ParsedEnvVar } from "#lib/env-parse.js";
 	import {
 		type DetectedConfig,
 		detectedFrom,
 		overridableEnv,
 	} from "#lib/image/config.js";
+	import { mergeEnvRows, type ParsedEnvVar } from "#lib/service/env-parse.js";
 
 	import type { WizardData } from "./wizard-types";
 

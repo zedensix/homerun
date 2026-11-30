@@ -1,6 +1,6 @@
-import { cronJobNeedsHostAccess } from "#lib/cron-job-script.js";
+import { can } from "#lib/auth/permissions.js";
+import { cronJobNeedsHostAccess } from "#lib/cron/job-script.js";
 import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
-import { can } from "#lib/permissions.js";
 import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { enqueueCronJobRun } from "#lib/services/cron/job-queue.js";
 

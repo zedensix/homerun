@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 import { PER_PAGE_OPTIONS } from "#lib/list/sorts.js";
-import { PALETTES } from "#lib/palettes.js";
-import { PRESETS } from "#lib/surfaces.js";
-import { TAB_LAYOUTS } from "#lib/tab-layout.js";
-import { UI_MODES } from "#lib/ui-mode.js";
+import { UI_MODES } from "#lib/ui/mode.js";
+import { PALETTES } from "#lib/ui/palettes.js";
+import { PRESETS } from "#lib/ui/surfaces.js";
+import { TAB_LAYOUTS } from "#lib/ui/tab-layout.js";
 
 /** A bare "#rrggbb" hex color, the shape a native `<input type="color">` always submits. */
 const hexColorSchema = z

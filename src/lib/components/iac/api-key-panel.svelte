@@ -3,18 +3,18 @@
 	import { KeyRound } from "@lucide/svelte";
 	import * as Select from "@zedensix/ui/select";
 
+	import {
+		API_KEY_EXPIRY_OPTIONS,
+		type ApiKeyExpiry,
+		DEFAULT_API_KEY_EXPIRY,
+	} from "#lib/auth/permissions.js";
 	import Alert from "#lib/components/alert.svelte";
 	import CopyBox from "#lib/components/copy/box.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { IAC_TOOL_INFO, type IacTool } from "#lib/iac/tools.js";
-	import {
-		API_KEY_EXPIRY_OPTIONS,
-		type ApiKeyExpiry,
-		DEFAULT_API_KEY_EXPIRY,
-	} from "#lib/permissions.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		createdKey: string | null;

@@ -1,5 +1,8 @@
+import {
+	type AuthPathsMode,
+	pathPatternsRegex,
+} from "#lib/auth/path-patterns.js";
 import { config, serviceDomain } from "#lib/config.js";
-import { type AuthPathsMode, pathPatternsRegex } from "#lib/path-patterns.js";
 import { GATE_CALLBACK_PATH, GATE_LOGOUT_PATH } from "#lib/server/gate/app.js";
 import { serviceHostnames, splitDomain } from "#lib/service/domains.js";
 

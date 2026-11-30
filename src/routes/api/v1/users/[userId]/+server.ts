@@ -1,8 +1,8 @@
+import { SERVICE_ACCOUNT } from "#lib/auth/user-types.js";
 import { userApiJson } from "#lib/server/api/identity-json.js";
 import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { updateUserApiBody } from "#lib/server/validation/identity-api.js";
 import { UserService } from "#lib/services/user.service.js";
-import { SERVICE_ACCOUNT } from "#lib/user-types.js";
 
 /** The human account behind `userId`, null for an unknown id or a service account. */
 async function person(userId: string) {

@@ -1,6 +1,7 @@
 import type { TraceMap } from "@jridgewell/trace-mapping";
 
 import { config } from "#lib/config.js";
+import { deployEnvironment } from "#lib/deploy/release-channels.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { ErrorEventDTO } from "#lib/dto/error/event-dto.js";
 import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
@@ -43,7 +44,6 @@ import {
 } from "#lib/error-tracking/source/maps.js";
 import { providerForGitUrl } from "#lib/git/clone-url.js";
 import { Logger } from "#lib/logger.js";
-import { deployEnvironment } from "#lib/release-channels.js";
 import type { ErrorIssue, Service } from "#lib/server/db/schema.js";
 
 import { DockerService } from "../docker.service.ts";

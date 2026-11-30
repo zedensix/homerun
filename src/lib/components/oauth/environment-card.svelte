@@ -11,9 +11,9 @@
 	} from "#lib/components/oauth/environment-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import type { OauthClientSecretSummary } from "#lib/dto/oauth/client-secret-dto.js";
-	import { formatDate, SECRET_MASK, timeAgo } from "#lib/formatting.js";
 	import type { OauthClientEnvironment } from "#lib/server/db/schema.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { formatDate, SECRET_MASK, timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		canDelete: boolean;

@@ -2,7 +2,10 @@ import { JobDTO } from "#lib/dto/job-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { TrafficSampleDTO } from "#lib/dto/traffic-sample-dto.js";
 import { Logger } from "#lib/logger.js";
-import { SCALE_TO_ZERO_MAX_MINUTES, shouldSleep } from "#lib/scale-to-zero.js";
+import {
+	SCALE_TO_ZERO_MAX_MINUTES,
+	shouldSleep,
+} from "#lib/service/scale-to-zero.js";
 
 import { DockerService } from "./docker.service.ts";
 import { errorPagesPublished } from "./docker/error-pages.ts";

@@ -1,4 +1,7 @@
-import type { ExposedPort, PublishedPort } from "#lib/published-ports.js";
+import type {
+	ExposedPort,
+	PublishedPort,
+} from "#lib/service/published-ports.js";
 import {
 	runtimeOptionsFrom,
 	type ServiceRuntimeOptions,

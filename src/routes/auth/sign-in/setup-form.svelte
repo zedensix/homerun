@@ -12,7 +12,7 @@
 		completeAccountSetup,
 		resendSetupCode,
 	} from "#lib/remote/sign-in.remote.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		email: string;

@@ -9,7 +9,8 @@ mock.module("$app/env", () => ({
 	dev: false,
 }));
 
-const { parseComposeFile } = await import("../../../src/lib/compose-import");
+const { parseComposeFile } =
+	await import("../../../src/lib/service/compose-import");
 const { Logger } = await import("../../../src/lib/logger");
 const { NotificationDTO } =
 	await import("../../../src/lib/dto/notification/dto");

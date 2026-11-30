@@ -24,8 +24,8 @@
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
 	import { NOTIFICATION_EVENTS } from "#lib/notification/events.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
 	import type { NotificationChannelKind } from "#lib/types.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

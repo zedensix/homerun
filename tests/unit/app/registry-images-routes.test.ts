@@ -10,7 +10,8 @@ mock.module("$app/env", () => ({
 
 const { RegistryService } =
 	await import("../../../src/lib/services/registry.service");
-const { requiredPermission } = await import("../../../src/lib/permissions");
+const { requiredPermission } =
+	await import("../../../src/lib/auth/permissions");
 const repositoriesRoute =
 	await import("../../../src/routes/api/v1/registry/repositories/+server");
 const tagsRoute =

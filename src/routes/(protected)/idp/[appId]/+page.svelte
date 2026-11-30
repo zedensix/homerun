@@ -14,7 +14,7 @@
 	import CopyButton from "#lib/components/copy/button.svelte";
 	import OauthAppCredentials from "#lib/components/oauth/app-credentials.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { formatDate, timeAgo } from "#lib/formatting.js";
+	import { formatDate, timeAgo } from "#lib/ui/formatting.js";
 
 	const { data, form } = $props();
 	const app = $derived(data.app);

@@ -9,7 +9,7 @@ import {
 	isOctalMode,
 	MAX_EDITABLE_BYTES,
 	normalizeVolumePath,
-} from "#lib/volume-files.js";
+} from "#lib/storage/volume-files.js";
 
 const logger = new Logger("Storage");
 

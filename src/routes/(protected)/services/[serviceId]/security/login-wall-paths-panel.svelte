@@ -4,11 +4,11 @@
 	import * as Select from "@zedensix/ui/select";
 	import { Textarea } from "@zedensix/ui/textarea";
 
+	import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import type { AuthPathsMode } from "#lib/path-patterns.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		authPaths: string[];

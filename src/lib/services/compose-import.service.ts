@@ -1,22 +1,25 @@
-import {
-	bindVolumeName,
-	type ComposeFileDraft,
-	type ComposeServiceDraft,
-	orderByDependencies,
-	slugifyComposeKey,
-} from "#lib/compose-import.js";
 import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { HOST_ACCESS_MESSAGE, hostAccessRequested } from "#lib/host-access.js";
 import { Logger } from "#lib/logger.js";
 import { serviceDomainConflicts } from "#lib/server/hostname-owner.js";
+import {
+	bindVolumeName,
+	type ComposeFileDraft,
+	type ComposeServiceDraft,
+	orderByDependencies,
+	slugifyComposeKey,
+} from "#lib/service/compose-import.js";
 import { isDomainEntry, normalizeDomains } from "#lib/service/domains.js";
-import { uniqueSlug } from "#lib/slug.js";
-import { tarArchive } from "#lib/tar.js";
+import {
+	HOST_ACCESS_MESSAGE,
+	hostAccessRequested,
+} from "#lib/service/host-access.js";
+import { tarArchive } from "#lib/storage/tar.js";
+import { uniqueSlug } from "#lib/util/slug.js";
 
 import { CapacityService } from "./capacity.service.ts";
 import { DeploymentService } from "./deploy.service.ts";

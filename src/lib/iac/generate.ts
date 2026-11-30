@@ -1,4 +1,3 @@
-import { SECRET_MASK } from "#lib/formatting.js";
 import {
 	expression,
 	type HclBlock,
@@ -14,6 +13,7 @@ import {
 	importIdOf,
 } from "#lib/iac/resources/index.js";
 import { toStateValue } from "#lib/iac/state-value.js";
+import { SECRET_MASK } from "#lib/ui/formatting.js";
 
 export type LiveObject = Record<string, unknown>;
 

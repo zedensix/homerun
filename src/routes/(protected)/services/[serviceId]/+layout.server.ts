@@ -10,12 +10,12 @@ import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
 import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { TrafficSampleDTO } from "#lib/dto/traffic-sample-dto.js";
-import { serviceLabel } from "#lib/formatting.js";
+import { ancestorIds } from "#lib/service/stack-tree.js";
 import { serviceHostname } from "#lib/services/dns.service.js";
 import { certResolverFor } from "#lib/services/docker/cert-resolver.js";
 import { RevisionService } from "#lib/services/revision.service.js";
 import { UserService } from "#lib/services/user.service.js";
-import { ancestorIds } from "#lib/stack-tree.js";
+import { serviceLabel } from "#lib/ui/formatting.js";
 
 /**
  * The crumbs standing in for `/services`: the stack trail for a service in a

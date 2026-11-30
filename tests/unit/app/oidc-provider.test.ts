@@ -17,7 +17,7 @@ import {
 	registeredCallbacks,
 	tokenRequestCredentials,
 	withGeminiMcpResource,
-} from "../../../src/lib/oidc-provider";
+} from "../../../src/lib/auth/oidc-provider";
 
 const ada = {
 	email: "ada@example.com",

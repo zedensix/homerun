@@ -4,16 +4,15 @@ import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { TemplateLinkDTO } from "#lib/dto/template/link-dto.js";
+import { Logger } from "#lib/logger.js";
+import { defaultHostname } from "#lib/service/domains.js";
 import {
 	templateHostAccessMessage,
 	templatesNeedingHostAccess,
-} from "#lib/host-access.js";
-import { Logger } from "#lib/logger.js";
-import type { PublishedPort } from "#lib/published-ports.js";
-import { defaultHostname } from "#lib/service/domains.js";
+} from "#lib/service/host-access.js";
 import { isDatabaseImage } from "#lib/service/link.js";
+import type { PublishedPort } from "#lib/service/published-ports.js";
 import type { ServiceRuntimeOptions } from "#lib/service/runtime.js";
-import { slugify, stackScopedSlug, uniqueSlug } from "#lib/slug.js";
 import {
 	fillSecretInEnv,
 	fillSecretInRuntime,
@@ -21,6 +20,7 @@ import {
 	secretEnvKeysOf,
 } from "#lib/template/secrets.js";
 import { fillUrlInEnv } from "#lib/template/url.js";
+import { slugify, stackScopedSlug, uniqueSlug } from "#lib/util/slug.js";
 
 import { CapacityService } from "./capacity.service.ts";
 import {

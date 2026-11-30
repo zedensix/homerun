@@ -14,7 +14,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { type DetectedConfig, primaryPort } from "#lib/image/config.js";
 	import { isDatabaseImage } from "#lib/service/link.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
 
 	import { Autofill } from "./autofill";
 	import DetectedHint from "./detected-hint.svelte";

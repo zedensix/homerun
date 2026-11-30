@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
 
 import { config } from "#lib/config.js";
+import { matchesTagPattern } from "#lib/deploy/release-channels.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
 import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
 import { isCommitSha } from "#lib/git/ref.js";
+import { pushMatchesWatchPaths } from "#lib/git/watch-paths.js";
 import {
 	gitWebhookUrl,
 	parsePullRequestEvent,
@@ -13,10 +15,8 @@ import {
 	verifyGitWebhook,
 } from "#lib/git/webhooks.js";
 import { Logger } from "#lib/logger.js";
-import { matchesTagPattern } from "#lib/release-channels.js";
 import type { GitProviderKind } from "#lib/server/db/schema.js";
 import { inferProviderKind } from "#lib/status/checks.js";
-import { pushMatchesWatchPaths } from "#lib/watch-paths.js";
 
 import { DeploymentService } from "../deploy.service.ts";
 import { EnvironmentService } from "../environment.service.ts";

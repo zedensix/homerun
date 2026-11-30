@@ -2,8 +2,11 @@
 	import { Box } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import { type DevcontainerConfig, hasApplicable } from "#lib/devcontainer.js";
 	import { detectDevcontainer } from "#lib/remote/workstations.remote.js";
+	import {
+		type DevcontainerConfig,
+		hasApplicable,
+	} from "#lib/workstation/devcontainer.js";
 
 	interface Props {
 		branch: string;

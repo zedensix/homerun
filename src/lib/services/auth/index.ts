@@ -27,10 +27,6 @@ import { sveltekitCookies } from "better-auth/svelte-kit";
 import { inArray } from "drizzle-orm";
 import { createLocalJWKSet, type JWK, jwtVerify } from "jose";
 
-import { resolveAdvertisedTokenAuth } from "#lib/auth/providers.js";
-import { config, isSmtpEnabled } from "#lib/config.js";
-import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
-import { Logger } from "#lib/logger.js";
 import {
 	mcpAllowed,
 	mcpResource,
@@ -39,9 +35,13 @@ import {
 	oidcClaimsFor,
 	oidcIssuer,
 	type OidcUser,
-} from "#lib/oidc-provider.js";
-import { can, permissionsForRole } from "#lib/permissions.js";
-import { passkeyRpId } from "#lib/security-policy.js";
+} from "#lib/auth/oidc-provider.js";
+import { can, permissionsForRole } from "#lib/auth/permissions.js";
+import { resolveAdvertisedTokenAuth } from "#lib/auth/providers.js";
+import { passkeyRpId } from "#lib/auth/security-policy.js";
+import { config, isSmtpEnabled } from "#lib/config.js";
+import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
+import { Logger } from "#lib/logger.js";
 import { withDashboardOrigin } from "#lib/server/canonical-origin.js";
 import { hashClientSecret } from "#lib/server/client/secret.js";
 import { db } from "#lib/server/db/lib.js";

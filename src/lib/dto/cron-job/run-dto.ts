@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 
-import type { CronJobRunTrigger } from "#lib/cron-job-script.js";
+import type { CronJobRunTrigger } from "#lib/cron/job-script.js";
 import { db } from "#lib/server/db/lib.js";
 import { cronJob, type CronJobRun, cronJobRun } from "#lib/server/db/schema.js";
 

@@ -27,8 +27,8 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { formatDate } from "#lib/formatting.js";
 	import { LOG_RANGE_LABELS, type LogHistoryView } from "#lib/logs/history.js";
+	import { formatDate } from "#lib/ui/formatting.js";
 
 	interface Props {
 		deployments?: LogHistoryDeployment[];

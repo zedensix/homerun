@@ -5,17 +5,17 @@
 	import * as Select from "@zedensix/ui/select";
 	import { type Component, onMount } from "svelte";
 
-	import { clampX, entryX } from "#lib/chart-hover.js";
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
+	import { MONITORING_RANGES } from "#lib/monitoring/ranges.js";
+	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
+	import { clampX, entryX } from "#lib/ui/chart-hover.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
 	import {
 		formatCount,
 		formatMb,
 		formatMs,
 		formatPercent,
-	} from "#lib/metrics-format.js";
-	import { MONITORING_RANGES } from "#lib/monitoring/ranges.js";
-	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
+	} from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		monitoring: MonitoringSummary;

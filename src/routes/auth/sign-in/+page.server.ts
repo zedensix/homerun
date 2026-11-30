@@ -2,19 +2,22 @@ import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
 import { PASSWORD_METHOD } from "#lib/auth/providers.js";
+import {
+	REDIRECT_TO_PARAM,
+	safeRedirectTarget,
+} from "#lib/auth/redirect-target.js";
+import { passkeyUsableOn } from "#lib/auth/security-policy.js";
+import { PASSKEY_SIGN_IN } from "#lib/auth/sign-in-methods.js";
 import { config } from "#lib/config.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
-import { authBranding } from "#lib/error-pages.js";
-import { REDIRECT_TO_PARAM, safeRedirectTarget } from "#lib/redirect-target.js";
-import { passkeyUsableOn } from "#lib/security-policy.js";
 import {
 	browserOrigin,
 	offCanonicalOrigin,
 } from "#lib/server/canonical-origin.js";
 import { gatedAppFor } from "#lib/server/gate/app-return.js";
 import { AdminService } from "#lib/services/admin.service.js";
-import { PASSKEY_SIGN_IN } from "#lib/sign-in-methods.js";
+import { authBranding } from "#lib/traefik/error-pages.js";
 
 export const load = async ({ request, url, locals }) => {
 	const hasUsers = await AdminService.hasAnyUser();

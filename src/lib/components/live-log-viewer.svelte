@@ -11,7 +11,7 @@
 	import { onDestroy, tick } from "svelte";
 
 	import AnsiLine from "#lib/components/ansi-line.svelte";
-	import { appendCapped } from "#lib/log-buffer.js";
+	import { appendCapped } from "#lib/ui/log-buffer.js";
 
 	// Extracted from the Logs tab (services/[serviceId]/logs/+page.svelte) so
 	// the same live-streamed, ANSI-colored log panel can also be embedded

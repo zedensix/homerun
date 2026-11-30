@@ -31,7 +31,7 @@ alone. Migration 0088 turned the old `cloudflare_api_token_enc`/`zone_id`
 instance settings into a connection plus the base domain (the ciphertext moved
 as is, it's the same scheme), and `dns_provider` is now just Pangolin on/off.
 
-## Certificates over DNS-01 (`domain.dnsChallenge`, `src/lib/acme-dns.ts`, `AcmeDnsService`)
+## Certificates over DNS-01 (`domain.dnsChallenge`, `src/lib/traefik/acme-dns.ts`, `AcmeDnsService`)
 
 A domain linked to a connection can opt into DNS-01 (for wildcard certs and
 hosts behind Cloudflare's proxy where HTTP-01 fails). Traefik gets a second

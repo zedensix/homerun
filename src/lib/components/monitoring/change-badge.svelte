@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ArrowDownRight, ArrowUpRight, Minus } from "@lucide/svelte";
 
-	import type { Change } from "#lib/metrics-format.js";
+	import type { Change } from "#lib/ui/metrics-format.js";
 
 	const {
 		change,

@@ -10,8 +10,8 @@ import { RELEASE_ENV } from "#lib/error-tracking/dsn.js";
 import { cloneFailureHint } from "#lib/git/clone-url.js";
 import { splitImageRef } from "#lib/image/ref.js";
 import { runtimeOptionsFrom } from "#lib/service/runtime.js";
-import { stackScopedSlug } from "#lib/slug.js";
 import { withTracingEnv } from "#lib/tracing/env.js";
+import { stackScopedSlug } from "#lib/util/slug.js";
 
 import {
 	VOLUME_HELPER_IMAGE,

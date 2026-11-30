@@ -6,7 +6,7 @@ import {
 	backupConfigError,
 	volumeBackupGuard,
 } from "#lib/server/volume-backup-form.js";
-import { storageVolumeProblem } from "#lib/storage-volume-input.js";
+import { storageVolumeProblem } from "#lib/storage/volume-input.js";
 
 import { enqueueBackupPurge } from "../backup/queue.ts";
 import { repositoryPath } from "../backup/restic.ts";

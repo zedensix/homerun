@@ -20,7 +20,7 @@ const { DeploymentService } =
 const { ServiceLifecycleService } =
 	await import("../../../src/lib/services/service/lifecycle.service");
 const { deployEnvironment, ENVIRONMENT_PRESETS, newEnvironmentProblem } =
-	await import("../../../src/lib/release-channels");
+	await import("../../../src/lib/deploy/release-channels");
 const { EnvironmentError, EnvironmentService, environmentSlug } =
 	await import("../../../src/lib/services/environment.service");
 

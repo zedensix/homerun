@@ -4,7 +4,7 @@ import {
 	ComposeParseError,
 	orderByDependencies,
 	parseComposeFile,
-} from "../../../src/lib/compose-import";
+} from "../../../src/lib/service/compose-import";
 
 const COMPOSE = `
 services:

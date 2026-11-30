@@ -3,8 +3,8 @@
 	import { TriangleAlert } from "@lucide/svelte";
 
 	import { JOB_STATUS_CONFIG, JOB_TYPE_LABELS } from "#lib/constants.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import type { JobSummary } from "#lib/types.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { jobs }: { jobs: JobSummary[] } = $props();
 </script>

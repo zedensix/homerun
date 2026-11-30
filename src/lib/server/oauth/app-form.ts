@@ -1,5 +1,5 @@
+import { environmentProblem } from "#lib/auth/oidc-provider.js";
 import type { EnvironmentInput } from "#lib/dto/oauth/client-environment-dto.js";
-import { environmentProblem } from "#lib/oidc-provider.js";
 import { checkbox } from "#lib/server/validation/instance-settings-form.js";
 import type {
 	OauthAppInput,

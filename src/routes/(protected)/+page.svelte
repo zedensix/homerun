@@ -10,7 +10,7 @@
 	import QuickDeployTemplates from "#lib/components/overview/quick-deploy-templates.svelte";
 	import TrafficCard from "#lib/components/overview/traffic-card.svelte";
 	import { title } from "#lib/store/title.js";
-	import { Streamed } from "#lib/streamed.svelte.js";
+	import { Streamed } from "#lib/ui/streamed.svelte.js";
 
 	const { data } = $props();
 

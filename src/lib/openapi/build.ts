@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { permissionDeniedMessage } from "#lib/permissions.js";
+import { permissionDeniedMessage } from "#lib/auth/permissions.js";
 
 import { routes } from "./registry";
 

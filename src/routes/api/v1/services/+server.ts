@@ -1,9 +1,8 @@
+import { can } from "#lib/auth/permissions.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
-import { HOST_ACCESS_MESSAGE, hostAccessRequested } from "#lib/host-access.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { serviceApiJson } from "#lib/server/api/json.js";
 import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 import {
@@ -12,6 +11,10 @@ import {
 	createServiceFromTemplateApiBody,
 	type ServiceSettingsInput,
 } from "#lib/server/validation/api/index.js";
+import {
+	HOST_ACCESS_MESSAGE,
+	hostAccessRequested,
+} from "#lib/service/host-access.js";
 import { CapacityService } from "#lib/services/capacity.service.js";
 import { attachDefaultDataVolume } from "#lib/services/default-volume.js";
 import { GitWebhookService } from "#lib/services/git/webhook.service.js";

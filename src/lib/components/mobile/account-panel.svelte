@@ -5,9 +5,9 @@
 	import { setMode } from "mode-watcher";
 	import type { Component } from "svelte";
 
-	import { handleSwitchMode } from "#lib/account-actions.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { UI_MODE_LABELS, type UiMode } from "#lib/ui-mode.js";
+	import { handleSwitchMode } from "#lib/auth/account-actions.js";
+	import { UI_MODE_LABELS, type UiMode } from "#lib/ui/mode.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	type Theme = "dark" | "light" | "system";
 

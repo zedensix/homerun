@@ -1,5 +1,7 @@
 import { config } from "#lib/config.js";
 import { phaseLine } from "#lib/deploy/phases.js";
+import { deployEnvironment } from "#lib/deploy/release-channels.js";
+import { snapshotRevisionConfig } from "#lib/deploy/revision-config.js";
 import type { DeployTrigger } from "#lib/deploy/trigger.js";
 import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
@@ -14,8 +16,6 @@ import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import type { TrivySummary } from "#lib/image/scan.js";
 import { DEPLOY_LOG_SCOPE, Logger } from "#lib/logger.js";
-import { deployEnvironment } from "#lib/release-channels.js";
-import { snapshotRevisionConfig } from "#lib/revision-config.js";
 import { dependencyLayers } from "#lib/service/graph.js";
 import { isDeployed } from "#lib/service/state.js";
 

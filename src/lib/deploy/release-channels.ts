@@ -1,4 +1,4 @@
-import { childSlug } from "#lib/slug.js";
+import { childSlug } from "#lib/util/slug.js";
 
 export const DEPLOY_ENVIRONMENTS = ["production", "canary", "preview"] as const;
 

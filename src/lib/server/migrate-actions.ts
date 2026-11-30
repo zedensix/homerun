@@ -1,10 +1,10 @@
 import { fail, type RequestEvent } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import type {
 	MigrationConnection,
 	MigrationEntry,
 } from "#lib/migrate/common.js";
-import { can } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { MigrationService } from "#lib/services/migration.service.js";
 

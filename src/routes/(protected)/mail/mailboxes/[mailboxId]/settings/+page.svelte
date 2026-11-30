@@ -8,8 +8,8 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { queuedJobToast } from "#lib/job-toast.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

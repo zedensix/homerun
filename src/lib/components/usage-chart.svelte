@@ -13,13 +13,13 @@
 	} from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import { entryX } from "#lib/chart-hover.js";
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { formatBytes } from "#lib/formatting.js";
-	import { formatMb } from "#lib/metrics-format.js";
 	import { getStatHistory } from "#lib/remote/stats.remote.js";
+	import { entryX } from "#lib/ui/chart-hover.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import { formatMb } from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		/** null charts the host itself. */

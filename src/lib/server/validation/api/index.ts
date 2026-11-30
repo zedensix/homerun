@@ -1,27 +1,30 @@
 import { z } from "zod";
 
 import {
+	AUTH_PATHS_MODES,
+	pathPatternsProblem,
+} from "#lib/auth/path-patterns.js";
+import { PERMISSION_AREAS, PERMISSION_LEVELS } from "#lib/auth/permissions.js";
+import {
 	BAKE_TARGET_PATTERN,
 	BUILD_ARG_NAME_PATTERN,
 	BUILD_METHODS,
 } from "#lib/build/methods.js";
-import { AUTH_PATHS_MODES, pathPatternsProblem } from "#lib/path-patterns.js";
-import { PERMISSION_AREAS, PERMISSION_LEVELS } from "#lib/permissions.js";
-import { branchPatternProblem } from "#lib/preview-branches.js";
+import { branchPatternProblem } from "#lib/deploy/preview-branches.js";
 import {
-	SCALE_TO_ZERO_MAX_MINUTES,
-	SCALE_TO_ZERO_MIN_MINUTES,
-} from "#lib/scale-to-zero.js";
+	normalizePlacementConstraint,
+	normalizePlacementPreference,
+	SWARM_NODE_ROLES,
+} from "#lib/deploy/swarm-placement.js";
 import { envOverrideMap } from "#lib/server/validation/env-overrides.js";
 import { environmentNameField } from "#lib/server/validation/environment-name.js";
 import { isDomainEntry, normalizeDomain } from "#lib/service/domains.js";
 import { isRunAsUser } from "#lib/service/runtime.js";
 import {
-	normalizePlacementConstraint,
-	normalizePlacementPreference,
-	SWARM_NODE_ROLES,
-} from "#lib/swarm-placement.js";
-import { UPDATE_CHANNELS } from "#lib/update-channel.js";
+	SCALE_TO_ZERO_MAX_MINUTES,
+	SCALE_TO_ZERO_MIN_MINUTES,
+} from "#lib/service/scale-to-zero.js";
+import { UPDATE_CHANNELS } from "#lib/update/channel.js";
 
 const buildEnvKeysField = z.array(
 	z

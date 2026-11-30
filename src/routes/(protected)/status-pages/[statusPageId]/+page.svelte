@@ -14,8 +14,8 @@
 	import StatusPageFields from "#lib/components/status/page-fields.svelte";
 	import type { StatusPagePick } from "#lib/status/page-members.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
 	import type { StatusPageScope } from "#lib/types.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

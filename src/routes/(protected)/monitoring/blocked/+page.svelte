@@ -7,9 +7,9 @@
 	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { formatDate, timeAgo } from "#lib/formatting.js";
 	import { intelSummary } from "#lib/ip/intel.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { formatDate, timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

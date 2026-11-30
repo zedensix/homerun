@@ -10,8 +10,8 @@
 	import Pagination from "#lib/components/pagination.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import { formatBytes } from "#lib/formatting.js";
-	import { queuedJobToast } from "#lib/job-toast.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
 

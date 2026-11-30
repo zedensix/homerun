@@ -9,7 +9,7 @@ import {
 	matchesTagPattern,
 	normalizeEnvironmentName,
 	tagPatternProblem,
-} from "../../../src/lib/release-channels";
+} from "../../../src/lib/deploy/release-channels";
 
 describe("release channels", () => {
 	test("a service's environment: canary, preview, its own name, else production", () => {

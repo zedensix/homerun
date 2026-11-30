@@ -1,4 +1,4 @@
-import { asAuthRole } from "#lib/permissions.js";
+import { asAuthRole } from "#lib/auth/permissions.js";
 import { userApiJson } from "#lib/server/api/identity-json.js";
 import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";

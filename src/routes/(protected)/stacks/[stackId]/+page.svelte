@@ -32,7 +32,7 @@
 		type GraphServiceInfo,
 		previewsByParent,
 	} from "#lib/service/graph.js";
-	import { flattenStackTree, type StackNode } from "#lib/stack-tree.js";
+	import { flattenStackTree, type StackNode } from "#lib/service/stack-tree.js";
 	import { title } from "#lib/store/title.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 

@@ -5,7 +5,7 @@ import {
 	type SecurityRequirement,
 	unmetSecurityRequirements,
 	type UserSecurityState,
-} from "#lib/security-policy.js";
+} from "#lib/auth/security-policy.js";
 import { db } from "#lib/server/db/lib.js";
 import { account, passkey, user } from "#lib/server/db/schema.js";
 

@@ -15,7 +15,7 @@
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
 	import { IAC_TOOL_INFO } from "#lib/iac/tools.js";
 	import { title } from "#lib/store/title.js";
-	import { currentHref } from "#lib/ui-mode.js";
+	import { currentHref } from "#lib/ui/mode.js";
 
 	const { children, data } = $props();
 

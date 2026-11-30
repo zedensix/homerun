@@ -11,7 +11,7 @@
 
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import { DNS_RECORD_TYPES } from "#lib/services/dns-providers/types.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		domainName: string;

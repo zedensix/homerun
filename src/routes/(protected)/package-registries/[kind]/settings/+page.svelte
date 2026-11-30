@@ -4,8 +4,8 @@
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { queuedJobToast } from "#lib/job-toast.js";
-	import { PACKAGE_REGISTRY_INFO } from "#lib/package-registries.js";
+	import { PACKAGE_REGISTRY_INFO } from "#lib/registry/package-registries.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
 

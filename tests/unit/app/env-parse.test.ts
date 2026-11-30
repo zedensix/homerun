@@ -9,7 +9,7 @@ import {
 	parseDotEnv,
 	plainEnvRow,
 	toggleEnvRowSecret,
-} from "../../../src/lib/env-parse";
+} from "../../../src/lib/service/env-parse";
 
 describe("parseDotEnv", () => {
 	test("parses KEY=value lines, CRLF included", () => {

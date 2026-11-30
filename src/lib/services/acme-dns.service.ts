@@ -2,6 +2,10 @@ import { timingSafeEqual } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { config, serviceDomain, setDnsChallengeDomains } from "#lib/config.js";
+import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
+import { DomainDTO } from "#lib/dto/domain-dto.js";
+import { Logger } from "#lib/logger.js";
 import {
 	ACME_DNS_USERNAME,
 	ACME_WILDCARD_ROUTER_FILE,
@@ -10,11 +14,7 @@ import {
 	challengeDomainFor,
 	challengeHostname,
 	dnsChallengeSetup,
-} from "#lib/acme-dns.js";
-import { config, serviceDomain, setDnsChallengeDomains } from "#lib/config.js";
-import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
-import { DomainDTO } from "#lib/dto/domain-dto.js";
-import { Logger } from "#lib/logger.js";
+} from "#lib/traefik/acme-dns.js";
 
 import { normalizeName } from "./dns-providers/http.ts";
 import type { DnsProviderClient, DnsZone } from "./dns-providers/types.ts";

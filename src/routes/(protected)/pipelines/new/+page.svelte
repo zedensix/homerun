@@ -10,7 +10,7 @@
 	import { labelClass } from "#lib/components/form-styles.js";
 	import RepositoryChecklist from "#lib/components/pipelines/repository-checklist.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

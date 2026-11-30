@@ -4,7 +4,7 @@
 	import { Bell, History, LayoutDashboard, Menu, Server } from "@lucide/svelte";
 	import type { Component } from "svelte";
 
-	import { mayVisit, type Permissions } from "#lib/permissions.js";
+	import { mayVisit, type Permissions } from "#lib/auth/permissions.js";
 	import { getUnreadNotifications } from "#lib/remote/notifications.remote.js";
 
 	let {

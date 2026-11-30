@@ -17,7 +17,7 @@
 	import PasswordField from "#lib/components/password/field.svelte";
 	import PasswordStrength from "#lib/components/password/strength.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
-import { can } from "#lib/permissions.js";
 
 export const load = async ({ locals, params, parent }) => {
 	await parent();

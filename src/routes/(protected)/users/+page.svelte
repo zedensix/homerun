@@ -5,15 +5,15 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
+	import { ROLE_OPTIONS, roleLabel } from "#lib/auth/permissions.js";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
 	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
-	import { ROLE_OPTIONS, roleLabel } from "#lib/permissions.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import AddUserPanel from "./add-user-panel.svelte";
 	import UserRow from "./user-row.svelte";

@@ -7,7 +7,7 @@
 
 	import RedirectFields from "#lib/components/redirect-fields.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
 

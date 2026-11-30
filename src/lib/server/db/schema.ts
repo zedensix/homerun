@@ -15,6 +15,9 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/pg-core";
 
+import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
+import type { Permissions, Role } from "#lib/auth/permissions.js";
+import type { UserType } from "#lib/auth/user-types.js";
 import type { DestinationType } from "#lib/backup/destinations.js";
 import type { BuildMethod } from "#lib/build/methods.js";
 import type {
@@ -23,9 +26,13 @@ import type {
 	CronJobMount,
 	CronJobRunTrigger,
 	ScriptRuntime,
-} from "#lib/cron-job-script.js";
+} from "#lib/cron/job-script.js";
+import type {
+	BackupRunKind,
+	RevisionConfig,
+} from "#lib/deploy/revision-config.js";
+import type { SwarmPlacement } from "#lib/deploy/swarm-placement.js";
 import type { DeployTrigger } from "#lib/deploy/trigger.js";
-import type { ErrorPagesSettings } from "#lib/error-pages.js";
 import type { StoredErrorEvent } from "#lib/error-tracking/event.js";
 import type { IacTool } from "#lib/iac/tools.js";
 import type {
@@ -37,24 +44,22 @@ import type {
 import type { ImageUpdateState } from "#lib/image/versions.js";
 import type { IpBanSettings } from "#lib/ip/bans.js";
 import type { IpIntel } from "#lib/ip/intel.js";
-import type { ObjectStoreKind } from "#lib/object-storage.js";
-import type { PackageRegistryKind } from "#lib/package-registries.js";
-import type { AuthPathsMode } from "#lib/path-patterns.js";
-import type { Permissions, Role } from "#lib/permissions.js";
 import type {
 	PipelineJob,
 	PipelineProvider,
 	PipelineRateRule,
 	PipelineStatus,
 } from "#lib/pipelines/types.js";
-import type { ExposedPort, PublishedPort } from "#lib/published-ports.js";
+import type { PackageRegistryKind } from "#lib/registry/package-registries.js";
 import type { IncidentSample, ResourceCause } from "#lib/resource/incidents.js";
 import type { ResourceKind, Threshold } from "#lib/resource/thresholds.js";
-import type { BackupRunKind, RevisionConfig } from "#lib/revision-config.js";
 import type { ServiceEventLane } from "#lib/service/events.js";
-import type { Preset } from "#lib/surfaces.js";
-import type { SwarmPlacement } from "#lib/swarm-placement.js";
-import type { TabLayout } from "#lib/tab-layout.js";
+import type {
+	ExposedPort,
+	PublishedPort,
+} from "#lib/service/published-ports.js";
+import type { ObjectStoreKind } from "#lib/storage/object-storage.js";
+import type { ErrorPagesSettings } from "#lib/traefik/error-pages.js";
 import type {
 	ContainerStatus,
 	DeferGate,
@@ -67,8 +72,9 @@ import type {
 	RevisionHealth,
 	StatusPageScope,
 } from "#lib/types.js";
-import type { UiMode } from "#lib/ui-mode.js";
-import type { UserType } from "#lib/user-types.js";
+import type { UiMode } from "#lib/ui/mode.js";
+import type { Preset } from "#lib/ui/surfaces.js";
+import type { TabLayout } from "#lib/ui/tab-layout.js";
 import type { EntityViewMode } from "#lib/view/modes.js";
 
 export const user = pgTable("user", {

@@ -1,4 +1,5 @@
 import { serviceDomain } from "#lib/config.js";
+import { previewBranchAllowed } from "#lib/deploy/preview-branches.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
 import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
@@ -7,7 +8,6 @@ import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { isCommitSha } from "#lib/git/ref.js";
 import { previewSlug, type PullRequestEvent } from "#lib/git/webhooks.js";
 import { Logger } from "#lib/logger.js";
-import { previewBranchAllowed } from "#lib/preview-branches.js";
 import { invalidateGatedService } from "#lib/server/gate/service-cache.js";
 import { serviceDomainConflicts } from "#lib/server/hostname-owner.js";
 import {

@@ -1,6 +1,6 @@
 import { fail } from "@sveltejs/kit";
 
-import { isPackageRegistryKind } from "#lib/package-registries.js";
+import { isPackageRegistryKind } from "#lib/registry/package-registries.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { PackageRegistryService } from "#lib/services/package-registry.service.js";
 

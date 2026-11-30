@@ -11,7 +11,6 @@ import {
 	sql,
 } from "drizzle-orm";
 
-import type { PublishedPort } from "#lib/published-ports.js";
 import { db } from "#lib/server/db/lib.js";
 import { type Template, template } from "#lib/server/db/schema.js";
 import {
@@ -21,6 +20,7 @@ import {
 	sortOrder,
 } from "#lib/server/list-query.js";
 import { hasIconImage } from "#lib/service/icon.js";
+import type { PublishedPort } from "#lib/service/published-ports.js";
 import {
 	runtimeOptionsFrom,
 	type ServiceRuntimeOptions,

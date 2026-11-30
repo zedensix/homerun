@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { baitFor, INSULTS, JUNK_BYTES } from "../../../src/lib/bait";
+import { baitFor, INSULTS, JUNK_BYTES } from "../../../src/lib/ip/bait";
 
 const INSULT_RE = new RegExp(INSULTS.join("|"));
 

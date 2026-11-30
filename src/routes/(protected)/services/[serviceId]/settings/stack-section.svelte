@@ -9,7 +9,7 @@
 		SelectTrigger,
 	} from "@zedensix/ui/select";
 
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		stackId: string | null;

@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 
+import { oidcEndpointBase, oidcTestCallback } from "#lib/auth/oidc-provider.js";
 import { OauthClientDTO } from "#lib/dto/oauth/client-dto.js";
 import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
-import { oidcEndpointBase, oidcTestCallback } from "#lib/oidc-provider.js";
 
 import { auth } from "../auth/index.ts";
 

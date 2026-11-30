@@ -1,6 +1,6 @@
 <script lang="ts">
 	import BrandMark from "#lib/components/brand/mark.svelte";
-	import type { AuthBranding } from "#lib/error-pages.js";
+	import type { AuthBranding } from "#lib/traefik/error-pages.js";
 
 	interface Props {
 		branding: AuthBranding | null;

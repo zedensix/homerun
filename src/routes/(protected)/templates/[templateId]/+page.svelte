@@ -17,11 +17,11 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { getTemplateRepo } from "#lib/remote/template-repo.remote.js";
 	import { runtimeOptionsSummary } from "#lib/service/runtime.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const tmpl = $derived(data.template);

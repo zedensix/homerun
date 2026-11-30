@@ -14,7 +14,7 @@ import type {
 	smtpSettingsApiBody,
 	tlsSettingsApiBody,
 } from "#lib/server/validation/settings-api.js";
-import { DEFAULT_UI_MODE } from "#lib/ui-mode.js";
+import { DEFAULT_UI_MODE } from "#lib/ui/mode.js";
 
 import { enqueueCoreServiceJob } from "./core-service-queue.ts";
 import {

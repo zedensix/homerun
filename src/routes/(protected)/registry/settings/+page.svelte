@@ -9,11 +9,11 @@
 	import CopyBox from "#lib/components/copy/box.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import SelfTestChecks from "#lib/components/self-test-checks.svelte";
-	import { formatBytes } from "#lib/formatting.js";
-	import { queuedJobToast } from "#lib/job-toast.js";
 	import type { RegistryCheck } from "#lib/registry/self-test.js";
 	import { testRegistry } from "#lib/remote/registry.remote.js";
-	import { toastError } from "#lib/toast.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

@@ -1,4 +1,4 @@
-import type { WorkloadHealthSample } from "#lib/revisions.js";
+import type { WorkloadHealthSample } from "#lib/deploy/revisions.js";
 
 export type ContainerHealthSample = Extract<
 	WorkloadHealthSample,

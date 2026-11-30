@@ -1,11 +1,11 @@
-import { stripAnsi } from "#lib/ansi.js";
 import { config } from "#lib/config.js";
 import { phaseLine } from "#lib/deploy/phases.js";
+import { diagnosisLines, withExitMeaning } from "#lib/deploy/revisions.js";
 import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import type { ImageUpdateAvailable } from "#lib/image/versions.js";
-import { diagnosisLines, withExitMeaning } from "#lib/revisions.js";
 import { runtimeOptionsFrom } from "#lib/service/runtime.js";
+import { stripAnsi } from "#lib/ui/ansi.js";
 
 import {
 	VOLUME_HELPER_IMAGE,

@@ -19,7 +19,7 @@
 		getUpdateProgress,
 		startSelfUpdate,
 	} from "#lib/remote/self-update.remote.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const { admin }: { admin: boolean } = $props();
 

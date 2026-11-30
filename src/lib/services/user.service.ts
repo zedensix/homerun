@@ -10,12 +10,13 @@ import {
 	sql,
 } from "drizzle-orm";
 
-import { Logger } from "#lib/logger.js";
 import {
 	type Permissions,
 	permissionsForRole,
 	type Role,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
+import { SERVICE_ACCOUNT } from "#lib/auth/user-types.js";
+import { Logger } from "#lib/logger.js";
 import { db } from "#lib/server/db/lib.js";
 import type { User } from "#lib/server/db/schema.js";
 import * as schema from "#lib/server/db/schema.js";
@@ -26,7 +27,6 @@ import {
 	searchCondition,
 	sortOrder,
 } from "#lib/server/list-query.js";
-import { SERVICE_ACCOUNT } from "#lib/user-types.js";
 
 import { DockerService } from "./docker.service.ts";
 import { WorkstationService } from "./workstation.service.ts";

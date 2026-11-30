@@ -11,7 +11,7 @@ import {
 	countersBySlug,
 	parseTraefikMetrics,
 	type TrafficCounters,
-} from "#lib/traffic-metrics.js";
+} from "#lib/traefik/traffic-metrics.js";
 
 import { AgentClientService } from "../agent-client.service.ts";
 import { CapacityService } from "../capacity.service.ts";

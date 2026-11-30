@@ -14,12 +14,12 @@
 	import SurfacePreview from "#lib/components/surface-preview.svelte";
 	import UiModePicker from "#lib/components/ui-mode-picker.svelte";
 	import { PER_PAGE_OPTIONS } from "#lib/list/sorts.js";
-	import { PALETTES } from "#lib/palettes.js";
 	import { title } from "#lib/store/title.js";
-	import { DEFAULT_SURFACE, PRESETS } from "#lib/surfaces.js";
-	import { TAB_LAYOUT_LABELS, TAB_LAYOUTS } from "#lib/tab-layout.js";
-	import { saveToast } from "#lib/toast.js";
-	import { UI_MODE_LABELS } from "#lib/ui-mode.js";
+	import { UI_MODE_LABELS } from "#lib/ui/mode.js";
+	import { PALETTES } from "#lib/ui/palettes.js";
+	import { DEFAULT_SURFACE, PRESETS } from "#lib/ui/surfaces.js";
+	import { TAB_LAYOUT_LABELS, TAB_LAYOUTS } from "#lib/ui/tab-layout.js";
+	import { saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

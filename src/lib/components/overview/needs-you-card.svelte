@@ -18,18 +18,18 @@
 	import { toast } from "svelte-sonner";
 
 	import type { ActivityAlert } from "#lib/activity/index.js";
+	import { can, type Permissions } from "#lib/auth/permissions.js";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		trialAttempts,
 		type UpdateTrialStatus,
 	} from "#lib/image/versions.js";
-	import { can, type Permissions } from "#lib/permissions.js";
 	import {
 		getSetupStatus,
 		reapplyTraefikConfig,
 	} from "#lib/remote/setup.remote.js";
-	import { enhanceToast, toastError } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 
 	interface Update {
 		currentTag: string;

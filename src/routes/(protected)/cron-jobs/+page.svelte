@@ -22,11 +22,11 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RunStatusBadge from "#lib/components/run-status-badge.svelte";
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import { describeCronJobTarget } from "#lib/cron-job-script.js";
-	import { timeAgo } from "#lib/formatting.js";
+	import { describeCronJobTarget } from "#lib/cron/job-script.js";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();

@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, lt, ne } from "drizzle-orm";
 
+import { SERVICE_ACCOUNT } from "#lib/auth/user-types.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type Notification,
@@ -8,7 +9,6 @@ import {
 	stack,
 	user,
 } from "#lib/server/db/schema.js";
-import { SERVICE_ACCOUNT } from "#lib/user-types.js";
 
 import { BaseDTO } from "../base-dto";
 

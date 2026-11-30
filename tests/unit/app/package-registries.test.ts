@@ -4,7 +4,7 @@ import {
 	isPackageRegistryKind,
 	npmAuthValue,
 	packageRegistryUsage,
-} from "#lib/package-registries.js";
+} from "#lib/registry/package-registries.js";
 
 describe("isPackageRegistryKind", () => {
 	test("accepts the registries Homerun runs and nothing else", () => {

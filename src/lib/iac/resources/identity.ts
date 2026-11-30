@@ -1,13 +1,13 @@
+import {
+	PERMISSION_AREAS,
+	PERMISSION_LEVELS,
+	USER_ROLES,
+} from "#lib/auth/permissions.js";
 import type {
 	IacAttribute,
 	IacKind,
 	IacResource,
 } from "#lib/iac/resources/index.js";
-import {
-	PERMISSION_AREAS,
-	PERMISSION_LEVELS,
-	USER_ROLES,
-} from "#lib/permissions.js";
 
 /** One attribute, its Terraform name the snake_case of its API field. */
 function field(

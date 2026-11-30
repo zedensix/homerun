@@ -18,7 +18,7 @@ import {
 	enabledGitProvider,
 	GitProviderService,
 } from "#lib/services/git/provider.service.js";
-import { workstationHostname } from "#lib/workstations.js";
+import { workstationHostname } from "#lib/workstation/index.js";
 
 const logger = new Logger("WorkstationSignIn");
 

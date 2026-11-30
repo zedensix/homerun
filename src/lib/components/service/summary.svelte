@@ -4,9 +4,9 @@
 
 	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import RingGauge from "#lib/components/ring-gauge.svelte";
-	import { timeAgo } from "#lib/formatting.js";
-	import { formatMb } from "#lib/metrics-format.js";
 	import type { RevisionHealth } from "#lib/types.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { formatMb } from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		health: RevisionHealth | null;

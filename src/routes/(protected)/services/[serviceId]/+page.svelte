@@ -17,11 +17,11 @@
 	import ServiceMetricChart from "#lib/components/service/metric-chart.svelte";
 	import ServiceSummary from "#lib/components/service/summary.svelte";
 	import { useDeployProgress } from "#lib/deploy/progress.svelte.js";
-	import type { Change } from "#lib/metrics-format.js";
 	import { monitoringChanges } from "#lib/monitoring/changes.js";
 	import { MONITORING_RANGES } from "#lib/monitoring/ranges.js";
 	import { workloadId } from "#lib/service/state.js";
 	import { title } from "#lib/store/title.js";
+	import type { Change } from "#lib/ui/metrics-format.js";
 
 	const { data } = $props();
 

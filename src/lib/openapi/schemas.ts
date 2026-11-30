@@ -1,9 +1,9 @@
 import { z } from "zod";
 
+import { AUTH_PATHS_MODES } from "#lib/auth/path-patterns.js";
 import { BUILD_METHODS } from "#lib/build/methods.js";
 import { HISTORY_TRIGGERS } from "#lib/deploy/trigger.js";
-import { AUTH_PATHS_MODES } from "#lib/path-patterns.js";
-import { UPDATE_CHANNELS } from "#lib/update-channel.js";
+import { UPDATE_CHANNELS } from "#lib/update/channel.js";
 
 /**
  * Response-shape schemas for the OpenAPI spec. Request bodies are generated

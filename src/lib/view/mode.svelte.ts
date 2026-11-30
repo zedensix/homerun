@@ -2,7 +2,7 @@ import { page } from "$app/state";
 import { toast } from "svelte-sonner";
 
 import { setViewMode } from "#lib/remote/view-mode.remote.js";
-import { toastError } from "#lib/toast.js";
+import { toastError } from "#lib/ui/toast.js";
 import { type EntityViewMode, storedViewMode } from "#lib/view/modes.js";
 
 export type { EntityViewMode } from "#lib/view/modes.js";

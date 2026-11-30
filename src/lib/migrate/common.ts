@@ -1,3 +1,4 @@
+import { splitImageRef } from "#lib/image/ref.js";
 import {
 	type ComposeFileDraft,
 	ComposeParseError,
@@ -6,9 +7,8 @@ import {
 	type ComposeVolumeDraft,
 	parseComposeFile,
 	slugifyComposeKey,
-} from "#lib/compose-import.js";
-import { parseDotEnv } from "#lib/env-parse.js";
-import { splitImageRef } from "#lib/image/ref.js";
+} from "#lib/service/compose-import.js";
+import { parseDotEnv } from "#lib/service/env-parse.js";
 
 export type MigrationEntryKind = "application" | "compose" | "database";
 

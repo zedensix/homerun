@@ -23,8 +23,8 @@ a blur/shadow stack, route it through a token here instead.
   figures only_ (`font-variant-numeric`), so live-updating numbers don't reflow.
 - **The default accent is bordeaux** (`oklch(0.4 0.12 20)` in light, a lighter
   `0.74` text accent and a `0.46` fill in dark), set on `:root`/`.dark` and
-  replaced wholesale by a palette (`src/lib/palettes.ts`). Low-opacity tints of
-  it read as pink, so `--color-accent-light` and `--accent` (selected rows,
+  replaced wholesale by a palette (`src/lib/ui/palettes.ts`). Low-opacity tints
+  of it read as pink, so `--color-accent-light` and `--accent` (selected rows,
   hover fills) are a desaturated version of it rather than the accent at a few
   percent. Primary buttons are filled with the accent, never black.
 - **The shell is a sidebar plus a pane.** `(protected)/+layout.svelte` is
@@ -62,9 +62,9 @@ a blur/shadow stack, route it through a token here instead.
   (an inverted pill, `x`/`y` in px from the nearest `relative` box, `above` or
   `below`), never a hand-rolled one or a `title`. A chart with many entries
   (bars, lines, strips) keeps its highlight in a `ChartHover`
-  (`src/lib/chart-hover.svelte.ts`): `track` on pointer move and down, `leave`
-  (a mouse clears it, a touch keeps it), `key` for the arrows, Home and End,
-  `clear` on blur, `bind:clientWidth={hover.width}` and `hover.x` for the
+  (`src/lib/ui/chart-hover.svelte.ts`): `track` on pointer move and down,
+  `leave` (a mouse clears it, a touch keeps it), `key` for the arrows, Home and
+  End, `clear` on blur, `bind:clientWidth={hover.width}` and `hover.x` for the
   tooltip's clamped x. The plot is a focusable `role="slider"` with an
   `aria-valuetext` naming the entry; the hovered bar stays and the others dim, a
   line gets a crosshair and a dot. A strip that sits inside a link
@@ -73,7 +73,7 @@ a blur/shadow stack, route it through a token here instead.
   capacity bar) goes in `chart/hover-target.svelte`, a button that shows its
   `tip` snippet on hover, focus or tap. The pure lookups (`bucketAt`,
   `nearestPoint`, `stepIndex`, `entryX`, `clampX`) live in
-  `src/lib/chart-hover.ts`. Show only what the component already has: `Lane`
+  `src/lib/ui/chart-hover.ts`. Show only what the component already has: `Lane`
   carries its `start` and each deploy's `at` for exactly that. Inside an
   `overflow-hidden` panel, the first row opens its tooltip `below`.
 - **Navigation up is the header's breadcrumb trail, not per-page back links.**
@@ -91,7 +91,7 @@ a blur/shadow stack, route it through a token here instead.
   document into a second scrollbar.
 - **Colours come from palettes, and they have to move more than one variable, on
   the document root.** `/profile/appearance` picks a palette
-  (`src/lib/palettes.ts`: an accent plus five chart hues) or a custom accent;
+  (`src/lib/ui/palettes.ts`: an accent plus five chart hues) or a custom accent;
   `appearanceCss` turns that into `--color-accent`, `--color-ink`, `--primary`,
   `--ring`, the `--chart-*` hues and the aurora's `--brand-2/3`, and only ever
   emits a known palette or a validated hex. Category tiles use the `chart-*`
@@ -352,16 +352,16 @@ first rejection's message rather than reporting success.
 Anything the dashboard shows hidden (a secret env var, an API key with no known
 start, an OIDC app secret before its last four characters, a URL's password, the
 masked `terraform.tfvars` preview, an empty password field's placeholder) uses
-`SECRET_MASK` from `src/lib/formatting.ts`: 24 bullets whatever the real length,
-so a mask never gives the length away. Don't write a bullet literal or a
+`SECRET_MASK` from `src/lib/ui/formatting.ts`: 24 bullets whatever the real
+length, so a mask never gives the length away. Don't write a bullet literal or a
 length-derived `"•".repeat(value.length)` anywhere else.
 
 A secret's real value is never put back into an input either: a password input
 prefilled with it shows one dot per character. `env/vars-editor.svelte` (the
 service's Environment Variables section and every cron job form) starts a marked
 row with an empty value, `SECRET_MASK` as placeholder and `keep` set to its
-stored name (`envEditorRows` in `env-parse.ts`); the row posts that name as
-`envKeep` while its value is empty, typing clears it, and
+stored name (`envEditorRows` in `service/env-parse.ts`); the row posts that name
+as `envKeep` while its value is empty, typing clears it, and
 `parseEnvVars(form, stored)` puts the stored value back. Unlocking an untouched
 secret shows the stored value (`toggleEnvRowSecret`). Every other credential
 form already posts an empty password field with a "leave blank to keep"
@@ -431,9 +431,10 @@ per-user instead of a singleton row.
   block), so no component needs to know about the override. Scoped to
   `(protected)/` only, not pre-login pages, since this is a dashboard
   preference, not a site-wide brand color.
-- **The look** is one style, Lanes (`DEFAULT_SURFACE` in `src/lib/surfaces.ts`):
-  a `data-surface` attribute on `<html>`, `lanes` unless a preset overrides it,
-  with its token overrides in `layout.css` (`[data-surface="lanes"]`, plus a
+- **The look** is one style, Lanes (`DEFAULT_SURFACE` in
+  `src/lib/ui/surfaces.ts`): a `data-surface` attribute on `<html>`, `lanes`
+  unless a preset overrides it, with its token overrides in `layout.css`
+  (`[data-surface="lanes"]`, plus a
   `.dark[data-surface="lanes"], .dark [data-surface="lanes"]` block for what
   differs in dark). There used to be eight styles to pick from (Glass, Sleek,
   Neumorphism, Boxy, Claymorphism, Skeuomorphism, Material You and Lanes);
@@ -457,8 +458,8 @@ per-user instead of a singleton row.
   in `text-subtle` with only the current page's in the accent (see the bullets
   at the top of this note). Colour is kept for status and for stacks: every
   style defines `--lane-0`..`--lane-3` (the palette's chart colours 1, 2, 3
-  and 5) on `[data-surface]`, and `stackHues` (`src/lib/lanes.ts`) gives each
-  top-level stack one of them, a substack sharing its root's.
+  and 5) on `[data-surface]`, and `stackHues` (`src/lib/monitoring/lanes.ts`)
+  gives each top-level stack one of them, a substack sharing its root's.
 - **The lane** (`lane-strip.svelte`) is the 24-hour strip drawn for a service on
   the Services Dependencies view, on the Diagram's cards and, counting stored
   log lines instead of requests (`noun="line"`, red on any error line with
@@ -470,7 +471,7 @@ per-user instead of a singleton row.
   query for many ids, scoped to the caller's services, built by `buildLane` from
   `TrafficSampleDTO.seriesByService` and `DeploymentDTO.listSinceForServices`.
 - **Presets** (`preset`, nullable: win95, win98, winxp, win7, msn, retro,
-  `PRESETS` in `src/lib/surfaces.ts`) ride the same `data-surface` attribute:
+  `PRESETS` in `src/lib/ui/surfaces.ts`) ride the same `data-surface` attribute:
   `effectiveSurface()` puts the preset there instead of `lanes` when one is set,
   so nothing of Lanes leaks in, and the protected layout drops the palette's
   accent CSS. A preset block forces a whole palette (text, surfaces, borders,
@@ -494,22 +495,22 @@ per-user instead of a singleton row.
   the whole page to be re-blended every frame) are `display: none` through
   `--aurora-display`/`--grain-display` wherever their opacity is 0, since an
   invisible layer still costs its compositing.
-- **Tabs** (`tabLayout`: `horizontal` | `vertical`, `src/lib/tab-layout.ts`):
+- **Tabs** (`tabLayout`: `horizontal` | `vertical`, `src/lib/ui/tab-layout.ts`):
   `TabNav` draws pill tabs above the page, or, beside it, hands its tabs to the
-  protected layout through the `SubNav` context (`src/lib/sub-nav.svelte.ts`),
-  which renders them as a second `data-slot="app-sidebar"` column next to the
-  main one, styled like its items. That column sits after the frame in the DOM
-  and is moved by `md:order-*`, so the server renders it on first paint (the
-  tabs are registered while the page renders, after the sidebar would have
-  been). It only shows while the URL is under one of its tab links, so leaving
-  the section drops it whatever the teardown order. Below `md` the pill strip is
-  used either way.
+  protected layout through the `SubNav` context
+  (`src/lib/ui/sub-nav.svelte.ts`), which renders them as a second
+  `data-slot="app-sidebar"` column next to the main one, styled like its items.
+  That column sits after the frame in the DOM and is moved by `md:order-*`, so
+  the server renders it on first paint (the tabs are registered while the page
+  renders, after the sidebar would have been). It only shows while the URL is
+  under one of its tab links, so leaving the section drops it whatever the
+  teardown order. Below `md` the pill strip is used either way.
 - `(protected)/+layout.server.ts`'s shared `load` (same one that fetches
   notifications, see above) now also fetches `UserPreferencesDTO.get(...)` and
   returns `preferences: preferences.toJSON()`, since the sidebar itself, not
   just the Appearance page, needs it on every protected render.
 
-## Simple and advanced UI modes (`src/lib/ui-mode.ts`, `user_preferences.uiMode`, `instance_settings.defaultUiMode`)
+## Simple and advanced UI modes (`src/lib/ui/mode.ts`, `user_preferences.uiMode`, `instance_settings.defaultUiMode`)
 
 Two ways to render the same dashboard: **simple** (homelab click-ops: short
 sidebar, templates up front, engineering settings out of sight) and **advanced**
@@ -517,7 +518,7 @@ sidebar, templates up front, engineering settings out of sight) and **advanced**
 blocks a route, never changes what a service does. Operator-facing list of what
 each mode shows: `docs/ui-modes.md`, keep the two in sync.
 
-- **One definition**: `ADVANCED_ONLY` in `src/lib/ui-mode.ts`, a set of stable
+- **One definition**: `ADVANCED_ONLY` in `src/lib/ui/mode.ts`, a set of stable
   ids. Sidebar entries are keyed by their path (`/registry`), tabs and sections
   by their route under the page (`service/environments/revisions`,
   `settings/ip-bans`), blocks inside a page by `<page>#<block>`
@@ -549,8 +550,8 @@ each mode shows: `docs/ui-modes.md`, keep the two in sync.
   saving the visible fields would reset the hidden one.
 - **Switching**: Profile → Appearance → Interface (`updateUiMode`, "" clears to
   follow the instance), the profile menu's one-click toggle (`setUiMode` remote
-  command, allowlisted for read-only accounts in `permissions.ts` since it's a
-  personal preference, followed by `refreshAll()`), Settings → General →
+  command, allowlisted for read-only accounts in `auth/permissions.ts` since
+  it's a personal preference, followed by `refreshAll()`), Settings → General →
   Interface mode (`updateUiMode`, admin) and onboarding's Core step, which sets
   the instance default. `ui-mode-picker.svelte` is the shared radio-card picker
   for all three forms.

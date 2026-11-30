@@ -6,7 +6,7 @@ import {
 	MAX_EDITABLE_BYTES,
 	parseListing,
 	type VolumeEntry,
-} from "#lib/volume-files.js";
+} from "#lib/storage/volume-files.js";
 
 import {
 	VOLUME_HELPER_IMAGE,

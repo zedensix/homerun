@@ -1,18 +1,18 @@
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import type { ServiceDTO } from "#lib/dto/service/dto.js";
+import { wakeRedirectTarget } from "#lib/service/scale-to-zero.js";
+import {
+	ScaleToZeroService,
+	WAKE_GRACE_MS,
+} from "#lib/services/scale-to-zero.service.js";
+import { serviceForHost } from "#lib/services/service/for-host.js";
 import {
 	ERROR_PAGE_HEADER,
 	type ErrorPageKind,
 	errorPageKind,
 	type ErrorPagesSettings,
 	renderErrorPage,
-} from "#lib/error-pages.js";
-import { wakeRedirectTarget } from "#lib/scale-to-zero.js";
-import {
-	ScaleToZeroService,
-	WAKE_GRACE_MS,
-} from "#lib/services/scale-to-zero.service.js";
-import { serviceForHost } from "#lib/services/service/for-host.js";
+} from "#lib/traefik/error-pages.js";
 
 const WAKE_HOLD_MS = 25_000;
 

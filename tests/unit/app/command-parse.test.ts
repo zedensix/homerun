@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { parseCommand } from "../../../src/lib/command-parse";
+import { parseCommand } from "../../../src/lib/service/command-parse";
 
 describe("parseCommand", () => {
 	test("splits on whitespace", () => {

@@ -1,13 +1,13 @@
 import { fail } from "@sveltejs/kit";
 
-import { Logger } from "#lib/logger.js";
 import {
 	intersectPermissions,
 	parsePermissions,
 	type Permissions,
 	permissionsFromForm,
 	toApiKeyPermissions,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
+import { Logger } from "#lib/logger.js";
 import { auth } from "#lib/services/auth/index.js";
 
 const logger = new Logger("ApiKeys");

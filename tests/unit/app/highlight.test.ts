@@ -4,7 +4,7 @@ import {
 	type HighlightLanguage,
 	languageFor,
 	loadHighlighter,
-} from "#lib/highlight.js";
+} from "#lib/ui/highlight.js";
 
 describe("languageFor", () => {
 	test("maps extensions, Dockerfiles and dotfiles", () => {

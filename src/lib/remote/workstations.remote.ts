@@ -2,12 +2,6 @@ import { command, query } from "$app/server";
 import { error } from "@sveltejs/kit";
 import { z } from "zod";
 
-import {
-	DEVCONTAINER_PATHS,
-	type DevcontainerConfig,
-	parseDevcontainer,
-	repoPathOf,
-} from "#lib/devcontainer.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
@@ -26,7 +20,13 @@ import {
 	WorkstationService,
 	type WorkstationView,
 } from "#lib/services/workstation.service.js";
-import type { WorkstationCheck } from "#lib/workstation-self-test.js";
+import {
+	DEVCONTAINER_PATHS,
+	type DevcontainerConfig,
+	parseDevcontainer,
+	repoPathOf,
+} from "#lib/workstation/devcontainer.js";
+import type { WorkstationCheck } from "#lib/workstation/self-test.js";
 
 const logger = new Logger("Workstation");
 

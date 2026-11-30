@@ -17,7 +17,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { settings } from "#lib/settings.js";
-	import { saveToast } from "#lib/toast.js";
+	import { saveToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		buildConcurrency: number;

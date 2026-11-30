@@ -26,7 +26,6 @@
 		DeployProgress,
 		provideDeployProgress,
 	} from "#lib/deploy/progress.svelte.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		latestDeployment,
 		syncServiceStatuses,
@@ -35,7 +34,8 @@
 	import { hasIconImage } from "#lib/service/icon.js";
 	import { internalUrl, maskUrlPassword } from "#lib/service/link.js";
 	import type { ContainerStatus } from "#lib/types.js";
-	import { currentHref, visibleIn } from "#lib/ui-mode.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { currentHref, visibleIn } from "#lib/ui/mode.js";
 
 	import ServiceActions from "./service-actions.svelte";
 

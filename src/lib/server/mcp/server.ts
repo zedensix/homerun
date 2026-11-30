@@ -6,8 +6,8 @@ import {
 import type { RequestEvent } from "@sveltejs/kit";
 import { z } from "zod";
 
+import { MCP_PATH, mcpAllowed } from "#lib/auth/oidc-provider.js";
 import { config } from "#lib/config.js";
-import { MCP_PATH, mcpAllowed } from "#lib/oidc-provider.js";
 import { APP_VERSION } from "#lib/server/app-version.js";
 import {
 	mergeEnvChanges,

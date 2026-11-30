@@ -13,13 +13,13 @@
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { SERVICE_STATUS_CONFIG } from "#lib/constants.js";
+	import { environmentLabel } from "#lib/deploy/release-channels.js";
 	import {
 		HISTORY_TRIGGERS,
 		historyTriggerLabel,
 	} from "#lib/deploy/trigger.js";
-	import { timeAgo } from "#lib/formatting.js";
-	import { environmentLabel } from "#lib/release-channels.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 

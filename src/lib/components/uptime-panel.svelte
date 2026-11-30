@@ -9,7 +9,7 @@
 	import type { Snippet } from "svelte";
 
 	import HeartbeatStrip from "#lib/components/heartbeat-strip.svelte";
-	import { timeAgo } from "#lib/formatting.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface Beat {
 		checkedAt: Date;

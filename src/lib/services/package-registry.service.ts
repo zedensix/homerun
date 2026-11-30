@@ -4,7 +4,7 @@ import { Logger } from "#lib/logger.js";
 import {
 	PACKAGE_REGISTRY_INFO,
 	type PackageRegistryKind,
-} from "#lib/package-registries.js";
+} from "#lib/registry/package-registries.js";
 import { hostnameOwner } from "#lib/server/hostname-owner.js";
 import { DOMAIN_RE } from "#lib/service/domains.js";
 

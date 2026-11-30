@@ -1,11 +1,11 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { TemplateLinkDTO } from "#lib/dto/template/link-dto.js";
 import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
-import { can } from "#lib/permissions.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { quickDeployFromTemplate } from "#lib/services/template-links.js";

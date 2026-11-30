@@ -12,7 +12,7 @@ import {
 	InstanceSettingsError,
 	InstanceSettingsService,
 } from "#lib/services/instance-settings.service.js";
-import { certificateCovers } from "#lib/tls-certificate.js";
+import { certificateCovers } from "#lib/traefik/tls-certificate.js";
 
 const logger = new Logger("InstanceSettings");
 

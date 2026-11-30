@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { parseDotEnv } from "#lib/env-parse.js";
+import { parseDotEnv } from "#lib/service/env-parse.js";
 
 export const envOverrideMap = z.record(
 	z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/),

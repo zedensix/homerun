@@ -1,8 +1,6 @@
-import { stripAnsi } from "#lib/ansi.js";
 import { type Capacity, usedPercent } from "#lib/backup/capacity.js";
 import { isPhaseLine } from "#lib/deploy/phases.js";
 import { type DeployTrigger, deployTriggerLabel } from "#lib/deploy/trigger.js";
-import { formatBytes } from "#lib/formatting.js";
 import {
 	countsLine,
 	type ImageScanFinding,
@@ -21,6 +19,8 @@ import {
 } from "#lib/notification/events.js";
 import type { Deployment, Service } from "#lib/server/db/schema.js";
 import type { NotificationEvent } from "#lib/types.js";
+import { stripAnsi } from "#lib/ui/ansi.js";
+import { formatBytes } from "#lib/ui/formatting.js";
 
 const LOG_TAIL_LINES = 15;
 

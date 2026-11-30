@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { DEPLOY_TRIGGERS } from "#lib/deploy/trigger.js";
 import { isNotificationEvent } from "#lib/notification/events.js";
-import { PACKAGE_REGISTRY_KINDS } from "#lib/package-registries.js";
+import { PACKAGE_REGISTRY_KINDS } from "#lib/registry/package-registries.js";
 import type { NotificationEvent } from "#lib/types.js";
 
 export const deployJobPayload = z.object({

@@ -1,5 +1,5 @@
-import { type Change, formatChange } from "../metrics-format";
 import type { MonitoringSummary } from "../services/monitoring.service";
+import { type Change, formatChange } from "../ui/metrics-format";
 
 export type MonitoringMetric =
 	| "avgCpu"

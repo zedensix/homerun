@@ -1,17 +1,15 @@
+import {
+	authPathsProblem,
+	pathFiltersChanged,
+} from "#lib/auth/path-patterns.js";
 import { config, serviceDomain } from "#lib/config.js";
+import { normalizeEnvironmentName } from "#lib/deploy/release-channels.js";
 import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import type { ServiceUpdateInput } from "#lib/dto/service/input.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { HOST_ACCESS_MESSAGE, hostAccessChanged } from "#lib/host-access.js";
 import { Logger } from "#lib/logger.js";
-import { authPathsProblem, pathFiltersChanged } from "#lib/path-patterns.js";
-import {
-	exposedPortsProblem,
-	publishedPortsProblem,
-} from "#lib/published-ports.js";
-import { normalizeEnvironmentName } from "#lib/release-channels.js";
 import { invalidateGatedService } from "#lib/server/gate/service-cache.js";
 import {
 	type DomainConflict,
@@ -28,7 +26,15 @@ import {
 	previewDomainTemplateProblem,
 	serviceHostnames,
 } from "#lib/service/domains.js";
+import {
+	HOST_ACCESS_MESSAGE,
+	hostAccessChanged,
+} from "#lib/service/host-access.js";
 import { iconProblem } from "#lib/service/icon.js";
+import {
+	exposedPortsProblem,
+	publishedPortsProblem,
+} from "#lib/service/published-ports.js";
 import {
 	cronScheduleProblem,
 	customSslChange,

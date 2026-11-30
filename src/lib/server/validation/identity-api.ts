@@ -4,7 +4,7 @@ import {
 	PERMISSION_AREAS,
 	PERMISSION_LEVELS,
 	USER_ROLES,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
 
 const text = z.string().trim();
 

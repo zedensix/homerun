@@ -5,6 +5,7 @@ import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import { listIconLibrary } from "#lib/server/icon-library.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
+import { descendantIds, stackPath } from "#lib/service/stack-tree.js";
 import { WorkloadDetachError } from "#lib/services/docker/workload-removal.js";
 import {
 	ServiceLifecycleService,
@@ -14,7 +15,6 @@ import {
 	StackSettingsError,
 	StackSettingsService,
 } from "#lib/services/stack-settings.service.js";
-import { descendantIds, stackPath } from "#lib/stack-tree.js";
 
 const logger = new Logger("Stacks");
 

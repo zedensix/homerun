@@ -1,9 +1,9 @@
 import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
+import { APP_ONLY_HOME } from "#lib/auth/permissions.js";
 import { isSmtpEnabled } from "#lib/config.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
-import { APP_ONLY_HOME } from "#lib/permissions.js";
 import { setPasswordActions } from "#lib/server/set-password-actions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { AccountSecurityService } from "#lib/services/account/security.service.js";

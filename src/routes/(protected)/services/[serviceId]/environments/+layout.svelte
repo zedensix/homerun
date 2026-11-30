@@ -11,7 +11,7 @@
 	} from "@lucide/svelte";
 
 	import SectionNav from "#lib/components/section-nav.svelte";
-	import { visibleItems } from "#lib/ui-mode.js";
+	import { visibleItems } from "#lib/ui/mode.js";
 
 	const { children, data } = $props();
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { config } from "#lib/config.js";
-import type { PackageRegistryKind } from "#lib/package-registries.js";
+import type { PackageRegistryKind } from "#lib/registry/package-registries.js";
 
 import { certResolverFor } from "../cert-resolver.ts";
 import { MIRROR_LABEL } from "../image-scan/refs.ts";

@@ -8,7 +8,7 @@ import {
 	previewEntries,
 	sourceSlug,
 } from "#lib/migrate/common.js";
-import { uniqueSlug } from "#lib/slug.js";
+import { uniqueSlug } from "#lib/util/slug.js";
 
 import { ComposeImportService } from "./compose-import.service.ts";
 

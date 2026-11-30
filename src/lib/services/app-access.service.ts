@@ -5,6 +5,7 @@ import {
 	accountProviderIdFor,
 	emailMatchesPattern,
 } from "#lib/auth/providers.js";
+import { isServiceAccount } from "#lib/auth/user-types.js";
 import { serviceDomain } from "#lib/config.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
@@ -16,7 +17,6 @@ import {
 	user as userTable,
 } from "#lib/server/db/schema.js";
 import { primaryHostname } from "#lib/service/domains.js";
-import { isServiceAccount } from "#lib/user-types.js";
 
 import { emailSignInAvailability } from "./email/sign-in.ts";
 

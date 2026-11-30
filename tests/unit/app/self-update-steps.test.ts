@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { updateStepsFrom } from "../../../src/lib/self-update-steps";
+import { updateStepsFrom } from "../../../src/lib/update/steps";
 
 const states = (log: string[], exitCode: number | null) =>
 	updateStepsFrom(log, exitCode).map((step) => step.state);

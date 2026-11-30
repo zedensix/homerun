@@ -5,13 +5,16 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { emailOTP, magicLink } from "better-auth/plugins";
 
 import { type EmailSignIn, NO_EMAIL_SIGN_IN } from "#lib/auth/providers.js";
+import {
+	REDIRECT_TO_PARAM,
+	safeRedirectTarget,
+} from "#lib/auth/redirect-target.js";
+import { isServiceAccountEmail } from "#lib/auth/user-types.js";
 import { config, isSmtpEnabled } from "#lib/config.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
-import { REDIRECT_TO_PARAM, safeRedirectTarget } from "#lib/redirect-target.js";
 import { withDashboardOrigin } from "#lib/server/canonical-origin.js";
 import { brandedEmail } from "#lib/server/email-layout.js";
-import { isServiceAccountEmail } from "#lib/user-types.js";
 
 import { EmailService } from "../email.service.ts";
 

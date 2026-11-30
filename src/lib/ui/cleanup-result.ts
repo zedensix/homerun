@@ -1,4 +1,4 @@
-import { formatBytes } from "#lib/formatting.js";
+import { formatBytes } from "#lib/ui/formatting.js";
 
 interface PruneCounts {
 	itemsDeleted: number;

@@ -4,16 +4,16 @@
 	import { KeyRound, Pencil, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import EmptyState from "#lib/components/empty-state.svelte";
-	import { SECRET_MASK } from "#lib/formatting.js";
 	import {
 		areaLabel,
 		type PermissionArea,
 		type Permissions,
-	} from "#lib/permissions.js";
+	} from "#lib/auth/permissions.js";
+	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import EmptyState from "#lib/components/empty-state.svelte";
 	import type { ApiKeyView } from "#lib/server/api/keys.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { SECRET_MASK } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		emptySubtitle: string;

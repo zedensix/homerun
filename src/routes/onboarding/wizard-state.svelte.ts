@@ -1,6 +1,6 @@
 import type { envDefaultsForDisplay } from "#lib/config.js";
 import type { InstanceSettings } from "#lib/server/db/schema.js";
-import { DEFAULT_UI_MODE } from "#lib/ui-mode.js";
+import { DEFAULT_UI_MODE } from "#lib/ui/mode.js";
 
 export type FieldErrors = Record<string, string>;
 

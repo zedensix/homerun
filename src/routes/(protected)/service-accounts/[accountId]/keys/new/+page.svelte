@@ -8,16 +8,16 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
-	import Alert from "#lib/components/alert.svelte";
-	import CopyBox from "#lib/components/copy/box.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
 	import {
 		API_KEY_EXPIRY_OPTIONS,
 		type ApiKeyExpiry,
 		DEFAULT_API_KEY_EXPIRY,
-	} from "#lib/permissions.js";
+	} from "#lib/auth/permissions.js";
+	import Alert from "#lib/components/alert.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
+	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

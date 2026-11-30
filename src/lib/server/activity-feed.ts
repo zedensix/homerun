@@ -12,8 +12,8 @@ import {
 import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
-import { serviceLabel } from "#lib/formatting.js";
 import { Logger } from "#lib/logger.js";
+import { serviceLabel } from "#lib/ui/formatting.js";
 
 const POLL_MS = 2000;
 const HEARTBEAT_MS = 15_000;

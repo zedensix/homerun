@@ -1,8 +1,8 @@
 import { fail } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	parseExposedPortsField,

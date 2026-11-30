@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 
-	import { parseAnsiLine } from "#lib/ansi.js";
+	import { parseAnsiLine } from "#lib/ui/ansi.js";
 
 	interface Props {
 		serviceId: string;

@@ -2,8 +2,8 @@
 	import { BarChart3 } from "@lucide/svelte";
 
 	import LaneStrip from "#lib/components/lane-strip.svelte";
-	import { formatCount } from "#lib/metrics-format.js";
 	import { getLogLane } from "#lib/remote/lanes.remote.js";
+	import { formatCount } from "#lib/ui/metrics-format.js";
 
 	const { serviceId }: { serviceId: string } = $props();
 

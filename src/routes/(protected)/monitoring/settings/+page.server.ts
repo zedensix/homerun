@@ -1,13 +1,13 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { can, permissionDeniedMessage } from "#lib/auth/permissions.js";
 import { Logger } from "#lib/logger.js";
 import {
 	MAX_LOG_RETENTION_DAYS,
 	MIN_LOG_RETENTION_DAYS,
 	parseLogRetentionDays,
 } from "#lib/logs/history.js";
-import { can, permissionDeniedMessage } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { LogHistoryService } from "#lib/services/log-history.service.js";
 import { TracingService } from "#lib/services/tracing.service.js";

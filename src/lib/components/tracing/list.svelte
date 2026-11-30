@@ -8,12 +8,12 @@
 	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { TRACE_SORTS } from "#lib/tracing/list.js";
 	import {
 		formatSpanDuration,
 		type TraceSummary,
 	} from "#lib/tracing/waterfall.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface TraceListing {
 		items: TraceSummary[];

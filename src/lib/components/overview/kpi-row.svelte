@@ -3,14 +3,14 @@
 
 	import KpiTile from "#lib/components/kpi-tile.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
+	import { monitoringChanges } from "#lib/monitoring/changes.js";
+	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
 	import {
 		type Change,
 		formatCount,
 		formatMs,
 		formatPercent,
-	} from "#lib/metrics-format.js";
-	import { monitoringChanges } from "#lib/monitoring/changes.js";
-	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
+	} from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		/** Today's monitoring couldn't be loaded. */

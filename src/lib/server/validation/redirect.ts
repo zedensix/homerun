@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { normalizeDestination, normalizeSource } from "#lib/redirects.js";
+import {
+	normalizeDestination,
+	normalizeSource,
+} from "#lib/traefik/redirects.js";
 
 const checkbox = z.preprocess(
 	(val) => val === "on" || val === true,

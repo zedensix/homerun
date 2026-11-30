@@ -30,8 +30,8 @@
 	import RegistryFields from "#lib/components/registry-fields.svelte";
 	import type { DetectedConfig } from "#lib/image/config.js";
 	import { defaultHostname } from "#lib/service/domains.js";
-	import { stackScopedSlug } from "#lib/slug.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
+	import { stackScopedSlug } from "#lib/util/slug.js";
 
 	import { Autofill } from "./autofill";
 	import DetectedConfigPanel from "./detected-config-panel.svelte";

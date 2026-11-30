@@ -11,7 +11,7 @@
 	import { resolve } from "$app/paths";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let {
 		link,

@@ -6,24 +6,24 @@ import {
 	BUILD_METHODS,
 } from "#lib/build/methods.js";
 import {
+	normalizePlacementConstraint,
+	normalizePlacementPreference,
+	placementLines,
+} from "#lib/deploy/swarm-placement.js";
+import { environmentNameField } from "#lib/server/validation/environment-name.js";
+import { isDomainEntry, normalizeDomain } from "#lib/service/domains.js";
+import {
 	type ExposedPort,
 	exposedPortsProblem,
 	type PublishedPort,
 	publishedPortsProblem,
-} from "#lib/published-ports.js";
+} from "#lib/service/published-ports.js";
+import { isRunAsUser } from "#lib/service/runtime.js";
 import {
 	SCALE_TO_ZERO_MAX_MINUTES,
 	SCALE_TO_ZERO_MIN_MINUTES,
-} from "#lib/scale-to-zero.js";
-import { environmentNameField } from "#lib/server/validation/environment-name.js";
-import { isDomainEntry, normalizeDomain } from "#lib/service/domains.js";
-import { isRunAsUser } from "#lib/service/runtime.js";
-import { splitShellWords } from "#lib/shell-words.js";
-import {
-	normalizePlacementConstraint,
-	normalizePlacementPreference,
-	placementLines,
-} from "#lib/swarm-placement.js";
+} from "#lib/service/scale-to-zero.js";
+import { splitShellWords } from "#lib/util/shell-words.js";
 
 // Optional numeric fields that come from a plain <input>: an empty field
 // still submits as "" in FormData, and z.coerce.number() turns "" into 0

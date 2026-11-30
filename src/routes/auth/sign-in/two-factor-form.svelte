@@ -7,7 +7,7 @@
 
 	import { authClient } from "#lib/auth/client.js";
 	import CheckBox from "#lib/components/check-box.svelte";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		loading: boolean;

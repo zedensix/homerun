@@ -32,7 +32,7 @@ const { WorkstationService } =
 const { WorkstationSettingsError, WorkstationSettingsService } =
 	await import("../../../src/lib/services/workstation/settings");
 const { DEFAULT_WORKSTATION_IMAGE, DEFAULT_WORKSTATION_PORT } =
-	await import("../../../src/lib/workstations");
+	await import("../../../src/lib/workstation");
 
 type Preset = NonNullable<Awaited<ReturnType<typeof WorkstationPresetDTO.get>>>;
 type Workstation = NonNullable<Awaited<ReturnType<typeof WorkstationDTO.get>>>;

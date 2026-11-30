@@ -8,7 +8,7 @@ import {
 	toGraphService,
 	toPreviewRow,
 } from "#lib/service/graph.js";
-import { descendantIds } from "#lib/stack-tree.js";
+import { descendantIds } from "#lib/service/stack-tree.js";
 
 export const load = async ({ params, parent }) => {
 	await parent();

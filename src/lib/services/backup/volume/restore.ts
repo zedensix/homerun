@@ -1,8 +1,8 @@
+import type { RestoreMode } from "#lib/backup/restore-modes.js";
 import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { Logger } from "#lib/logger.js";
-import type { RestoreMode } from "#lib/restore-modes.js";
-import { slugify } from "#lib/slug.js";
+import { slugify } from "#lib/util/slug.js";
 
 import { DeploymentService } from "../../deploy.service.ts";
 import type { RestoreOptions } from "../../s3/backup.service.ts";

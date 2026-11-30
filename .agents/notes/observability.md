@@ -143,8 +143,8 @@ rather than derived from logs, so it stays a short, meaningful list rather than
 every warn/error the app produces. The header's bell
 (`src/lib/components/notification/bell.svelte`) is a link to the
 `/notifications` page with the unread badge; it used to be a Popover dropdown.
-`/notifications` is in `OPEN_ROUTES` (`permissions.ts`): every account reads its
-own feed, so no permission area gates it.
+`/notifications` is in `OPEN_ROUTES` (`auth/permissions.ts`): every account
+reads its own feed, so no permission area gates it.
 
 - `notification` table: `id`, `userId` (FK, cascade delete), `serviceId`
   (nullable FK, cascade delete), `message`, `detail` (nullable multi-line text,
@@ -361,7 +361,7 @@ visible without being an outage, and a connection refused or a timeout still
 fails on the first attempt as before.
 
 **The healthcheck detail is stripped of ANSI escapes** (`stripAnsi`,
-`src/lib/ansi`) before it's stored. A container whose `HEALTHCHECK` prints
+`src/lib/ui/ansi`) before it's stored. A container whose `HEALTHCHECK` prints
 coloured output put raw `\x1b[32m` sequences into the uptime row, which the
 panel renders as plain text : they showed up on screen as `[32mStatus: 200`.
 
@@ -581,13 +581,13 @@ recreates it once on an existing instance). `DockerService.traefikMetrics` reads
 them with `wget` through the worker's `/v1/exec` inside the Traefik container,
 so nothing gets published and it works where the app can't reach container IPs
 (a dev machine on macOS). `StatsSampler` parses them each tick
-(`src/lib/traffic-metrics.ts`: summed per Traefik service over code, method and
-protocol, mapped back to a slug, `<slug>-<port>` included for a domain on
-another port) and writes the delta against its previous read per running
-service; the first read after a start is only a baseline, a counter going down
-means Traefik restarted, and a minute without requests writes no row. Pruned
-past a year with `stat_sample`, and uptime beats are now kept a year too (they
-were a week) so availability covers the long ranges.
+(`src/lib/traefik/traffic-metrics.ts`: summed per Traefik service over code,
+method and protocol, mapped back to a slug, `<slug>-<port>` included for a
+domain on another port) and writes the delta against its previous read per
+running service; the first read after a start is only a baseline, a counter
+going down means Traefik restarted, and a minute without requests writes no row.
+Pruned past a year with `stat_sample`, and uptime beats are now kept a year too
+(they were a week) so availability covers the long ranges.
 
 `MonitoringService.forService(serviceId, range, zone)` sums a range: totals and
 a series from `traffic_sample`, `stat_sample` and `uptime_check`, bucketed by

@@ -12,9 +12,9 @@
 	import { labelClass } from "#lib/components/form-styles.js";
 	import NewVolumeFields from "#lib/components/new-volume-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import type { CronJobMount } from "#lib/cron-job-script.js";
+	import type { CronJobMount } from "#lib/cron/job-script.js";
 	import { createStorageVolume } from "#lib/remote/volumes.remote.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface VolumeOption {
 		id: string;

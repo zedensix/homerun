@@ -1,5 +1,5 @@
+import { can } from "#lib/auth/permissions.js";
 import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
-import { can } from "#lib/permissions.js";
 import { cronJobApiJson } from "#lib/server/api/json.js";
 import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";

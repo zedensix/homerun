@@ -1,6 +1,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { matchingPathPattern } from "#lib/auth/path-patterns.js";
 import { config } from "#lib/config.js";
 import { BlockedHitDTO } from "#lib/dto/blocked-hit-dto.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
@@ -17,7 +18,6 @@ import {
 } from "#lib/ip/bans.js";
 import type { IpIntel } from "#lib/ip/intel.js";
 import { Logger } from "#lib/logger.js";
-import { matchingPathPattern } from "#lib/path-patterns.js";
 
 import { CrowdsecService } from "../crowdsec.service.ts";
 import { dashboardHostFrom } from "../docker/dashboard.ts";

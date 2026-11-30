@@ -1,12 +1,15 @@
 import { fail } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
-import { HOST_ACCESS_MESSAGE, hostAccessChanged } from "#lib/host-access.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { updateRuntimeSchema } from "#lib/server/validation/service.js";
+import {
+	HOST_ACCESS_MESSAGE,
+	hostAccessChanged,
+} from "#lib/service/host-access.js";
 
 const logger = new Logger("Services");
 

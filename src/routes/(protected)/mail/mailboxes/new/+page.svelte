@@ -7,7 +7,7 @@
 	import MailMailboxFields from "#lib/components/mail/mailbox-fields.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import { MAIL_MAILBOX_KINDS } from "#lib/mail/index.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

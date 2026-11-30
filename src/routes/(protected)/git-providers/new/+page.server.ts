@@ -1,7 +1,7 @@
 import { error, fail } from "@sveltejs/kit";
 
-import { githubAppRegistration } from "#lib/github-app.js";
-import { can, permissionDeniedMessage } from "#lib/permissions.js";
+import { can, permissionDeniedMessage } from "#lib/auth/permissions.js";
+import { githubAppRegistration } from "#lib/git/github-app.js";
 import { browserOrigin } from "#lib/server/canonical-origin.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {

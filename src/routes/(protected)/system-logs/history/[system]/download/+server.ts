@@ -1,5 +1,5 @@
+import { can } from "#lib/auth/permissions.js";
 import { formatLogLines } from "#lib/logs/history.js";
-import { can } from "#lib/permissions.js";
 import { LogHistoryService } from "#lib/services/log-history.service.js";
 
 export const GET = async ({ params, locals, url }) => {

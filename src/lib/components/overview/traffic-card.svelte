@@ -2,11 +2,11 @@
 	import { resolve } from "$app/paths";
 	import { ChevronRight } from "@lucide/svelte";
 
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { formatCount, formatPercent } from "#lib/metrics-format.js";
 	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
+	import { formatCount, formatPercent } from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		/** Today's monitoring couldn't be loaded. */

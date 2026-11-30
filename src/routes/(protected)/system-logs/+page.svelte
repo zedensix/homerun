@@ -17,10 +17,10 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import LiveLogViewer from "#lib/components/live-log-viewer.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { getInfraStatus } from "#lib/remote/docker-infra.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

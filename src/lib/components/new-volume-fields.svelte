@@ -4,7 +4,7 @@
 
 	import VolumeDiskSelect from "#lib/components/volume/disk-select.svelte";
 	import { getHostDisks } from "#lib/remote/volumes.remote.js";
-	import { slugify } from "#lib/slug.js";
+	import { slugify } from "#lib/util/slug.js";
 
 	let {
 		idPrefix = "",

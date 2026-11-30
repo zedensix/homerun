@@ -28,9 +28,9 @@
 	import ServiceMenuHost from "#lib/components/service/menu-host.svelte";
 	import StackDiagram from "#lib/components/stack/diagram.svelte";
 	import { SERVICE_STATUS_CONFIG, UNGROUPED_LABEL } from "#lib/constants.js";
-	import { stackHues } from "#lib/lanes.js";
 	import { ListSelection } from "#lib/list/selection.svelte.js";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
+	import { stackHues } from "#lib/monitoring/lanes.js";
 	import { getLanes } from "#lib/remote/lanes.remote.js";
 	import { syncServiceStatuses } from "#lib/remote/service-status.remote.js";
 	import { getServiceUsage } from "#lib/remote/stats.remote.js";
@@ -47,7 +47,7 @@
 		type PreviewRow,
 		previewsByParent,
 	} from "#lib/service/graph.js";
-	import { ancestorIds, flattenStackTree } from "#lib/stack-tree.js";
+	import { ancestorIds, flattenStackTree } from "#lib/service/stack-tree.js";
 	import type { ContainerStatus } from "#lib/types.js";
 
 	import BulkBar from "./bulk-bar.svelte";

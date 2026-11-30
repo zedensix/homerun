@@ -1,12 +1,12 @@
 import { eq } from "drizzle-orm";
 
-import type { PublishedPort } from "#lib/published-ports.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	template,
 	type TemplateLink,
 	templateLink,
 } from "#lib/server/db/schema.js";
+import type { PublishedPort } from "#lib/service/published-ports.js";
 import {
 	runtimeOptionsFrom,
 	type ServiceRuntimeOptions,

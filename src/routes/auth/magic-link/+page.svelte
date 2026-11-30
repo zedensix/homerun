@@ -9,7 +9,7 @@
 	import { authClient } from "#lib/auth/client.js";
 	import AuthShell from "#lib/components/auth-shell.svelte";
 	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	import TwoFactorForm from "../sign-in/two-factor-form.svelte";
 

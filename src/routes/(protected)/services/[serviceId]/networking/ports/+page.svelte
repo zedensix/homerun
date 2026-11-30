@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 
 	import { title } from "#lib/store/title.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
 
 	import ExposedPortsSection from "./exposed-ports-section.svelte";
 	import PublishedPortsSection from "./published-ports-section.svelte";

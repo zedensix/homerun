@@ -15,9 +15,9 @@ import {
 	withSerial,
 } from "#lib/iac/state.js";
 import { type IacTool, isIacTool } from "#lib/iac/tools.js";
-import { bucketNameProblem } from "#lib/object-storage.js";
 import type { IacStateLock } from "#lib/server/db/schema.js";
-import { slugify, uniqueSlug } from "#lib/slug.js";
+import { bucketNameProblem } from "#lib/storage/object-storage.js";
+import { slugify, uniqueSlug } from "#lib/util/slug.js";
 
 import { ObjectStorageService } from "../object-storage.service.ts";
 import type {

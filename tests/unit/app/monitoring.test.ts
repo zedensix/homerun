@@ -20,7 +20,7 @@ const {
 	countersBySlug,
 	parseTraefikMetrics,
 	slugForTraefikService,
-} = await import("../../../src/lib/traffic-metrics");
+} = await import("../../../src/lib/traefik/traffic-metrics");
 const { MonitoringService, padBuckets } =
 	await import("../../../src/lib/services/monitoring.service");
 const { StatsSampler } =
@@ -506,7 +506,7 @@ describe("scoped monitoring", () => {
 describe("monitoring formatting and requests", () => {
 	test("formats counts, durations, shares and sizes", async () => {
 		const { formatCount, formatMb, formatMs, formatPercent } =
-			await import("../../../src/lib/metrics-format");
+			await import("../../../src/lib/ui/metrics-format");
 		expect(formatCount(1234)).toBe((1234).toLocaleString());
 		expect(formatCount(25_000)).not.toContain("25,000");
 		expect(formatMs(null)).toBe("—");
@@ -540,7 +540,7 @@ describe("monitoring formatting and requests", () => {
 
 describe("period comparison", () => {
 	test("formats relative and point changes with a good or bad direction", async () => {
-		const { formatChange } = await import("../../../src/lib/metrics-format");
+		const { formatChange } = await import("../../../src/lib/ui/metrics-format");
 		expect(formatChange(120, 100, { higherIsBetter: false })).toEqual({
 			direction: "worse",
 			text: "+20.0%",

@@ -10,9 +10,9 @@
 <script lang="ts">
 	import { cn } from "@zedensix/ui/utils";
 
-	import { ChartHover } from "#lib/chart-hover.svelte.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
-	import { timeAgo } from "#lib/formatting.js";
+	import { ChartHover } from "#lib/ui/chart-hover.svelte.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const {
 		beats,

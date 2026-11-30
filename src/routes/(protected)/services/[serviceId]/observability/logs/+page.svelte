@@ -11,7 +11,7 @@
 	import LogVolumeStrip from "#lib/components/log/volume-strip.svelte";
 	import { workloadId } from "#lib/service/state.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

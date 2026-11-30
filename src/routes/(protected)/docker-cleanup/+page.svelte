@@ -18,14 +18,14 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { queuedJobToast } from "#lib/job-toast.js";
 	import {
 		getCleanupPreview,
 		getMirrorUsage,
 		getOrphanStackNetworks,
 	} from "#lib/remote/docker-infra.remote.js";
 	import { title } from "#lib/store/title.js";
-	import type { EnhanceToastOptions } from "#lib/toast.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
+	import type { EnhanceToastOptions } from "#lib/ui/toast.js";
 
 	import {
 		type CleanupAction,

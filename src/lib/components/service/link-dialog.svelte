@@ -19,7 +19,7 @@
 		linkFormatsFor,
 		linkRoles,
 	} from "#lib/service/link.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface LinkableService {
 		id: string;

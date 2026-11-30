@@ -10,7 +10,7 @@ import {
 	REDIRECTS_FILE,
 	redirectsConfig,
 	splitSource,
-} from "#lib/redirects.js";
+} from "#lib/traefik/redirects.js";
 
 import { deleteDns, syncDns } from "./dns.service.ts";
 import { certResolverFor } from "./docker/cert-resolver.ts";

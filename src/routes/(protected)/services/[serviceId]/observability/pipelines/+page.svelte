@@ -8,8 +8,8 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PipelineRunList from "#lib/components/pipelines/run-list.svelte";
 	import PipelineStats from "#lib/components/pipelines/stats.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 	const svc = $derived(data.service);

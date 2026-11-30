@@ -28,8 +28,8 @@
 	import { isDeployed } from "#lib/service/state.js";
 	import { settings } from "#lib/settings.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import VersionPanel from "./version-panel.svelte";
 	import WatchPathsFields from "./watch-paths-fields.svelte";

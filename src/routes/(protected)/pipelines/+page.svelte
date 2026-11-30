@@ -10,8 +10,8 @@
 	import PipelineRepositoryTable from "#lib/components/pipelines/repository-table.svelte";
 	import PipelineRunList from "#lib/components/pipelines/run-list.svelte";
 	import PipelineStats from "#lib/components/pipelines/stats.svelte";
-	import { queuedJobToast } from "#lib/job-toast.js";
 	import { title } from "#lib/store/title.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
 	const overview = $derived(data.overview);

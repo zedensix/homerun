@@ -15,8 +15,8 @@
 		deployTriggerLabel,
 		isRollback,
 	} from "#lib/deploy/trigger.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import type { ContainerStatus, RevisionHealth } from "#lib/types.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface Deployment {
 		createdAt: Date | string;

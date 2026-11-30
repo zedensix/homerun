@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { type Box, edgePaths } from "../../../src/lib/diagram-edges";
+import { type Box, edgePaths } from "../../../src/lib/ui/diagram-edges";
 
 const box = (left: number, top: number): Box => ({
 	bottom: top + 40,

@@ -1,7 +1,7 @@
 import {
 	workstationStateLabel,
 	type WorkstationStatus,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 /** One line of a workstation self-test: what was checked, whether it passed, and why. */
 export interface WorkstationCheck {

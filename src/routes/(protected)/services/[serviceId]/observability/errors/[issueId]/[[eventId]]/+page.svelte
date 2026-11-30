@@ -24,9 +24,9 @@
 		shortRelease,
 	} from "#lib/error-tracking/display.js";
 	import type { StoredFrame } from "#lib/error-tracking/event.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const svc = $derived(data.service);

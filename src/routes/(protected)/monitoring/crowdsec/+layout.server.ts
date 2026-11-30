@@ -1,8 +1,8 @@
 import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
-import { can } from "#lib/permissions.js";
 
 export const load = async ({ locals, parent }) => {
 	await parent();

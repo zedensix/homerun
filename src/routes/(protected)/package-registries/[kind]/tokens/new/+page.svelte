@@ -8,7 +8,7 @@
 
 	import CodeBlock from "#lib/components/code/block.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

@@ -5,8 +5,8 @@ import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { rangeStart } from "#lib/monitoring/ranges.js";
 import { monitoringRequest } from "#lib/server/monitoring/request.js";
+import { descendantIds } from "#lib/service/stack-tree.js";
 import { MonitoringService } from "#lib/services/monitoring.service.js";
-import { descendantIds } from "#lib/stack-tree.js";
 
 export const load = async ({ cookies, parent, url }) => {
 	const { stack } = await parent();

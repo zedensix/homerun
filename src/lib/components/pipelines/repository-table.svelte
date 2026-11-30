@@ -2,11 +2,11 @@
 	import { resolve } from "$app/paths";
 	import { AlertTriangle, GitBranch } from "@lucide/svelte";
 
-	import { timeAgo } from "#lib/formatting.js";
 	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git/provider-kinds.js";
-	import { formatCount, formatPercent } from "#lib/metrics-format.js";
 	import { formatRunDuration, formatUsd } from "#lib/pipelines/list.js";
 	import type { RepositoryPipelines } from "#lib/services/pipeline.service.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { formatCount, formatPercent } from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		repositories: RepositoryPipelines[];

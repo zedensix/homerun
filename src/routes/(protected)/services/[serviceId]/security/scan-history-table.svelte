@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { timeAgo } from "#lib/formatting.js";
 	import type { ImageScanStatus, SeverityCounts } from "#lib/image/scan.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface Props {
 		scans: {

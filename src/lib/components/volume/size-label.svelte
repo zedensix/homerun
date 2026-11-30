@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { HardDrive } from "@lucide/svelte";
 
-	import { formatBytes } from "#lib/formatting.js";
 	import type { VolumeSizeRow } from "#lib/remote/volume-sizes.remote.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
 
 	interface Props {
 		/** Undefined while the size is still being measured. */

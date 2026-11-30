@@ -3,8 +3,8 @@
 	import { ArrowDown, ArrowUp } from "@lucide/svelte";
 
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { formatBytes } from "#lib/formatting.js";
 	import { getServiceUsage } from "#lib/remote/stats.remote.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
 
 	type SortKey = "cpu" | "memory" | "traffic" | "name";
 

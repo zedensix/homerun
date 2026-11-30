@@ -3,7 +3,10 @@
 
 	import BrandLogo from "#lib/components/brand/logo.svelte";
 	import PoweredBy from "#lib/components/powered-by.svelte";
-	import { type AuthBranding, brandAccentStyle } from "#lib/error-pages.js";
+	import {
+		type AuthBranding,
+		brandAccentStyle,
+	} from "#lib/traefik/error-pages.js";
 
 	import ErrorBoundary from "./error/boundary.svelte";
 

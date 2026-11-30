@@ -7,9 +7,9 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityList from "#lib/components/entity/list.svelte";
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { IAC_TOOL_INFO, usesHttpBackend } from "#lib/iac/tools.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();

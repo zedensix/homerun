@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 
-import type { VolumeMountSnapshot } from "#lib/revision-config.js";
+import type { VolumeMountSnapshot } from "#lib/deploy/revision-config.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	service,

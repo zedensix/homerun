@@ -3,7 +3,7 @@
 	import { Eraser } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let clearing = $state(false);
 </script>

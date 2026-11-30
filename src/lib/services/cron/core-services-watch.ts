@@ -1,4 +1,3 @@
-import { dnsChallengeSetup } from "#lib/acme-dns.js";
 import {
 	applyInstanceSettings,
 	config,
@@ -7,6 +6,7 @@ import {
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { WorkerClient } from "#lib/server/worker-client.js";
+import { dnsChallengeSetup } from "#lib/traefik/acme-dns.js";
 
 import { AcmeDnsService } from "../acme-dns.service.ts";
 import { DeploymentService } from "../deploy.service.ts";

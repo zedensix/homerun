@@ -4,7 +4,7 @@ import {
 	argvFrom,
 	joinShellWords,
 	splitShellWords,
-} from "../../../src/lib/shell-words";
+} from "../../../src/lib/util/shell-words";
 
 describe("splitShellWords", () => {
 	test("splits on whitespace", () => {

@@ -5,9 +5,9 @@
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
+	import { formatNodeLabels } from "#lib/deploy/swarm-placement.js";
 	import type { SwarmNodeInfo } from "#lib/services/docker.service.js";
-	import { formatNodeLabels } from "#lib/swarm-placement.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let {
 		node,

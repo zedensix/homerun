@@ -1,8 +1,8 @@
+import { can } from "#lib/auth/permissions.js";
 import { BlockedHitDTO } from "#lib/dto/blocked-hit-dto.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { IpBanDTO } from "#lib/dto/ip-ban-dto.js";
 import { BLOCKED_STATS_DAYS } from "#lib/ip/bans.js";
-import { can } from "#lib/permissions.js";
 
 export const load = async ({ locals, parent }) => {
 	const { service } = await parent();

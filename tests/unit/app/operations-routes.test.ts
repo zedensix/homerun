@@ -26,7 +26,8 @@ const { QueueService } =
 	await import("../../../src/lib/services/queue.service");
 const { RevisionService } =
 	await import("../../../src/lib/services/revision.service");
-const { requiredPermission } = await import("../../../src/lib/permissions");
+const { requiredPermission } =
+	await import("../../../src/lib/auth/permissions");
 
 const versionRoute =
 	await import("../../../src/routes/api/v1/services/[serviceId]/version/+server");

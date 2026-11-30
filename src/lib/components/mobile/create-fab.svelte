@@ -5,7 +5,7 @@
 	import * as Drawer from "@zedensix/ui/drawer";
 	import type { Component } from "svelte";
 
-	import { can, mayVisit, type Permissions } from "#lib/permissions.js";
+	import { can, mayVisit, type Permissions } from "#lib/auth/permissions.js";
 
 	const { permissions }: { permissions: Permissions } = $props();
 

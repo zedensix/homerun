@@ -20,7 +20,7 @@ better-auth's own docs advise against enabling it in production). This is what
 makes `x-api-key`/`Bearer` auth work for `src/routes/api/v1/*` (see REST API
 above).
 
-## Permissions, roles and API keys (`src/lib/permissions.ts`, `src/lib/server/gate/access.ts`)
+## Permissions, roles and API keys (`src/lib/auth/permissions.ts`, `src/lib/server/gate/access.ts`)
 
 Access is a `Permissions` map: 20 areas (`PERMISSION_AREAS`, each with its
 label, description and the dashboard/API route prefixes it owns), each `read` or
@@ -67,7 +67,7 @@ compose imports needing them).
   error and returns the user, so queries and commands whose route the hook can't
   attribute to the right area name theirs explicitly.
 - **`can(locals.permissions, area, level)`** inside a route, for a sub-concern
-  of a page that spans areas: host access (`src/lib/host-access.ts`, the
+  of a page that spans areas: host access (`src/lib/service/host-access.ts`, the
   privileged/devices/capabilities/env-file options, needs write on `system`),
   host-command cron jobs, and similar.
 
@@ -223,7 +223,7 @@ migration; `schema.ts`'s `UserRole` type alias (used only by the invitation row)
 still lists three roles, so `InvitationDTO.create` casts. **Enforcement is one
 gate in `hooks.server.ts`, like permissions, but it covers reads too.**
 `authHandler` sets `locals.appOnly` and runs `appOnlyRejection`
-(`gate/access.ts`) before resolving; `appOnlyMayRequest` (`permissions.ts`)
+(`gate/access.ts`) before resolving; `appOnlyMayRequest` (`auth/permissions.ts`)
 decides from the path and SvelteKit's matched `event.route.id` (already set when
 `handle` runs): any route under `/(protected)` or `/onboarding` is refused,
 every other page (`/auth/*`, `/app-auth`, `/security-setup`, `/my-apps`, public
@@ -271,7 +271,7 @@ the old mirroring stay gated.
 ## Service accounts (`user.type`, `ServiceAccountService`, `audit_log`)
 
 A service account is a `user` row with `type = 'service-account'` (migration
-0130, default `'human'`; `#lib/user-types.ts`), role `custom` and
+0130, default `'human'`; `#lib/auth/user-types.ts`), role `custom` and
 `user.permissions` `{}` unless an admin grants areas. Its email is a
 placeholder, `<id>@service-account.homerun.invalid`, because the column is
 unique and not null. **The one thing that keeps it from signing in is
@@ -529,8 +529,8 @@ now renders a real **Link \<provider\> to this account** button (calling
 sign-in prompt only when nobody is signed in, since linking requires an
 authenticated session. Which provider failed isn't in better-auth's redirect (it
 only appends `error=`), so the two places that start an OAuth flow stash the
-provider name in `sessionStorage` first (`src/lib/oauth-attempt.ts`); the page
-falls back to the only enabled provider when there's exactly one, and to a
+provider name in `sessionStorage` first (`src/lib/auth/oauth-attempt.ts`); the
+page falls back to the only enabled provider when there's exactly one, and to a
 button per provider otherwise, so it degrades instead of guessing wrong.
 
 **Enabled providers now actually appear on the dashboard's own sign-in page**
@@ -593,9 +593,9 @@ The round trip, all of it through the one forwardAuth channel:
 2. `/app-auth` (its own top-level route, outside `(protected)/` — it has to
    render for signed-out visitors) resolves the service. A signed-out visitor is
    `302`ed to the real `/auth/sign-in?redirectTo=/app-auth?rd=…`
-   (`src/lib/redirect-target.ts` keeps `redirectTo` same-origin), so passkeys,
-   2FA and the instance's preferred and enforced sign-in methods all apply
-   exactly as for the dashboard; the sign-in page names the app
+   (`src/lib/auth/redirect-target.ts` keeps `redirectTo` same-origin), so
+   passkeys, 2FA and the instance's preferred and enforced sign-in methods all
+   apply exactly as for the dashboard; the sign-in page names the app
    (`src/lib/server/gate/app-return.ts`), and once signed in shows a two-second
    "taking you to X" screen and returns with `window.location.assign`. It has to
    be a full page load: `/app-auth` answers an allowed user with a `302` to the
@@ -973,13 +973,14 @@ keep a session over `http://<ip>`.
 
 `twoFactor({ allowPasswordless: true })` (TOTP + backup codes) and `passkey()`
 are wired server and client side. `passkey`'s `rpID` is the hostname of
-`config.auth.origin` (`src/lib/security-policy.ts`'s `passkeyRpId`): without it
-better-auth fell back to `localhost`, since `baseURL` is deliberately never set
-(see above), so passkeys could never work on a real domain. Users manage both
-from Profile → Security (`two-factor-panel.svelte`, `passkey-panel.svelte`,
-reads through `AccountSecurityService`). The sign-in page offers a passkey
-button (labelled "Continue with a passkey" because e2e selects the `Sign in`
-button by name prefix) and the TOTP/backup-code step on `twoFactorRedirect`.
+`config.auth.origin` (`src/lib/auth/security-policy.ts`'s `passkeyRpId`):
+without it better-auth fell back to `localhost`, since `baseURL` is deliberately
+never set (see above), so passkeys could never work on a real domain. Users
+manage both from Profile → Security (`two-factor-panel.svelte`,
+`passkey-panel.svelte`, reads through `AccountSecurityService`). The sign-in
+page offers a passkey button (labelled "Continue with a passkey" because e2e
+selects the `Sign in` button by name prefix) and the TOTP/backup-code step on
+`twoFactorRedirect`.
 
 Changing the Dashboard URL's hostname strands every passkey on the instance (a
 credential only signs for the rp id it was registered under). Settings → General
@@ -1044,7 +1045,7 @@ this and unchanged, it still requires SMTP.
 
 **Preferred sign-in methods** (`instance_settings.preferred_sign_in_methods`,
 jsonb string[], null = none, edited on `/authentication`, keys `password`,
-`passkey` and `oauth:<provider name>` via `src/lib/sign-in-methods.ts`'s
+`passkey` and `oauth:<provider name>` via `src/lib/auth/sign-in-methods.ts`'s
 `oauthMethod`) no longer reshuffles a list of buttons on one page —
 `splitSignInMethods` and the old "Other sign-in methods" link are gone along
 with the single-page form. It now drives exactly two things: `lookup`'s SSO
@@ -1173,8 +1174,8 @@ AI agents manage Homerun through a streamable-HTTP MCP endpoint at
 SvelteKit's `event.fetch` with the caller's own `authorization`/`cookie`/
 `x-api-key` headers, so permissions, per-call permission checks and validation
 are the REST routes' and nothing is duplicated. `/api/v1/mcp` is in
-`OPEN_ROUTES` (`permissions.ts`) because MCP sends every read as a POST; the
-inner REST calls are gated by the caller's permissions.
+`OPEN_ROUTES` (`auth/permissions.ts`) because MCP sends every read as a POST;
+the inner REST calls are gated by the caller's permissions.
 
 Tools are grouped per dashboard area, each group a
 `register<Area>Tools(server, api)` in its own
@@ -1286,24 +1287,25 @@ custom apps can only register that way (their callback is per Google account,
 so an admin can't pre-register it), but `guardRegistration`
 (`oidc-client-guard.ts`, run from `hooks.server.ts`) refuses any registration
 whose callbacks aren't all Gemini's and rewrites an accepted one to a public
-client named Gemini (`geminiRegistration` in `oidc-provider.ts`): better-auth
-would otherwise issue a secret to whoever asked for `client_secret_basic`.
-Gemini sends no `resource`, so `withGeminiMcpResource` adds the MCP URL to its
-authorize requests; without it the provider mints an opaque token the MCP
-endpoint refuses. Client ID Metadata Documents (the MCP spec's registration
-method) are on through the official `@better-auth/cimd` plugin, registered next
-to `mcp()` in `oidcProviderPlugins` with the `mcp-2026-07-28` metadata profile
-and the plugin's own `@better-auth/cimd/node` transport, which resolves DNS
-once, refuses any non-public address and pins the connection. Verified by hand
-that Bun honours `node:https`'s `lookup` override, which that pinning relies on:
-a request to a real host pinned to a bogus address fails. A CIMD client must be
-public (`none`) or `private_key_jwt`, so nothing secret is stored; it lands in
-`oauth_client` with `client_discovery_id = "cimd"`, shows on `/idp` like any
-app, and a metadata refresh keeps `disabled`/`skipConsent`, so switching it off
-sticks while deleting it only lasts until its next sign-in. Its name comes from
-the remote document, so `/auth/consent` shows the `client_id` URL's host
-(`discoveredFrom`) next to it. An admin can still pre-register a client under
-IDP (`/idp`) → Register app (the **Claude connector** preset fills in
+client named Gemini (`geminiRegistration` in `auth/oidc-provider.ts`):
+better-auth would otherwise issue a secret to whoever asked for
+`client_secret_basic`. Gemini sends no `resource`, so `withGeminiMcpResource`
+adds the MCP URL to its authorize requests; without it the provider mints an
+opaque token the MCP endpoint refuses. Client ID Metadata Documents (the MCP
+spec's registration method) are on through the official `@better-auth/cimd`
+plugin, registered next to `mcp()` in `oidcProviderPlugins` with the
+`mcp-2026-07-28` metadata profile and the plugin's own `@better-auth/cimd/node`
+transport, which resolves DNS once, refuses any non-public address and pins the
+connection. Verified by hand that Bun honours `node:https`'s `lookup` override,
+which that pinning relies on: a request to a real host pinned to a bogus address
+fails. A CIMD client must be public (`none`) or `private_key_jwt`, so nothing
+secret is stored; it lands in `oauth_client` with
+`client_discovery_id = "cimd"`, shows on `/idp` like any app, and a metadata
+refresh keeps `disabled`/`skipConsent`, so switching it off sticks while
+deleting it only lasts until its next sign-in. Its name comes from the remote
+document, so `/auth/consent` shows the `client_id` URL's host (`discoveredFrom`)
+next to it. An admin can still pre-register a client under IDP (`/idp`) →
+Register app (the **Claude connector** preset fills in
 `https://claude.ai/api/mcp/auth_callback`, confidential, PKCE, consent on) for
 an agent that asks for an ID and secret. `mcp()` binds every client, registered
 or discovered, to the MCP resource (`clientRegistrationDefaultResources`), so
@@ -1319,7 +1321,7 @@ discovery advertises `client_id_metadata_document_supported`, and a metadata
 document URL on a private address gets `invalid_client` before any fetch. A full
 CIMD sign-in isn't in the suite: the transport only fetches public HTTPS hosts.
 
-## Homerun as an OIDC provider (`@better-auth/oauth-provider`, `src/lib/oidc-provider.ts`, `/idp`, `/auth/consent`)
+## Homerun as an OIDC provider (`@better-auth/oauth-provider`, `src/lib/auth/oidc-provider.ts`, `/idp`, `/auth/consent`)
 
 `oidcProviderPlugins()` in `auth/index.ts` adds better-auth's `jwt` plugin
 (RS256 key pairs in the `jwks` table, since plenty of apps' OIDC libraries
@@ -1372,9 +1374,9 @@ callback, `native` when a callback is loopback) and, when `mcp()` is active
 provider's `enforcePerClientResources` defaults to true, so an unlinked client
 asking for the MCP `resource` (a claude.ai connector) gets `invalid_target`;
 `tests/integration/mcp.test.ts` covers it. Field validation the provider did is
-Homerun's: `environmentProblem` (`oidc-provider.ts`, https callbacks, loopback
-only with allow-localhost, origins) for the dashboard form and the REST body
-alike. Apps created before this still carry the creating admin's `user_id`,
+Homerun's: `environmentProblem` (`auth/oidc-provider.ts`, https callbacks,
+loopback only with allow-localhost, origins) for the dashboard form and the REST
+body alike. Apps created before this still carry the creating admin's `user_id`,
 harmless now (deleting that user hands them over, `UserService`). REST:
 `/api/v1/oidc-apps` (+ `/environments`, `/secrets`), Users & authentication
 area; an app is created with no environment, and the API lets the last

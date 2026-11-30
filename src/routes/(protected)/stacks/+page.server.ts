@@ -1,7 +1,7 @@
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { sortKeysOf, STACK_SORTS } from "#lib/list/sorts.js";
 import { parseListQuery } from "#lib/server/list-query.js";
-import { descendantIds, stackPath } from "#lib/stack-tree.js";
+import { descendantIds, stackPath } from "#lib/service/stack-tree.js";
 
 export const load = async ({ parent, url }) => {
 	const { preferences } = await parent();

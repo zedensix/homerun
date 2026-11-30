@@ -4,7 +4,7 @@ import {
 	exposedPortsProblem,
 	portBindings,
 	publishedPortsProblem,
-} from "#lib/published-ports.js";
+} from "#lib/service/published-ports.js";
 
 describe("exposedPortsProblem", () => {
 	test("accepts distinct ports, and the same number on both protocols", () => {

@@ -1,10 +1,10 @@
 import { config, serviceDomain } from "#lib/config.js";
+import { deployEnvironment } from "#lib/deploy/release-channels.js";
 import type { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
-import { deployEnvironment } from "#lib/release-channels.js";
 import type { GitProviderConfig } from "#lib/server/db/schema.js";
 import { primaryHostname, serviceHostnames } from "#lib/service/domains.js";
 

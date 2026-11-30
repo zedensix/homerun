@@ -15,6 +15,7 @@
 	import { toast } from "svelte-sonner";
 
 	import { authClient, signIn, useSession } from "#lib/auth/client.js";
+	import { rememberOauthAttempt } from "#lib/auth/oauth-attempt.js";
 	import {
 		emailOnlyStep,
 		type EmailSignIn,
@@ -23,11 +24,10 @@
 	import Alert from "#lib/components/alert.svelte";
 	import AuthShell from "#lib/components/auth-shell.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
-	import { rememberOauthAttempt } from "#lib/oauth-attempt.js";
 	import { lookupSignIn } from "#lib/remote/sign-in.remote.js";
 	import type { SignInProvider } from "#lib/services/account/setup.service.js";
 	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	import EmailSignInForm from "./email-sign-in-form.svelte";
 	import SetupForm from "./setup-form.svelte";

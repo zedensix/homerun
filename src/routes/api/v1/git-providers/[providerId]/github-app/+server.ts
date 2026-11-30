@@ -1,10 +1,10 @@
 import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
-import { convertGithubAppManifest } from "#lib/github-app.js";
+import { convertGithubAppManifest } from "#lib/git/github-app.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { GitProviderService } from "#lib/services/git/provider.service.js";
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { sniffRepo, withSniff } from "../../../src/lib/git/repo-detect";
 import { emptyDetected } from "../../../src/lib/image/config";
-import { sniffRepo, withSniff } from "../../../src/lib/repo-detect";
 
 describe("sniffRepo", () => {
 	test("a Bake file builds with Bake", () => {

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CRON_JOB_KINDS, SCRIPT_RUNTIMES } from "#lib/cron-job-script.js";
+import { CRON_JOB_KINDS, SCRIPT_RUNTIMES } from "#lib/cron/job-script.js";
 import { isRunAsUser } from "#lib/service/runtime.js";
 
 const optionalNumber = (schema: z.ZodNumber | z.ZodCoercedNumber) =>

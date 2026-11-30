@@ -7,10 +7,10 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PipelineStatusBadge from "#lib/components/pipelines/status-badge.svelte";
 	import TraceWaterfall from "#lib/components/tracing/waterfall.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { formatRunDuration, formatUsd } from "#lib/pipelines/list.js";
 	import { isFinished } from "#lib/pipelines/types.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 	const run = $derived(data.run);

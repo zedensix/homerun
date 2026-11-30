@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { containerCheck, routeCheck } from "#lib/workstation-self-test.js";
+import { containerCheck, routeCheck } from "#lib/workstation/self-test.js";
 
 describe("containerCheck", () => {
 	test("a running container passes", () => {

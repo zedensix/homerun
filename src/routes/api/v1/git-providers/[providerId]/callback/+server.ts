@@ -1,11 +1,11 @@
 import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
+import { safeRedirectTarget } from "#lib/auth/redirect-target.js";
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { GIT_CONNECT_RETURN_COOKIE } from "#lib/git/webhooks.js";
 import { Logger } from "#lib/logger.js";
-import { safeRedirectTarget } from "#lib/redirect-target.js";
 import { browserOrigin } from "#lib/server/canonical-origin.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { GitProviderService } from "#lib/services/git/provider.service.js";

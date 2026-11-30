@@ -3,11 +3,11 @@ import { fail, redirect } from "@sveltejs/kit";
 
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
+import { stackPath } from "#lib/service/stack-tree.js";
 import {
 	StackSettingsError,
 	StackSettingsService,
 } from "#lib/services/stack-settings.service.js";
-import { stackPath } from "#lib/stack-tree.js";
 
 export const load = async ({ parent, url }) => {
 	await parent();

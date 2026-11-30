@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { AUTH_PATHS_MODES } from "#lib/path-patterns.js";
-import { deployEnvironment } from "#lib/release-channels.js";
+import { AUTH_PATHS_MODES } from "#lib/auth/path-patterns.js";
+import { deployEnvironment } from "#lib/deploy/release-channels.js";
+import { swarmPlacementFrom } from "#lib/deploy/swarm-placement.js";
 import type { Service } from "#lib/server/db/schema.js";
-import { swarmPlacementFrom } from "#lib/swarm-placement.js";
 
 const argv = z.array(z.string()).nullable();
 

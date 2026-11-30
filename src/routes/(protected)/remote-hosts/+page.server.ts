@@ -1,19 +1,19 @@
 import { fail } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { config } from "#lib/config.js";
+import { parseNodeLabels } from "#lib/deploy/swarm-placement.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { NodeEnrollmentDTO } from "#lib/dto/node-enrollment-dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { enrollCommand } from "#lib/server/node-install-script.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { AgentClientService } from "#lib/services/agent-client.service.js";
 import { DockerService } from "#lib/services/docker.service.js";
 import { RemoteHostSettingsService } from "#lib/services/remote-host-settings.service.js";
-import { parseNodeLabels } from "#lib/swarm-placement.js";
 
 const logger = new Logger("RemoteHosts");
 

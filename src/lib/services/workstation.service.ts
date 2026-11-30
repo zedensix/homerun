@@ -33,17 +33,17 @@ import {
 	WorkstationSignInService,
 } from "#lib/services/workstation/sign-in.js";
 import {
-	containerCheck,
-	routeCheck,
-	type WorkstationCheck,
-} from "#lib/workstation-self-test.js";
-import {
 	type AutoStopMode,
 	autoStopStep,
 	repoDirectory,
 	workstationHostname,
 	type WorkstationStatus,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
+import {
+	containerCheck,
+	routeCheck,
+	type WorkstationCheck,
+} from "#lib/workstation/self-test.js";
 
 const logger = new Logger("Workstation");
 

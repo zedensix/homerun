@@ -6,13 +6,13 @@ import {
 	TEMPLATE_CATEGORY_COLORS,
 	TEMPLATE_CATEGORY_ICONS,
 } from "../../../src/lib/constants";
-import { EXTRA_ICONS } from "../../../src/lib/icon-library";
 import {
 	BUILTIN_TEMPLATE_CATEGORIES,
 	parseBuiltinTemplates,
 } from "../../../src/lib/server/db/builtin-templates";
 import { iconProblem } from "../../../src/lib/service/icon";
 import { templateCategoryLabel } from "../../../src/lib/template/categories";
+import { EXTRA_ICONS } from "../../../src/lib/ui/icon-library";
 
 const root = join(import.meta.dir, "../../..");
 

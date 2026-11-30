@@ -792,7 +792,7 @@ Actions).
 
 **The dialog's live view** (`update/progress.svelte`, `update/pings.svelte`)
 polls `getUpdateProgress` (`SelfUpdateService.report()`: `progress()` split by
-`#lib/self-update-steps.js`'s `updateStepsFrom` on the script's `==>` lines, the
+`#lib/update/steps.js`'s `updateStepsFrom` on the script's `==>` lines, the
 running version, and `listInfraContainers` plus the updater) every 1.5 s, and
 pings `/api/v1/ready` with a plain `fetch` for the round trip, since that URL
 answers the same on every version and needs no session while a remote function's

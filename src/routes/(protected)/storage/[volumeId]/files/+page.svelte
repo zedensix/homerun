@@ -22,11 +22,11 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { formatBytes, timeAgo } from "#lib/formatting.js";
-	import { languageFor } from "#lib/highlight.js";
+	import { parentPath } from "#lib/storage/volume-files.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { parentPath } from "#lib/volume-files.js";
+	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
+	import { languageFor } from "#lib/ui/highlight.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const vol = $derived(data.volume);

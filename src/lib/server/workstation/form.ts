@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { parseDotEnv } from "#lib/env-parse.js";
 import {
 	loginWallFromForm,
 	type LoginWallPolicy,
 } from "#lib/server/login-wall/form.js";
 import { DOMAIN_RE } from "#lib/service/domains.js";
+import { parseDotEnv } from "#lib/service/env-parse.js";
 import {
 	AUTO_STOP_MODES,
 	type AutoStopMode,
@@ -13,7 +13,7 @@ import {
 	DEFAULT_WORKSTATION_IMAGE,
 	DEFAULT_WORKSTATION_PORT,
 	EXTENSION_ID_RE,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 const optionalText = z
 	.string()

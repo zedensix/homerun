@@ -11,9 +11,9 @@
 
 	import AdvancedDisclosure from "#lib/components/advanced-disclosure.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { PULL_POLICIES } from "#lib/deploy/pull-policy.js";
 	import type { DetectedConfig } from "#lib/image/config.js";
-	import { PULL_POLICIES } from "#lib/pull-policy.js";
-	import { joinShellWords } from "#lib/shell-words.js";
+	import { joinShellWords } from "#lib/util/shell-words.js";
 
 	import { Autofill } from "./autofill";
 	import DetectedHint from "./detected-hint.svelte";

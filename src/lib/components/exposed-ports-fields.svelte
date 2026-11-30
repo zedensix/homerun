@@ -10,7 +10,7 @@
 	} from "@zedensix/ui/select";
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
-	import type { ExposedPort } from "#lib/published-ports.js";
+	import type { ExposedPort } from "#lib/service/published-ports.js";
 
 	interface Props {
 		name?: string;

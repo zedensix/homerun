@@ -15,11 +15,10 @@ import {
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
+import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
 import { PASSWORD_METHOD } from "#lib/auth/providers.js";
 import type { BuildMethod } from "#lib/build/methods.js";
 import { SERVICE_STATUS_CONFIG, UNGROUPED_LABEL } from "#lib/constants.js";
-import type { AuthPathsMode } from "#lib/path-patterns.js";
-import type { PublishedPort } from "#lib/published-ports.js";
 import { db } from "#lib/server/db/lib.js";
 import { type Service, service, stack } from "#lib/server/db/schema.js";
 import {
@@ -31,6 +30,7 @@ import {
 } from "#lib/server/list-query.js";
 import { serviceChanges } from "#lib/service/events.js";
 import { isDatabaseImage } from "#lib/service/link.js";
+import type { PublishedPort } from "#lib/service/published-ports.js";
 import { runtimeOptionsFrom } from "#lib/service/runtime.js";
 import type { ContainerStatus, PullPolicy } from "#lib/types.js";
 
