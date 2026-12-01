@@ -56,6 +56,11 @@ When done delete the entry, no bloat.
 
 ## Medium
 
+- [ ] The installer's `--move-to` copies every volume with Homerun stopped, so
+      the downtime grows with the data over a home upload; a first pass while it
+      runs and a final rsync of the difference once stopped would cut it to
+      minutes.
+
 - [ ] Mail server: verify the relay's certificate; docker-mailserver sets
       `smtp_tls_security_level = encrypt` for a relay, which encrypts but
       accepts any certificate, so an active man in the middle can read the relay

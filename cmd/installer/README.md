@@ -224,6 +224,51 @@ wrong host too. See `ComposeFile`'s doc comment in `fullstack.go`. Base domain
 is seeded from the same answer, and is still editable afterward in
 `homerun.yaml` next to `compose.yaml`, or on `/settings`.
 
+## Moving to another server (`--move-to`)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zedensix/homerun/main/cmd/installer/bootstrap.sh \
+  | sudo bash -s -- --move-to=root@203.0.113.7 --yes
+```
+
+Run on the server being left, for a rootful `--mode=full` install. It pushes
+over SSH as root on this host (`BatchMode`, so root needs a key the target
+accepts; a new host key is accepted), which is the direction a home server
+behind NAT can reach a VPS in. `move.go`'s `Move`:
+
+1. Checks the target logs in as root and maps its `uname -m` to a release arch.
+2. Installs Docker there with `get.docker.com` when it's missing.
+3. Sets `pending_service_redeploy` in this instance's Postgres, records the host
+   paths Homerun's containers and swarm services (`homerun.managed`,
+   `homerun.core`, `homerun.infra`) bind-mount, then stops the compose stack,
+   scales those swarm services to 0 and stops those containers with
+   `--restart no`, so a reboot brings nothing back here.
+4. Streams `.env` and `homerun.yaml`, then every named volume (recreated there
+   with its labels and options, files through `tar --numeric-owner` in an
+   `alpine:3` container on each side, `ssh -o Compression=yes`), then the bind
+   paths to the same absolute paths.
+5. Sends this binary there (or downloads this release's build for the target's
+   arch) and runs it with `--mode=full --yes` and the same `--user=`,
+   `--version=` (`.env`'s `HOMERUN_VERSION`) and, for a non-default
+   `HOMERUN_IMAGE`, `--image=`. It finds `AUTH_SECRET` and `homerun.yaml`
+   already there and starts the stack on the copied volumes.
+6. Waits for the dashboard to answer there. Its boot consumes the redeploy flag:
+   every service is redeployed, git services rebuilt.
+
+`--domain=` replaces `HOMERUN_HOST`, and is required when that's an IP. Finished
+steps are recorded under `<compose dir>/.move/<target>`, so a re-run only redoes
+what's missing. Nothing on the old host is deleted; starting its stack again
+redeploys everything there, since its database holds the same flag. See
+[`docs/moving-to-another-server.md`](../../docs/moving-to-another-server.md).
+
+**Verified** on two disposable Multipass Ubuntu VMs
+(`bun scripts/e2e-multipass.ts --move`): a swarm install with a service holding
+a marker owned by 101:101 in a named volume and another in a bind-mounted host
+path moved to a fresh VM over root's ssh key; the admin user came across, the
+service was redeployed there and served both markers through the new Traefik
+with their ownership kept, and nothing of Homerun's (stack, service, registry
+mirror, telemetry collector) was left running on the old VM.
+
 ## Joining a host to a swarm (`swarm-join.sh`)
 
 Separate script, not part of the Go installer above: joins this host to an

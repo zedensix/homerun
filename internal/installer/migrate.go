@@ -520,17 +520,34 @@ func SwitchInstance(run Runner, composeDir, stateDir string) error {
 		fmt.Println("The instance was already switched to swarm mode, skipping.")
 		return nil
 	}
-	composePath := composeDir + "/compose.yaml"
 	compose := systemDocker
 	compose.Cwd = composeDir
 
-	port := DashboardPort(composeDir)
-	if _, err := run.Run([]string{
-		"bash", "-c",
-		`for attempt in $(seq 1 90); do code=$(curl -s -o /dev/null -w "%{http_code}" -m 5 http://127.0.0.1:` + port + `/ || true); case "$code" in 2*|3*|4*) exit 0;; esac; sleep 2; done; echo "The app never answered on :` + port + `" >&2; exit 1`,
-	}, Opts{}); err != nil {
+	if _, err := run.Run([]string{"bash", "-c", WaitForAppScript(DashboardPort(composeDir))}, Opts{}); err != nil {
 		return err
 	}
+	if err := RunSQL(run, composeDir, SwitchToSwarmSQL); err != nil {
+		return err
+	}
+	if _, err := run.Run([]string{"docker", "compose", "-f", composeDir + "/compose.yaml", "restart", "app"}, compose); err != nil {
+		return err
+	}
+	return run.WriteFile(marker, "")
+}
+
+// WaitForAppScript is a bash script waiting up to three minutes for the
+// dashboard to answer on port, by which time it has run its migrations.
+func WaitForAppScript(port string) string {
+	return `for attempt in $(seq 1 90); do code=$(curl -s -o /dev/null -w "%{http_code}" -m 5 http://127.0.0.1:` + port + `/ || true); case "$code" in 2*|3*|4*) exit 0;; esac; sleep 2; done; echo "The app never answered on :` + port + `" >&2; exit 1`
+}
+
+// RunSQL runs one statement against the stack's Postgres through psql in its
+// container, as .env's POSTGRES_USER on its POSTGRES_DB.
+//
+// Fails when the statement or the container does.
+func RunSQL(run Runner, composeDir, sql string) error {
+	compose := systemDocker
+	compose.Cwd = composeDir
 	envFile, _ := os.ReadFile(composeDir + "/.env")
 	user := EnvValue(string(envFile), "POSTGRES_USER")
 	if user == "" {
@@ -540,16 +557,11 @@ func SwitchInstance(run Runner, composeDir, stateDir string) error {
 	if database == "" {
 		database = "homerun"
 	}
-	if _, err := run.Run([]string{
-		"docker", "compose", "-f", composePath, "exec", "-T", "postgres",
-		"psql", "-v", "ON_ERROR_STOP=1", "-U", user, "-d", database, "-c", SwitchToSwarmSQL,
-	}, compose); err != nil {
-		return err
-	}
-	if _, err := run.Run([]string{"docker", "compose", "-f", composePath, "restart", "app"}, compose); err != nil {
-		return err
-	}
-	return run.WriteFile(marker, "")
+	_, err := run.Run([]string{
+		"docker", "compose", "-f", composeDir + "/compose.yaml", "exec", "-T", "postgres",
+		"psql", "-v", "ON_ERROR_STOP=1", "-U", user, "-d", database, "-c", sql,
+	}, compose)
+	return err
 }
 
 // disableRootlessDaemon stops the rootless daemon and keeps it from starting at

@@ -162,6 +162,9 @@ sync by hand.
 - **[Status pages](status-pages.md)**: private or public uptime pages.
 - **[Upgrading Homerun](upgrading.md)**: the one-click update, and upgrading by
   hand.
+- **[Moving to another server](moving-to-another-server.md)**: moving the whole
+  instance, data included, to a new server (a VPS, say) with one command, and
+  going back.
 - **[API & CLI](api-and-cli.md)**: the REST API, the live Swagger UI and the
   `homerun` CLI.
 - **[MCP server for AI agents](mcp.md)**: connecting Claude or any MCP agent (by

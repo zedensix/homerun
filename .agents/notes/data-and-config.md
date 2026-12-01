@@ -428,7 +428,7 @@ OIDC provider in `auth.md`) plus:
   as standalone; a fresh database stores swarm when the daemon is a rootful
   swarm manager, see Swarm mode in `docker.md`), plus
   `service.replicas`/`swarmServiceId`. `pendingServiceRedeploy` is set by the
-  installer's `--migrate-to-rootful` and consumed on boot.
+  installer's `--migrate-to-rootful` and `--move-to` and consumed on boot.
 - `instance_settings.cloudflareApiTokenEnc`/`cloudflareZoneId` and
   `pangolinApiBaseUrl`/`pangolinApiTokenEnc`/`pangolinOrgId`/
   `pangolinMainSiteName`/`pangolinTargetPort`, optional DNS automation, see DNS

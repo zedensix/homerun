@@ -386,7 +386,8 @@ root, not part of the SvelteKit build:
   its Docker daemon (agent mode)
 - [`cmd/installer/`](cmd/installer/README.md): the one-liner installer used
   above (Docker as a swarm manager, or rootless, plus the agent or full stack,
-  and `--migrate-to-rootful` for older rootless installs)
+  `--migrate-to-rootful` for older rootless installs, and `--move-to` to move an
+  instance to another server)
 - [`cmd/cli/`](cmd/cli/README.md): a CLI (`homerun services deploy <id>`, etc.)
   against the REST API
 

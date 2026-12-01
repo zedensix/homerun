@@ -482,12 +482,20 @@ own runtime).
   merge) or the standalone full stack under that account, never as root.
   `--migrate-to-rootful` (`migrate.go`'s `Migrate`) moves a rootless full
   install onto the system daemon in swarm mode, volumes and all, and is
-  re-runnable; `--image=` swaps the app image (the e2e suite uses it to run a
-  locally built one). **Binaries and Docker images only, nothing built from
-  source on the target host** (superseding an earlier draft that cloned the repo
-  and ran `bun run build` there): `bootstrap.sh` downloads the
-  `homerun-installer-<arch>` release binary itself and `exec`s it (no Bun, no
-  git); `--mode=agent` downloads the matching `homerun-worker-<arch>` release
+  re-runnable; `--move-to=root@<host>` (`move.go`'s `Move`, run on the old host)
+  pushes a rootful full install to another server over ssh (the old box reaches
+  the VPS, never the reverse, so a NAT'd home server can move): queues
+  `pending_service_redeploy` in the old database, stops everything Homerun runs
+  there, streams `.env`, `homerun.yaml`, every named volume and every
+  bind-mounted host path across, then runs the installer there with the same
+  user, version and image (this binary when the arches match, the release's
+  otherwise) and lets the boot redeploy rebuild git services; also re-runnable,
+  state under `.move/<target>`; `--image=` swaps the app image (the e2e suite
+  uses it to run a locally built one). **Binaries and Docker images only,
+  nothing built from source on the target host** (superseding an earlier draft
+  that cloned the repo and ran `bun run build` there): `bootstrap.sh` downloads
+  the `homerun-installer-<arch>` release binary itself and `exec`s it (no Bun,
+  no git); `--mode=agent` downloads the matching `homerun-worker-<arch>` release
   binary straight to `/usr/local/bin/homerun-worker`; `--mode=full` writes the
   static, generated `compose.yaml` (`internal/installer/compose.yaml`,
   `go:embed` as `ComposeFile`, plus `compose.swarm.yaml` on a swarm install;
@@ -553,9 +561,14 @@ own runtime).
   install boots in swarm mode and routes a 2-replica service, `--migrate`
   installs the previous release rootless, deploys a service with a named volume
   holding a marker, runs `--migrate-to-rootful` and checks users, mode, the
-  redeploy, the marker's ownership and routing. `--dokploy` installs Dokploy
-  (driven through its own REST API: sign-up, API key, an nginx app on a named
-  volume with a domain, a Postgres), installs Homerun next to it with
+  redeploy, the marker's ownership and routing. `--move` installs this checkout
+  on one VM with a swarm service holding a marker in a named volume and another
+  in a bind-mounted host path, gives root a key the second VM accepts, runs
+  `--move-to` and checks users, the redeploy, both markers' ownership and
+  routing on the new VM, and that nothing of Homerun's runs on the old one.
+  `--dokploy` installs Dokploy (driven through its own REST API: sign-up, API
+  key, an nginx app on a named volume with a domain, a Postgres), installs
+  Homerun next to it with
   `--dashboard-port=4500 --http-port=8080 --https-port=8443`, checks Dokploy
   still serves on 80, imports both through Settings → Migrate, stops each on
   Dokploy, deploys the Homerun copy and checks both markers survived on the

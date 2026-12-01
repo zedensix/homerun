@@ -78,6 +78,9 @@ func Install(opts Options) error {
 	if opts.MigrateToRootful {
 		return MigrateToRootful(opts, run)
 	}
+	if opts.MoveTo != "" {
+		return MoveServer(opts, run)
+	}
 
 	dockerSocket, host, err := InstallDocker(opts, run, docker)
 	if err != nil {
@@ -317,6 +320,43 @@ The rootless daemon is stopped and disabled, its data is untouched. Once you're 
   sudo rm -rf %s/.local/share/docker %s/bin
   sudo rm -f %s/homerun/compose.rootless.yaml /etc/sysctl.d/90-homerun-rootless-ports.conf
 `, opts.RootlessUser, report.UID, home, home, home, home)
+	return nil
+}
+
+// MoveServer runs --move-to, then prints what's left for the operator.
+func MoveServer(opts Options, run Runner) error {
+	report, err := Move(MoveParams{
+		Domain:   opts.Domain,
+		DryRun:   opts.DryRun,
+		Run:      run,
+		Target:   opts.MoveTo,
+		Username: opts.RootlessUser,
+	})
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("\nDone. Homerun now runs on %s, reached at %s.\n", report.Target, report.Host)
+	fmt.Println("Every deployed service is queued for a redeploy there (git services rebuild) : follow them on the dashboard's Services page.")
+	fmt.Println("\nStill to do by hand:")
+	fmt.Printf("  - Point your DNS records (%s, the base domain and its wildcard, every custom domain) at the new server.\n", report.Host)
+	fmt.Println("  - On DNS, Domains, change each domain's target to the new server's address, so DNS automation follows.")
+	if report.OtherNodes > 0 {
+		fmt.Printf("  - %d swarm node(s) are still joined to this server : on each, run `docker swarm leave --force`, then add it to the new server from Remote Hosts, Add a server (swarm node).\n", report.OtherNodes)
+	}
+	for _, volume := range report.ExternalVolumes {
+		fmt.Printf("  - Volume %s keeps its data outside Docker : it was recreated there, copy the data yourself.\n", volume)
+	}
+	files := "-f " + report.ComposePath
+	swarmPath := strings.TrimSuffix(report.ComposePath, "compose.yaml") + "compose.swarm.yaml"
+	if FileExists(swarmPath) {
+		files += " -f " + swarmPath
+	}
+	fmt.Printf(`
+Nothing was deleted here: Homerun is stopped and stays stopped across reboots.
+To go back, start it again (it redeploys every service on its own):
+  sudo docker compose %s up -d
+`, files)
 	return nil
 }
 
