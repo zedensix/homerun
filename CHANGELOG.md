@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.83](https://github.com/zedensix/homerun/compare/v1.0.82...v1.0.83) (2026-12-01)
+
+### Features
+
+* **installer:** add --move-to to move an instance to another server over ssh ([7942ede](https://github.com/zedensix/homerun/commit/7942edeb3c440a0bfcea25788f9bbed783fb61c5))
+
+### Bug Fixes
+
+* allow "gud" in the typos dictionary ([318d8dc](https://github.com/zedensix/homerun/commit/318d8dce28f01493970ab6b8a636138aec5f6c6d))
+
+### Code Refactoring
+
+* reorganise src/lib into domain folders and add more bait insults ([add7eb8](https://github.com/zedensix/homerun/commit/add7eb813cecfdd37faf1a0e5b3342adb762fad4))
+* fold prefixed lib modules into folders and add more bait insults ([62e50ac](https://github.com/zedensix/homerun/commit/62e50ac6589dd500f74651f7d4c2f136ed51fdbc))
+
 ## [1.0.82](https://github.com/zedensix/homerun/compare/v1.0.81...v1.0.82) (2026-11-23)
 
 ### Features
