@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.84](https://github.com/zedensix/homerun/compare/v1.0.83...v1.0.84) (2026-12-02)
+
+### Bug Fixes
+
+* **db:** read the latest uptime and stat rows through their index and index service_log by instance ([b877c88](https://github.com/zedensix/homerun/commit/b877c88ccd0507f11e8a071a8f2fc8e28150c5cb))
+
 ## [1.0.83](https://github.com/zedensix/homerun/compare/v1.0.82...v1.0.83) (2026-12-01)
 
 ### Features
