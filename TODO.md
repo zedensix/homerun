@@ -7,6 +7,8 @@ When done delete the entry, no bloat.
 
 ## Small
 
+- [ ] The dashboard's Host card reports the root filesystem's disk, not the one
+      holding Docker's data, when `/var/lib/docker` is a separate mount.
 - [ ] The template page's Repository/Readme panel calls the GitHub API
       unauthenticated (60 requests an hour per IP, 3 per template), shared with
       the self-update check; send a token when a GitHub git provider is

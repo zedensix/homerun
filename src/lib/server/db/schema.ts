@@ -2838,6 +2838,21 @@ export const serviceLog = pgTable(
 			table.time,
 		),
 		index("serviceLog_system_time_idx").on(table.system, table.time),
+		index("serviceLog_serviceId_instance_time_idx").on(
+			table.serviceId,
+			table.instance,
+			table.time,
+		),
+		index("serviceLog_workstationId_instance_time_idx").on(
+			table.workstationId,
+			table.instance,
+			table.time,
+		),
+		index("serviceLog_system_instance_time_idx").on(
+			table.system,
+			table.instance,
+			table.time,
+		),
 		index("serviceLog_deploymentId_idx").on(table.deploymentId),
 		index("serviceLog_time_idx").on(table.time),
 		index("serviceLog_line_trgm_idx").using(

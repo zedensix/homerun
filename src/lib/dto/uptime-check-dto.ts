@@ -1,7 +1,11 @@
 import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 
 import { db } from "#lib/server/db/lib.js";
-import { type UptimeCheck, uptimeCheck } from "#lib/server/db/schema.js";
+import {
+	service,
+	type UptimeCheck,
+	uptimeCheck,
+} from "#lib/server/db/schema.js";
 
 import { BaseDTO } from "./base-dto";
 
@@ -90,14 +94,41 @@ export class UptimeCheckDTO extends BaseDTO<UptimeCheck> {
 
 	/** The newest beat of every probe on the instance, for the dashboard's failing-probe banner. */
 	static async latest(): Promise<UptimeCheck[]> {
-		return await db
-			.selectDistinctOn([uptimeCheck.serviceId, uptimeCheck.kind])
-			.from(uptimeCheck)
-			.orderBy(
-				uptimeCheck.serviceId,
-				uptimeCheck.kind,
-				desc(uptimeCheck.checkedAt),
-			);
+		return await UptimeCheckDTO.#latestBeats(null);
+	}
+
+	/**
+	 * The newest beat of each probe kind of the given services, every service
+	 * when null. One index lookup per service and kind through a lateral join,
+	 * where a `distinct on` would read and sort the whole table.
+	 */
+	static async #latestBeats(
+		serviceIds: string[] | null,
+	): Promise<UptimeCheck[]> {
+		const kinds: ProbeKind[] = ["internal", "external"];
+		const perKind = await Promise.all(
+			kinds.map(async (kind) => {
+				const beat = db
+					.select()
+					.from(uptimeCheck)
+					.where(
+						and(
+							eq(uptimeCheck.serviceId, service.id),
+							eq(uptimeCheck.kind, kind),
+						),
+					)
+					.orderBy(desc(uptimeCheck.checkedAt))
+					.limit(1)
+					.as("beat");
+				const rows = await db
+					.select()
+					.from(service)
+					.where(serviceIds ? inArray(service.id, serviceIds) : undefined)
+					.crossJoinLateral(beat);
+				return rows.map((row) => row.beat);
+			}),
+		);
+		return perKind.flat();
 	}
 
 	/**
@@ -110,15 +141,7 @@ export class UptimeCheckDTO extends BaseDTO<UptimeCheck> {
 		if (serviceIds.length === 0) {
 			return new Map();
 		}
-		const rows = await db
-			.selectDistinctOn([uptimeCheck.serviceId, uptimeCheck.kind])
-			.from(uptimeCheck)
-			.where(inArray(uptimeCheck.serviceId, serviceIds))
-			.orderBy(
-				uptimeCheck.serviceId,
-				uptimeCheck.kind,
-				desc(uptimeCheck.checkedAt),
-			);
+		const rows = await UptimeCheckDTO.#latestBeats(serviceIds);
 		return new Map(rows.map((row) => [`${row.serviceId}:${row.kind}`, row]));
 	}
 

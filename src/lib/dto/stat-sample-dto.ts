@@ -1,7 +1,12 @@
 import { and, desc, eq, gte, inArray, isNull, lt, min, sql } from "drizzle-orm";
 
 import { db } from "#lib/server/db/lib.js";
-import { type StatSample, statSample } from "#lib/server/db/schema.js";
+import {
+	service,
+	type StatSample,
+	statSample,
+	workstation,
+} from "#lib/server/db/schema.js";
 
 import { BaseDTO } from "./base-dto";
 
@@ -330,16 +335,15 @@ export class StatSampleDTO extends BaseDTO<StatSample> {
 
 	/** The newest sample for every service that has one, for the dashboard's sortable usage table. */
 	static async latestPerService(): Promise<Map<string, StatSample>> {
-		const rows = await db
-			.selectDistinctOn([statSample.serviceId])
+		const sample = db
+			.select()
 			.from(statSample)
-			.where(sql`${statSample.serviceId} is not null`)
-			.orderBy(statSample.serviceId, desc(statSample.createdAt));
-		return new Map(
-			rows
-				.filter((row) => row.serviceId)
-				.map((row) => [row.serviceId as string, row]),
-		);
+			.where(eq(statSample.serviceId, service.id))
+			.orderBy(desc(statSample.createdAt))
+			.limit(1)
+			.as("sample");
+		const rows = await db.select().from(service).crossJoinLateral(sample);
+		return new Map(rows.map((row) => [row.service.id, row.sample]));
 	}
 
 	/** The newest sample of each of `workstationIds` that has one, keyed by workstation id. */
@@ -349,16 +353,19 @@ export class StatSampleDTO extends BaseDTO<StatSample> {
 		if (workstationIds.length === 0) {
 			return new Map();
 		}
-		const rows = await db
-			.selectDistinctOn([statSample.workstationId])
+		const sample = db
+			.select()
 			.from(statSample)
-			.where(inArray(statSample.workstationId, workstationIds))
-			.orderBy(statSample.workstationId, desc(statSample.createdAt));
-		return new Map(
-			rows.flatMap((row) =>
-				row.workstationId ? [[row.workstationId, row] as const] : [],
-			),
-		);
+			.where(eq(statSample.workstationId, workstation.id))
+			.orderBy(desc(statSample.createdAt))
+			.limit(1)
+			.as("sample");
+		const rows = await db
+			.select()
+			.from(workstation)
+			.where(inArray(workstation.id, workstationIds))
+			.crossJoinLateral(sample);
+		return new Map(rows.map((row) => [row.workstation.id, row.sample]));
 	}
 
 	/** Deletes samples older than the one-year retention ceiling. */
