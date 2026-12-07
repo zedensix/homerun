@@ -336,6 +336,7 @@ func (c *Client) InitSwarm(ctx context.Context, listenAddr string) error {
 	if listenAddr == "" {
 		listenAddr = "0.0.0.0:2377"
 	}
+	defer c.forgetInfo()
 	return discard(control(ctx, 2*ControlTimeout, "init swarm", "", func(ctx context.Context) (client.SwarmInitResult, error) {
 		return c.api.SwarmInit(ctx, client.SwarmInitOptions{ListenAddr: listenAddr})
 	}))

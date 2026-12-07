@@ -51,11 +51,13 @@ mock.module("../../../src/lib/services/deploy/helpers.ts", () => ({
 }));
 
 const { WorkerClient } = await import("../../../src/lib/server/worker-client");
-const post = spyOn(WorkerClient, "post").mockImplementation((async () => ({
-	commit: "",
-	content: "",
-	path: "",
-})) as unknown as typeof WorkerClient.post);
+const request = spyOn(WorkerClient, "request").mockImplementation(
+	(async () => ({
+		commit: "",
+		content: "",
+		path: "",
+	})) as unknown as typeof WorkerClient.request,
+);
 
 const { ManifestError, ManifestService, manifestScopeFor } =
 	await import("../../../src/lib/services/manifest.service");
@@ -71,11 +73,11 @@ function service(row: Record<string, unknown>): Service {
 
 afterEach(() => {
 	save.mockClear();
-	post.mockClear();
+	request.mockClear();
 });
 
 afterAll(() => {
-	post.mockRestore();
+	request.mockRestore();
 	saveSpy.mockRestore();
 });
 
@@ -156,11 +158,11 @@ describe("ManifestService.readFromRepo", () => {
 	});
 
 	test("asks the worker for the nearest manifest with the build's credential", async () => {
-		post.mockImplementationOnce((async () => ({
+		request.mockImplementationOnce((async () => ({
 			commit: "abc123",
 			content: "containerPort: 8080\n",
 			path: "apps/web/.homerun.yaml",
-		})) as unknown as typeof WorkerClient.post);
+		})) as unknown as typeof WorkerClient.request);
 		expect(
 			await ManifestService.readFromRepo(repoService, "main", "u1"),
 		).toEqual({
@@ -168,11 +170,15 @@ describe("ManifestService.readFromRepo", () => {
 			manifest: { containerPort: 8080 },
 			path: "apps/web/.homerun.yaml",
 		});
-		const [path, body] = (post.mock.calls[0] ?? []) as [
+		const [method, path, options] = (request.mock.calls[0] ?? []) as [
 			string,
-			Record<string, unknown>,
+			string,
+			{ body: Record<string, unknown>; timeoutMs?: number },
 		];
+		const { body } = options;
+		expect(method).toBe("POST");
 		expect(path).toBe("/v1/git/file");
+		expect(options.timeoutMs).toBeGreaterThan(60_000);
 		expect(body).toMatchObject({
 			credential: { token: "t", username: "u" },
 			ref: "main",
@@ -197,17 +203,17 @@ describe("ManifestService.readFromRepo", () => {
 	});
 
 	test("fails on an invalid manifest or an unreadable repository", async () => {
-		post.mockImplementationOnce((async () => ({
+		request.mockImplementationOnce((async () => ({
 			commit: "abc123",
 			content: '{"port": 1}',
 			path: ".homerun.json",
-		})) as unknown as typeof WorkerClient.post);
+		})) as unknown as typeof WorkerClient.request);
 		await expect(
 			ManifestService.readFromRepo(repoService, "main", "u1"),
 		).rejects.toThrow(".homerun.json isn't a valid Homerun Manifest");
-		post.mockImplementationOnce((async () => {
+		request.mockImplementationOnce((async () => {
 			throw new Error("clone failed");
-		}) as unknown as typeof WorkerClient.post);
+		}) as unknown as typeof WorkerClient.request);
 		await expect(
 			ManifestService.readFromRepo(repoService, "main", "u1"),
 		).rejects.toThrow(
@@ -226,11 +232,15 @@ describe("ManifestService.detectConfig", () => {
 	};
 
 	function files(found: Record<string, string>) {
-		post.mockImplementation((async (_path: string, body: unknown) => {
-			const { paths } = body as { paths: string[] };
+		request.mockImplementation((async (
+			_method: string,
+			_path: string,
+			options: { body: unknown },
+		) => {
+			const { paths } = options.body as { paths: string[] };
 			const path = paths.find((p) => p in found) ?? "";
 			return { commit: "abc", content: found[path] ?? "", path };
-		}) as unknown as typeof WorkerClient.post);
+		}) as unknown as typeof WorkerClient.request);
 	}
 
 	test("the manifest picks the Dockerfile and wins over it", async () => {
@@ -245,7 +255,7 @@ describe("ManifestService.detectConfig", () => {
 		expect(config?.ports.map((p) => p.port)).toEqual([3000, 8080]);
 		expect(config?.volumes).toEqual(["/data"]);
 		expect(config?.manifest?.path).toBe("apps/web/.homerun.json");
-		expect(post).toHaveBeenCalledTimes(2);
+		expect(request).toHaveBeenCalledTimes(2);
 	});
 
 	test("no Dockerfile read for another build method, nor one outside the repo", async () => {
@@ -257,8 +267,8 @@ describe("ManifestService.detectConfig", () => {
 			gitBuildMethod: "railpack",
 			replicas: 2,
 		});
-		expect(post).toHaveBeenCalledTimes(2);
-		post.mockClear();
+		expect(request).toHaveBeenCalledTimes(2);
+		request.mockClear();
 		files({});
 		expect(
 			await ManifestService.detectConfig(
@@ -266,7 +276,7 @@ describe("ManifestService.detectConfig", () => {
 				"u1",
 			),
 		).toBeNull();
-		expect(post).toHaveBeenCalledTimes(1);
+		expect(request).toHaveBeenCalledTimes(1);
 	});
 
 	test("no Dockerfile: the first marker file suggests the build method", async () => {
@@ -285,7 +295,7 @@ describe("ManifestService.detectConfig", () => {
 		expect(config?.runtime).toBe("Node.js (Next.js)");
 		expect(config?.ports).toEqual([{ port: 3000, protocol: "tcp" }]);
 		expect(config?.prefill.name).toBe("storefront");
-		expect(post).toHaveBeenCalledTimes(3);
+		expect(request).toHaveBeenCalledTimes(3);
 	});
 
 	test("a Dockerfile alone, an invalid manifest and an unreadable repository", async () => {
@@ -296,9 +306,9 @@ describe("ManifestService.detectConfig", () => {
 		files({ ".homerun.json": "{ nope" });
 		const broken = await ManifestService.detectConfig(source, "u1");
 		expect(broken?.manifest?.errors[0]).toContain("isn't valid JSON");
-		post.mockImplementation((async () => {
+		request.mockImplementation((async () => {
 			throw new Error("clone failed");
-		}) as unknown as typeof WorkerClient.post);
+		}) as unknown as typeof WorkerClient.request);
 		expect(await ManifestService.detectConfig(source, "u1")).toBeNull();
 	});
 });

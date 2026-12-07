@@ -26,6 +26,7 @@ import {
 } from "./service/settings.service.ts";
 
 const logger = new Logger("Manifest");
+const REPO_MANIFEST_TIMEOUT_MS = 180_000;
 
 /** The Dockerfile's path in the repository, or null when it would climb out of it. */
 function dockerfilePathIn(
@@ -152,12 +153,19 @@ class ManifestServiceClass {
 		if (!row.gitUrl) {
 			return null;
 		}
-		const file = await WorkerClient.post<RepoFileResponse>("/v1/git/file", {
-			credential: await resolveGitCredential(row.gitUrl, userId),
-			paths: manifestPaths(row.gitBuildContext),
-			ref,
-			url: row.gitUrl,
-		}).catch((error: unknown) => {
+		const file = await WorkerClient.request<RepoFileResponse>(
+			"POST",
+			"/v1/git/file",
+			{
+				body: {
+					credential: await resolveGitCredential(row.gitUrl, userId),
+					paths: manifestPaths(row.gitBuildContext),
+					ref,
+					url: row.gitUrl,
+				},
+				timeoutMs: REPO_MANIFEST_TIMEOUT_MS,
+			},
+		).catch((error: unknown) => {
 			throw new ManifestError(
 				`Couldn't look for a manifest in the repository: ${error instanceof Error ? error.message : String(error)}`,
 			);
@@ -263,12 +271,18 @@ class ManifestServiceClass {
 		if (paths.length === 0) {
 			return null;
 		}
-		const file = await WorkerClient.post<RepoFileResponse>("/v1/git/file", {
-			credential: await resolveGitCredential(source.gitUrl, userId),
-			paths,
-			ref: source.ref,
-			url: source.gitUrl,
-		}).catch((error: unknown) => {
+		const file = await WorkerClient.request<RepoFileResponse>(
+			"POST",
+			"/v1/git/file",
+			{
+				body: {
+					credential: await resolveGitCredential(source.gitUrl, userId),
+					paths,
+					ref: source.ref,
+					url: source.gitUrl,
+				},
+			},
+		).catch((error: unknown) => {
 			logger.warn(
 				`Repository file lookup failed: ${source.gitUrl}@${source.ref}`,
 				error,

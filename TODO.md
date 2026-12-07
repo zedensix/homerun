@@ -55,6 +55,11 @@ When done delete the entry, no bloat.
       list/card choice doesn't stick, and `causes::text ilike` searches escaped
       text. Fix the encoding once (a custom column type, or binding jsonb as
       text) and repair the stored rows.
+- [ ] A git deploy reads its Homerun Manifest on the manager through four to
+      eight throwaway git containers, even when the build runs on a remote build
+      server, so a busy manager daemon fails the deploy before the build host is
+      ever asked. Read it on the build server that will clone the repo anyway,
+      or in one container instead of one per git command.
 
 ## Medium
 
