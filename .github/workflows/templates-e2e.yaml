@@ -127,6 +127,20 @@ jobs:
       - name: Unpack the build
         run: tar -xzf homerun-build.tgz
 
+      - name: Pull Docker Hub images through Google's mirror
+        run: |
+          daemon_config=/etc/docker/daemon.json
+          current="$(sudo cat "$daemon_config" 2>/dev/null || true)"
+          [ -n "$current" ] || current='{}'
+          echo "$current" | jq '."registry-mirrors" = ["https://mirror.gcr.io"]' | sudo tee "$daemon_config" >/dev/null
+          sudo systemctl reload docker
+          for _ in $(seq 20); do
+            docker info --format '{{json .RegistryConfig.Mirrors}}' | grep -q mirror.gcr.io && exit 0
+            sleep 1
+          done
+          echo "::error::The Docker daemon never picked up the registry mirror."
+          exit 1
+
       - name: Log in to Docker Hub for pull limits
         env:
           REGISTRY_PASSWORD: ${{ secrets.registry_password }}
