@@ -3,7 +3,7 @@
 	"name": "Baserow",
 	"description": "No-code database, an Airtable alternative: tables, views, forms and automations, bundled with its own Postgres and Redis in one container. The first account you create is the admin; the first boot takes a couple of minutes.",
 	"image": "baserow/baserow",
-	"tag": "latest",
+	"tag": "2.4.3",
 	"containerPort": 80,
 	"icon": "di:baserow",
 	"tags": ["no-code", "database", "spreadsheet", "airtable"],

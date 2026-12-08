@@ -7,6 +7,13 @@ When done delete the entry, no bloat.
 
 ## Small
 
+- [ ] The Baserow template is pinned to 2.4.3: `baserow/baserow:3.0.0` restarts
+      in a loop in Templates E2E (supervisord stops every process and exits 0).
+      Find what 3.0's all-in-one image needs and take the bump.
+- [ ] `scripts/bump-template-versions.ts` has no way to hold a template back
+      from a known-broken release (Flowise 3.1.4 crashes at boot with a missing
+      module upstream), so the weekly PR re-proposes it and fails until upstream
+      ships a fix.
 - [ ] The dashboard's Host card reports the root filesystem's disk, not the one
       holding Docker's data, when `/var/lib/docker` is a separate mount.
 - [ ] The template page's Repository/Readme panel calls the GitHub API
