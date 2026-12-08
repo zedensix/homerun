@@ -483,14 +483,18 @@ TEMPLATES_E2E_ONLY=redis,umami bunx playwright test --config playwright.template
 In CI it's `templates-e2e.yaml` (`workflow_call`, optional `ref` input and
 `templates` slug list, every template when empty), called from
 `pull_request.yaml`, `publish.yaml` and `template-versions.yaml`; see
-`packages-and-release.md`. It's a matrix, one job per template: `plan` builds
-the app once, uploads it as a tarball (an artifact loses the binaries' exec bit)
-and lists the slugs; each `deploy` job downloads it and runs the suite with
-`TEMPLATES_E2E_ONLY` set to its one slug and one worker, so every template gets
-its own log, its own trace artifact on failure and its own pass/fail in the
-run's UI; `summary` adds the jobs' Playwright JSON results back into the
-`summary` output the callers read, counting only the `templates` project (each
-job's `setup` test isn't a template). `max-parallel: 20` is the free plan's
-concurrency cap; public repositories don't pay for standard runners. A job pulls
-one template's images, so the "free 30GB" step the single job needed is gone. A
-job logs in to Docker Hub when the registry secret is there.
+`packages-and-release.md`. It's sharded: `plan` builds the app once, uploads it
+as a tarball (an artifact loses the binaries' exec bit) and splits the selected
+templates over `min(12, count)` shards; each `deploy` job downloads the build
+and runs the suite with Playwright's `--shard=i/n` and two workers
+(`TEMPLATES_E2E_ONLY` carries the caller's slug list, empty for every template).
+One job per template meant 226 runners each repeating a minute of checkout,
+toolchain, Postgres and Chromium setup for a two-minute deploy;
+`templates/report.ts`'s per-template lines in each shard's log and the trace
+artifact on failure say which template broke. `summary` adds the shards'
+Playwright JSON results back into the `summary` output the callers read,
+counting only the `templates` project (every shard reruns the `setup` test,
+which isn't a template). Every test removes the images it pulled in CI, so a
+shard's disk stays at about two templates' worth, and the job sends Docker Hub
+pulls through `mirror.gcr.io` so a full run doesn't empty the pull quota. A job
+logs in to Docker Hub when the registry secret is there.
