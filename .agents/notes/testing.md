@@ -489,12 +489,13 @@ templates over `min(12, count)` shards; each `deploy` job downloads the build
 and runs the suite with Playwright's `--shard=i/n` and two workers
 (`TEMPLATES_E2E_ONLY` carries the caller's slug list, empty for every template).
 One job per template meant 226 runners each repeating a minute of checkout,
-toolchain, Postgres and Chromium setup for a two-minute deploy;
-`templates/report.ts`'s per-template lines in each shard's log and the trace
-artifact on failure say which template broke. `summary` adds the shards'
-Playwright JSON results back into the `summary` output the callers read,
-counting only the `templates` project (every shard reruns the `setup` test,
-which isn't a template). Every test removes the images it pulled in CI, so a
-shard's disk stays at about two templates' worth, and the job sends Docker Hub
-pulls through `mirror.gcr.io` so a full run doesn't empty the pull quota. A job
-logs in to Docker Hub when the registry secret is there.
+toolchain, Postgres and Chromium setup for a two-minute deploy; each shard
+reports `list` to its log and `blob` to an artifact, and `summary` runs
+`playwright merge-reports` over every shard's blob into one JSON result (its
+counts become the `summary` output the callers read, only the `templates`
+project, since every shard reruns the `setup` test), one HTML report with every
+failure's trace (`playwright-report-templates`), and `templates/report.ts`'s
+per-template table in the run summary. Every test removes the images it pulled
+in CI, so a shard's disk stays at about two templates' worth, and the job sends
+Docker Hub pulls through `mirror.gcr.io` so a full run doesn't empty the pull
+quota. A job logs in to Docker Hub when the registry secret is there.
