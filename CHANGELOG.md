@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.84](https://github.com/zedensix/homerun/compare/v1.0.83...v1.0.84) (2026-12-08)
+
+### Bug Fixes
+
+* **templates:** pin Baserow to 2.4.3 until its 3.0 image deploys (#232) ([b113214](https://github.com/zedensix/homerun/commit/b113214c954b712842febf2c60b893d2779963d3))
+* **deps:** update better-auth to v1.7.30 (#229) ([ccc33ce](https://github.com/zedensix/homerun/commit/ccc33cefbb2332c139c424f64d616d4b740e648c))
+* **worker:** share and cache docker info reads and give the deploy's manifest read three minutes ([06ff2d2](https://github.com/zedensix/homerun/commit/06ff2d2fb290930f488a7aa17f5245ca3c9ead30))
+* **db:** read the latest uptime and stat rows through their index and index service_log by instance ([b877c88](https://github.com/zedensix/homerun/commit/b877c88ccd0507f11e8a071a8f2fc8e28150c5cb))
+
 ## [1.0.83](https://github.com/zedensix/homerun/compare/v1.0.82...v1.0.83) (2026-12-01)
 
 ### Features
