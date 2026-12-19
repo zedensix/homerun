@@ -54,6 +54,7 @@ export interface NewServiceInput {
 	previewParentId?: string | null;
 	previewPrNumber?: number | null;
 	previewPrTitle?: string | null;
+	previewFromFork?: boolean;
 	image: string;
 	runtime?: Parameters<typeof runtimeOptionsFrom>[0];
 	memoryLimitMb?: number | null;
@@ -143,6 +144,8 @@ export type ServiceUpdateInput = Partial<
 		| "previewAuthRequired"
 		| "previewDefaultDomain"
 		| "previewReportGithub"
+		| "previewForks"
+		| "previewFromFork"
 		| "previewBranchExclude"
 		| "previewCopyVolumes"
 		| "previewEnvOverrides"

@@ -1668,12 +1668,15 @@ sent a full one, else the branch (Bitbucket's hash is abbreviated).
 and equal (GitHub/Gitea `head.repo.full_name` vs `base.repo.full_name`, not
 `head.repo.fork`, which is also true for a same-repo PR inside a forked repo;
 GitLab `source_project_id` vs `target_project_id`; Bitbucket `source.repository`
-vs `destination.repository`), and `handle` ignores fork events before anything
-else, close included: a fork PR's code would run with the parent's env vars. An
-`update` whose ref didn't change is ignored. `createPushWebhook` adopts a
-GitHub/Gitea hook that already delivers to the same URL when the create answers
-"already exists" (a re-linked provider, a deleted app): `#adoptWebhook` lists
-the repo's hooks, PATCHes the match's config and events and returns its id.
+vs `destination.repository`), and `handle` ignores fork events (close aside,
+which always removes) unless the parent's opt-in `previewForks` is on: a fork
+PR's code runs with the preview's env vars. A fork preview is built by head SHA
+only (a Bitbucket fork, short hash, is ignored) and marked `previewFromFork`, so
+`applyFilters` removes it once `previewForks` goes off. An `update` whose ref
+didn't change is ignored. `createPushWebhook` adopts a GitHub/Gitea hook that
+already delivers to the same URL when the create answers "already exists" (a
+re-linked provider, a deleted app): `#adoptWebhook` lists the repo's hooks,
+PATCHes the match's config and events and returns its id.
 `GitWebhookService.deployOpenPullRequests` (Environments & Deployments →
 Previews' **Deploy open pull requests**, `?/deployOpen`) lists the repo's open
 pull requests through `GitProviderService.listOpenPullRequests`
