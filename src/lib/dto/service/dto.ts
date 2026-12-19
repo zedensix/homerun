@@ -360,6 +360,8 @@ export class ServiceDTO extends BaseDTO<Service> {
 			previewAuthRequired: false,
 			previewDefaultDomain: true,
 			previewReportGithub: true,
+			previewForks: false,
+			previewFromFork: input.previewFromFork ?? false,
 			previewBranchExclude: [],
 			previewBranchInclude: [],
 			previewCopyVolumes: false,

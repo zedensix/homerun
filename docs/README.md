@@ -48,7 +48,7 @@ sync by hand.
   and other CIs, and the raw API call, deploying the tag your pipeline just
   pushed.
 - **[Pull request previews](pull-request-previews.md)**: a service per pull
-  request, and why forks are never previewed.
+  request, and previewing forks only when you opt in.
 - **[Environments](environments.md)**: staging, demo or any other deployment of
   a service under its own name, and reporting deploys to GitHub.
 - **[Release channels](release-channels.md)**: a managed canary service fed by a

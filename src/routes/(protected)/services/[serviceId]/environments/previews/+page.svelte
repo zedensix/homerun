@@ -41,6 +41,7 @@
 			: undefined) ?? {
 			previewBranchExclude: svc.previewBranchExclude.join("\n"),
 			previewCopyVolumes: svc.previewCopyVolumes ? "on" : "",
+			previewForks: svc.previewForks ? "on" : "",
 			previewEnvOverrides: Object.entries(svc.previewEnvOverrides)
 				.map(([key, value]) => `${key}=${formatDotEnvValue(value)}`)
 				.join("\n"),
@@ -61,6 +62,7 @@
 	const isGit = $derived(svc.buildSource === "git");
 	let previewsEnabled = $derived(values.previewsEnabled === "on");
 	let previewDefaultDomain = $derived(values.previewDefaultDomain === "on");
+	let previewForks = $derived(values.previewForks === "on");
 	let submitting = $state(false);
 	let deployingOpen = $state(false);
 	let pendingId = $state<string | null>(null);
@@ -89,7 +91,7 @@
 		<section class="panel rounded-md">
 			<PanelHeader
 				description={isGit
-					? "Every pull request opened on the repo gets its own service, built from its head, redeployed on every push to it and removed when it's closed or merged. Pull requests from forks are never previewed."
+					? "Every pull request opened on the repo gets its own service, built from its head, redeployed on every push to it and removed when it's closed or merged. Pull requests from forks are left out unless you let them in below."
 					: "Your CI gets each pull request its own service: after pushing the pull request's image it runs homerun previews deploy, which creates or updates the preview at that tag, and deletes the preview when the pull request closes."}
 				icon={GitPullRequest}
 				title="Pull request previews"
@@ -117,7 +119,7 @@
 							(result as { filteredOut?: number } | undefined)?.filteredOut ??
 							0;
 						return removed > 0
-							? `Saved. ${removed} preview${removed === 1 ? "" : "s"} no longer matching the filter removed.`
+							? `Saved. ${removed} preview${removed === 1 ? "" : "s"} no longer allowed removed.`
 							: "Saved.";
 					},
 				})}
@@ -177,6 +179,16 @@
 						exclude={values.previewBranchExclude}
 						include={values.previewBranchInclude}
 					/>
+
+					{#if isGit}
+						<CheckBox
+							helperText="A fork's pull request gets a preview too, built from its head commit. Its code runs with the env vars previews get and can read them, so only turn this on when you trust whoever can fork the repo, or switch off inheriting this service's env below. Turning it off removes the open fork previews."
+							id="previewForks"
+							label="Preview pull requests from forks"
+							name="previewForks"
+							bind:checked={previewForks}
+						/>
+					{/if}
 
 					<PreviewEnvironmentFields
 						copyVolumes={values.previewCopyVolumes === "on"}
