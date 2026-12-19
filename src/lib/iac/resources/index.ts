@@ -216,6 +216,11 @@ const serviceAttributes: IacAttribute[] = [
 	attr("previewEnvOverrides", "stringMap", { sensitive: true }),
 	attr("previewCopyVolumes", "bool", off),
 	attr("previewReportGithub", "bool", on),
+	attr("previewForks", "bool", {
+		...off,
+		description:
+			"Preview pull requests opened from a fork too. Their code runs with the env vars previews get.",
+	}),
 	attr("previewDefaultDomain", "bool", on),
 	attr("previewDomainTemplate", "string"),
 	attr("previewAuthRequired", "bool", off),

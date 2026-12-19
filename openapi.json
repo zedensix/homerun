@@ -13790,6 +13790,10 @@
 										},
 										"type": "object"
 									},
+									"previewForks": {
+										"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+										"type": "boolean"
+									},
 									"previewInheritEnv": {
 										"description": "Whether pull request previews start from this service's environment variables.",
 										"type": "boolean"
@@ -28035,6 +28039,12 @@
 												},
 												"type": "object"
 											},
+											"previewForks": {
+												"type": "boolean"
+											},
+											"previewFromFork": {
+												"type": "boolean"
+											},
 											"previewInheritEnv": {
 												"type": "boolean"
 											},
@@ -28420,6 +28430,8 @@
 											"previewAuthRequired",
 											"previewDefaultDomain",
 											"previewReportGithub",
+											"previewForks",
+											"previewFromFork",
 											"previewBranchExclude",
 											"previewCopyVolumes",
 											"previewEnvOverrides",
@@ -29055,6 +29067,10 @@
 													"type": "string"
 												},
 												"type": "object"
+											},
+											"previewForks": {
+												"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+												"type": "boolean"
 											},
 											"previewInheritEnv": {
 												"description": "Whether pull request previews start from this service's environment variables.",
@@ -29782,6 +29798,10 @@
 												},
 												"type": "object"
 											},
+											"previewForks": {
+												"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+												"type": "boolean"
+											},
 											"previewInheritEnv": {
 												"description": "Whether pull request previews start from this service's environment variables.",
 												"type": "boolean"
@@ -30492,6 +30512,12 @@
 											},
 											"type": "object"
 										},
+										"previewForks": {
+											"type": "boolean"
+										},
+										"previewFromFork": {
+											"type": "boolean"
+										},
 										"previewInheritEnv": {
 											"type": "boolean"
 										},
@@ -30872,6 +30898,8 @@
 										"previewAuthRequired",
 										"previewDefaultDomain",
 										"previewReportGithub",
+										"previewForks",
+										"previewFromFork",
 										"previewBranchExclude",
 										"previewCopyVolumes",
 										"previewEnvOverrides",
@@ -31711,6 +31739,12 @@
 											},
 											"type": "object"
 										},
+										"previewForks": {
+											"type": "boolean"
+										},
+										"previewFromFork": {
+											"type": "boolean"
+										},
 										"previewInheritEnv": {
 											"type": "boolean"
 										},
@@ -32091,6 +32125,8 @@
 										"previewAuthRequired",
 										"previewDefaultDomain",
 										"previewReportGithub",
+										"previewForks",
+										"previewFromFork",
 										"previewBranchExclude",
 										"previewCopyVolumes",
 										"previewEnvOverrides",
@@ -32754,6 +32790,10 @@
 											"type": "string"
 										},
 										"type": "object"
+									},
+									"previewForks": {
+										"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+										"type": "boolean"
 									},
 									"previewInheritEnv": {
 										"description": "Whether pull request previews start from this service's environment variables.",
@@ -33452,6 +33492,12 @@
 											},
 											"type": "object"
 										},
+										"previewForks": {
+											"type": "boolean"
+										},
+										"previewFromFork": {
+											"type": "boolean"
+										},
 										"previewInheritEnv": {
 											"type": "boolean"
 										},
@@ -33832,6 +33878,8 @@
 										"previewAuthRequired",
 										"previewDefaultDomain",
 										"previewReportGithub",
+										"previewForks",
+										"previewFromFork",
 										"previewBranchExclude",
 										"previewCopyVolumes",
 										"previewEnvOverrides",
@@ -38206,6 +38254,10 @@
 											"type": "string"
 										},
 										"type": "object"
+									},
+									"previewForks": {
+										"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+										"type": "boolean"
 									},
 									"previewInheritEnv": {
 										"description": "Whether pull request previews start from this service's environment variables.",

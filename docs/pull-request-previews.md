@@ -20,12 +20,21 @@ the pipeline instead of the webhook, see
 
 ![A git service's Environments & Revisions → Previews with pull request previews enabled](images/previews-tab.webp)
 
-**Pull requests from forks are never previewed.** On a public repo anyone can
-open one, and a preview builds and runs its code with the service's env vars.
-Homerun only previews a pull request whose head is positively the same
-repository as its base (GitHub and Gitea compare the head and base repository,
-GitLab the source and target project, Bitbucket the source and destination
-repository); a fork, or a payload that doesn't say, is acknowledged and ignored.
+**Pull requests from forks aren't previewed unless you opt in.** On a public
+repo anyone can open one, and a preview builds and runs its code with the env
+vars previews get. By default Homerun only previews a pull request whose head is
+positively the same repository as its base (GitHub and Gitea compare the head
+and base repository, GitLab the source and target project, Bitbucket the source
+and destination repository); a fork, or a payload that doesn't say, is
+acknowledged and ignored.
+
+**Preview pull requests from forks** lets them in. A fork's preview is built
+from its head commit, which GitHub, Gitea and GitLab expose in the base repo;
+Bitbucket only sends an abbreviated hash, so its fork pull requests are still
+ignored. The fork's code can read every env var the preview gets, so pair it
+with **Start from this service's environment variables** off and only the
+overrides a preview needs, or only turn it on for a repo whose forks you trust.
+Turning it off removes the open fork previews.
 
 Pull requests that were already open when previews were turned on never sent an
 event, so they get no preview on their own. **Deploy open pull requests**, in
