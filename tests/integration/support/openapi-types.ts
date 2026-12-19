@@ -9790,6 +9790,8 @@ export interface operations {
 					previewEnvOverrides?: {
 						[key: string]: string;
 					};
+					/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+					previewForks?: boolean;
 					/** @description Whether pull request previews start from this service's environment variables. */
 					previewInheritEnv?: boolean;
 					/** @description Probe each pull request preview's uptime. Applied when a preview is created or redeployed. */
@@ -16663,6 +16665,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -16947,6 +16951,8 @@ export interface operations {
 							previewEnvOverrides?: {
 								[key: string]: string;
 							};
+							/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+							previewForks?: boolean;
 							/** @description Whether pull request previews start from this service's environment variables. */
 							previewInheritEnv?: boolean;
 							/** @description Whether a GitHub repo's pull requests get a comment with their preview's URL and a deployment in a per-preview environment. */
@@ -17157,6 +17163,8 @@ export interface operations {
 							previewEnvOverrides?: {
 								[key: string]: string;
 							};
+							/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+							previewForks?: boolean;
 							/** @description Whether pull request previews start from this service's environment variables. */
 							previewInheritEnv?: boolean;
 							/** @description Whether a GitHub repo's pull requests get a comment with their preview's URL and a deployment in a per-preview environment. */
@@ -17383,6 +17391,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -17710,6 +17720,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -18064,6 +18076,8 @@ export interface operations {
 					previewEnvOverrides?: {
 						[key: string]: string;
 					};
+					/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+					previewForks?: boolean;
 					/** @description Whether pull request previews start from this service's environment variables. */
 					previewInheritEnv?: boolean;
 					/** @description Whether a GitHub repo's pull requests get a comment with their preview's URL and a deployment in a per-preview environment. */
@@ -18288,6 +18302,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -20145,6 +20161,8 @@ export interface operations {
 					previewEnvOverrides?: {
 						[key: string]: string;
 					};
+					/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+					previewForks?: boolean;
 					/** @description Whether pull request previews start from this service's environment variables. */
 					previewInheritEnv?: boolean;
 					/** @description Probe each pull request preview's uptime. Applied when a preview is created or redeployed. */
