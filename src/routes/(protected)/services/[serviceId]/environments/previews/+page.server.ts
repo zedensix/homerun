@@ -166,6 +166,7 @@ export const actions = {
 				previewDefaultDomain,
 				previewDomainTemplate: template || null,
 				previewEnvOverrides: overrides.overrides,
+				previewForks: formData.get("previewForks") === "on",
 				previewInheritEnv: formData.get("previewInheritEnv") === "on",
 				previewUptimeEnabled: formData.get("previewUptimeEnabled") === "on",
 				previewsEnabled,

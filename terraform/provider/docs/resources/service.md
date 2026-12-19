@@ -145,6 +145,8 @@ resource "homerun_service" "example" {
 - `preview_default_domain` (Boolean) Defaults to `true`.
 - `preview_domain_template` (String)
 - `preview_env_overrides` (Map of String, Sensitive)
+- `preview_forks` (Boolean) Preview pull requests opened from a fork too. Their
+  code runs with the env vars previews get. Defaults to `false`.
 - `preview_inherit_env` (Boolean) Defaults to `true`.
 - `preview_report_github` (Boolean) Defaults to `true`.
 - `preview_uptime_enabled` (Boolean) Probe each pull request preview's uptime.

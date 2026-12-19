@@ -1437,6 +1437,8 @@ export const service = pgTable(
 		previewReportGithub: boolean("preview_report_github")
 			.default(true)
 			.notNull(),
+		previewForks: boolean("preview_forks").default(false).notNull(),
+		previewFromFork: boolean("preview_from_fork").default(false).notNull(),
 		previewParentId: text("preview_parent_id").references(
 			(): AnyPgColumn => service.id,
 			{ onDelete: "cascade" },

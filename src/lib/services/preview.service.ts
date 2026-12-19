@@ -61,6 +61,7 @@ type PreviewSource =
 /** The pull request a preview is created or refreshed for. */
 interface PreviewRequest {
 	branch: string | null;
+	fromFork?: boolean;
 	number: number;
 	source: PreviewSource;
 	title: string | null;
@@ -255,25 +256,34 @@ class PreviewServiceClass {
 	 * an opened or updated pull request creates or refreshes its preview and
 	 * enqueues a deploy as the parent's owner, a closed or merged one deletes
 	 * the preview. A pull request from a fork, or one whose head repo is
-	 * unknown, is ignored outright: its code would otherwise be built and run
-	 * with the parent's env vars. Never throws for an event it can't act on,
-	 * it reports why.
+	 * unknown, is ignored unless the parent opted into fork previews
+	 * (`previewForks`): its code is built and run with the env vars previews
+	 * get. A fork's head is always built by commit, since its branch isn't in
+	 * the parent's repo, so a fork event with no full commit SHA (Bitbucket's)
+	 * is ignored too. Never throws for an event it can't act on, it reports
+	 * why.
 	 */
 	async handle(
 		parent: ServiceDTO,
 		event: PullRequestEvent,
 	): Promise<PreviewResult> {
-		if (event.fromFork) {
+		if (event.action === "close") {
+			return await this.#remove(parent, event.number);
+		}
+		if (event.fromFork && !parent.toJSON().previewForks) {
 			logger.warn(
 				`Ignored a pull request from a fork: parent=${parent.id} pr=${event.number}`,
 			);
 			return {
-				reason: `#${event.number} comes from a fork, and fork pull requests are never previewed.`,
+				reason: `#${event.number} comes from a fork, and this service doesn't preview fork pull requests.`,
 				status: "ignored",
 			};
 		}
-		if (event.action === "close") {
-			return await this.#remove(parent, event.number);
+		if (event.fromFork && !isCommitSha(event.commit)) {
+			return {
+				reason: `#${event.number} comes from a fork and the provider sent no full head commit, so there's nothing in this repo to build.`,
+				status: "ignored",
+			};
 		}
 		if (!this.#branchAllowed(parent, event.branch)) {
 			const removed = await this.#remove(parent, event.number);
@@ -293,6 +303,7 @@ class PreviewServiceClass {
 		}
 		const request: PreviewRequest = {
 			branch: event.branch,
+			fromFork: event.fromFork,
 			number: event.number,
 			source: { gitRef: ref, kind: "git" },
 			title: event.title,
@@ -366,15 +377,19 @@ class PreviewServiceClass {
 	}
 
 	/**
-	 * Deletes the open previews whose branch the service's branch filter no
-	 * longer lets through, after the filter changed. Best effort, like
+	 * Deletes the open previews the service no longer lets through, after its
+	 * branch filter or fork setting changed: a branch the filter leaves out,
+	 * or a fork's pull request once fork previews are off. Best effort, like
 	 * `removeAll`.
 	 *
 	 * @returns How many previews were removed.
 	 */
-	async applyBranchFilter(parent: ServiceDTO): Promise<number> {
+	async applyFilters(parent: ServiceDTO): Promise<number> {
+		const forks = parent.toJSON().previewForks;
 		const excluded = (await ServiceGitDTO.listPreviews(parent.id)).filter(
-			(preview) => !this.#branchAllowed(parent, preview.toJSON().previewBranch),
+			(preview) =>
+				!this.#branchAllowed(parent, preview.toJSON().previewBranch) ||
+				(preview.toJSON().previewFromFork && !forks),
 		);
 		await Promise.all(
 			excluded.map((preview) =>
@@ -566,6 +581,7 @@ class PreviewServiceClass {
 			networkMode: "bridge",
 			portProtocol: parent.portProtocol,
 			previewBranch: request.branch,
+			previewFromFork: request.fromFork ?? false,
 			previewParentId: parent.id,
 			previewPrNumber: request.number,
 			previewPrTitle: request.title,

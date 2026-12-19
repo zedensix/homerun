@@ -800,6 +800,13 @@
 				},
 				{
 					"kind": "bool",
+					"name": "previewForks",
+					"tf": "preview_forks",
+					"default": false,
+					"description": "Preview pull requests opened from a fork too. Their code runs with the env vars previews get."
+				},
+				{
+					"kind": "bool",
 					"name": "previewDefaultDomain",
 					"tf": "preview_default_domain",
 					"default": true

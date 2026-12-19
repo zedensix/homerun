@@ -386,6 +386,12 @@ export const updateServiceApiBody = z.object({
 		.describe(
 			"Whether a GitHub repo's pull requests get a comment with their preview's URL and a deployment in a per-preview environment.",
 		),
+	previewForks: z
+		.boolean()
+		.optional()
+		.describe(
+			"Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+		),
 	previewBranchExclude: branchPatterns
 		.optional()
 		.describe(

@@ -582,9 +582,13 @@ class ServiceSettingsServiceClass {
 		} else {
 			if (
 				after.previewsEnabled &&
-				changed(before, after, ["previewBranchExclude", "previewBranchInclude"])
+				changed(before, after, [
+					"previewBranchExclude",
+					"previewBranchInclude",
+					"previewForks",
+				])
 			) {
-				filteredOut = await PreviewService.applyBranchFilter(svc);
+				filteredOut = await PreviewService.applyFilters(svc);
 			}
 			if (
 				changed(before, after, [
