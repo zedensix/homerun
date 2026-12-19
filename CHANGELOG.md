@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.85](https://github.com/zedensix/homerun/compare/v1.0.84...v1.0.85) (2026-12-19)
+
+### Features
+
+* **previews:** opt-in pull request previews from forks (#236) ([cb30952](https://github.com/zedensix/homerun/commit/cb30952d8c7b96e424c4cc4ccac6f15059061945))
+
 ## [1.0.84](https://github.com/zedensix/homerun/compare/v1.0.83...v1.0.84) (2026-12-08)
 
 ### Bug Fixes
