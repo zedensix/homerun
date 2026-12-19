@@ -1,11 +1,11 @@
 import { fail } from "@sveltejs/kit";
 
-import { ErrorIssueDTO } from "#lib/dto/error-issue-dto.js";
-import { ErrorProjectDTO } from "#lib/dto/error-project-dto.js";
-import { ErrorSourceMapDTO } from "#lib/dto/error-source-map-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
+import { ErrorProjectDTO } from "#lib/dto/error/project-dto.js";
+import { ErrorSourceMapDTO } from "#lib/dto/error/source-map-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
-import { changeIssueStatus } from "#lib/server/error-issue-status.js";
+import { changeIssueStatus } from "#lib/server/errors/issue-status.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { errorProjectSettingsSchema } from "#lib/server/validation/error-tracking.js";
@@ -14,7 +14,7 @@ import {
 	EVENTS_KEPT_PER_ISSUE,
 	EVENTS_PER_MINUTE,
 	RETENTION_DAYS,
-} from "#lib/services/error-tracking.service.js";
+} from "#lib/services/error/tracking.service.js";
 
 const logger = new Logger("ErrorTracking");
 

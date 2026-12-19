@@ -2,31 +2,31 @@ import { config } from "#lib/config.js";
 import {
 	WorkstationDTO,
 	type WorkstationLoginWall,
-} from "#lib/dto/workstation-dto.js";
+} from "#lib/dto/workstation/dto.js";
 import {
 	WorkstationPresetDTO,
 	type WorkstationPresetInput,
-} from "#lib/dto/workstation-preset-dto.js";
+} from "#lib/dto/workstation/preset-dto.js";
 import { Logger } from "#lib/logger.js";
 import { hostnameOwner } from "#lib/server/hostname-owner.js";
-import { loginWallPolicyProblem } from "#lib/server/login-wall-form.js";
-import { loginWallAvailability } from "#lib/server/login-wall-options.js";
+import { loginWallPolicyProblem } from "#lib/server/login-wall/form.js";
+import { loginWallAvailability } from "#lib/server/login-wall/options.js";
 import {
 	generateWorkstationPassword,
 	type WorkstationSettings,
-} from "#lib/server/workstation-form.js";
-import { workstationHostProblem } from "#lib/server/workstation-presets.js";
+} from "#lib/server/workstation/form.js";
+import { workstationHostProblem } from "#lib/server/workstation/presets.js";
 import { encryptSecret } from "#lib/services/secrets.js";
 import { WorkstationService } from "#lib/services/workstation.service.js";
 import { WorkstationSignInService } from "#lib/services/workstation/sign-in.js";
-import { slugify, uniqueSlug } from "#lib/slug.js";
+import { slugify, uniqueSlug } from "#lib/util/slug.js";
 import {
 	type AutoStopMode,
 	DEFAULT_WORKSTATION_HOME,
 	DEFAULT_WORKSTATION_IMAGE,
 	DEFAULT_WORKSTATION_PORT,
 	defaultWorkstationDomain,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 const logger = new Logger("Workstation");
 

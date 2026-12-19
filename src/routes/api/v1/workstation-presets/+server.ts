@@ -1,6 +1,6 @@
-import { WorkstationPresetDTO } from "#lib/dto/workstation-preset-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { workstationPresetApiJson } from "#lib/server/infrastructure-api-json.js";
+import { WorkstationPresetDTO } from "#lib/dto/workstation/preset-dto.js";
+import { workstationPresetApiJson } from "#lib/server/api/infrastructure-json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import {
 	workstationColumns,
 	workstationPresetApiBody,

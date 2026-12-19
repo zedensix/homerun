@@ -1,5 +1,5 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { type MailRelay, mailRelayProblem } from "#lib/mail.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { type MailRelay, mailRelayProblem } from "#lib/mail/index.js";
 
 import { decryptSecret, encryptSecret } from "../secrets.ts";
 

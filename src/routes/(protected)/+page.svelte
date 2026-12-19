@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from "svelte";
 
-	import { ActivityFeedClient } from "#lib/activity-feed.svelte.js";
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import { ActivityFeedClient } from "#lib/activity/feed.svelte.js";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import DeploymentsCard from "#lib/components/overview/deployments-card.svelte";
 	import HostCard from "#lib/components/overview/host-card.svelte";
 	import KpiRow from "#lib/components/overview/kpi-row.svelte";
@@ -10,7 +10,7 @@
 	import QuickDeployTemplates from "#lib/components/overview/quick-deploy-templates.svelte";
 	import TrafficCard from "#lib/components/overview/traffic-card.svelte";
 	import { title } from "#lib/store/title.js";
-	import { Streamed } from "#lib/streamed.svelte.js";
+	import { Streamed } from "#lib/ui/streamed.svelte.js";
 
 	const { data } = $props();
 

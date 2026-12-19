@@ -7,10 +7,10 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CronJobFields from "#lib/components/cron-job-fields.svelte";
-	import CronJobSettingsFields from "#lib/components/cron-job-settings-fields.svelte";
+	import CronJobFields from "#lib/components/cron-job/fields.svelte";
+	import CronJobSettingsFields from "#lib/components/cron-job/settings-fields.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

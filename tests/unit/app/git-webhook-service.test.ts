@@ -14,12 +14,12 @@ const { Logger } = await import("../../../src/lib/logger");
 const { GitConnectionDTO } =
 	await import("../../../src/lib/dto/git-connection-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
-const { ServiceGitDTO } = await import("../../../src/lib/dto/service-git-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
+const { ServiceGitDTO } = await import("../../../src/lib/dto/service/git-dto");
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { GitProviderRefusedError, GitProviderService } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 const { PreviewService } =
 	await import("../../../src/lib/services/preview.service");
 const { EnvironmentService } =
@@ -29,7 +29,7 @@ const { ReleaseChannelError, ReleaseChannelService } =
 const { decryptSecret, encryptSecret } =
 	await import("../../../src/lib/services/secrets");
 const { GitWebhookService } =
-	await import("../../../src/lib/services/git-webhook.service");
+	await import("../../../src/lib/services/git/webhook.service");
 
 type Svc = Parameters<typeof GitWebhookService.sync>[0];
 

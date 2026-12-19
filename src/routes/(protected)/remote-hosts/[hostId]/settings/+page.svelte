@@ -8,12 +8,13 @@
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount } from "svelte";
 
+	import BuildLimitFields from "#lib/components/build/limit-fields.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { settings } from "#lib/settings.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 
@@ -177,15 +178,15 @@
 			action="?/updateBuilds"
 			method="POST"
 			use:enhance={enhanceToast({
-				error: "Couldn't save the build limit.",
-				loading: "Saving the build limit",
+				error: "Couldn't save the build limits.",
+				loading: "Saving the build limits",
 				onSettled: () => {
 					savingBuilds = false;
 				},
 				onStart: () => {
 					savingBuilds = true;
 				},
-				success: "Build limit saved.",
+				success: "Build limits saved.",
 			})}
 		>
 			<div>
@@ -208,6 +209,25 @@
 					>.
 				</p>
 			</div>
+			<fieldset class="space-y-2">
+				<legend class="text-sm font-medium">Build resources</legend>
+				<BuildLimitFields
+					capacity={data.capacity}
+					cpuLimit={data.host.buildCpuLimit}
+					cpuName="buildCpuLimit"
+					memoryLimitMb={data.host.buildMemoryLimitMb}
+					memoryName="buildMemoryLimitGb"
+					placeholder={{
+						cpu: `${data.buildCpuLimit || "No limit"} (instance default)`,
+						memory: `${data.buildMemoryLimitMb ? data.buildMemoryLimitMb / 1024 : "No limit"} (instance default)`,
+					}}
+				/>
+				<p class="text-xs text-text-subtle">
+					What every build on this server shares at once, 0 for no limit, memory
+					at least {settings.docker.minBuildMemoryLimitMb / 1024} GB. Leave blank
+					to follow the default. Buildpacks builds (Heroku, Paketo) aren't capped.
+				</p>
+			</fieldset>
 		</form>
 	</section>
 

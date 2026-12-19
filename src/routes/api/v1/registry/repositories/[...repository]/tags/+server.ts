@@ -1,4 +1,4 @@
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { isValidRepository } from "#lib/services/docker/mirror-registry.js";
 import { RegistryService } from "#lib/services/registry.service.js";
 

@@ -7,7 +7,7 @@
 
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { title } from "#lib/store/title.js";
-	import { Streamed } from "#lib/streamed.svelte.js";
+	import { Streamed } from "#lib/ui/streamed.svelte.js";
 
 	import ServicesList from "./services-list.svelte";
 

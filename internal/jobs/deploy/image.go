@@ -245,7 +245,7 @@ func (r *run) readEnvFiles(ctx context.Context) ([][2]string, error) {
 
 var envKey = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
-// ParseDotEnv mirrors parseDotEnv in src/lib/env-parse.ts: KEY=value lines,
+// ParseDotEnv mirrors parseDotEnv in src/lib/service/env-parse.ts: KEY=value lines,
 // an optional export prefix and one layer of matching quotes, skipping blanks,
 // comments and anything that isn't a valid assignment.
 func ParseDotEnv(text string) [][2]string {

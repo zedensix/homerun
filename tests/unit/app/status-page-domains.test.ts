@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 const { normalizeStatusDomains, STATUS_PAGE_SERVICE, statusPagesConfig } =
-	await import("../../../src/lib/status-page-domains");
+	await import("../../../src/lib/status/page-domains");
 
 describe("normalizeStatusDomains", () => {
 	test("lowercases, trims, dedupes, from a list or text", () => {

@@ -1,30 +1,31 @@
 import { serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceGitDTO } from "#lib/dto/service-git-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import { previewBranchAllowed } from "#lib/deploy/preview-branches.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { isCommitSha } from "#lib/git-ref.js";
-import { previewSlug, type PullRequestEvent } from "#lib/git-webhooks.js";
+import { isCommitSha } from "#lib/git/ref.js";
+import { previewSlug, type PullRequestEvent } from "#lib/git/webhooks.js";
 import { Logger } from "#lib/logger.js";
-import { previewBranchAllowed } from "#lib/preview-branches.js";
-import { invalidateGatedService } from "#lib/server/gated-service-cache.js";
+import { invalidateGatedService } from "#lib/server/gate/service-cache.js";
 import { serviceDomainConflicts } from "#lib/server/hostname-owner.js";
 import {
 	defaultHostname,
+	domainHosts,
 	primaryHostname,
 	renderPreviewDomain,
 	rewriteHostnames,
 	serviceHostnames,
-} from "#lib/service-domains.js";
-import { isDeployed } from "#lib/service-state.js";
+} from "#lib/service/domains.js";
+import { isDeployed } from "#lib/service/state.js";
 import type { ContainerStatus } from "#lib/types.js";
 
 import { CapacityService } from "./capacity.service.ts";
 import { DeploymentService } from "./deploy.service.ts";
 import { serviceHostname, syncServiceDomainsDns } from "./dns.service.ts";
-import { GitHubReportService } from "./github-report.service.ts";
-import { ServiceLifecycleService } from "./service-lifecycle.service.ts";
+import { GitHubReportService } from "./github/report.service.ts";
+import { ServiceLifecycleService } from "./service/lifecycle.service.ts";
 
 const logger = new Logger("Previews");
 
@@ -60,6 +61,7 @@ type PreviewSource =
 /** The pull request a preview is created or refreshed for. */
 interface PreviewRequest {
 	branch: string | null;
+	fromFork?: boolean;
 	number: number;
 	source: PreviewSource;
 	title: string | null;
@@ -86,51 +88,71 @@ function sourceLabel(source: PreviewSource): string {
 	return source.kind === "git" ? `ref=${source.gitRef}` : `tag=${source.tag}`;
 }
 
-/** What a preview's env overrides can refer to: `{pr}`, `{branch}` and `{slug}`. */
-interface PreviewValues {
+/** What an environment's env overrides can refer to: `{pr}` (empty outside a preview), `{branch}` and `{slug}`. */
+interface OverrideValues {
 	branch: string | null;
-	pr: number;
+	pr: number | null;
 	slug: string;
 }
 
 /** An override's value with `{pr}`, `{branch}` and `{slug}` filled in. */
 export function renderEnvOverride(
 	value: string,
-	values: PreviewValues,
+	values: OverrideValues,
 ): string {
 	return value
-		.replaceAll("{pr}", String(values.pr))
+		.replaceAll("{pr}", values.pr === null ? "" : String(values.pr))
 		.replaceAll("{branch}", values.branch ?? "")
 		.replaceAll("{slug}", values.slug);
 }
 
 /**
- * A preview's env: the parent's (unless its previews start empty), where any
- * of the parent's own hostnames in a value (an `ORIGIN`, a public URL) point
- * at the preview instead so it doesn't claim to be the parent, then the
- * parent's preview overrides on top.
+ * The env of a service that runs a copy of `parent` (a preview or a
+ * release channel canary): the parent's own unless `inherit` is off, where
+ * any of the parent's hostnames in a value (an `ORIGIN`, a public URL)
+ * point at `host` instead so the copy doesn't claim to be the parent, then
+ * `overrides` on top with their placeholders filled in.
  */
-async function previewEnv(
+export async function derivedEnv(
 	parent: ServiceDTO,
-	previewHost: string | null,
-	values: PreviewValues,
+	host: string | null,
+	options: {
+		inherit: boolean;
+		overrides: Record<string, string>;
+		values: OverrideValues;
+	},
 ): Promise<Record<string, string>> {
-	const row = parent.toJSON();
 	const stack = parent.stackId ? await StackDTO.get(parent.stackId) : null;
-	const inherited = row.previewInheritEnv
+	const inherited = options.inherit
 		? rewriteHostnames(
 				parent.envVars ?? {},
-				serviceHostnames(row, stack?.slug, serviceDomain()),
-				previewHost,
+				domainHosts(
+					serviceHostnames(parent.toJSON(), stack?.slug, serviceDomain()),
+				),
+				host,
 			)
 		: {};
 	const overrides = Object.fromEntries(
-		Object.entries(row.previewEnvOverrides).map(([key, value]) => [
+		Object.entries(options.overrides).map(([key, value]) => [
 			key,
-			renderEnvOverride(value, values),
+			renderEnvOverride(value, options.values),
 		]),
 	);
 	return { ...inherited, ...overrides };
+}
+
+/** A preview's env: `derivedEnv` with the parent's preview settings. */
+async function previewEnv(
+	parent: ServiceDTO,
+	previewHost: string | null,
+	values: OverrideValues,
+): Promise<Record<string, string>> {
+	const row = parent.toJSON();
+	return await derivedEnv(parent, previewHost, {
+		inherit: row.previewInheritEnv,
+		overrides: row.previewEnvOverrides,
+		values,
+	});
 }
 
 /** A Docker volume name for a preview's copy of `volumeName`. */
@@ -234,25 +256,34 @@ class PreviewServiceClass {
 	 * an opened or updated pull request creates or refreshes its preview and
 	 * enqueues a deploy as the parent's owner, a closed or merged one deletes
 	 * the preview. A pull request from a fork, or one whose head repo is
-	 * unknown, is ignored outright: its code would otherwise be built and run
-	 * with the parent's env vars. Never throws for an event it can't act on,
-	 * it reports why.
+	 * unknown, is ignored unless the parent opted into fork previews
+	 * (`previewForks`): its code is built and run with the env vars previews
+	 * get. A fork's head is always built by commit, since its branch isn't in
+	 * the parent's repo, so a fork event with no full commit SHA (Bitbucket's)
+	 * is ignored too. Never throws for an event it can't act on, it reports
+	 * why.
 	 */
 	async handle(
 		parent: ServiceDTO,
 		event: PullRequestEvent,
 	): Promise<PreviewResult> {
-		if (event.fromFork) {
+		if (event.action === "close") {
+			return await this.#remove(parent, event.number);
+		}
+		if (event.fromFork && !parent.toJSON().previewForks) {
 			logger.warn(
 				`Ignored a pull request from a fork: parent=${parent.id} pr=${event.number}`,
 			);
 			return {
-				reason: `#${event.number} comes from a fork, and fork pull requests are never previewed.`,
+				reason: `#${event.number} comes from a fork, and this service doesn't preview fork pull requests.`,
 				status: "ignored",
 			};
 		}
-		if (event.action === "close") {
-			return await this.#remove(parent, event.number);
+		if (event.fromFork && !isCommitSha(event.commit)) {
+			return {
+				reason: `#${event.number} comes from a fork and the provider sent no full head commit, so there's nothing in this repo to build.`,
+				status: "ignored",
+			};
 		}
 		if (!this.#branchAllowed(parent, event.branch)) {
 			const removed = await this.#remove(parent, event.number);
@@ -272,6 +303,7 @@ class PreviewServiceClass {
 		}
 		const request: PreviewRequest = {
 			branch: event.branch,
+			fromFork: event.fromFork,
 			number: event.number,
 			source: { gitRef: ref, kind: "git" },
 			title: event.title,
@@ -345,15 +377,19 @@ class PreviewServiceClass {
 	}
 
 	/**
-	 * Deletes the open previews whose branch the service's branch filter no
-	 * longer lets through, after the filter changed. Best effort, like
+	 * Deletes the open previews the service no longer lets through, after its
+	 * branch filter or fork setting changed: a branch the filter leaves out,
+	 * or a fork's pull request once fork previews are off. Best effort, like
 	 * `removeAll`.
 	 *
 	 * @returns How many previews were removed.
 	 */
-	async applyBranchFilter(parent: ServiceDTO): Promise<number> {
+	async applyFilters(parent: ServiceDTO): Promise<number> {
+		const forks = parent.toJSON().previewForks;
 		const excluded = (await ServiceGitDTO.listPreviews(parent.id)).filter(
-			(preview) => !this.#branchAllowed(parent, preview.toJSON().previewBranch),
+			(preview) =>
+				!this.#branchAllowed(parent, preview.toJSON().previewBranch) ||
+				(preview.toJSON().previewFromFork && !forks),
 		);
 		await Promise.all(
 			excluded.map((preview) =>
@@ -545,6 +581,7 @@ class PreviewServiceClass {
 			networkMode: "bridge",
 			portProtocol: parent.portProtocol,
 			previewBranch: request.branch,
+			previewFromFork: request.fromFork ?? false,
 			previewParentId: parent.id,
 			previewPrNumber: request.number,
 			previewPrTitle: request.title,

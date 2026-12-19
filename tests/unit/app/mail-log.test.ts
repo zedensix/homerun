@@ -7,7 +7,7 @@ const {
 	mailLogLevel,
 	parseMailLog,
 	summarizeMailLog,
-} = await import("../../../src/lib/mail-log");
+} = await import("../../../src/lib/mail/log");
 
 const log = [
 	"2026-11-08T10:00:00.000000+00:00 mail postfix/smtp[101]: 1A2B: to=<jane@other.org>, relay=mx.other.org[1.2.3.4]:25, delay=1, dsn=2.0.0, status=sent (250 2.0.0 OK)",

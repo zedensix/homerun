@@ -6,7 +6,7 @@ import {
 	parseCymruAsName,
 	parseCymruOrigin,
 	parseRdap,
-} from "../../../src/lib/ip-intel";
+} from "../../../src/lib/ip/intel";
 
 describe("Cymru lookups", () => {
 	test("an IPv4 address reverses its octets under origin.asn.cymru.com", () => {

@@ -88,7 +88,7 @@ function persistLog(
 	// notification (deploy.service.ts) for the same underlying event, this
 	// would otherwise double up on every deploy failure.
 	if (level === "error" && serviceId && scope !== DEPLOY_LOG_SCOPE) {
-		import("#lib/dto/notification-dto.js")
+		import("#lib/dto/notification/dto.js")
 			.then(({ NotificationDTO }) =>
 				NotificationDTO.notifyServiceError(serviceId, message),
 			)

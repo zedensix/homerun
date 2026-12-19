@@ -12,7 +12,7 @@ import {
 	serviceApiJson,
 	serviceEnvironmentApiJson,
 	statusPageApiJson,
-} from "../../../src/lib/server/api-json";
+} from "../../../src/lib/server/api/json";
 import type {
 	BuildCacheRegistry,
 	CronJob,

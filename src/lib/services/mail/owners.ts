@@ -1,4 +1,4 @@
-import { isServiceAccount } from "#lib/user-types.js";
+import { isServiceAccount } from "#lib/auth/user-types.js";
 
 import { UserService } from "../user.service.ts";
 

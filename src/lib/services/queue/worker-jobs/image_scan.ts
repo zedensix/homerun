@@ -1,14 +1,14 @@
 import { config } from "#lib/config.js";
 import type { JobDTO } from "#lib/dto/job-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import type { TrivySummary } from "#lib/image-scan.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import type { TrivySummary } from "#lib/image/scan.js";
 
 import { DockerService } from "../../docker.service.ts";
 import {
 	DEPLOYED_SCAN_LABEL,
 	ImageScanService,
 	unscannedDeployedMessage,
-} from "../../image-scan.service.ts";
+} from "../../image/scan.service.ts";
 import { imageScanJobPayload } from "../payloads.ts";
 import type { WorkerJob } from "./types.ts";
 

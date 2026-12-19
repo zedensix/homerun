@@ -6,7 +6,7 @@ import {
 	enteredPhases,
 	phaseLine,
 	phasesFor,
-} from "../../../src/lib/deploy-phases";
+} from "../../../src/lib/deploy/phases";
 
 const log = [
 	phaseLine("config"),

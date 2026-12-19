@@ -7,7 +7,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { GARAGE_ROUTER, garageEnv, garageLabels, garageMatches, garageToml } =
-	await import("../../../src/lib/services/docker/garage-container");
+	await import("../../../src/lib/services/docker/garage/container");
 
 const state = { adminToken: "admin", publicHost: null, rpcSecret: "rpc" };
 

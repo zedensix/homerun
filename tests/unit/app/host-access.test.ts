@@ -5,8 +5,8 @@ import {
 	hostAccessRequested,
 	templateHostAccessMessage,
 	templatesNeedingHostAccess,
-} from "../../../src/lib/host-access";
-import { runtimeOptionsSummary } from "../../../src/lib/service-runtime";
+} from "../../../src/lib/service/host-access";
+import { runtimeOptionsSummary } from "../../../src/lib/service/runtime";
 
 describe("host access gate", () => {
 	test("a service asking for nothing host-level passes", () => {

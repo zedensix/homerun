@@ -3,7 +3,7 @@
 	import { Button } from "@zedensix/ui/button";
 	import type { Snippet } from "svelte";
 
-	import type { ListSelection } from "#lib/list-selection.svelte.js";
+	import type { ListSelection } from "#lib/list/selection.svelte.js";
 
 	interface Props {
 		action: string;

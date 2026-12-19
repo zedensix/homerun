@@ -11,17 +11,17 @@ mock.module("$app/env", () => ({
 
 const { config } = await import("../../../src/lib/config");
 const { Logger } = await import("../../../src/lib/logger");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
-const { ServiceGitDTO } = await import("../../../src/lib/dto/service-git-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
+const { ServiceGitDTO } = await import("../../../src/lib/dto/service/git-dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { ServiceLifecycleService } =
-	await import("../../../src/lib/services/service-lifecycle.service");
+	await import("../../../src/lib/services/service/lifecycle.service");
 const { PreviewService, previewVolumeSource, renderEnvOverride } =
 	await import("../../../src/lib/services/preview.service");
 const { ServiceVolumeDTO } =
-	await import("../../../src/lib/dto/service-volume-dto");
+	await import("../../../src/lib/dto/service/volume-dto");
 const { StorageVolumeDTO } =
 	await import("../../../src/lib/dto/storage-volume-dto");
 
@@ -144,6 +144,34 @@ describe("PreviewService.handle", () => {
 		const result = await PreviewService.handle(svc, event({ fromFork: true }));
 		expect(result.status).toBe("ignored");
 		expect(enqueued).toHaveLength(0);
+	});
+
+	test("previews a fork's pull request by commit once forks are opted in", async () => {
+		const { svc } = fakeService({ previewForks: true });
+		const result = await PreviewService.handle(svc, event({ fromFork: true }));
+		expect(result.status).toBe("deployed");
+		expect(created[0]?.previewFromFork).toBe(true);
+		expect(created[0]?.gitRef).toBe(SHA);
+	});
+
+	test("ignores a fork's pull request with no full head commit", async () => {
+		const { svc } = fakeService({ previewForks: true });
+		const result = await PreviewService.handle(
+			svc,
+			event({ commit: null, fromFork: true }),
+		);
+		expect(result.status).toBe("ignored");
+		expect(enqueued).toHaveLength(0);
+	});
+
+	test("removes a fork's preview when its pull request closes, forks off", async () => {
+		const { svc } = fakeService();
+		existing = fakeService({ id: "fork" }).svc;
+		const result = await PreviewService.handle(
+			svc,
+			event({ action: "close", fromFork: true }),
+		);
+		expect(result).toEqual({ serviceId: "fork", status: "removed" });
 	});
 
 	test("ignores an event with no head branch or commit", async () => {
@@ -532,13 +560,23 @@ describe("preview branch filter", () => {
 		).toBe("deployed");
 	});
 
-	test("applyBranchFilter removes only the previews the filter now leaves out", async () => {
+	test("applyFilters removes only the previews the filter now leaves out", async () => {
 		const { svc } = fakeService({ previewBranchExclude: ["wip/*"] });
 		previews = [
 			fakeService({ id: "p1", previewBranch: "wip/draft" }).svc,
 			fakeService({ id: "p2", previewBranch: "feature" }).svc,
 		];
-		expect(await PreviewService.applyBranchFilter(svc)).toBe(1);
+		expect(await PreviewService.applyFilters(svc)).toBe(1);
+		expect(deleted).toEqual(["p1"]);
+	});
+
+	test("applyFilters removes fork previews once forks are off", async () => {
+		const { svc } = fakeService({ previewForks: false });
+		previews = [
+			fakeService({ id: "p1", previewBranch: "x", previewFromFork: true }).svc,
+			fakeService({ id: "p2", previewBranch: "y" }).svc,
+		];
+		expect(await PreviewService.applyFilters(svc)).toBe(1);
 		expect(deleted).toEqual(["p1"]);
 	});
 });

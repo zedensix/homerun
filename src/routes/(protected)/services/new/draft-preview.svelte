@@ -2,8 +2,8 @@
 	import { Server } from "@lucide/svelte";
 
 	import LaneStrip from "#lib/components/lane-strip.svelte";
-	import type { DetectedConfig } from "#lib/image-config.js";
-	import { defaultHostname } from "#lib/service-domains.js";
+	import type { DetectedConfig } from "#lib/image/config.js";
+	import { defaultHostname } from "#lib/service/domains.js";
 
 	interface Props {
 		buildSource: "git" | "image";

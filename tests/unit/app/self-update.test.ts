@@ -20,7 +20,7 @@ import {
 import {
 	isUpdateChannel,
 	type UpdateChannel,
-} from "../../../src/lib/update-channel";
+} from "../../../src/lib/update/channel";
 
 const labels = {
 	"com.docker.compose.project": "homerun",

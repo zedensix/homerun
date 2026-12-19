@@ -1,6 +1,6 @@
 import { fail } from "@sveltejs/kit";
 
-import { MailAliasDTO } from "#lib/dto/mail-alias-dto.js";
+import { MailAliasDTO } from "#lib/dto/mail/alias-dto.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { enqueueCoreServiceJob } from "#lib/services/core-service-queue.js";
 

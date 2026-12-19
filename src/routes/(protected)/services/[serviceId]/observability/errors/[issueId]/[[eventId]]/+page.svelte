@@ -15,7 +15,7 @@
 	import { onMount } from "svelte";
 
 	import EnvironmentBadge from "#lib/components/environment-badge.svelte";
-	import ErrorLevelBadge from "#lib/components/error-level-badge.svelte";
+	import ErrorLevelBadge from "#lib/components/error/level-badge.svelte";
 	import {
 		breadcrumbText,
 		cleanCulprit,
@@ -24,16 +24,16 @@
 		shortRelease,
 	} from "#lib/error-tracking/display.js";
 	import type { StoredFrame } from "#lib/error-tracking/event.js";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const svc = $derived(data.service);
 	const issue = $derived(data.issue);
 	const payload = $derived(data.payload);
 
-	onMount(() => title.set(`${svc.name} · ${data.issue.title}`));
+	onMount(() => title.set(`${data.serviceLabel} · ${data.issue.title}`));
 
 	const errorsHref = $derived(
 		resolve("/(protected)/services/[serviceId]/observability/errors", {

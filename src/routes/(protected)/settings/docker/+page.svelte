@@ -16,14 +16,14 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { BLOCK_SEVERITY_OPTIONS } from "#lib/image-scan.js";
-	import { getSetupStatus } from "#lib/remote/setup.remote.js";
 	import {
 		MAX_RETAINED_IMAGES,
 		MIN_RETAINED_IMAGES,
 		RETAINED_REVISIONS,
-	} from "#lib/revisions.js";
-	import { enhanceToast, saveToast } from "#lib/toast.js";
+	} from "#lib/deploy/revisions.js";
+	import { BLOCK_SEVERITY_OPTIONS } from "#lib/image/scan.js";
+	import { getSetupStatus } from "#lib/remote/setup.remote.js";
+	import { enhanceToast, saveToast } from "#lib/ui/toast.js";
 
 	import BuildServersPanel from "./build-servers-panel.svelte";
 
@@ -231,6 +231,11 @@
 
 	<BuildServersPanel
 		buildConcurrency={data.settings.buildConcurrency ?? 0}
+		buildCpuLimit={data.settings.buildCpuLimit}
+		buildMemoryLimitMb={data.settings.buildMemoryLimitMb}
+		hostBuildCpuLimit={data.settings.hostBuildCpuLimit}
+		hostBuildMemoryLimitMb={data.settings.hostBuildMemoryLimitMb}
+		hostCapacity={data.hostCapacity}
 		buildOnHost={data.settings.buildOnHost ?? true}
 		defaultBuildServer={data.settings.defaultBuildServer ?? ""}
 		servers={data.buildServers}

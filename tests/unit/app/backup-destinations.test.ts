@@ -7,7 +7,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { DESTINATION_PRESETS, DESTINATION_TYPES, describeDestination } =
-	await import("../../../src/lib/backup-destinations");
+	await import("../../../src/lib/backup/destinations");
 const { parseDestinationForm } =
 	await import("../../../src/lib/server/backup-destination-form");
 const { listRemoteBackups, rcloneRemote, splitHostPort, testRemote } =

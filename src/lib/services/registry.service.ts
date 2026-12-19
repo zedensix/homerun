@@ -1,14 +1,14 @@
 import { connect } from "node:tls";
 
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RegistryTokenDTO } from "#lib/dto/registry-token-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	certificateCheck,
 	publicProbeCheck,
 	type RegistryCheck,
-} from "#lib/registry-self-test.js";
+} from "#lib/registry/self-test.js";
 import type { ListQuery, PagedResult } from "#lib/server/list-query.js";
 
 import { syncCoreHostDns } from "./dns.service.ts";
@@ -17,7 +17,7 @@ import {
 	MIRROR_HOST_PORT,
 	mirrorRepository,
 	REGISTRY_INTERNAL_USERNAME,
-} from "./docker/image-scan-refs.ts";
+} from "./docker/image-scan/refs.ts";
 import { decryptSecret, encryptSecret } from "./secrets.ts";
 
 const logger = new Logger("Registry");

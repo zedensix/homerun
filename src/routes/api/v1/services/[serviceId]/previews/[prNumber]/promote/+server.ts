@@ -1,6 +1,6 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { promotePreviewApiBody } from "#lib/server/validation/api.js";
-import { PreviewApiService } from "#lib/services/preview-api.service.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { promotePreviewApiBody } from "#lib/server/validation/api/index.js";
+import { PreviewApiService } from "#lib/services/preview/api.service.js";
 
 export const POST = async ({ params, locals, request }) => {
 	if (!locals.user) {

@@ -1,10 +1,10 @@
 import { fail } from "@sveltejs/kit";
 
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { ObjectStoreDTO } from "#lib/dto/object-store-dto.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { IacInventoryService } from "#lib/services/iac-inventory.service.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacInventoryService } from "#lib/services/iac/inventory.service.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 export const load = async () => {
 	const [stores, settings, scopes] = await Promise.all([

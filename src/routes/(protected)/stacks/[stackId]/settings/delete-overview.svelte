@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { AlertTriangle } from "@lucide/svelte";
 
-	import type { StackDeleteOverview } from "#lib/services/service-lifecycle.service.js";
+	import type { StackDeleteOverview } from "#lib/services/service/lifecycle.service.js";
 
 	const {
 		deleteVolumes,

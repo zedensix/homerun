@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
-import { VolumeSizeService } from "#lib/services/volume-size.service.js";
+import { VolumeSizeService } from "#lib/services/volume/size.service.js";
 
 export interface VolumeSizeRow {
 	bytes: number | null;

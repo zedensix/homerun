@@ -8,7 +8,7 @@ import {
 	packageRegistryLabels,
 	packageRegistryMatches,
 	verdaccioConfig,
-} from "#lib/services/docker/package-registry-container.js";
+} from "#lib/services/docker/package-registry/container.js";
 
 const internal = { htpasswd: "ci:$2b$10$hash", publicHost: null };
 const published = { htpasswd: "ci:$2b$10$hash", publicHost: "npm.example.com" };

@@ -1,15 +1,15 @@
 import { eq, sql } from "drizzle-orm";
 
-import { DEFAULT_PER_PAGE } from "#lib/list-sorts.js";
+import { DEFAULT_PER_PAGE } from "#lib/list/sorts.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type UserPreferences,
 	userPreferences,
 } from "#lib/server/db/schema.js";
-import type { Preset } from "#lib/surfaces.js";
-import type { TabLayout } from "#lib/tab-layout.js";
-import type { UiMode } from "#lib/ui-mode.js";
-import type { EntityViewMode } from "#lib/view-modes.js";
+import type { UiMode } from "#lib/ui/mode.js";
+import type { Preset } from "#lib/ui/surfaces.js";
+import type { TabLayout } from "#lib/ui/tab-layout.js";
+import type { EntityViewMode } from "#lib/view/modes.js";
 
 import { BaseDTO } from "./base-dto";
 

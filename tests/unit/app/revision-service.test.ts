@@ -10,7 +10,7 @@ mock.module("$app/env", () => ({
 
 const { DeploymentDTO } = await import("../../../src/lib/dto/deployment-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { DockerService } =

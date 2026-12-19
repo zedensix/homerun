@@ -1,6 +1,6 @@
 import { AppLogDTO } from "#lib/dto/app-log-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 
 export const GET = async ({ params, locals, url }) => {
 	const caller = apiCaller(locals);

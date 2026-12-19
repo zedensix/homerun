@@ -8,7 +8,7 @@ const {
 	REDIRECT_ROUTER_PRIORITY,
 	redirectsConfig,
 	splitSource,
-} = await import("../../../src/lib/redirects");
+} = await import("../../../src/lib/traefik/redirects");
 
 const rule = (over: Partial<Parameters<typeof redirectRegexFor>[0]> = {}) => ({
 	destination: "https://new.example.com/",

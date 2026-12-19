@@ -1,8 +1,7 @@
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
-import { formatBytes } from "#lib/formatting.js";
-import type { ResourceCause } from "#lib/resource-incidents.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
+import type { ResourceCause } from "#lib/resource/incidents.js";
 import { WorkerClient } from "#lib/server/worker-client.js";
 import {
 	AgentClientService,
@@ -11,12 +10,13 @@ import {
 import {
 	VOLUME_HELPER_IMAGE,
 	VOLUME_HELPER_TAG,
-} from "#lib/services/backup/volume-services.js";
+} from "#lib/services/backup/volume/services.js";
 import { SERVICE_ID_LABEL } from "#lib/services/docker/labels.js";
 import {
 	type SystemStats,
 	SystemStatsService,
 } from "#lib/services/system-stats.service.js";
+import { formatBytes } from "#lib/ui/formatting.js";
 
 export const INSIGHT_RESOURCES = ["cpu", "memory", "disk"] as const;
 

@@ -12,7 +12,7 @@ import {
 	resolveStatusPageMembers,
 	type StatusPageMember,
 	type StatusPagePick,
-} from "#lib/status-page-members.js";
+} from "#lib/status/page-members.js";
 import type { StatusPageScope } from "#lib/types.js";
 
 import { BaseDTO } from "./base-dto";

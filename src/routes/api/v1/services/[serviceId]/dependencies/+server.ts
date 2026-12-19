@@ -1,9 +1,9 @@
 import {
 	ServiceDependencyDTO,
 	ServiceDependencyError,
-} from "#lib/dto/service-dependency-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { serviceDependenciesApiBody } from "#lib/server/validation/api.js";
+} from "#lib/dto/service/dependency-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { serviceDependenciesApiBody } from "#lib/server/validation/api/index.js";
 
 export const GET = async ({ params, locals }) => {
 	if (!locals.user) {

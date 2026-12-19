@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// spec.json is generated from src/lib/iac/resources.ts by `bun run gen`:
+// spec.json is generated from src/lib/iac/resources/index.ts by `bun run gen`:
 // the same mapping the dashboard's IaC page generates configuration and
 // detects drift with.
 //

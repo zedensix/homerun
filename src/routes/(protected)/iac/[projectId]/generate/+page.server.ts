@@ -1,9 +1,9 @@
-import { pulumiLoginCommand } from "#lib/iac-state.js";
 import { parseScope } from "#lib/iac/generate.js";
-import { providerSnippets } from "#lib/iac/provider-snippets.js";
+import { providerSnippets } from "#lib/iac/provider/snippets.js";
+import { pulumiLoginCommand } from "#lib/iac/state.js";
 import { IAC_TOOL_INFO, usesHttpBackend } from "#lib/iac/tools.js";
 import { highlightCode, type ShikiLanguage } from "#lib/server/shiki.js";
-import { IacInventoryService } from "#lib/services/iac-inventory.service.js";
+import { IacInventoryService } from "#lib/services/iac/inventory.service.js";
 
 function languageOf(path: string): ShikiLanguage {
 	if (/\.tf$|\.tfvars/.test(path)) {

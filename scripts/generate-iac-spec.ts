@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-import { providerDocs } from "../src/lib/iac/provider-docs";
+import { providerDocs } from "../src/lib/iac/provider/docs";
 import { iacSpec } from "../src/lib/iac/resources";
 
 const target = "terraform/provider/internal/provider/spec.json";

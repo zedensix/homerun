@@ -1,5 +1,63 @@
 # Changelog
 
+## [1.0.84](https://github.com/zedensix/homerun/compare/v1.0.83...v1.0.84) (2026-12-08)
+
+### Bug Fixes
+
+* **templates:** pin Baserow to 2.4.3 until its 3.0 image deploys (#232) ([b113214](https://github.com/zedensix/homerun/commit/b113214c954b712842febf2c60b893d2779963d3))
+* **deps:** update better-auth to v1.7.30 (#229) ([ccc33ce](https://github.com/zedensix/homerun/commit/ccc33cefbb2332c139c424f64d616d4b740e648c))
+* **worker:** share and cache docker info reads and give the deploy's manifest read three minutes ([06ff2d2](https://github.com/zedensix/homerun/commit/06ff2d2fb290930f488a7aa17f5245ca3c9ead30))
+* **db:** read the latest uptime and stat rows through their index and index service_log by instance ([b877c88](https://github.com/zedensix/homerun/commit/b877c88ccd0507f11e8a071a8f2fc8e28150c5cb))
+
+## [1.0.83](https://github.com/zedensix/homerun/compare/v1.0.82...v1.0.83) (2026-12-01)
+
+### Features
+
+* **installer:** add --move-to to move an instance to another server over ssh ([7942ede](https://github.com/zedensix/homerun/commit/7942edeb3c440a0bfcea25788f9bbed783fb61c5))
+
+### Bug Fixes
+
+* allow "gud" in the typos dictionary ([318d8dc](https://github.com/zedensix/homerun/commit/318d8dce28f01493970ab6b8a636138aec5f6c6d))
+
+### Code Refactoring
+
+* reorganise src/lib into domain folders and add more bait insults ([add7eb8](https://github.com/zedensix/homerun/commit/add7eb813cecfdd37faf1a0e5b3342adb762fad4))
+* fold prefixed lib modules into folders and add more bait insults ([62e50ac](https://github.com/zedensix/homerun/commit/62e50ac6589dd500f74651f7d4c2f136ed51fdbc))
+
+## [1.0.82](https://github.com/zedensix/homerun/compare/v1.0.81...v1.0.82) (2026-11-23)
+
+### Features
+
+* **templates:** add 70 built-in templates, a {{host}} token, and wait for a container's first healthcheck before the route check ([95c1a09](https://github.com/zedensix/homerun/commit/95c1a09e84a6d48fae544ef8f6be57cc01f9bb75))
+* live update dialog with steps, logs and container pings; separate build limits for this host and remote servers, shown against each machine's total ([1ac7e38](https://github.com/zedensix/homerun/commit/1ac7e382f7ed812eec6d8f54c1eaf89bf3d3f2d6))
+* **builds:** cap the CPU and memory git builds share on each build server ([2885d37](https://github.com/zedensix/homerun/commit/2885d37696cac5637647958fed4351058dc87529))
+* **deploy:** stop dependent services and verify row counts during Postgres upgrades; list commits in nightly and canary release notes ([68c6b05](https://github.com/zedensix/homerun/commit/68c6b0507ffe8765f242d36f4266b37c31891ac6))
+* **deploy:** upgrade Postgres data across major versions on deploy and in update trials ([36e31df](https://github.com/zedensix/homerun/commit/36e31df4a674e1cb44cf13d149f763462c29b5cc))
+* **channels:** canary env inherits like previews, with hostname rewrite and overrides (#219) ([06ad7df](https://github.com/zedensix/homerun/commit/06ad7df6f51c43de63ca0f1caa1c8dcd1b900390))
+
+### Bug Fixes
+
+* **templates:** load the GitHub readme with a remote query so hover preloading stops hitting the rate limit ([2ddeb27](https://github.com/zedensix/homerun/commit/2ddeb273ade25caec5b8e1b8cf337989f6f1e61b))
+* updater screen (docker ids) ([9a50394](https://github.com/zedensix/homerun/commit/9a503944db749476f7855ecba683cc3fc735ef2c))
+* **deploy:** pull a mirror-pinned image before checking it for a Postgres upgrade; name the stack in service titles and dashboard alerts ([41e96e4](https://github.com/zedensix/homerun/commit/41e96e454cebc6613cd39f6765bd411c09c34086))
+* **deploy:** move a Postgres volume mounted outside the new major's data directory during the upgrade, and skip per-database PG_VERSION files ([951650e](https://github.com/zedensix/homerun/commit/951650e88ffe9034058e2ddce97113001a2dbe66))
+* **deploy:** run the Postgres upgrade as the old cluster's owner so Alpine and Debian images can dump each other's data ([4fe8a1d](https://github.com/zedensix/homerun/commit/4fe8a1dcc42ca84897776451f032507c83cca432))
+
+### Documentation
+
+* accept CPUs in the Vale vocabulary ([6cac7d0](https://github.com/zedensix/homerun/commit/6cac7d03a2bc484c2a88299a843f1cf6e8d5928a))
+
+## [1.0.81](https://github.com/zedensix/homerun/compare/v1.0.80...v1.0.81) (2026-11-17)
+
+### Bug Fixes
+
+* hide errors cleared by a newer revision from the dashboard's Needs you card (#217) ([1f1de8b](https://github.com/zedensix/homerun/commit/1f1de8bc40a7d7f6d54840a1fffd33f6780e52d9))
+* name crash-looping containers in incidents, explain failed swarm rollouts, follow redeploys live ([b4ae64b](https://github.com/zedensix/homerun/commit/b4ae64b7fc039574b62d919596e45cdde5f4db8d))
+
+### Documentation
+
+* drop "rollout" from the deploy page so Vale passes ([b35a823](https://github.com/zedensix/homerun/commit/b35a8237c2c334530a5b5f053a30db33e0a26b9d))
+
 ## [1.0.80](https://github.com/zedensix/homerun/compare/v1.0.79...v1.0.80) (2026-11-15)
 
 ### Features

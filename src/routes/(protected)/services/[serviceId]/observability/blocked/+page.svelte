@@ -6,12 +6,12 @@
 	import BlockedSummary from "#lib/components/blocked-summary.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set(`${data.service.name} · Blocked IPs`));
+	onMount(() => title.set(`${data.serviceLabel} · Blocked IPs`));
 </script>
 
 <div class="space-y-6">

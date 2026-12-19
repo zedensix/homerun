@@ -2,8 +2,8 @@ import { error } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
-import { workstationHostname } from "#lib/workstations.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
+import { workstationHostname } from "#lib/workstation/index.js";
 
 export const load = async ({ params, parent }) => {
 	const { user } = await parent();

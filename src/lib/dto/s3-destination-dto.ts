@@ -3,8 +3,8 @@ import { and, count, desc, eq, ne, type SQL } from "drizzle-orm";
 import {
 	type Capacity,
 	DEFAULT_CAPACITY_ALERT_PERCENT,
-} from "#lib/backup-capacity.js";
-import type { DestinationType } from "#lib/backup-destinations.js";
+} from "#lib/backup/capacity.js";
+import type { DestinationType } from "#lib/backup/destinations.js";
 import { db } from "#lib/server/db/lib.js";
 import { type S3Destination, s3Destination } from "#lib/server/db/schema.js";
 import {

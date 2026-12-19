@@ -4,7 +4,7 @@
 	import { Activity } from "@lucide/svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import TraceWaterfall from "#lib/components/tracing/trace-waterfall.svelte";
+	import TraceWaterfall from "#lib/components/tracing/waterfall.svelte";
 
 	const POLL_MS = 2000;
 	const SETTLE_MS = 30_000;

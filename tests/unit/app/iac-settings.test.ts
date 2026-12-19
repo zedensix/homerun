@@ -2,13 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import { detectDrift } from "../../../src/lib/iac/drift";
 import { inventoryCounts } from "../../../src/lib/iac/generate";
-import { providerDocs } from "../../../src/lib/iac/provider-docs";
+import { providerDocs } from "../../../src/lib/iac/provider/docs";
 import {
 	IAC_RESOURCES,
 	iacResource,
 	importIdOf,
 } from "../../../src/lib/iac/resources";
-import { SINGLETON_ID } from "../../../src/lib/iac/resources-settings";
+import { SINGLETON_ID } from "../../../src/lib/iac/resources/settings";
 
 const smtpState = (host: string) =>
 	JSON.stringify({

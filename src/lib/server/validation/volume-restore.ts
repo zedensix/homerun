@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { RESTORE_MODES } from "#lib/restore-modes.js";
+import { RESTORE_MODES } from "#lib/backup/restore-modes.js";
 
 const checkbox = z
 	.string()

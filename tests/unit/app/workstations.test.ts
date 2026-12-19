@@ -9,8 +9,8 @@ import {
 	parseNewWorkstation,
 	parseWorkstationPreset,
 	parseWorkstationSection,
-} from "#lib/server/workstation-form.js";
-import { presetFromWorkstation } from "#lib/server/workstation-presets.js";
+} from "#lib/server/workstation/form.js";
+import { presetFromWorkstation } from "#lib/server/workstation/presets.js";
 import {
 	remoteHostAddress,
 	workstationAuthCheckUrl,
@@ -34,7 +34,7 @@ import {
 	WORKSTATION_STATES,
 	workstationHostname,
 	workstationStateLabel,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 function form(fields: Record<string, string>): FormData {
 	const data = new FormData();

@@ -2,7 +2,7 @@
 	import { Building2, House, SlidersHorizontal } from "@lucide/svelte";
 	import type { Component } from "svelte";
 
-	import { UI_MODE_DESCRIPTIONS, UI_MODE_LABELS } from "#lib/ui-mode.js";
+	import { UI_MODE_DESCRIPTIONS, UI_MODE_LABELS } from "#lib/ui/mode.js";
 
 	interface Props {
 		follow?: { description: string; label: string };

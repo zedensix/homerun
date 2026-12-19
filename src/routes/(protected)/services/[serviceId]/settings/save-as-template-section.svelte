@@ -3,7 +3,7 @@
 	import { LayoutGrid } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 </script>
 
 <section class="panel rounded-md">

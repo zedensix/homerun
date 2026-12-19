@@ -11,12 +11,12 @@
 
 	import AdvancedDisclosure from "#lib/components/advanced-disclosure.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
-	import CopyButton from "#lib/components/copy-button.svelte";
+	import CopyButton from "#lib/components/copy/button.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { internalUrl, maskUrlPassword } from "#lib/service-link.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { internalUrl, maskUrlPassword } from "#lib/service/link.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		collapseNetworkMode: boolean;

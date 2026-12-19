@@ -5,9 +5,9 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import BackupDestinationFields from "#lib/components/backup-destination-fields.svelte";
+	import BackupDestinationFields from "#lib/components/backup/destination-fields.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
 

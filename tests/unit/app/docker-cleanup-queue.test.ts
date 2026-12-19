@@ -12,7 +12,7 @@ const { Logger } = await import("../../../src/lib/logger");
 const { QueueService } =
 	await import("../../../src/lib/services/queue.service");
 const { enqueueCleanup, queueCleanup } =
-	await import("../../../src/lib/services/docker-cleanup-queue");
+	await import("../../../src/lib/services/docker/cleanup-queue");
 
 const enqueued: Record<string, unknown>[] = [];
 const logged: string[] = [];

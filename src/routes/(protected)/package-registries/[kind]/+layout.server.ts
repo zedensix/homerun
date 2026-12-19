@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 
-import { isPackageRegistryKind } from "#lib/package-registries.js";
+import { isPackageRegistryKind } from "#lib/registry/package-registries.js";
 import { PackageRegistryService } from "#lib/services/package-registry.service.js";
 
 export const load = async ({ params, parent }) => {

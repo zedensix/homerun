@@ -1,8 +1,8 @@
 import { fail } from "@sveltejs/kit";
 
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 export const actions = {
 	delete: async ({ params, locals }) => {

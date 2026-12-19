@@ -2,14 +2,14 @@
 	import { onMount } from "svelte";
 
 	import { title } from "#lib/store/title.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
 
 	import NetworkSection from "./network-section.svelte";
 
 	const { data, form } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${svc.name} · Network`));
+	onMount(() => title.set(`${data.serviceLabel} · Network`));
 </script>
 
 <NetworkSection

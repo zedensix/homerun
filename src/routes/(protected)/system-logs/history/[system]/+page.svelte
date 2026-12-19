@@ -7,7 +7,7 @@
 	import { onMount } from "svelte";
 
 	import { labelClass } from "#lib/components/form-styles.js";
-	import LogHistoryView from "#lib/components/log-history-view.svelte";
+	import LogHistoryView from "#lib/components/log/history-view.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();

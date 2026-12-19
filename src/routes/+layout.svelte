@@ -8,7 +8,7 @@
 	import { ModeWatcher } from "mode-watcher";
 	import { onMount } from "svelte";
 
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import TopLoadingBar from "#lib/components/top-loading-bar.svelte";
 	import { title } from "#lib/store/title.js";
 

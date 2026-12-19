@@ -15,7 +15,7 @@
 		type ScheduleMode,
 		scheduleToCron,
 		WEEKDAYS,
-	} from "#lib/schedule.js";
+	} from "#lib/cron/schedule.js";
 
 	interface Props {
 		id: string;

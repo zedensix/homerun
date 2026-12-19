@@ -6,7 +6,7 @@ import {
 	parseConnectionForm,
 	parseDomainForm,
 	parseRecordForm,
-} from "../../../src/lib/server/validation/dns-forms";
+} from "../../../src/lib/server/validation/dns/forms";
 import { cloudflare } from "../../../src/lib/services/dns-providers/cloudflare";
 
 function form(values: Record<string, string>): FormData {

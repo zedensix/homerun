@@ -40,7 +40,7 @@ const adapter = {
 	},
 };
 
-mock.module("#lib/services/auth.js", () => ({
+mock.module("#lib/services/auth/index.js", () => ({
 	auth: { $context: Promise.resolve({ internalAdapter: adapter }) },
 	rebuildAuth: () => undefined,
 }));
@@ -48,7 +48,7 @@ mock.module("#lib/services/auth.js", () => ({
 const { applyInstanceSettings, config } =
 	await import("../../../src/lib/config");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { EmailService } =
 	await import("../../../src/lib/services/email.service");
 const {
@@ -61,7 +61,7 @@ const {
 	signInCodeEmail,
 	signInLinkEmail,
 	storedCodeMatches,
-} = await import("../../../src/lib/services/email-sign-in");
+} = await import("../../../src/lib/services/email/sign-in");
 
 const SMTP = {
 	smtpEnabled: true,

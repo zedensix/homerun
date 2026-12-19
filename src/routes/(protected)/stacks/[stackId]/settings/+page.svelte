@@ -21,7 +21,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import DeleteOverview from "./delete-overview.svelte";
 

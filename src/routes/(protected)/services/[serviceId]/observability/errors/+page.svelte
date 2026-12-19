@@ -16,31 +16,31 @@
 	import BulkActionBar from "#lib/components/bulk-action-bar.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
-	import CopyButton from "#lib/components/copy-button.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
+	import CopyButton from "#lib/components/copy/button.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity-list.svelte";
+	import EntityList from "#lib/components/entity/list.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
-	import ErrorLevelBadge from "#lib/components/error-level-badge.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
+	import ErrorLevelBadge from "#lib/components/error/level-badge.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import SelectAllRow from "#lib/components/select-all-row.svelte";
 	import { sdkSnippets } from "#lib/error-tracking/snippets.js";
-	import { timeAgo } from "#lib/formatting.js";
-	import { ListSelection } from "#lib/list-selection.svelte.js";
+	import { ListSelection } from "#lib/list/selection.svelte.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { ViewMode } from "#lib/view-mode.svelte.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
+	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	import SourceMapsPanel from "./source-maps-panel.svelte";
 
 	const { data } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${svc.name} · Errors`));
+	onMount(() => title.set(`${data.serviceLabel} · Errors`));
 
 	const view = new ViewMode("errors");
 

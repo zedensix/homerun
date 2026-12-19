@@ -7596,6 +7596,8 @@ export interface operations {
 						authCrossSubdomainCookies: boolean | null;
 						baseDomain: string | null;
 						buildConcurrency: number;
+						buildCpuLimit: string | null;
+						buildMemoryLimitMb: number;
 						buildOnHost: boolean;
 						cpuHardThreshold: number;
 						cpuSoftThreshold: number;
@@ -7609,6 +7611,8 @@ export interface operations {
 						dockerSocketPath: string | null;
 						gpuHardThreshold: number;
 						gpuSoftThreshold: number;
+						hostBuildCpuLimit: string | null;
+						hostBuildMemoryLimitMb: number;
 						imageScanBlockFixableOnly: boolean;
 						imageScanBlockSeverity:
 							("CRITICAL" | "HIGH" | "MEDIUM" | "LOW") | null;
@@ -7676,6 +7680,10 @@ export interface operations {
 					baseDomain?: string | null;
 					/** @description How many builds each build server runs at once unless it sets its own limit, 0 to 64, 0 for no limit. */
 					buildConcurrency?: number;
+					/** @description The CPU cores every build on a remote build server shares unless the server sets its own, like 1.5. Null or 0 for no limit. Answered as a string. */
+					buildCpuLimit?: (number | string) | null;
+					/** @description The memory in MB every build on a remote build server shares unless the server sets its own, 0 for no limit, else at least 256. */
+					buildMemoryLimitMb?: number | null;
 					/** @description Whether git builds may run on this host while build servers are registered. Off sends every build to a build server. */
 					buildOnHost?: boolean;
 					/** @description A usage percentage that alerts, 1 to 100. */
@@ -7698,6 +7706,10 @@ export interface operations {
 					gpuHardThreshold?: number;
 					/** @description A usage percentage that alerts, 1 to 100. */
 					gpuSoftThreshold?: number;
+					/** @description The CPU cores every build on this host shares, like 1.5. Null or 0 for no limit. Answered as a string. */
+					hostBuildCpuLimit?: (number | string) | null;
+					/** @description The memory in MB every build on this host shares, 0 for no limit, else at least 256. */
+					hostBuildMemoryLimitMb?: number | null;
 					imageScanBlockFixableOnly?: boolean;
 					/** @description Refuse to deploy an image with a finding this severe or worse. Null blocks nothing. */
 					imageScanBlockSeverity?:
@@ -7742,6 +7754,8 @@ export interface operations {
 						authCrossSubdomainCookies: boolean | null;
 						baseDomain: string | null;
 						buildConcurrency: number;
+						buildCpuLimit: string | null;
+						buildMemoryLimitMb: number;
 						buildOnHost: boolean;
 						cpuHardThreshold: number;
 						cpuSoftThreshold: number;
@@ -7755,6 +7769,8 @@ export interface operations {
 						dockerSocketPath: string | null;
 						gpuHardThreshold: number;
 						gpuSoftThreshold: number;
+						hostBuildCpuLimit: string | null;
+						hostBuildMemoryLimitMb: number;
 						imageScanBlockFixableOnly: boolean;
 						imageScanBlockSeverity:
 							("CRITICAL" | "HIGH" | "MEDIUM" | "LOW") | null;
@@ -9774,6 +9790,8 @@ export interface operations {
 					previewEnvOverrides?: {
 						[key: string]: string;
 					};
+					/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+					previewForks?: boolean;
 					/** @description Whether pull request previews start from this service's environment variables. */
 					previewInheritEnv?: boolean;
 					/** @description Probe each pull request preview's uptime. Applied when a preview is created or redeployed. */
@@ -14813,6 +14831,8 @@ export interface operations {
 					"application/json": {
 						agentTokenSet: boolean;
 						agentUrl: string | null;
+						buildCpuLimit: string | null;
+						buildMemoryLimitMb: number | null;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dockerHost: string | null;
@@ -14871,6 +14891,10 @@ export interface operations {
 					agentToken?: string;
 					/** @description The agent's base URL (kind agent), e.g. http://10.0.0.5:7420. */
 					agentUrl?: string;
+					/** @description The CPU cores every build on it shares, like 1.5, 0 for no limit. Null follows the instance's buildCpuLimit. Answered as a string. */
+					buildCpuLimit?: (number | string) | null;
+					/** @description The memory in MB every build on it shares, 0 for no limit, else at least 256. Null follows the instance's buildMemoryLimitMb. */
+					buildMemoryLimitMb?: number | null;
 					/** @description The Docker daemon (kind docker): tcp://host:2376 or ssh://user@host. */
 					dockerHost?: string;
 					/**
@@ -14900,6 +14924,8 @@ export interface operations {
 					"application/json": {
 						agentTokenSet: boolean;
 						agentUrl: string | null;
+						buildCpuLimit: string | null;
+						buildMemoryLimitMb: number | null;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dockerHost: string | null;
@@ -14977,6 +15003,8 @@ export interface operations {
 					"application/json": {
 						agentTokenSet: boolean;
 						agentUrl: string | null;
+						buildCpuLimit: string | null;
+						buildMemoryLimitMb: number | null;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dockerHost: string | null;
@@ -15107,6 +15135,10 @@ export interface operations {
 					agentToken?: string;
 					/** @description The agent's base URL (kind agent), e.g. http://10.0.0.5:7420. */
 					agentUrl?: string;
+					/** @description The CPU cores every build on it shares, like 1.5, 0 for no limit. Null follows the instance's buildCpuLimit. Answered as a string. */
+					buildCpuLimit?: (number | string) | null;
+					/** @description The memory in MB every build on it shares, 0 for no limit, else at least 256. Null follows the instance's buildMemoryLimitMb. */
+					buildMemoryLimitMb?: number | null;
 					/** @description The Docker daemon (kind docker): tcp://host:2376 or ssh://user@host. */
 					dockerHost?: string;
 					/** @description Whether new builds and workstations may land on it. A disabled host keeps what already runs there. */
@@ -15133,6 +15165,8 @@ export interface operations {
 					"application/json": {
 						agentTokenSet: boolean;
 						agentUrl: string | null;
+						buildCpuLimit: string | null;
+						buildMemoryLimitMb: number | null;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dockerHost: string | null;
@@ -16515,6 +16549,10 @@ export interface operations {
 						channelBranch: string | null;
 						channelCanary: boolean;
 						channelCanaryDomain: string | null;
+						channelEnvOverrides: {
+							[key: string]: string;
+						};
+						channelInheritEnv: boolean;
 						channelTagPattern: string;
 						channelsEnabled: boolean;
 						command: string[] | null;
@@ -16627,6 +16665,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -16795,6 +16835,12 @@ export interface operations {
 							category?: string | null;
 							channelBranch?: string | null;
 							channelCanaryDomain?: string | null;
+							/** @description Environment variables set on the release channel canary over what it inherited; {branch} and {slug} are filled in. */
+							channelEnvOverrides?: {
+								[key: string]: string;
+							};
+							/** @description Whether the release channel canary starts from this service's environment variables, with this service's hostnames pointed at the canary. */
+							channelInheritEnv?: boolean;
 							channelTagPattern?: string;
 							/** @description Release channels: a canary service deployed from channelBranch, the service itself from tags matching channelTagPattern. */
 							channelsEnabled?: boolean;
@@ -16905,6 +16951,8 @@ export interface operations {
 							previewEnvOverrides?: {
 								[key: string]: string;
 							};
+							/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+							previewForks?: boolean;
 							/** @description Whether pull request previews start from this service's environment variables. */
 							previewInheritEnv?: boolean;
 							/** @description Whether a GitHub repo's pull requests get a comment with their preview's URL and a deployment in a per-preview environment. */
@@ -17011,6 +17059,12 @@ export interface operations {
 							category?: string | null;
 							channelBranch?: string | null;
 							channelCanaryDomain?: string | null;
+							/** @description Environment variables set on the release channel canary over what it inherited; {branch} and {slug} are filled in. */
+							channelEnvOverrides?: {
+								[key: string]: string;
+							};
+							/** @description Whether the release channel canary starts from this service's environment variables, with this service's hostnames pointed at the canary. */
+							channelInheritEnv?: boolean;
 							channelTagPattern?: string;
 							/** @description Release channels: a canary service deployed from channelBranch, the service itself from tags matching channelTagPattern. */
 							channelsEnabled?: boolean;
@@ -17109,6 +17163,8 @@ export interface operations {
 							previewEnvOverrides?: {
 								[key: string]: string;
 							};
+							/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+							previewForks?: boolean;
 							/** @description Whether pull request previews start from this service's environment variables. */
 							previewInheritEnv?: boolean;
 							/** @description Whether a GitHub repo's pull requests get a comment with their preview's URL and a deployment in a per-preview environment. */
@@ -17219,6 +17275,10 @@ export interface operations {
 						channelBranch: string | null;
 						channelCanary: boolean;
 						channelCanaryDomain: string | null;
+						channelEnvOverrides: {
+							[key: string]: string;
+						};
+						channelInheritEnv: boolean;
 						channelTagPattern: string;
 						channelsEnabled: boolean;
 						command: string[] | null;
@@ -17331,6 +17391,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -17542,6 +17604,10 @@ export interface operations {
 						channelBranch: string | null;
 						channelCanary: boolean;
 						channelCanaryDomain: string | null;
+						channelEnvOverrides: {
+							[key: string]: string;
+						};
+						channelInheritEnv: boolean;
 						channelTagPattern: string;
 						channelsEnabled: boolean;
 						command: string[] | null;
@@ -17654,6 +17720,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -17904,6 +17972,12 @@ export interface operations {
 					category?: string | null;
 					channelBranch?: string | null;
 					channelCanaryDomain?: string | null;
+					/** @description Environment variables set on the release channel canary over what it inherited; {branch} and {slug} are filled in. */
+					channelEnvOverrides?: {
+						[key: string]: string;
+					};
+					/** @description Whether the release channel canary starts from this service's environment variables, with this service's hostnames pointed at the canary. */
+					channelInheritEnv?: boolean;
 					channelTagPattern?: string;
 					/** @description Release channels: a canary service deployed from channelBranch, the service itself from tags matching channelTagPattern. */
 					channelsEnabled?: boolean;
@@ -18002,6 +18076,8 @@ export interface operations {
 					previewEnvOverrides?: {
 						[key: string]: string;
 					};
+					/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+					previewForks?: boolean;
 					/** @description Whether pull request previews start from this service's environment variables. */
 					previewInheritEnv?: boolean;
 					/** @description Whether a GitHub repo's pull requests get a comment with their preview's URL and a deployment in a per-preview environment. */
@@ -18110,6 +18186,10 @@ export interface operations {
 						channelBranch: string | null;
 						channelCanary: boolean;
 						channelCanaryDomain: string | null;
+						channelEnvOverrides: {
+							[key: string]: string;
+						};
+						channelInheritEnv: boolean;
 						channelTagPattern: string;
 						channelsEnabled: boolean;
 						command: string[] | null;
@@ -18222,6 +18302,8 @@ export interface operations {
 						previewEnvOverrides: {
 							[key: string]: string;
 						};
+						previewForks: boolean;
+						previewFromFork: boolean;
 						previewInheritEnv: boolean;
 						previewParentId: string | null;
 						previewPrNumber: number | null;
@@ -18519,6 +18601,12 @@ export interface operations {
 						} | null;
 						canaryDomain: string | null;
 						enabled: boolean;
+						/** @description Environment variables set on the canary over what it inherited, {branch} and {slug} filled in */
+						envOverrides: {
+							[key: string]: string;
+						};
+						/** @description Whether the canary starts from this service's environment variables, its hostnames pointed at the canary */
+						inheritEnv: boolean;
 						/** @description The ref the stable service (this one) builds: the last tag deployed, or its branch until the first tag */
 						stableRef: string | null;
 						/** @description Glob a pushed tag must match to deploy the stable service */
@@ -18583,6 +18671,12 @@ export interface operations {
 					canaryDomain?: string | null;
 					/** @description Turn release channels on or off. Off deletes the canary service. */
 					enabled: boolean;
+					/** @description Environment variables set on the canary over what it inherited; {branch} and {slug} are filled in. Replaces the current set; omit to keep it. */
+					envOverrides?: {
+						[key: string]: string;
+					};
+					/** @description Whether the canary starts from this service's environment variables, with this service's own hostnames in them pointed at the canary. Omit to keep the current setting. */
+					inheritEnv?: boolean;
 					/** @description Glob a pushed tag must match to deploy the stable service, e.g. v*. Defaults to the one already set. */
 					tagPattern?: string;
 				};
@@ -18617,6 +18711,12 @@ export interface operations {
 						} | null;
 						canaryDomain: string | null;
 						enabled: boolean;
+						/** @description Environment variables set on the canary over what it inherited, {branch} and {slug} filled in */
+						envOverrides: {
+							[key: string]: string;
+						};
+						/** @description Whether the canary starts from this service's environment variables, its hostnames pointed at the canary */
+						inheritEnv: boolean;
 						/** @description The ref the stable service (this one) builds: the last tag deployed, or its branch until the first tag */
 						stableRef: string | null;
 						/** @description Glob a pushed tag must match to deploy the stable service */
@@ -20061,6 +20161,8 @@ export interface operations {
 					previewEnvOverrides?: {
 						[key: string]: string;
 					};
+					/** @description Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust. */
+					previewForks?: boolean;
 					/** @description Whether pull request previews start from this service's environment variables. */
 					previewInheritEnv?: boolean;
 					/** @description Probe each pull request preview's uptime. Applied when a preview is created or redeployed. */
@@ -23892,6 +23994,8 @@ export interface operations {
 						project: string;
 						service: string;
 						state: string;
+						/** @description Docker's own summary, like `Up 3 minutes (healthy)`. */
+						status: string;
 					}[];
 				};
 			};

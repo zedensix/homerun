@@ -18,7 +18,7 @@ import {
 	matchMapName,
 	parseSourceMap,
 	resolveFrame,
-} from "../../../src/lib/error-tracking/source-maps";
+} from "../../../src/lib/error-tracking/source/maps";
 import { readSourceMapUpload } from "../../../src/lib/server/source-map-upload";
 
 const SOURCE = [

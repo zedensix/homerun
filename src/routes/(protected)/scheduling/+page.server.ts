@@ -1,7 +1,7 @@
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 
 export const load = async ({ parent }) => {

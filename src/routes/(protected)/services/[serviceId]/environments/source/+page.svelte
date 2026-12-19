@@ -12,24 +12,24 @@
 	} from "@zedensix/ui/select";
 	import { onMount } from "svelte";
 
-	import { BUILTIN_BUILD_CACHE } from "#lib/build-cache.js";
-	import { isBuildMethod } from "#lib/build-methods.js";
-	import { buildServerPick } from "#lib/build-servers.js";
+	import { BUILTIN_BUILD_CACHE } from "#lib/build/cache.js";
+	import { isBuildMethod } from "#lib/build/methods.js";
+	import { buildServerPick } from "#lib/build/servers.js";
 	import AdvancedDisclosure from "#lib/components/advanced-disclosure.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
-	import GitBuildFields from "#lib/components/git-build-fields.svelte";
-	import GitSourceFields from "#lib/components/git-source-fields.svelte";
-	import ImageCheckWarning from "#lib/components/image-check-warning.svelte";
-	import ImageTagField from "#lib/components/image-tag-field.svelte";
+	import GitBuildFields from "#lib/components/git/build-fields.svelte";
+	import GitSourceFields from "#lib/components/git/source-fields.svelte";
+	import ImageCheckWarning from "#lib/components/image/check-warning.svelte";
+	import ImageTagField from "#lib/components/image/tag-field.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RegistryFields from "#lib/components/registry-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import StatusCheckPicker from "#lib/components/status-check-picker.svelte";
-	import { isDeployed } from "#lib/service-state.js";
+	import StatusCheckPicker from "#lib/components/status/check-picker.svelte";
+	import { isDeployed } from "#lib/service/state.js";
 	import { settings } from "#lib/settings.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import VersionPanel from "./version-panel.svelte";
 	import WatchPathsFields from "./watch-paths-fields.svelte";
@@ -38,7 +38,7 @@
 	const { data, form } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${svc.name} · Source`));
+	onMount(() => title.set(`${data.serviceLabel} · Source`));
 
 	const label = "block mb-1.5 text-sm font-medium text-text";
 	const errorClass = "mt-1.5 text-xs text-red-500";

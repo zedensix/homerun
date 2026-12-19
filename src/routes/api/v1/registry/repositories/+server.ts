@@ -1,5 +1,5 @@
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { apiCaller, apiError } from "#lib/server/api-route.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { apiCaller, apiError } from "#lib/server/api/route.js";
 import { RegistryService } from "#lib/services/registry.service.js";
 
 export const GET = async ({ locals, url }) => {

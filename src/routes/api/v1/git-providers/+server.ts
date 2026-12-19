@@ -1,10 +1,10 @@
-import { gitProviderApiJson } from "#lib/server/api-json.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { gitProviderApiBody } from "#lib/server/validation/api-resources.js";
+import { gitProviderApiJson } from "#lib/server/api/json.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { gitProviderApiBody } from "#lib/server/validation/api/resources.js";
 import {
 	GitProviderConfigError,
 	GitProviderConfigService,
-} from "#lib/services/git-provider-config.service.js";
+} from "#lib/services/git/provider-config.service.js";
 
 export const GET = async ({ locals }) => {
 	const caller = apiCaller(locals);

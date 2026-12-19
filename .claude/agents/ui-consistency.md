@@ -7,10 +7,10 @@ description:
   (`+page.svelte`/`+layout.svelte`) or `src/lib/components/`. Compares
   route/page markup against this repo's canonical primitives (`@zedensix/ui/*`)
   and shared components (`tab-nav.svelte`, `empty-state.svelte`,
-  `form-styles.ts`, `stepper.svelte`, `status-badge.svelte`), flags ad-hoc
-  reimplementations of an existing pattern and genuine visual drift between
-  equivalent surfaces. Static/code-level audit only, this repo has no E2E
-  harness to screenshot with.
+  `form-styles.ts`, `stepper/stepper.svelte`, `status/badge.svelte`), flags
+  ad-hoc reimplementations of an existing pattern and genuine visual drift
+  between equivalent surfaces. Static/code-level audit only, this repo has no
+  E2E harness to screenshot with.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -31,16 +31,17 @@ against this repo's own canonical primitives and shared components.
   clickable action, a text field, a dropdown) should normally go through one of
   these rather than a raw styled `<button>`/`<input>`/`<select>`.
 - **App-level shared components**, `src/lib/components/*.svelte` and
-  `form-styles.ts`: `status-badge.svelte`, `empty-state.svelte`,
+  `form-styles.ts`: `status/badge.svelte`, `empty-state.svelte`,
   `form-styles.ts` (`inputClass`/`labelClass`/`errorClass` strings),
-  `stepper.svelte` (multi-step wizard chrome), `panel-header.svelte` (the accent
-  icon tile + eyebrow title + muted description header of a `panel`),
-  `run-status-badge.svelte` (running/success/failed of a backup or cron run),
-  `git-build-fields.svelte` and `registry-fields.svelte` (the git build and
-  private-registry fields shared by `services/new` and the service's Source
-  section), `tab-nav.svelte` (route/section tab bar, overflow-x-auto + shrink-0
-  per tab, the actual fix for tabs not scrolling on narrow viewports — read its
-  own comment in the file before assuming any custom tab markup is equivalent).
+  `stepper/stepper.svelte` (multi-step wizard chrome), `panel-header.svelte`
+  (the accent icon tile + eyebrow title + muted description header of a
+  `panel`), `run-status-badge.svelte` (running/success/failed of a backup or
+  cron run), `git/build-fields.svelte` and `registry-fields.svelte` (the git
+  build and private-registry fields shared by `services/new` and the service's
+  Source section), `tab-nav.svelte` (route/section tab bar, overflow-x-auto +
+  shrink-0 per tab, the actual fix for tabs not scrolling on narrow viewports —
+  read its own comment in the file before assuming any custom tab markup is
+  equivalent).
 
 Per this repo's own CLAUDE.md, adoption of these is **opportunistic, not
 mandatory**, a page that predates a shared component and hasn't been touched
@@ -61,8 +62,8 @@ since is not a bug. Calibrate findings accordingly, see Severity below.
      form control, that's fine as-is). A styled `<button class="...">` doing the
      job of a `Button` variant is the pattern to flag.
    - **Reimplemented shared pattern**: does this file's markup duplicate what
-     `tab-nav.svelte`/`empty-state.svelte`/`stepper.svelte` already does (a
-     step-indicator bar, a tab strip with active/inactive styling, an
+     `tab-nav.svelte`/`empty-state.svelte`/`stepper/stepper.svelte` already does
+     (a step-indicator bar, a tab strip with active/inactive styling, an
      icon+title+subtitle empty state)? If so and the file is one you're
      reviewing changes to, that's a real finding, wire in the shared component
      instead of hand-rolling another copy.
@@ -101,9 +102,9 @@ since is not a bug. Calibrate findings accordingly, see Severity below.
   styled `<button>`).
 - **Not a finding**: an untouched legacy page that predates a shared component
   and hasn't been touched (per CLAUDE.md's own "opportunistic, not mandatory"
-  stance, e.g. `services/new` not yet using `stepper.svelte`, listed there as a
-  known, deliberate non-retrofit). Don't flag known, documented scope cuts as if
-  they were bugs, just note it exists if directly relevant.
+  stance, e.g. `services/new` not yet using `stepper/stepper.svelte`, listed
+  there as a known, deliberate non-retrofit). Don't flag known, documented scope
+  cuts as if they were bugs, just note it exists if directly relevant.
 
 ## Reporting
 

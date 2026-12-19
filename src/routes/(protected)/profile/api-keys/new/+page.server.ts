@@ -1,14 +1,14 @@
 import { fail } from "@sveltejs/kit";
 
-import { Logger } from "#lib/logger.js";
 import {
 	API_KEY_EXPIRY_OPTIONS,
 	intersectPermissions,
 	permissionsFromForm,
 	toApiKeyPermissions,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
+import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { auth } from "#lib/services/auth.js";
+import { auth } from "#lib/services/auth/index.js";
 
 const logger = new Logger("ApiKeys");
 

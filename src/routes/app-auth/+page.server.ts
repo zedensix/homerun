@@ -1,28 +1,28 @@
 import { resolve } from "$app/paths";
 import { error, redirect } from "@sveltejs/kit";
 
-import { signInMethodAvailable } from "#lib/auth-providers.js";
+import { signInMethodAvailable } from "#lib/auth/providers.js";
+import { signInUrlFor } from "#lib/auth/redirect-target.js";
+import { isServiceAccount } from "#lib/auth/user-types.js";
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { authBranding } from "#lib/error-pages.js";
-import { signInUrlFor } from "#lib/redirect-target.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { offCanonicalOrigin } from "#lib/server/canonical-origin.js";
+import { clientAddress } from "#lib/server/client/address.js";
 import {
 	GATE_CALLBACK_PATH,
 	GATE_GRANT_TTL_MS,
 	gatePrefix,
 	signGateToken,
 	verifyGateToken,
-} from "#lib/server/app-gate.js";
-import { offCanonicalOrigin } from "#lib/server/canonical-origin.js";
-import { clientAddress } from "#lib/server/client-address.js";
-import { gateTarget } from "#lib/server/gate-target.js";
+} from "#lib/server/gate/app.js";
+import { gateTarget } from "#lib/server/gate/target.js";
 import {
 	ACCESS_DENIAL_MESSAGES,
 	AppAccessService,
 } from "#lib/services/app-access.service.js";
-import { emailSignInAvailability } from "#lib/services/email-sign-in.js";
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
-import { isServiceAccount } from "#lib/user-types.js";
+import { emailSignInAvailability } from "#lib/services/email/sign-in.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
+import { authBranding } from "#lib/traefik/error-pages.js";
 
 export const load = async (event) => {
 	const { request: incoming, url, locals } = event;

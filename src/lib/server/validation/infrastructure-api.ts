@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import type { WorkstationLoginWall } from "#lib/dto/workstation-dto.js";
-import { isDomainName, isTarget } from "#lib/server/validation/dns-forms.js";
-import type { WorkstationSettings } from "#lib/server/workstation-form.js";
-import { DOMAIN_RE } from "#lib/service-domains.js";
+import type { WorkstationLoginWall } from "#lib/dto/workstation/dto.js";
+import { isDomainName, isTarget } from "#lib/server/validation/dns/forms.js";
+import type { WorkstationSettings } from "#lib/server/workstation/form.js";
+import { DOMAIN_RE } from "#lib/service/domains.js";
 import { DNS_RECORD_TYPES } from "#lib/services/dns-providers/types.js";
 import { settings } from "#lib/settings.js";
 import {
@@ -12,7 +12,7 @@ import {
 	DEFAULT_WORKSTATION_IMAGE,
 	DEFAULT_WORKSTATION_PORT,
 	EXTENSION_ID_RE,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
 
 const text = z.string().trim();
 const nullableText = text.nullable().optional();
@@ -30,6 +30,25 @@ export const remoteHostApiBody = z.object({
 		.optional()
 		.describe(
 			"The Docker daemon (kind docker): tcp://host:2376 or ssh://user@host.",
+		),
+	buildCpuLimit: z
+		.union([
+			z.number().min(0).max(settings.docker.maxBuildCpuLimit),
+			text.regex(/^\d+(\.\d+)?$/, "Build CPUs is a number of cores, like 1.5."),
+		])
+		.nullable()
+		.optional()
+		.describe(
+			"The CPU cores every build on it shares, like 1.5, 0 for no limit. Null follows the instance's buildCpuLimit. Answered as a string.",
+		),
+	buildMemoryLimitMb: z
+		.number()
+		.int()
+		.min(0)
+		.nullable()
+		.optional()
+		.describe(
+			`The memory in MB every build on it shares, 0 for no limit, else at least ${settings.docker.minBuildMemoryLimitMb}. Null follows the instance's buildMemoryLimitMb.`,
 		),
 	kind: z.enum(["docker", "agent"]).default("docker"),
 	maxConcurrentBuilds: z

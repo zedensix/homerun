@@ -11,8 +11,8 @@ mock.module("$app/env", () => ({
 
 const { config } = await import("../../../src/lib/config");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { TraceSpanDTO } = await import("../../../src/lib/dto/trace-span-dto");
 const { DockerService } =
 	await import("../../../src/lib/services/docker.service");

@@ -5,7 +5,7 @@ import {
 	stackScopedSlug,
 	suffixedSlug,
 	uniqueSlug,
-} from "../../../src/lib/slug";
+} from "../../../src/lib/util/slug";
 
 function takenSet(...slugs: string[]): (slug: string) => Promise<boolean> {
 	const taken = new Set(slugs);

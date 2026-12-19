@@ -6,8 +6,8 @@
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { formatBytes } from "#lib/formatting.js";
-	import { queuedJobToast } from "#lib/job-toast.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
 

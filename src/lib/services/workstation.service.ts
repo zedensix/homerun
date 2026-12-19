@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { config } from "#lib/config.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
 import { Logger } from "#lib/logger.js";
 import { WorkerClient } from "#lib/server/worker-client.js";
 import {
@@ -33,17 +33,17 @@ import {
 	WorkstationSignInService,
 } from "#lib/services/workstation/sign-in.js";
 import {
-	containerCheck,
-	routeCheck,
-	type WorkstationCheck,
-} from "#lib/workstation-self-test.js";
-import {
 	type AutoStopMode,
 	autoStopStep,
 	repoDirectory,
 	workstationHostname,
 	type WorkstationStatus,
-} from "#lib/workstations.js";
+} from "#lib/workstation/index.js";
+import {
+	containerCheck,
+	routeCheck,
+	type WorkstationCheck,
+} from "#lib/workstation/self-test.js";
 
 const logger = new Logger("Workstation");
 

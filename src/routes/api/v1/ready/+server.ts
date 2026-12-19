@@ -1,5 +1,5 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { auth } from "#lib/services/auth.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { auth } from "#lib/services/auth/index.js";
 
 export const GET = async () => {
 	try {

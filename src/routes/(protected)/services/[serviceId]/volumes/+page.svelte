@@ -12,12 +12,12 @@
 	import Alert from "#lib/components/alert.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import NewVolumeFields from "#lib/components/new-volume-fields.svelte";
-	import VolumeSizeLabel from "#lib/components/volume-size-label.svelte";
+	import VolumeSizeLabel from "#lib/components/volume/size-label.svelte";
 	import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
 	import { getUnknownHostVolumes } from "#lib/remote/docker-infra.remote.js";
 	import { getVolumeSizes } from "#lib/remote/volume-sizes.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import EditMount from "./edit-mount.svelte";
 	import MountBackup from "./mount-backup.svelte";
@@ -40,7 +40,7 @@
 		getVolumeSizes(data.mounts.map((mount) => mount.volumeId)),
 	);
 
-	onMount(() => title.set("Storage"));
+	onMount(() => title.set(`${data.serviceLabel} · Storage`));
 
 	let newVolumeOpen = $state(false);
 	let newVolumeKind = $state<"bind" | "volume">("volume");

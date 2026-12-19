@@ -1,8 +1,8 @@
 import { resolve } from "$app/paths";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { rangeStart } from "#lib/monitoring-ranges.js";
-import { monitoringRequest } from "#lib/server/monitoring-request.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { rangeStart } from "#lib/monitoring/ranges.js";
+import { monitoringRequest } from "#lib/server/monitoring/request.js";
 import { MonitoringService } from "#lib/services/monitoring.service.js";
 
 export const load = async ({ cookies, url }) => {

@@ -18,7 +18,7 @@ const refreshToken = mock(
 	async (_input: { body: { accountId: string; userId: string } }) => ({}),
 );
 
-mock.module("#lib/services/auth.js", () => ({
+mock.module("#lib/services/auth/index.js", () => ({
 	auth: { api: { refreshToken } },
 	rebuildAuth: () => undefined,
 }));
@@ -28,12 +28,12 @@ const { account: accountTable, user: userTable } =
 	await import("../../../src/lib/server/db/schema");
 const { ACCESS_DENIAL_MESSAGES, AppAccessService, sharedAppLinks } =
 	await import("../../../src/lib/services/app-access.service");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 const { applyInstanceSettings, config } =
 	await import("../../../src/lib/config");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 
 type Service = Parameters<typeof AppAccessService.evaluate>[0];
 

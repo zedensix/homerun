@@ -1,10 +1,10 @@
+import { config, serviceDomain } from "#lib/config.js";
 import {
 	challengeDomainFor,
 	DNS_CHALLENGE_RESOLVER,
 	wildcardNames,
-} from "#lib/acme-dns.js";
-import { config, serviceDomain } from "#lib/config.js";
-import { certificateCovers } from "#lib/tls-certificate.js";
+} from "#lib/traefik/acme-dns.js";
+import { certificateCovers } from "#lib/traefik/tls-certificate.js";
 
 const IPV4_HOST_RE = /(^|\.)\d{1,3}(\.\d{1,3}){3}$/;
 const LOCAL_HOST_RE = /(^|\.)localhost$/;

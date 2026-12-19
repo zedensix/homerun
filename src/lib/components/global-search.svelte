@@ -5,9 +5,9 @@
 	import * as Command from "@zedensix/ui/command";
 	import type { Component } from "svelte";
 
+	import type { Permissions } from "#lib/auth/permissions.js";
 	import { headerControlClass } from "#lib/components/header-styles.js";
 	import { SEARCH_KIND_ICONS as KIND_ICONS } from "#lib/components/search-kind-icons.js";
-	import type { Permissions } from "#lib/permissions.js";
 	import { searchContent } from "#lib/remote/search.remote.js";
 	import {
 		filterPages,
@@ -15,7 +15,7 @@
 		SEARCH_MIN_LENGTH,
 		SEARCH_PAGES,
 		type SearchGroup,
-	} from "#lib/search.js";
+	} from "#lib/ui/search.js";
 
 	const {
 		navItems = [],

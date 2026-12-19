@@ -3,14 +3,14 @@ import { error } from "@sveltejs/kit";
 import { z } from "zod";
 
 import { GitConnectionDTO } from "#lib/dto/git-connection-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
 import { requirePermission, requireUser } from "#lib/server/remote-auth.js";
 import {
 	GitProviderRefusedError,
 	GitProviderService,
 	type GitRepo,
-} from "#lib/services/git-provider.service.js";
+} from "#lib/services/git/provider.service.js";
 
 const logger = new Logger("GitProviders");
 

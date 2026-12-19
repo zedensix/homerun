@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { HOMERUN_URL } from "#lib/error-pages.js";
+	import { HOMERUN_URL } from "#lib/traefik/error-pages.js";
 
 	const { class: className = "" }: { class?: string } = $props();
 </script>

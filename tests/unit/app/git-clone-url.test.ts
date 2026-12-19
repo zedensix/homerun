@@ -5,7 +5,7 @@ import {
 	hasEmbeddedCredentials,
 	providerForGitUrl,
 	providerHost,
-} from "../../../src/lib/git-clone-url";
+} from "../../../src/lib/git/clone-url";
 
 describe("hasEmbeddedCredentials", () => {
 	test("spots a token in the URL", () => {

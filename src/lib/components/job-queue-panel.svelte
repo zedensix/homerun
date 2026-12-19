@@ -7,7 +7,7 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
-	} from "#lib/components/entity-toolbar.svelte";
+	} from "#lib/components/entity/toolbar.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import {
 		JOB_STATUS_CONFIG,
@@ -15,7 +15,7 @@
 		JOB_TYPE_LABELS,
 	} from "#lib/constants.js";
 	import { getJobQueue, type QueuedJob } from "#lib/remote/jobs.remote.js";
-	import { formatDuration } from "#lib/resource-incidents.js";
+	import { formatDuration } from "#lib/resource/incidents.js";
 
 	const POLL_MS = 3000;
 

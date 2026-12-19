@@ -2,16 +2,16 @@ import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { DnsConnectionDTO } from "#lib/dto/dns-connection-dto.js";
-import { DnsManagedRecordDTO } from "#lib/dto/dns-managed-record-dto.js";
+import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
+import { DnsManagedRecordDTO } from "#lib/dto/dns/managed-record-dto.js";
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { parseDomainForm } from "#lib/server/validation/dns-forms.js";
+import { parseDomainForm } from "#lib/server/validation/dns/forms.js";
 import {
 	DomainSettingsError,
 	DomainSettingsService,
-} from "#lib/services/domain-settings.service.js";
+} from "#lib/services/domain/settings.service.js";
 
 const logger = new Logger("DNS");
 

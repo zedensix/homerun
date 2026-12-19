@@ -2,8 +2,8 @@
 	import { ScrollText } from "@lucide/svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import type { AuditLog } from "#lib/server/db/schema.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	interface Props {
 		entries: AuditLog[];

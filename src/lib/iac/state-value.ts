@@ -1,4 +1,4 @@
-import type { IacAttribute } from "#lib/iac/resources.js";
+import type { IacAttribute } from "#lib/iac/resources/index.js";
 
 /**
  * An API value as Terraform state holds it: nested objects keyed by their

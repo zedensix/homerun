@@ -3,16 +3,16 @@ import { z } from "zod";
 import {
 	type PublishedPort,
 	publishedPortsProblem,
-} from "#lib/published-ports.js";
+} from "#lib/service/published-ports.js";
 import {
 	isRunAsUser,
 	type ServiceRuntimeOptions,
-} from "#lib/service-runtime.js";
+} from "#lib/service/runtime.js";
 import {
 	TEMPLATE_CATEGORIES,
 	type TemplateCategory,
-} from "#lib/template-categories.js";
-import { secretTokensValid } from "#lib/template-secrets.js";
+} from "#lib/template/categories.js";
+import { secretTokensValid } from "#lib/template/secrets.js";
 
 export interface BuiltinTemplate extends Partial<ServiceRuntimeOptions> {
 	category: string;
@@ -60,7 +60,7 @@ export const builtinTemplateFileSchema = z
 		envVars: z
 			.record(z.string(), tokenized)
 			.describe(
-				"{{secret}} or {{secret:hex<N>}} for a generated secret, {{url}} for the service's public URL, {{alias}}/{{alias.VAR}} for a linked service.",
+				"{{secret}} or {{secret:hex<N>}} for a generated secret, {{url}} for the service's public URL, {{host}} for its bare hostname, {{alias}}/{{alias.VAR}} for a linked service.",
 			),
 		healthcheckCommand: z.string().optional(),
 		icon: z

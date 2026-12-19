@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { appearanceCss, PALETTES } from "#lib/palettes.js";
+import { appearanceCss, PALETTES } from "#lib/ui/palettes.js";
 
 describe("appearanceCss", () => {
 	test("is empty for the built-in default", () => {

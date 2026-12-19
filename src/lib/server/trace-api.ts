@@ -1,5 +1,5 @@
 import { type TraceScope, TraceSpanDTO } from "#lib/dto/trace-span-dto.js";
-import { jsonPage } from "#lib/server/api-pagination.js";
+import { jsonPage } from "#lib/server/api/pagination.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import {
 	normalizeTraceId,

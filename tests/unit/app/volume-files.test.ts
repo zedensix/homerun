@@ -8,7 +8,7 @@ import {
 	normalizeVolumePath,
 	parentPath,
 	parseListing,
-} from "#lib/volume-files.js";
+} from "#lib/storage/volume-files.js";
 
 describe("normalizeVolumePath", () => {
 	test("drops dots and extra slashes", () => {

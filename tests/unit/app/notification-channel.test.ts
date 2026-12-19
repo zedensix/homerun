@@ -13,18 +13,18 @@ const {
 	messageSubject,
 	slackPayload,
 	telegramPayload,
-} = await import("../../../src/lib/services/notification-channel.service");
+} = await import("../../../src/lib/services/notification/channel.service");
 const {
 	channelTargetLabel,
 	formatTelegramTarget,
 	parseTelegramTarget,
 	pushEndpoint,
 	pushEndpointDigest,
-} = await import("../../../src/lib/notification-channel-target");
+} = await import("../../../src/lib/notification/channel-target");
 const { notificationDeliveryJobPayload } =
 	await import("../../../src/lib/services/queue/payloads");
 const { deployEvent, deployTitle, isFailureEvent } =
-	await import("../../../src/lib/notification-events");
+	await import("../../../src/lib/notification/events");
 const {
 	deployMessage,
 	formatDuration,
@@ -34,7 +34,7 @@ const {
 	statusChecksMessage,
 	uptimeMessage,
 	withStackTitle,
-} = await import("../../../src/lib/services/notification-messages");
+} = await import("../../../src/lib/services/notification/messages");
 const { channelTargetFromForm, validateChannelTarget } =
 	await import("../../../src/lib/server/validation/notification-channel");
 

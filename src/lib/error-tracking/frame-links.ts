@@ -3,7 +3,7 @@ import {
 	repoRelativePath,
 	sourceFileUrl,
 	type SourceProvider,
-} from "./source-links";
+} from "./source/links";
 
 export interface FrameLinkSource {
 	branch?: boolean;

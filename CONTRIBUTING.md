@@ -182,7 +182,7 @@ Built-in templates are plain JSON, one file per template:
 new files up on its next build and seeds them at boot.
 
 - **The folder is the category**, one of the values in
-  `src/lib/template-categories.ts` (a new category goes there, plus an icon and
+  `src/lib/template/categories.ts` (a new category goes there, plus an icon and
   a colour in `TEMPLATE_CATEGORY_ICONS`/`TEMPLATE_CATEGORY_COLORS` in
   `src/lib/constants.ts`). **The file name is the slug**: it becomes the
   template's id (`builtin-<slug>`), has to be unique across every folder, and

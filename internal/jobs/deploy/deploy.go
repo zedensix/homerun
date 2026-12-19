@@ -26,12 +26,14 @@ import (
 // Spec is what the app's prepare step resolves for one deploy.
 type Spec struct {
 	DeploymentID string         `json:"deploymentId"`
+	Dependents   []Dependent    `json:"dependents"`
 	Env          [][2]string    `json:"env"`
 	EnvFiles     []string       `json:"envFiles"`
 	Healthchecks Healthchecks   `json:"healthchecks"`
 	Image        ImageSpec      `json:"image"`
 	Network      string         `json:"network"`
 	Placements   []VolumeDisk   `json:"placements"`
+	Previous     []string       `json:"previousImages"`
 	Readiness    ReadinessInput `json:"readiness"`
 	ReleaseEnv   string         `json:"releaseEnv"`
 	Route        *RouteSpec     `json:"route"`
@@ -40,6 +42,13 @@ type Spec struct {
 	SocketPath   string         `json:"socketPath"`
 	Volumes      []Volume       `json:"volumes"`
 	Workload     WorkloadSpec   `json:"workload"`
+}
+
+// Dependent is a service that uses this one, through a recorded dependency or
+// an env value naming it, stopped while its Postgres data is upgraded.
+type Dependent struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Healthchecks are the Docker Healthcheck specs a readiness check may attach:
@@ -67,9 +76,12 @@ type VolumeDisk struct {
 	Source string `json:"source"`
 }
 
-// Volume is a mounted volume, as far as the rollout strategy cares.
+// Volume is a mounted volume: whether the rollout strategy may share it, and
+// its source and container path, where a Postgres upgrade looks for a cluster.
 type Volume struct {
-	ReadOnly bool `json:"readOnly"`
+	ReadOnly bool   `json:"readOnly"`
+	Source   string `json:"source"`
+	Target   string `json:"target"`
 }
 
 // ImageSpec says where the deploy's image comes from. Kind is "pull",
@@ -103,14 +115,16 @@ type Revision struct {
 // reaches this host. Registry is the build cache registry, used for the layer
 // cache and, on a build server, to publish the image through.
 type BuildSpec struct {
-	AuthHint   string               `json:"authHint"`
-	BuildArgs  map[string]string    `json:"buildArgs"`
-	Commit     string               `json:"commit"`
-	Credential *agent.GitCredential `json:"credential"`
-	Git        GitSource            `json:"git"`
-	NoCache    bool                 `json:"noCache"`
-	Registry   *Registry            `json:"registry"`
-	Server     *BuildServer         `json:"server"`
+	AuthHint      string               `json:"authHint"`
+	BuildArgs     map[string]string    `json:"buildArgs"`
+	Commit        string               `json:"commit"`
+	CPULimit      float64              `json:"cpuLimit"`
+	Credential    *agent.GitCredential `json:"credential"`
+	Git           GitSource            `json:"git"`
+	MemoryLimitMB int                  `json:"memoryLimitMb"`
+	NoCache       bool                 `json:"noCache"`
+	Registry      *Registry            `json:"registry"`
+	Server        *BuildServer         `json:"server"`
 }
 
 // GitSource is the repository and build settings of a git build.
@@ -178,10 +192,19 @@ type Result struct {
 	GitRef         string       `json:"gitRef,omitempty"`
 	Image          string       `json:"image,omitempty"`
 	ImageID        string       `json:"imageId,omitempty"`
+	Remounts       []Remount    `json:"remounts,omitempty"`
 	Scans          []ScanRecord `json:"scans"`
 	ServiceImage   *ImageRef    `json:"serviceImage,omitempty"`
 	SwarmServiceID string       `json:"swarmServiceId,omitempty"`
 	Tag            string       `json:"tag,omitempty"`
+}
+
+// Remount is a volume the deploy moved from one container path to another
+// (see pgupgrade), which the app saves on the service's mount.
+type Remount struct {
+	From   string `json:"from"`
+	Source string `json:"source"`
+	To     string `json:"to"`
 }
 
 // ImageRef is an image name and tag.
@@ -212,6 +235,9 @@ func (e *kindError) Unwrap() error { return e.err }
 
 type run struct {
 	docker *dockerapi.Client
+	// paused is the dependents' workloads a Postgres upgrade stopped, started
+	// again once the deploy ends.
+	paused []stoppable
 	// platform is this daemon's os/arch, set when a build server has to build
 	// for it.
 	platform string
@@ -282,6 +308,10 @@ func (r *run) deploy(ctx context.Context) error {
 		}); err != nil {
 			return err
 		}
+	}
+	defer r.resumeDependents(ctx)
+	if err := r.upgradePostgres(ctx, resolved); err != nil {
+		return err
 	}
 	r.progress.serviceStatus(ctx, "starting")
 
@@ -369,7 +399,7 @@ func (r *run) missingSeeds(ctx context.Context) ([]VolumeSeed, error) {
 // and started again before the rollout. A failed copy removes the half
 // copied volume so the next deploy tries again.
 func (r *run) seedVolumes(ctx context.Context, seeds []VolumeSeed) error {
-	running, err := r.runningWorkloads(ctx)
+	running, err := r.runningWorkloads(ctx, r.spec.ServiceID)
 	if err != nil {
 		return err
 	}
@@ -413,11 +443,11 @@ type stoppable struct {
 	stop  func(context.Context) error
 }
 
-// runningWorkloads is the service's running containers and, on a swarm
+// runningWorkloads is serviceID's running containers and, on a swarm
 // deploy, its swarm services with replicas: a daemon outside swarm mode has
 // no services and refuses to list them.
-func (r *run) runningWorkloads(ctx context.Context) ([]stoppable, error) {
-	label := serviceIDLabel + "=" + r.spec.ServiceID
+func (r *run) runningWorkloads(ctx context.Context, serviceID string) ([]stoppable, error) {
+	label := serviceIDLabel + "=" + serviceID
 	containers, err := r.docker.ListContainersByLabel(ctx, label)
 	if err != nil {
 		return nil, err

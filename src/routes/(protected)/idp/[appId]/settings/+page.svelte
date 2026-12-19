@@ -7,10 +7,10 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import OauthAppFields, {
 		type OauthAppFieldValues,
-	} from "#lib/components/oauth-app-fields.svelte";
+	} from "#lib/components/oauth/app-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

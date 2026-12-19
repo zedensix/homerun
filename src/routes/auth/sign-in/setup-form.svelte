@@ -6,13 +6,13 @@
 	import type { Snippet } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { signIn } from "#lib/auth-client.js";
-	import PasswordField from "#lib/components/password-field.svelte";
+	import { signIn } from "#lib/auth/client.js";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import {
 		completeAccountSetup,
 		resendSetupCode,
 	} from "#lib/remote/sign-in.remote.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		email: string;

@@ -5,7 +5,7 @@ import {
 	nextCronRun,
 	parseCronSchedule,
 	sameMinute,
-} from "../../../src/lib/services/cron/cron-expression";
+} from "../../../src/lib/services/cron/expression";
 
 const at = (iso: string) => new Date(iso);
 

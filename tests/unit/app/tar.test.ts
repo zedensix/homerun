@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { tarArchive } from "../../../src/lib/tar";
+import { tarArchive } from "../../../src/lib/storage/tar";
 
 function extract(archive: Buffer): string {
 	const dir = mkdtempSync(join(tmpdir(), "homerun-tar-"));

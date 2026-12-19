@@ -11,16 +11,16 @@ mock.module("$app/env", () => ({
 
 const { config } = await import("../../../src/lib/config");
 const { Logger } = await import("../../../src/lib/logger");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
-const { ServiceGitDTO } = await import("../../../src/lib/dto/service-git-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
+const { ServiceGitDTO } = await import("../../../src/lib/dto/service/git-dto");
 const { CapacityService } =
 	await import("../../../src/lib/services/capacity.service");
 const { DeploymentService } =
 	await import("../../../src/lib/services/deploy.service");
 const { ServiceLifecycleService } =
-	await import("../../../src/lib/services/service-lifecycle.service");
+	await import("../../../src/lib/services/service/lifecycle.service");
 const { deployEnvironment, ENVIRONMENT_PRESETS, newEnvironmentProblem } =
-	await import("../../../src/lib/release-channels");
+	await import("../../../src/lib/deploy/release-channels");
 const { EnvironmentError, EnvironmentService, environmentSlug } =
 	await import("../../../src/lib/services/environment.service");
 

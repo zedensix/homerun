@@ -4,7 +4,7 @@ import { config } from "#lib/config.js";
 import {
 	isPackageRegistryKind,
 	PACKAGE_REGISTRY_INFO,
-} from "#lib/package-registries.js";
+} from "#lib/registry/package-registries.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { enqueueCoreServiceJob } from "#lib/services/core-service-queue.js";
 import { PackageRegistryService } from "#lib/services/package-registry.service.js";

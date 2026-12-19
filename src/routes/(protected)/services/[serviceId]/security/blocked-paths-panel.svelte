@@ -5,14 +5,14 @@
 	import { Button } from "@zedensix/ui/button";
 	import { Textarea } from "@zedensix/ui/textarea";
 
-	import { labelClass as label } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
 	import {
 		parsePathPatterns,
 		PATH_PATTERN_PRESETS,
-	} from "#lib/path-patterns.js";
-	import { enhanceToast } from "#lib/toast.js";
+	} from "#lib/auth/path-patterns.js";
+	import { labelClass as label } from "#lib/components/form-styles.js";
+	import PanelHeader from "#lib/components/panel-header.svelte";
+	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		blockedPageAvailable: boolean;

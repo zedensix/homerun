@@ -25,17 +25,17 @@ const { WorkerClient } = await import("../../../src/lib/server/worker-client");
 const { AgentClientService } =
 	await import("../../../src/lib/services/agent-client.service");
 const { RemoteHostDTO } = await import("../../../src/lib/dto/remote-host-dto");
-const { WorkstationDTO } = await import("../../../src/lib/dto/workstation-dto");
+const { WorkstationDTO } = await import("../../../src/lib/dto/workstation/dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { StatusPageDTO } = await import("../../../src/lib/dto/status-page-dto");
 const { PackageRegistryDTO } =
-	await import("../../../src/lib/dto/package-registry-dto");
+	await import("../../../src/lib/dto/package-registry/dto");
 const helpers = await import("../../../src/lib/services/deploy/helpers");
 const { PangolinService } =
 	await import("../../../src/lib/services/pangolin.service");
 const { DomainDnsService } =
-	await import("../../../src/lib/services/domain-dns.service");
+	await import("../../../src/lib/services/domain/dns.service");
 const dnsService = await import("../../../src/lib/services/dns.service");
 const { WorkstationSignInService } =
 	await import("../../../src/lib/services/workstation/sign-in");

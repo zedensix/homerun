@@ -1,7 +1,7 @@
-import { apiCaller, readApiBody } from "#lib/server/api-route.js";
-import { versionedService } from "#lib/server/service-version-api.js";
+import { apiCaller, readApiBody } from "#lib/server/api/route.js";
+import { versionedService } from "#lib/server/service/version-api.js";
 import { serviceVersionWatchApiBody } from "#lib/server/validation/operations-api.js";
-import { ImageVersionService } from "#lib/services/image-version.service.js";
+import { ImageVersionService } from "#lib/services/image/version.service.js";
 
 export const GET = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

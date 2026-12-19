@@ -10,12 +10,12 @@ import {
 	cancelBackupRun,
 	enqueueVolumeBackup,
 	enqueueVolumeRestore,
-} from "#lib/services/backup-queue.js";
-import { VolumeServices } from "#lib/services/backup/volume-services.js";
+} from "#lib/services/backup/queue.js";
+import { VolumeServices } from "#lib/services/backup/volume/services.js";
 import {
 	VolumeSettingsError,
 	VolumeSettingsService,
-} from "#lib/services/volume-settings.service.js";
+} from "#lib/services/volume/settings.service.js";
 
 const logger = new Logger("Storage");
 

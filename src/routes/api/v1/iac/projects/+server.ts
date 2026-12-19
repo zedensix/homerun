@@ -1,7 +1,7 @@
-import { IacProjectDTO } from "#lib/dto/iac-project-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { IacProjectDTO } from "#lib/dto/iac/project-dto.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { iacProjectApiBody } from "#lib/server/validation/iac.js";
-import { IacStateService } from "#lib/services/iac-state.service.js";
+import { IacStateService } from "#lib/services/iac/state.service.js";
 
 export const GET = async ({ locals }) => {
 	const caller = apiCaller(locals);

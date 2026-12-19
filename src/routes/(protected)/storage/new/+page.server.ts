@@ -5,7 +5,7 @@ import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	VolumeSettingsError,
 	VolumeSettingsService,
-} from "#lib/services/volume-settings.service.js";
+} from "#lib/services/volume/settings.service.js";
 
 export const actions = {
 	create: async ({ request, locals }) => {

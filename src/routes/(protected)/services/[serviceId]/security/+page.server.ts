@@ -1,28 +1,28 @@
 import { fail } from "@sveltejs/kit";
 
-import { config } from "#lib/config.js";
-import { ImageScanDTO } from "#lib/dto/image-scan-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { Logger } from "#lib/logger.js";
 import {
 	AUTH_PATHS_MODES,
 	parsePathPatterns,
 	pathPatternsProblem,
-} from "#lib/path-patterns.js";
-import { can } from "#lib/permissions.js";
-import { parseLoginWallForm } from "#lib/server/login-wall-form.js";
+} from "#lib/auth/path-patterns.js";
+import { can } from "#lib/auth/permissions.js";
+import { config } from "#lib/config.js";
+import { ImageScanDTO } from "#lib/dto/image-scan-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { Logger } from "#lib/logger.js";
+import { parseLoginWallForm } from "#lib/server/login-wall/form.js";
 import {
 	loginWallAvailability,
 	loginWallOptions,
-} from "#lib/server/login-wall-options.js";
+} from "#lib/server/login-wall/options.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { errorPagesPublished } from "#lib/services/docker/error-pages.js";
-import { ImageScanService } from "#lib/services/image-scan.service.js";
+import { ImageScanService } from "#lib/services/image/scan.service.js";
 import {
 	ServiceSettingsError,
 	ServiceSettingsService,
-} from "#lib/services/service-settings.service.js";
+} from "#lib/services/service/settings.service.js";
 
 const logger = new Logger("ImageScan");
 const accessLogger = new Logger("Services");

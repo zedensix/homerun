@@ -2,16 +2,16 @@
 	import { AlertTriangle, ChevronDown } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
-	import { timeAgo } from "#lib/formatting.js";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	import ClearErrorsForm from "../clear-errors-form.svelte";
 	import DismissedErrorsBar from "../dismissed-errors-bar.svelte";
 
 	const { data } = $props();
 
-	onMount(() => title.set(`${data.service.name} · Failed deployments`));
+	onMount(() => title.set(`${data.serviceLabel} · Failed deployments`));
 
 	let expandedDeploymentId = $state<string | null>(null);
 </script>

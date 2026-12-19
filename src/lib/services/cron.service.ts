@@ -12,20 +12,20 @@
 // is the natural fit, a method here just delegates one call into the
 // composed instance it owns.
 
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 
-import { enqueueVolumeBackup } from "./backup-queue.ts";
-import { enqueueCronJobRun } from "./cron-job-queue.ts";
+import { enqueueVolumeBackup } from "./backup/queue.ts";
 import { BackupCapacityScheduler } from "./cron/backup-capacity-scheduler.ts";
 import { CoreServicesWatch } from "./cron/core-services-watch.ts";
-import { parseCronSchedule, type ParsedCron } from "./cron/cron-expression.ts";
 import { DueScheduler } from "./cron/due-scheduler.ts";
 import { ErrorRetentionScheduler } from "./cron/error-retention-scheduler.ts";
-import { GitPollScheduler } from "./cron/git-poll-scheduler.ts";
-import { GitRepoReconcileScheduler } from "./cron/git-repo-reconcile-scheduler.ts";
+import { parseCronSchedule, type ParsedCron } from "./cron/expression.ts";
+import { GitPollScheduler } from "./cron/git/poll-scheduler.ts";
+import { GitRepoReconcileScheduler } from "./cron/git/repo-reconcile-scheduler.ts";
 import { IpBanScheduler } from "./cron/ip-ban-scheduler.ts";
+import { enqueueCronJobRun } from "./cron/job-queue.ts";
 import { LogRetentionScheduler } from "./cron/log-retention-scheduler.ts";
 import { MailWatchScheduler } from "./cron/mail-watch-scheduler.ts";
 import { MirrorGcScheduler } from "./cron/mirror-gc-scheduler.ts";
@@ -35,11 +35,11 @@ import { TraceRetentionScheduler } from "./cron/trace-retention-scheduler.ts";
 import { UpdateCheckScheduler } from "./cron/update-check-scheduler.ts";
 import { WorkstationAutoStopScheduler } from "./cron/workstation-auto-stop-scheduler.ts";
 import { DeploymentService } from "./deploy.service.ts";
-import { StatsSampler } from "./stats/stats-sampler.ts";
+import { StatsSampler } from "./stats/sampler.ts";
+import { UptimeProbe } from "./uptime/probe.ts";
 import { BOOT_QUIET_MS, quietUptimeProbes } from "./uptime/quiet.ts";
-import { UptimeProbe } from "./uptime/uptime-probe.ts";
 
-export type { ParsedCron } from "./cron/cron-expression.ts";
+export type { ParsedCron } from "./cron/expression.ts";
 
 class CronServiceClass {
 	private readonly redeployScheduler = new DueScheduler<ServiceDTO>({

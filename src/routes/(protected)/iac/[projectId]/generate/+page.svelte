@@ -3,10 +3,10 @@
 	import { Download, FileCode2, FolderTree, Package } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import CodeBlock from "#lib/components/code-block.svelte";
+	import CodeBlock from "#lib/components/code/block.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
-	import IacScopePicker from "#lib/components/iac-scope-picker.svelte";
+	import IacScopePicker from "#lib/components/iac/scope-picker.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { PROVIDER_SOURCE } from "#lib/iac/generate.js";
 	import { PULUMI_PACKAGE } from "#lib/iac/pulumi.js";

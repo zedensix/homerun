@@ -9,7 +9,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { Logger } = await import("../../../src/lib/logger");
-const { WorkstationDTO } = await import("../../../src/lib/dto/workstation-dto");
+const { WorkstationDTO } = await import("../../../src/lib/dto/workstation/dto");
 const { WorkstationService } =
 	await import("../../../src/lib/services/workstation.service");
 const recreateRoute =

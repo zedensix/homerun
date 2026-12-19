@@ -1,10 +1,10 @@
 import type { z } from "zod";
 
 import { isSmtpEnabled } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { RegistryTokenDTO } from "#lib/dto/registry-token-dto.js";
-import { SINGLETON_ID } from "#lib/iac/resources-settings.js";
-import { RESOURCE_KINDS } from "#lib/resource-thresholds.js";
+import { SINGLETON_ID } from "#lib/iac/resources/settings.js";
+import { RESOURCE_KINDS } from "#lib/resource/thresholds.js";
 import type {
 	authenticationSettingsApiBody,
 	errorPagesApiBody,
@@ -14,7 +14,7 @@ import type {
 	smtpSettingsApiBody,
 	tlsSettingsApiBody,
 } from "#lib/server/validation/settings-api.js";
-import { DEFAULT_UI_MODE } from "#lib/ui-mode.js";
+import { DEFAULT_UI_MODE } from "#lib/ui/mode.js";
 
 import { enqueueCoreServiceJob } from "./core-service-queue.ts";
 import {
@@ -81,8 +81,16 @@ class SettingsApiServiceClass {
 			authCrossSubdomainCookies: row.authCrossSubdomainCookies,
 			baseDomain: row.baseDomain,
 			buildConcurrency: settings.buildConcurrency,
+			buildCpuLimit: settings.buildResources.buildCpuLimit
+				? String(settings.buildResources.buildCpuLimit)
+				: null,
+			buildMemoryLimitMb: settings.buildResources.buildMemoryLimitMb,
 			buildOnHost: settings.buildOnHost,
 			defaultBuildServer: settings.defaultBuildServer,
+			hostBuildCpuLimit: settings.buildResources.hostBuildCpuLimit
+				? String(settings.buildResources.hostBuildCpuLimit)
+				: null,
+			hostBuildMemoryLimitMb: settings.buildResources.hostBuildMemoryLimitMb,
 			dashboardUrl: row.authOrigin,
 			defaultUiMode: row.defaultUiMode ?? DEFAULT_UI_MODE,
 			dockerNetworkName: row.dockerNetworkName,
@@ -258,7 +266,15 @@ class SettingsApiServiceClass {
 		userId: string,
 	): Promise<void> {
 		if (
-			!sends(body, ["buildConcurrency", "buildOnHost", "defaultBuildServer"])
+			!sends(body, [
+				"buildConcurrency",
+				"buildCpuLimit",
+				"buildMemoryLimitMb",
+				"buildOnHost",
+				"defaultBuildServer",
+				"hostBuildCpuLimit",
+				"hostBuildMemoryLimitMb",
+			])
 		) {
 			return;
 		}
@@ -268,11 +284,27 @@ class SettingsApiServiceClass {
 					body.buildConcurrency,
 					settings.buildConcurrency,
 				),
+				buildCpuLimit:
+					body.buildCpuLimit === undefined
+						? settings.buildResources.buildCpuLimit
+						: Number(body.buildCpuLimit ?? 0),
+				buildMemoryLimitMb:
+					body.buildMemoryLimitMb === undefined
+						? settings.buildResources.buildMemoryLimitMb
+						: (body.buildMemoryLimitMb ?? 0),
 				buildOnHost: pick(body.buildOnHost, settings.buildOnHost),
 				defaultBuildServer: pick(
 					body.defaultBuildServer,
 					settings.defaultBuildServer,
 				),
+				hostBuildCpuLimit:
+					body.hostBuildCpuLimit === undefined
+						? settings.buildResources.hostBuildCpuLimit
+						: Number(body.hostBuildCpuLimit ?? 0),
+				hostBuildMemoryLimitMb:
+					body.hostBuildMemoryLimitMb === undefined
+						? settings.buildResources.hostBuildMemoryLimitMb
+						: (body.hostBuildMemoryLimitMb ?? 0),
 			},
 			userId,
 		);

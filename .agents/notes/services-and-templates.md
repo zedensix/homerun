@@ -13,7 +13,7 @@ A right-click on a service row offers **Link to…** and **group/ungroup**
 provider's connection variables into the consumer's env — the same
 `buildLinkEnv` output the wizard's link picker produces, so a URL, a JDBC URL or
 separate vars depending on the provider's image. Which side is which isn't just
-"the one you right-clicked": `src/lib/service-link.ts`'s `linkRoles` makes a
+"the one you right-clicked": `src/lib/service/link.ts`'s `linkRoles` makes a
 database or cache (`isDatabaseImage`) the provider whenever the other side isn't
 one too, whichever service you started from, so linking an app to a database
 from the app's own menu writes the database's vars into the app the same as
@@ -22,8 +22,8 @@ one stack network, since two services only reach each other by slug once they
 share one, and moves them into whichever stack either is already in, creating
 one named after the source (not necessarily the consumer) when neither has one.
 
-**Unlinking** is the reverse, and lives in `src/lib/service-graph.ts` rather
-than `service-link.ts`: `linkKeys(envVars, slug)` finds which of a consumer's
+**Unlinking** is the reverse, and lives in `src/lib/service/graph.ts` rather
+than `service/link.ts`: `linkKeys(envVars, slug)` finds which of a consumer's
 own env vars point at a given provider's slug (via `hostsIn`, see A service's
 tabs in `routing.md` for the detection rule), and the `unlink` form action — on
 a service's own Overview tab, or a stack page's right-click **Unlink from** —
@@ -34,7 +34,7 @@ ever touches the consumer, and only takes effect on its next deploy.
 sit next to the env-inferred ones: every `link` action records a
 consumer→provider row, and format `none` ("Dependency only") records only that,
 writing no env. `ServiceDependencyDTO.add` is idempotent and refuses a self or
-cyclic edge (`createsCycle` in `service-graph.ts`, checked against recorded rows
+cyclic edge (`createsCycle` in `service/graph.ts`, checked against recorded rows
 only); `link` turns that refusal into a 400 for dependency-only and just skips
 the row (with a warning log) when env vars are written, since two apps calling
 each other over URLs is legitimate. `unlink` drops the row and the env keys, 400
@@ -80,7 +80,7 @@ loop via `replacementCycle`), wrapped by the MCP
 `data-and-config.md`) nests a stack inside another, to any depth. It's a pure
 grouping/display relationship: a substack keeps its own Docker network, and
 nesting changes nothing about how services reach each other (still plain slug,
-same as any two stacks). `src/lib/stack-tree.ts` holds the pure helpers:
+same as any two stacks). `src/lib/service/stack-tree.ts` holds the pure helpers:
 `ancestorIds`/`wouldCycle` (used by `StackDTO.setParent` to refuse nesting a
 stack inside itself or one of its own descendants), `descendantIds` (a stack's
 own settings page excludes itself and its descendants from the "Nested in"
@@ -95,11 +95,11 @@ moment a search is on, so a nested stack is still findable) with each row's
 
 A service created inside a stack — from the wizard or from a template, including
 a template's linked companions — gets that stack's slug as a prefix:
-`src/lib/slug.ts`'s `stackScopedSlug(stackSlug, slug)` is
+`src/lib/util/slug.ts`'s `stackScopedSlug(stackSlug, slug)` is
 `${stackSlug}-${slug}`, unless `slug` already is or already starts with
 `${stackSlug}-` (so resubmitting a form, or a template link building on an
 already-scoped primary slug, never doubles the prefix).
-`src/lib/service-domains.ts`'s `defaultHostname` no longer prefixes on its own,
+`src/lib/service/domains.ts`'s `defaultHostname` no longer prefixes on its own,
 it just calls `stackScopedSlug` : the public subdomain is `<slug>.<baseDomain>`
 where `slug` is already scoped, not `<stackSlug>-<slug>.<baseDomain>` layered on
 top. `dns.service.ts`'s `serviceHostname` calls the same `defaultHostname`
@@ -235,9 +235,14 @@ phase, after the workload is up: every routed hostname is probed over HTTPS
 through the local Traefik (found by image, reached at its address on the shared
 network or else its published loopback port, with the hostname as SNI and Host
 header), and through its public URL for the hosts `syncAutoDns` reports a
-provider (a DNS connection or Pangolin) now points here. Each probe retries for
-30s (`DefaultRouteTiming`). Traefik's own answers are told apart from the app's
-by `TraefikError`: Homerun's error pages carry `X-Homerun-Error-Page`
+provider (a DNS connection or Pangolin) now points here. A container whose image
+has a healthcheck is first waited on until that check has reported once
+(`AwaitFirstHealthcheck`, up to `rolloutMaxWait`): Traefik leaves a container
+out of its routers while Docker says `starting`, so ESPHome's 30s-interval check
+failed every first deploy before this (a blue-green deploy already waited in
+`awaitReadyOrDiscard`, a first deploy didn't). Each probe retries for 30s
+(`DefaultRouteTiming`). Traefik's own answers are told apart from the app's by
+`TraefikError`: Homerun's error pages carry `X-Homerun-Error-Page`
 (`ERROR_PAGE_HEADER`), so the catch-all's 404 is unambiguous, and Traefik's
 plain `404 page not found` only counts without published error pages (with them,
 a missing router lands on the catch-all, so a plain 404 is the app's). A
@@ -254,7 +259,7 @@ failure as `RouteCheckFailedError`, which keeps the service's live status.
 Database images and UDP-only ports get no route spec, since they never answer
 HTTP.
 
-## Required status checks (`src/lib/status-checks.ts`, `StatusCheckService`, `deploy/status-check-step.ts`)
+## Required status checks (`src/lib/status/checks.ts`, `StatusCheckService`, `deploy/status-check-step.ts`)
 
 `service.requireStatusChecks` + `requiredStatusChecks` gate a git build.
 `deploy/status-check-step.ts`'s `gateStatusChecks` is the first gate of
@@ -269,9 +274,9 @@ deferred for its build slot (`deferred_for = "build-slot"`) already passed and
 reuses the pinned commit without asking the provider again. The passed commit
 reaches the spec as `WorkerSpecContext.checkedCommit`. It stays on the TS side
 since it needs the git-provider tables. Everything provider-shaped is pure in
-`src/lib/status-checks.ts`, covered by `tests/unit/app/status-checks.test.ts`
+`src/lib/status/checks.ts`, covered by `tests/unit/app/status-checks.test.ts`
 with a fake fetch: `repoPathFromGitUrl` (https, scp-style, nested GitLab groups,
-a self-hosted base path), `providerApiBase` (also what `git-provider.service.ts`
+a self-hosted base path), `providerApiBase` (also what `git/provider.service.ts`
 `endpoints()` uses now), the per-provider paths (`commitsPath`, `checkSources`)
 and mappers into `CheckResult {name, state: pending|success|failure}`, and
 `StatusCheckClient` (fetch injectable, like `MirrorRegistryClient`).
@@ -317,7 +322,7 @@ or fails, returning the built commit for the deployment row. An agent older than
 that ignores the unrecognized field (Go's `encoding/json` default) and builds
 the branch head.
 
-The Environments & Deployments → Source picker (`status-check-picker.svelte`)
+The Environments & Deployments → Source picker (`status/check-picker.svelte`)
 loads names through `listStatusCheckNames`
 (`src/lib/remote/status-checks.remote.ts`, distinct names over the last 5
 commits of the branch) as a one-shot `$state` promise and posts the selection as
@@ -328,12 +333,12 @@ HEAD commit with no checks yet) and a Forgejo instance answering 403 without a
 token (a permanent error). **Not verified**: GitLab and Bitbucket against real
 instances, and a full deploy blocked by a real failing check.
 
-## Revisions and rollback (`src/lib/revisions.ts`, `RevisionService`, `RevisionHealthService`, `deploy/revision-step.ts`)
+## Revisions and rollback (`src/lib/deploy/revisions.ts`, `RevisionService`, `RevisionHealthService`, `deploy/revision-step.ts`)
 
 A revision is a `deployment` row (see `data-and-config.md`), recorded by
 `#recordSuccess`: `imageRef` from the resolved `image:tag` with any `@digest`
 split off into `imageDigest`, `imageId` from inspecting the run ref, and
-`health: "watching"`. Pure logic in `src/lib/revisions.ts`, covered by
+`health: "watching"`. Pure logic in `src/lib/deploy/revisions.ts`, covered by
 `tests/unit/app/revisions.test.ts`: `previousRevision` (newest older revision
 whose image key, `imageId` then digest then ref, differs from the current one,
 skipping `unhealthy`/`rolled_back`), `retainedRevisions` (newest `limit`
@@ -353,7 +358,7 @@ recorded `imageId`, and otherwise fails saying to redeploy. It writes the
 revision's `image`/`tag` back onto the service.
 
 **Config snapshot.** Every deploy writes `deployment.configSnapshot`
-(`RevisionConfig` in `src/lib/revision-config.ts`: env vars, cpu/memory,
+(`RevisionConfig` in `src/lib/deploy/revision-config.ts`: env vars, cpu/memory,
 replicas, containerPort/portProtocol, networkMode, dnsResolvable) right after
 the config phase, before the plan is built. A rollback enqueued with
 `restoreConfig` (`deployment.restoreConfig`, only ever true on a rollback row)
@@ -480,7 +485,7 @@ off, `deploy/worker-spec.ts`'s `scanSpec` returns null and
   (`image_scan_critical` bell row + the `image.vulnerable` channel event) — all
   still on the TS side, from the worker's reported `Scans`. The block verdict
   itself (`BlockReason` in `scan.go`, mirroring `evaluateScanPolicy()` in
-  `src/lib/image-scan.ts`, still pure TS and still what the Security tab's
+  `src/lib/image/scan.ts`, still pure TS and still what the Security tab's
   "would the last scan pass" banner uses) runs in Go: logs the reason (policy,
   blocking counts per severity, full counts) and returns a `scan-blocked`
   failure, which `deploy.service.ts`'s `workerFailure` turns into
@@ -514,7 +519,7 @@ per-service opt-out, and a `missing` pull policy scanning the local image. **Not
 verified live**: swarm pinning, git-build scans, cross-host registry scans,
 rootless Docker's fallback, and the Scan now job through the worker.
 
-## Version pinning and update checks (`src/lib/image-versions.ts`, `ImageVersionService`, `cron/update-check-scheduler.ts`)
+## Version pinning and update checks (`src/lib/image/versions.ts`, `ImageVersionService`, `cron/update-check-scheduler.ts`)
 
 Image-built services only (not previews). Config lives on `service`:
 `pinnedFromTag` (the floating tag a pin replaced, null when not pinned),
@@ -552,11 +557,11 @@ trial status/message, `notifiedKey` so an update is announced once). The UI is
 - The scheduler ticks every 10 minutes and checks services last checked over 6
   hours ago, one at a time.
 
-## Compose import (`src/lib/compose-import.ts`, `src/lib/services/compose-import.service.ts`, `(protected)/services/import/`)
+## Compose import (`src/lib/service/compose-import.ts`, `src/lib/services/compose-import.service.ts`, `(protected)/services/import/`)
 
 Paste a `docker-compose.yaml`, get Homerun rows. Two halves, deliberately split:
-`src/lib/compose-import.ts` is a **pure parser** (the `yaml` package, no DB, no
-Docker) turning compose text into a `ComposeImportPlan`
+`src/lib/service/compose-import.ts` is a **pure parser** (the `yaml` package, no
+DB, no Docker) turning compose text into a `ComposeImportPlan`
 (`services: ComposeServiceDraft[]`, plus file-level `warnings`/`networkNames`/
 `volumeNames`), covered directly by `tests/unit/app/compose-import.test.ts`;
 `compose-import.service.ts` is the row-creating half (`ComposeImportService`, a
@@ -566,7 +571,7 @@ plain instance singleton) that turns a plan into `StackDTO`/`ServiceDTO`/
 plan) and an `import` action that **re-parses the pasted text server-side**
 rather than trusting a plan round-tripped through the client.
 
-What maps: `image` (split via `src/lib/image-ref.ts`'s `splitImageRef`, which
+What maps: `image` (split via `src/lib/image/ref.ts`'s `splitImageRef`, which
 handles a registry port and strips a digest; also the one place
 `deploy/revision-step.ts` and the mirror registry's keep-set logic split an
 image ref, replacing three near-duplicate implementations), `environment` in
@@ -576,7 +581,7 @@ and the long `{target, protocol}` form), `restart` (`on-failure:3` →
 `on-failure`), `volumes` (short and long syntax), `depends_on`,
 `network_mode: host`, `container_name`, `deploy.resources.limits.cpus`/`memory`
 (and the legacy `cpus`/`mem_limit`), and the runtime options (`command`,
-`entrypoint` via `src/lib/shell-words.ts`'s `argvFrom`, `labels` minus
+`entrypoint` via `src/lib/util/shell-words.ts`'s `argvFrom`, `labels` minus
 `traefik.*`/ `homerun.*`, `cap_add`, `devices` short and long form,
 `privileged`, `user` when it passes `isRunAsUser`, otherwise a warning).
 Everything else is a **warning on the preview, not a silent drop**: `build:`,
@@ -597,12 +602,12 @@ writes next to the compose file.
 Drafts also carry `registry` (plaintext credentials, encrypted by
 `ComposeImportService` on insert) and `files` (content to bind-mount): the
 service writes every file to `/var/lib/homerun/files/<slug>/<n>-<name>` as one
-in-memory ustar (`src/lib/tar.ts`) through `DockerService.extractIntoVolume`
-(`putArchive` on a stopped `alpine` helper with that host directory bound, no
-size limit) and attaches each as a read-only bind storage volume. Only Migrate
-produces either.
+in-memory ustar (`src/lib/storage/tar.ts`) through
+`DockerService.extractIntoVolume` (`putArchive` on a stopped `alpine` helper
+with that host directory bound, no size limit) and attaches each as a read-only
+bind storage volume. Only Migrate produces either.
 
-**Host access is admin-only** (`src/lib/host-access.ts`): `privileged`,
+**Host access is admin-only** (`src/lib/service/host-access.ts`): `privileged`,
 `devices`, `capAdd` and `envFiles` are host-root-equivalent.
 `hostAccessRequested` gates a create (REST `POST /services`, compose import,
 `ComposeImportService.importPlan` via its `allowHostAccess` input, which Migrate
@@ -627,7 +632,7 @@ ordering implementation. Storage volumes are de-duplicated against the
 instance's existing ones by `(kind, source)`, so importing two files that share
 a named volume mounts the same row twice instead of creating a duplicate.
 
-## Smart service links on create (`src/lib/service-link.ts`, `service-link-picker.svelte`)
+## Smart service links on create (`src/lib/service/link.ts`, `service/link-picker.svelte`)
 
 The Environment step of `services/new` has a "Link a service" picker next to
 "Paste .env": pick any service the user already owns (**regardless of stack**,
@@ -636,7 +641,7 @@ and reachable at `<slug>:<port>` anyway, so linking is purely about generating
 the env vars, there's no networking to set up) and it writes connection env rows
 into the existing key/value editor.
 
-`src/lib/service-link.ts` is a pure, tested module
+`src/lib/service/link.ts` is a pure, tested module
 (`tests/unit/app/service-link.test.ts`), no DB or Docker:
 `detectLinkEngine(image)` matches the image ref against a small table (postgres
 incl. timescale/postgis, mysql/percona, mariadb, mongo, redis/valkey/dragonfly,
@@ -663,11 +668,11 @@ duplicated. It's a preview-then-add dialog, not an async mutation, which is why
 it's one of the documented `toast.success` exceptions rather than a promise
 toast.
 
-## Default data volume on create (`src/lib/service-link.ts`'s `dataPathFor`, `src/lib/services/default-volume.ts`)
+## Default data volume on create (`src/lib/service/link.ts`'s `dataPathFor`, `src/lib/services/default-volume.ts`)
 
 A database or cache created with no volume of its own now gets one anyway:
 `dataPathFor(image, tag)` (next to `detectLinkEngine`/`isDatabaseImage` in
-`service-link.ts`) maps an engine to where it keeps its data —
+`service/link.ts`) maps an engine to where it keeps its data —
 `/var/lib/postgresql` on Postgres 18+ tags, `/var/lib/postgresql/data` before
 (the tag's own major, `17-alpine`/`latest-pg16`, no version parsed means
 newest), `/var/lib/mysql` for MySQL/MariaDB, `/data/db` for Mongo, `/data` for
@@ -731,7 +736,7 @@ resilient path) rather than leaving the panel stuck, for a buffering proxy or a
 dropped connection. The JSON `progress/+server.ts` endpoint stays for exactly
 that fallback.
 
-**Deploy phases** (`src/lib/deploy-phases.ts`) give that panel structure instead
+**Deploy phases** (`src/lib/deploy/phases.ts`) give that panel structure instead
 of a raw log tail: the app (`config`, `volumes`, `ready`) and the Go worker
 (`source`, `image`, `scan`, `container`, `health`, `network`, constants in
 `internal/jobs/deploy/progress.go`) append a marker line (`phaseLine(id)`,
@@ -739,7 +744,7 @@ rendered `▸ Fetching image`; the marker text is stable, the display label is
 `DeployPhase.label`) as the deploy enters each phase, and
 `deployPhaseStates(log, status)` derives per-phase
 `done`/`active`/`failed`/`skipped`/`pending` from the markers in the log plus
-the deployment's status; `deploy-stepper.svelte` renders it, timing each phase
+the deployment's status; `deploy/stepper.svelte` renders it, timing each phase
 client-side. The markers are ordinary log lines, so the deployment history's
 raw-log panel keeps working untouched and nothing else in the pipeline had to
 learn about phases. The `health` phase is only entered when the rollout actually
@@ -799,7 +804,7 @@ a skeleton rather than a broken page. Concretely:
   `image-check.remote.ts`, `checkImage` : the git repo picker and the
   image-exists warning, both of which were duplicated verbatim between
   `services/new` and the service's Source section. They're now one shared
-  component each (`git-repo-picker.svelte`, `image-check-warning.svelte`) over
+  component each (`git/repo-picker.svelte`, `image/check-warning.svelte`) over
   one shared query.
 - **Every remaining Docker round-trip that used to sit in a `load`.** This was
   the single biggest source of "the app feels sluggish": a navigation couldn't
@@ -839,7 +844,7 @@ guard has to be on the function, not only on the route that happens to call it.
 **Arguments are validated, not cast.** A query/command taking an argument passes
 a zod schema as its first parameter (`query(z.string(), ...)`), the same "one
 schema, real runtime validation" posture as the REST API's own
-`src/lib/server/validation/api.ts`. Don't reach for `"unchecked"`.
+`src/lib/server/validation/api/index.ts`. Don't reach for `"unchecked"`.
 
 **Two consumption patterns, and the difference matters.** A `RemoteQuery` is a
 promise, but it's a _stable_ object : `{#await someQuery}` renders once and will
@@ -850,7 +855,7 @@ changes identity. So:
   read through its reactive accessors, `query.ready`/`query.current`/
   `query.error`, with the pending branch rendering
   `src/lib/components/skeleton.svelte`. `host-resources.svelte`,
-  `job-queue-panel.svelte` and `notification-bell.svelte` are the reference
+  `job-queue-panel.svelte` and `notification/bell.svelte` are the reference
   shapes. **`src/lib/components/async-block.svelte` is that whole triple as one
   component** — `<AsyncBlock {query}>` with a `pending` snippet and a
   `children(value)` snippet, rendering an `Alert` with a working **Retry**
@@ -863,7 +868,7 @@ changes identity. So:
   level pins the first argument value forever.
 - A one-shot, user-triggered lookup assigns a fresh promise to `$state` and
   `{#await}`s that, which is what makes the block re-run per invocation.
-  `git-repo-picker.svelte` (a "List repos" click, then a Dockerfile check for
+  `git/repo-picker.svelte` (a "List repos" click, then a Dockerfile check for
   the picked repo) is the reference shape.
 
 **A background load through a remote query is still one of the documented
@@ -903,8 +908,8 @@ actions, via `buildTemplateLinkContext`/`createLinkedServices`) : if the service
 being created has no stack yet, one is auto-created (named after it) so the
 whole stack shows up grouped ; each linked service gets a deterministic slug
 (`<primary-slug>-<alias>`, de-duplicated against existing services via
-`src/lib/slug.ts`'s `uniqueSlug`/`suffixedSlug`, the one retry-loop shared by
-every slug-generating caller: compose import, migration import, and stack
+`src/lib/util/slug.ts`'s `uniqueSlug`/`suffixedSlug`, the one retry-loop shared
+by every slug-generating caller: compose import, migration import, and stack
 creation here, replacing four near-identical private implementations) and
 deploys from its own template's image/tag/port/envVars/resources, created
 `dnsResolvable: false` by default (a database/cache/worker doesn't usually want
@@ -917,7 +922,7 @@ a linked service to be _healthy_, just created and started.
 
 `template` carries the same runtime columns as `service` (`capAdd`, `command`,
 `devices`, `entrypoint`, `envFiles`, `labels`, `privileged`, `runAsUser`), typed
-through `ServiceRuntimeOptions` (`src/lib/service-runtime.ts`):
+through `ServiceRuntimeOptions` (`src/lib/service/runtime.ts`):
 `NewTemplateInput` and `BuiltinTemplate` both extend
 `Partial<ServiceRuntimeOptions>`, and
 `TemplateDTO.create`/`seedBuiltinTemplates` normalize through
@@ -941,8 +946,8 @@ privileged, devices, capAdd or envFiles on `templates/new` (403,
 `hostAccessRequested`), and
 `templateHostAccessRefusal(template, links, hostAccess)`
 (`src/lib/services/template-links.ts`, built on `templatesNeedingHostAccess` +
-`templateHostAccessMessage` in `src/lib/host-access.ts`) refuses such a deploy
-when the primary **or any linked companion** needs it. It runs after
+`templateHostAccessMessage` in `src/lib/service/host-access.ts`) refuses such a
+deploy when the primary **or any linked companion** needs it. It runs after
 `buildTemplateLinkContext` but before a stack or any service is created, so a
 refusal leaves nothing behind: `quickDeployFromTemplate` returns a 403,
 `services/new`'s `prepareLinkedStack` returns a 403 `fail`. The details page and
@@ -961,7 +966,7 @@ services' `templateId`). Links are declared inline
 (`"links": [{ "alias": "db", "template": "postgres" }]`), their ids are
 `builtin-link-<slug>-<alias>`, and the target must be a leaf.
 
-Generated secrets (`src/lib/template-secrets.ts`): `{{secret}}` is one 48-hex
+Generated secrets (`src/lib/template/secrets.ts`): `{{secret}}` is one 48-hex
 value per created service, shared by every env var and command arg that uses it
 (the wizard's submitted value wins, so the command matches an edited password).
 `{{secret:hex<N>}}` is for apps that validate a key's format (AIOStreams refuses
@@ -970,10 +975,13 @@ chars, and both mark their env var secret. `parseBuiltinTemplates` rejects any
 other `{{secret…}}` spelling, so a typo fails the unit test instead of shipping
 a literal token.
 
-`{{url}}` (`src/lib/template-url.ts`) is the service's public URL,
+`{{url}}` (`src/lib/template/url.ts`) is the service's public URL,
 `https://<defaultHostname>`, filled by `createServiceFromTemplate` (Quick
 Deploy) and by the wizard's create action (which prefers the custom domain it
-was given); the wizard's form shows the raw token. A built-in template's
+was given); the wizard's form shows the raw token. `{{host}}` is the same URL's
+bare hostname, for apps that take a domain rather than a URL (Continuwuity's
+server name, Shlink's default domain); it survives link resolution because
+`resolveLinkTokens` leaves an alias it doesn't know as is. A built-in template's
 `volumes` (container paths, `template.volumes`) get one named volume each
 through `default-volume.ts`'s `attachTemplateVolumes`, named like the wizard's
 new volumes (`<slug>-data`, `<slug>-data-1`), before `attachDefaultDataVolume`
@@ -1030,7 +1038,7 @@ external-link buttons on the template details page (below); either can be `null`
 
 **Icons are real app logos, not generic per-category lucide icons.** A
 template's or service's `icon` column holds one of four shapes, all parsed by
-`src/lib/service-icon.ts` (`hasIconImage`/`iconSrc`/`iconProblem`): `di:<slug>`
+`src/lib/service/icon.ts` (`hasIconImage`/`iconSrc`/`iconProblem`): `di:<slug>`
 for a [Dashboard Icons](https://dashboardicons.com) logo
 (`homarr-labs/dashboard-icons`, Apache 2.0, slug `^[a-z0-9][a-z0-9-]*$`), a
 bundled file name under `static/template-icons/` (`"redis.svg"`), an uploaded
@@ -1102,7 +1110,7 @@ rather than a hardcoded list, `TemplateDTO.listCategories`), plus a list/card
 `ViewModeToggle` (`new ViewMode("templates", "card")`, card is the default here,
 unlike every other list page). This replaced the page's own earlier bespoke
 search-input-plus-`Drawer` implementation (the `drawer` primitive, vaul-svelte's
-`direction` prop), now generalized into `entity-toolbar.svelte` and shared with
+`direction` prop), now generalized into `entity/toolbar.svelte` and shared with
 every other list page instead of being templates-only. The built-in and custom
 sections paginate **independently**, 24 per page each,
 `TemplateDTO.listPaged("builtin" | "custom", query)` called twice with two
@@ -1127,7 +1135,7 @@ the user out of the grid mid-browse, letting several templates get
 quick-deployed back to back; the details page's own action still `redirect()`s
 straight to the new service, no grid to lose there.
 
-**GitHub repo enrichment** (`src/lib/services/github-repo.service.ts`): when a
+**GitHub repo enrichment** (`src/lib/services/github/repo.service.ts`): when a
 template's `sourceUrl` is a `github.com` URL, the details page's `load` calls
 `getGitHubRepoInfo()`, which resolves owner/repo from the URL and hits
 `api.github.com`'s repo/releases/readme endpoints (unauthenticated, so the usual
@@ -1171,7 +1179,7 @@ canary (`service.previewParentId` = the pick) are looked up on every read by
 stored, since previews open and close on their own.
 
 **Custom domains** (`status_page.domains`,
-`StatusPageSettingsService.syncRoutes`, `src/lib/status-page-domains.ts`) are
+`StatusPageSettingsService.syncRoutes`, `src/lib/status/page-domains.ts`) are
 served by a Traefik file-provider config, `homerun-status-pages.yml`, not by
 rewriting `/` inside the app: a rewrite would leave the browser on `/` while
 SvelteKit rendered `/status/<slug>`, and the client router's next data request
@@ -1191,14 +1199,14 @@ themselves, with a link out to `/notifications/settings/channels`.
 `/status/<slug>` is the public one, and the routing and disclosure rules for it
 are in `routing.md`: read that before touching either.
 
-**Alerts fire on a state change, not on a state.** `uptime-probe.ts`'s tick
-reads the previous beat per probe before recording the new one and
-`detectTransitions` diffs them, so a service that's been down for an hour
-doesn't re-alert every minute, and a probe with no previous beat never alerts at
-all (otherwise the first tick after a deploy, or after `prune()` cleared the
-window, would alert on everything at once). A transition no longer needs a
-status page at all : it's dispatched straight to every account-wide channel
-subscribed to `service.down`/`service.up`, see Outbound notification channels in
+**Alerts fire on a state change, not on a state.** `probe.ts`'s tick reads the
+previous beat per probe before recording the new one and `detectTransitions`
+diffs them, so a service that's been down for an hour doesn't re-alert every
+minute, and a probe with no previous beat never alerts at all (otherwise the
+first tick after a deploy, or after `prune()` cleared the window, would alert on
+everything at once). A transition no longer needs a status page at all : it's
+dispatched straight to every account-wide channel subscribed to
+`service.down`/`service.up`, see Outbound notification channels in
 `observability.md` for the channel model (`notification_channel`,
 `NotificationChannelService`) and `tests/unit/app/status-alert.test.ts` for the
 transition logic itself.
@@ -1273,7 +1281,7 @@ Three things about this shape are load-bearing:
   (`tests/unit/app/git-build.test.ts`) are gone along with
   `docker/git-build.ts`.
 
-**Build methods** (`service.gitBuildMethod`, `src/lib/build-methods.ts` on the
+**Build methods** (`service.gitBuildMethod`, `src/lib/build/methods.ts` on the
 form side): `dockerfile` (default), `bake`, `nixpacks`, `railpack`, `heroku` and
 `paketo` all go through `Builder.runBuilder`, which runs
 `internal/agent/builder.sh` (`//go:embed`-ed by `internal/agent/builders.go`) in
@@ -1371,7 +1379,7 @@ methods/versions/checksums/images/bake-defaults) are `//go:embed`-ed by
 TS constants purely so the two sides could be pinned against each other, was
 deleted along with the rest of `docker/git-build.ts`'s TS pipeline. What's left
 of that parity check is narrower: `tests/unit/app/agent-builder-parity.test.ts`
-now only asserts `src/lib/build-methods`'s form-facing constants
+now only asserts `src/lib/build/methods`'s form-facing constants
 (`BUILD_METHODS`, `BAKE_TARGET_PATTERN`, the bake defaults) equal what's checked
 into `builder-tools.json`, so the new-service form and the Source section never
 offer a method or bake default the builder itself would reject — golden-fixture
@@ -1448,7 +1456,7 @@ pinned another, so the build is the commit the manifest came from. The apply
 passes `deploying: true` so `ServiceSettingsService` doesn't queue a second
 deploy for a routing or login-wall change the running one already picks up.
 
-## Git provider connections (`instance_settings.gitProviders`, `git_connection` table, `src/lib/services/git-provider.service.ts`, `/git-providers`)
+## Git provider connections (`instance_settings.gitProviders`, `git_connection` table, `src/lib/services/git/provider.service.ts`, `/git-providers`)
 
 Separate from the git-clone-based builds above, this is what makes the Source
 section's "Browse repos" picker possible instead of pasting a raw URL. Two
@@ -1463,7 +1471,7 @@ access/refresh token), every developer connects their own account from the same
 page, admin-configuring-the-app is a one-time step separate from each user's own
 connect.
 
-`GitProviderService` (`src/lib/services/git-provider.service.ts`) implements one
+`GitProviderService` (`src/lib/services/git/provider.service.ts`) implements one
 standard OAuth2 authorization-code flow, parameterized per provider kind
 (`endpoints()`, authorize/token/API base URLs and scope differ; Bitbucket
 authenticates its token exchange via HTTP Basic instead of body params,
@@ -1474,7 +1482,7 @@ value itself. The OAuth round-trip lives under
 `/api/v1/git-providers/[providerId]/{connect,callback}` (outside `(protected)/`
 for the same reason the REST API is, a provider's own redirect can't carry
 cookies through a page-load auth guard the same way). The Source section's repo
-picker (`src/lib/components/git-repo-picker.svelte`) lists the connected
+picker (`src/lib/components/git/repo-picker.svelte`) lists the connected
 account's repos and checks for a `Dockerfile` at a given ref through
 `src/lib/remote/git-repos.remote.ts`, not a `+server.ts` route, see Remote
 functions below; both go through `GitProviderService.listRepos`/`hasDockerfile`,
@@ -1491,10 +1499,10 @@ no delete any more. Reconnecting is just the connect route again, with
 `GitWebhookService.retryAfterReconnect` re-registers webhooks that failed.
 
 **GitHub is registered as a GitHub App through the manifest flow, never by
-pasting credentials** (`src/lib/github-app.ts`). The `createGithubApp` action
-picks the provider id up front and returns `githubAppRegistration(...)`: a form
-target on `github.com/settings/apps/new` (or an organization's) carrying a
-`createState(providerId, userId)` state, and the manifest JSON, with
+pasting credentials** (`src/lib/git/github-app.ts`). The `createGithubApp`
+action picks the provider id up front and returns `githubAppRegistration(...)`:
+a form target on `github.com/settings/apps/new` (or an organization's) carrying
+a `createState(providerId, userId)` state, and the manifest JSON, with
 `redirect_url` = `/api/v1/git-providers/<id>/github-app` and `callback_urls` =
 that provider's usual `/callback`. The page then posts that form to GitHub
 itself. GitHub sends the admin back with a one-time `code`, the `github-app`
@@ -1512,7 +1520,7 @@ and existing apps need it granted on GitHub. `addProvider` no longer accepts
 **Every token read goes through `GitProviderService.accessToken()`**, never
 `decryptSecret(connection.accessTokenEnc)` directly: repo listing, the
 Dockerfile check, deploy clone credentials (`deploy/helpers.ts`'s
-`resolveGitCredential`) and status checks (`status-check.service.ts`). Gitea (1
+`resolveGitCredential`) and status checks (`status/check.service.ts`). Gitea (1
 hour), GitLab, Bitbucket and GitHub Apps all issue short-lived access tokens
 with a refresh token; `accessToken()` refreshes one within a minute of
 `expiresAt`, persists the rotated pair onto the connection, and dedupes
@@ -1532,11 +1540,11 @@ real callback URL, which nothing server-side can do standalone. Built carefully
 from each provider's own standard, well-documented OAuth2 + REST API shapes;
 verify the first real connect by hand once an OAuth App exists.
 
-## Push-to-deploy (`service.autoDeployOnPush` + `git*` webhook columns, `src/lib/git-webhooks.ts`, `GitWebhookService`, `/api/v1/webhooks/git/[serviceId]`)
+## Push-to-deploy (`service.autoDeployOnPush` + `git*` webhook columns, `src/lib/git/webhooks.ts`, `GitWebhookService`, `/api/v1/webhooks/git/[serviceId]`)
 
 A git service picked from a connected account stores `gitProviderId` + `gitRepo`
 (the provider's `owner/name`, or a GitLab group path) next to `gitUrl`;
-`GitSourceFields` (`src/lib/components/git-source-fields.svelte`, used by the
+`GitSourceFields` (`src/lib/components/git/source-fields.svelte`, used by the
 wizard and the Source section) submits them as hidden fields, with the clone URL
 only shown behind "Use a clone URL instead" and a branch `<select>` fed by
 `listRepoBranches`. Picking a repo turns `autoDeployOnPush` on.
@@ -1568,7 +1576,7 @@ already queued deploy like any other. Responses are 202 for both deployed and
 ignored. The path is exempt from `csrfHandler`, since some providers post form
 bodies.
 
-`DeployTrigger` (`src/lib/deploy-trigger.ts`) is now the one definition of
+`DeployTrigger` (`src/lib/deploy/trigger.ts`) is now the one definition of
 `manual | cron | push`, used by the queue payload, `deployService`, both
 notification modules and `deployEvent`; "Git push" is the channel label.
 
@@ -1589,7 +1597,7 @@ two minutes over `ServiceGitDTO.listPushPollable()`: git services with
 deploy-on-push, not previews, with `gitPollEnabled` or no `gitWebhookId`. It
 reads the branch head with `StatusCheckService.clientFor(...).resolveCommit` (so
 the same provider/credential resolution as status checks, and the same "only a
-known provider API" limit), and `pollOutcome` (`src/lib/git-ref.ts`) decides: no
+known provider API" limit), and `pollOutcome` (`src/lib/git/ref.ts`) decides: no
 `gitLastSeenCommit` yet records a baseline without deploying, a different head
 enqueues a `push` deploy. A verified push delivery also writes
 `gitLastSeenCommit`, which is what stops a poll right after a webhook deploy
@@ -1641,14 +1649,14 @@ way.
 
 A preview is a plain `service` row with `previewParentId` (FK to the parent,
 cascade), `previewPrNumber` (unique per parent), `previewPrTitle` and
-`previewBranch`. `wantsWebhook` in `git-webhook.service.ts` is deploy-on-push
+`previewBranch`. `wantsWebhook` in `git/webhook.service.ts` is deploy-on-push
 **or** previews, never on a preview itself; toggling previews counts as "moved"
 in `sync` (the snapshot's optional `previewsEnabled`), so the hook is deleted
 and re-created with PR events (`createWebhookRequest`'s `pullRequests`: GitHub
 and Gitea `pull_request`, GitLab `merge_requests_events`, Bitbucket
 `pullrequest:*`).
 
-`handleDelivery` tries `parsePullRequestEvent` first (`src/lib/git-webhooks.ts`,
+`handleDelivery` tries `parsePullRequestEvent` first (`src/lib/git/webhooks.ts`,
 unit-tested per provider): GitHub/Gitea `opened|reopened|synchronize(d)|closed`,
 GitLab `open|reopen|update|close|merge`, Bitbucket
 `created|updated|fulfilled| rejected`. `PreviewService.handle` creates the row
@@ -1660,19 +1668,22 @@ sent a full one, else the branch (Bitbucket's hash is abbreviated).
 and equal (GitHub/Gitea `head.repo.full_name` vs `base.repo.full_name`, not
 `head.repo.fork`, which is also true for a same-repo PR inside a forked repo;
 GitLab `source_project_id` vs `target_project_id`; Bitbucket `source.repository`
-vs `destination.repository`), and `handle` ignores fork events before anything
-else, close included: a fork PR's code would run with the parent's env vars. An
-`update` whose ref didn't change is ignored. `createPushWebhook` adopts a
-GitHub/Gitea hook that already delivers to the same URL when the create answers
-"already exists" (a re-linked provider, a deleted app): `#adoptWebhook` lists
-the repo's hooks, PATCHes the match's config and events and returns its id.
+vs `destination.repository`), and `handle` ignores fork events (close aside,
+which always removes) unless the parent's opt-in `previewForks` is on: a fork
+PR's code runs with the preview's env vars. A fork preview is built by head SHA
+only (a Bitbucket fork, short hash, is ignored) and marked `previewFromFork`, so
+`applyFilters` removes it once `previewForks` goes off. An `update` whose ref
+didn't change is ignored. `createPushWebhook` adopts a GitHub/Gitea hook that
+already delivers to the same URL when the create answers "already exists" (a
+re-linked provider, a deleted app): `#adoptWebhook` lists the repo's hooks,
+PATCHes the match's config and events and returns its id.
 `GitWebhookService.deployOpenPullRequests` (Environments & Deployments →
 Previews' **Deploy open pull requests**, `?/deployOpen`) lists the repo's open
 pull requests through `GitProviderService.listOpenPullRequests`
-(`openPullRequestsPath` and `parseOpenPullRequests` in `git-webhooks.ts`, same
+(`openPullRequestsPath` and `parseOpenPullRequests` in `git/webhooks.ts`, same
 fork rule) and replays each through `handle` as an `update`, so it's idempotent:
 an existing preview on the same head is skipped. `GitHubReportService`
-(`github-report.service.ts`) reports previews to GitHub when the parent's
+(`github/report.service.ts`) reports previews to GitHub when the parent's
 `previewReportGithub` is on and its provider is GitHub: `DeploymentService`
 calls `deployed` from both deploy outcomes (`#notifySuccess`, `#recordFailure`),
 `PreviewService` calls `closed` from `#remove` and `removeAll`, both
@@ -1680,8 +1691,8 @@ fire-and-forget, through `GitProviderService.api`. The comment is found again by
 `PREVIEW_COMMENT_MARKER` (no stored comment id); the GitHub environment is the
 preview's slug, `transient_environment` with `required_contexts: []` so pending
 checks don't refuse the deployment. `enabledGitProvider` lives in
-`git-provider.service.ts` so this service can use it without importing
-`git-webhook.service.ts`, which would cycle through `preview.service.ts` and
+`git/provider.service.ts` so this service can use it without importing
+`git/webhook.service.ts`, which would cycle through `preview.service.ts` and
 `deploy.service.ts`. `close` deletes it through
 `ServiceLifecycleService.deleteService`, which also deletes every preview first
 when the parent is deleted; turning previews off calls `removeAll`. Volumes,
@@ -1691,7 +1702,7 @@ They live on the service's own Previews section
 a preview itself), which owns the `previewsEnabled` toggle (and its
 `GitWebhookService.sync`/`removeAll`). `previewDomainTemplate` (`{pr}`,
 `{branch}` via `branchLabel`, `{slug}`, rendered by `renderPreviewDomain` in
-`src/lib/service-domains.ts`, validated by `previewDomainTemplateProblem`) and
+`src/lib/service/domains.ts`, validated by `previewDomainTemplateProblem`) and
 `previewDefaultDomain` pick a new preview's
 `domains`/`defaultDomainEnabled`/`primaryDomain` in `#create`; a templated
 domain another service already routes is skipped and the default hostname forced
@@ -1705,15 +1716,15 @@ search; the services list attaches each page's previews via
 `ServiceGitDTO.listPreviewsOf`, and the stack page and the services dependency
 tree keep previews out of `graph.services`/`tree.services` and ship them as
 `previews` (`toPreviewRow`, grouped by `previewsByParent` in
-`src/lib/service-graph.ts`), drawn by `preview-rows.svelte` under the parent's
+`src/lib/service/graph.ts`), drawn by `preview-rows.svelte` under the parent's
 row (EntityList `details`) or tree node (`ServiceTree`'s `previews` prop). Icon
 and category are mirrored from the parent. The finders live in `ServiceGitDTO`
-(`src/lib/dto/service-git-dto.ts`), which extends `ServiceDTO` only to reach its
-protected constructor, to keep `service-dto.ts` under the file length limit.
+(`src/lib/dto/service/git-dto.ts`), which extends `ServiceDTO` only to reach its
+protected constructor, to keep `service/dto.ts` under the file length limit.
 **Not verified against real providers**, same caveat as push-to-deploy.
 
 The branch filter is `previewBranchInclude`/`previewBranchExclude` (jsonb glob
-lists, `src/lib/preview-branches.ts`'s `previewBranchAllowed`, reusing
+lists, `src/lib/deploy/preview-branches.ts`'s `previewBranchAllowed`, reusing
 `matchesTagPattern`): exclusions win, an empty include list lets everything
 through, and an event with no branch only passes when both lists are empty.
 `handle` checks it after the fork check and the close branch, and a filtered
@@ -1759,7 +1770,7 @@ longer forces `previewsEnabled` off for an image service; instead any change of
 `buildSource` (Source tab or `ServiceSettingsService#resync`) deletes every
 existing preview, since they ran the old source.
 
-## Release channels (`service.channels*` columns, `channelCanary`, `ReleaseChannelService`, `src/lib/release-channels.ts`)
+## Release channels (`service.channels*` columns, `channelCanary`, `ReleaseChannelService`, `src/lib/deploy/release-channels.ts`)
 
 Opt-in per git service (`channelsEnabled`, off by default): the service itself
 is **stable**, deployed from pushed tags matching `channelTagPattern` (glob,
@@ -1845,9 +1856,9 @@ back from the browser, so env values and passwords never reach the client and
 the token is never stored.
 
 Layering: `src/lib/migrate/common.ts` (types, `MigrationHttpClient`, env/compose
-helpers, `previewEntries`), `src/lib/migrate/dokploy.ts` and
-`src/lib/migrate/coolify.ts` (pure raw-JSON → `MigrationEntry` mappers, no DB),
-`DokployService`/`CoolifyService` (the HTTP walk) and `MigrationService`
+helpers, `previewEntries`), `src/lib/migrate/dokploy/index.ts` and
+`src/lib/migrate/coolify/index.ts` (pure raw-JSON → `MigrationEntry` mappers, no
+DB), `DokployService`/`CoolifyService` (the HTTP walk) and `MigrationService`
 (`src/lib/services/migration.service.ts`, preview slug check + import). Every
 entry is expressed as `ComposeServiceDraft[]` and imported through
 `ComposeImportService.importPlan`, one call per entry, into a stack matched or
@@ -1895,7 +1906,7 @@ notifications are the compose importer's, not a second copy.
   auto-created data volume. The Redis password is applied by Dokploy through the
   start command, so it's reproduced as entrypoint `/bin/sh`, command
   `-c "exec redis-server --requirepass '<pw>'"`.
-- Runtime carry-over lives in `src/lib/migrate/dokploy-runtime.ts`: `username`/
+- Runtime carry-over lives in `src/lib/migrate/dokploy/runtime.ts`: `username`/
   `password`/`registryUrl` → draft `registry`; `command` (string) → `/bin/sh -c`
   and `args[]` replacing the arguments (`dokployStartCommand`, mirroring how
   Dokploy sets `Command`/`Args` on its swarm service, from memory of Dokploy's
@@ -1922,7 +1933,7 @@ map `database_type` + `postgres_*`/`mysql_*`/`mariadb_*`/`mongo_initdb_*`
 fields. The parsing accepts a bare array or a `data` wrapper. Persistent storage
 is tried from `/api/v1/{applications,databases}/{uuid}/storages`, falling back
 to `persistent_storages`/`file_storages` on the row itself (`coolifyStorages` in
-`src/lib/migrate/coolify-runtime.ts`: `LocalPersistentVolume` → named volume or
+`src/lib/migrate/coolify/runtime.ts`: `LocalPersistentVolume` → named volume or
 `host_path` bind, `LocalFileVolume` → file draft or directory bind), and warns
 when neither says anything. `custom_docker_run_options` is parsed by
 `parseDockerRunOptions` (`--cap-add`, `--device`, `--privileged`, `--label`/

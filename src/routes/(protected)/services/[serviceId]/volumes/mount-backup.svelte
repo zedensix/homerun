@@ -16,8 +16,8 @@
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ScheduleField from "#lib/components/schedule-field.svelte";
-	import { describeSchedule, scheduleFromCron } from "#lib/schedule.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { describeSchedule, scheduleFromCron } from "#lib/cron/schedule.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		destinations: { id: string; name: string }[];

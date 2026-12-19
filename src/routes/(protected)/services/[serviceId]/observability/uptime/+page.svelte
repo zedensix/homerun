@@ -6,11 +6,11 @@
 
 	import UptimePanel from "#lib/components/uptime-panel.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set(`${data.service.name} · Uptime`));
+	onMount(() => title.set(`${data.serviceLabel} · Uptime`));
 
 	let togglingUptime = $state(false);
 	let clearing = $state(false);

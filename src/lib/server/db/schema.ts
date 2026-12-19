@@ -15,17 +15,24 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-import type { DestinationType } from "#lib/backup-destinations.js";
-import type { BuildMethod } from "#lib/build-methods.js";
+import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
+import type { Permissions, Role } from "#lib/auth/permissions.js";
+import type { UserType } from "#lib/auth/user-types.js";
+import type { DestinationType } from "#lib/backup/destinations.js";
+import type { BuildMethod } from "#lib/build/methods.js";
 import type {
 	CronJobFile,
 	CronJobKind,
 	CronJobMount,
 	CronJobRunTrigger,
 	ScriptRuntime,
-} from "#lib/cron-job-script.js";
-import type { DeployTrigger } from "#lib/deploy-trigger.js";
-import type { ErrorPagesSettings } from "#lib/error-pages.js";
+} from "#lib/cron/job-script.js";
+import type {
+	BackupRunKind,
+	RevisionConfig,
+} from "#lib/deploy/revision-config.js";
+import type { SwarmPlacement } from "#lib/deploy/swarm-placement.js";
+import type { DeployTrigger } from "#lib/deploy/trigger.js";
 import type { StoredErrorEvent } from "#lib/error-tracking/event.js";
 import type { IacTool } from "#lib/iac/tools.js";
 import type {
@@ -33,28 +40,26 @@ import type {
 	ImageScanFinding,
 	ImageScanStatus,
 	SeverityCounts,
-} from "#lib/image-scan.js";
-import type { ImageUpdateState } from "#lib/image-versions.js";
-import type { IpBanSettings } from "#lib/ip-bans.js";
-import type { IpIntel } from "#lib/ip-intel.js";
-import type { ObjectStoreKind } from "#lib/object-storage.js";
-import type { PackageRegistryKind } from "#lib/package-registries.js";
-import type { AuthPathsMode } from "#lib/path-patterns.js";
-import type { Permissions, Role } from "#lib/permissions.js";
+} from "#lib/image/scan.js";
+import type { ImageUpdateState } from "#lib/image/versions.js";
+import type { IpBanSettings } from "#lib/ip/bans.js";
+import type { IpIntel } from "#lib/ip/intel.js";
 import type {
 	PipelineJob,
 	PipelineProvider,
 	PipelineRateRule,
 	PipelineStatus,
 } from "#lib/pipelines/types.js";
-import type { ExposedPort, PublishedPort } from "#lib/published-ports.js";
-import type { IncidentSample, ResourceCause } from "#lib/resource-incidents.js";
-import type { ResourceKind, Threshold } from "#lib/resource-thresholds.js";
-import type { BackupRunKind, RevisionConfig } from "#lib/revision-config.js";
-import type { ServiceEventLane } from "#lib/service-events.js";
-import type { Preset } from "#lib/surfaces.js";
-import type { SwarmPlacement } from "#lib/swarm-placement.js";
-import type { TabLayout } from "#lib/tab-layout.js";
+import type { PackageRegistryKind } from "#lib/registry/package-registries.js";
+import type { IncidentSample, ResourceCause } from "#lib/resource/incidents.js";
+import type { ResourceKind, Threshold } from "#lib/resource/thresholds.js";
+import type { ServiceEventLane } from "#lib/service/events.js";
+import type {
+	ExposedPort,
+	PublishedPort,
+} from "#lib/service/published-ports.js";
+import type { ObjectStoreKind } from "#lib/storage/object-storage.js";
+import type { ErrorPagesSettings } from "#lib/traefik/error-pages.js";
 import type {
 	ContainerStatus,
 	DeferGate,
@@ -67,9 +72,10 @@ import type {
 	RevisionHealth,
 	StatusPageScope,
 } from "#lib/types.js";
-import type { UiMode } from "#lib/ui-mode.js";
-import type { UserType } from "#lib/user-types.js";
-import type { EntityViewMode } from "#lib/view-modes.js";
+import type { UiMode } from "#lib/ui/mode.js";
+import type { Preset } from "#lib/ui/surfaces.js";
+import type { TabLayout } from "#lib/ui/tab-layout.js";
+import type { EntityViewMode } from "#lib/view/modes.js";
 
 export const user = pgTable("user", {
 	banExpires: timestamp("ban_expires", { mode: "date" }),
@@ -542,6 +548,8 @@ export const remoteHost = pgTable(
 		kind: text("kind", { enum: ["docker", "agent"] })
 			.default("docker")
 			.notNull(),
+		buildCpuLimit: doublePrecision("build_cpu_limit"),
+		buildMemoryLimitMb: integer("build_memory_limit_mb"),
 		maxConcurrentBuilds: integer("max_concurrent_builds"),
 		name: text("name").notNull(),
 		// AES-256-GCM ciphertext, same scheme as service.registryPasswordEnc
@@ -911,7 +919,11 @@ export const packageRegistryToken = pgTable(
 export const instanceSettings = pgTable("instance_settings", {
 	authCheckUrl: text("auth_check_url"),
 	buildConcurrency: integer("build_concurrency"),
+	buildCpuLimit: doublePrecision("build_cpu_limit"),
+	buildMemoryLimitMb: integer("build_memory_limit_mb"),
 	buildOnHost: boolean("build_on_host"),
+	hostBuildCpuLimit: doublePrecision("host_build_cpu_limit"),
+	hostBuildMemoryLimitMb: integer("host_build_memory_limit_mb"),
 	defaultBuildServer: text("default_build_server"),
 	authCrossSubdomainCookies: boolean("auth_cross_subdomain_cookies"),
 	authOrigin: text("auth_origin"),
@@ -947,7 +959,7 @@ export const instanceSettings = pgTable("instance_settings", {
 	mailRelayUser: text("mail_relay_user"),
 	// {id, kind, name, baseUrl, clientId, clientSecretEnc, enabled}[] : OAuth
 	// App registrations for git-hosting providers (see the Git Providers
-	// page and $lib/services/git-provider.service.ts), separate from
+	// page and $lib/services/git/provider.service.ts), separate from
 	// oauthProviders above (those are for signing *into* Homerun itself via
 	// an OIDC provider; these are for connecting *out* to GitHub/GitLab/
 	// Gitea/Bitbucket to browse a user's repos when creating a git-based
@@ -968,7 +980,7 @@ export const instanceSettings = pgTable("instance_settings", {
 	magicLinkSignIn: boolean("magic_link_sign_in"),
 	retainedImagesPerService: integer("retained_images_per_service"),
 	// {name, clientId, clientSecretEnc, discoveryUrl, enabled, pkce, scopes}[]
-	// : see genericOAuth's config shape in $lib/services/auth.ts.
+	// : see genericOAuth's config shape in $lib/services/auth/index.ts.
 	oauthProviders: jsonb("oauth_providers")
 		.$type<InstanceOauthProvider[]>()
 		.notNull()
@@ -1375,7 +1387,7 @@ export const service = pgTable(
 			.notNull(),
 		// Relative to gitBuildContext. Defaults to "Dockerfile" when unset.
 		gitDockerfilePath: text("git_dockerfile_path"),
-		// Branch, tag or full commit SHA : see $lib/git-ref.ts.
+		// Branch, tag or full commit SHA : see $lib/git/ref.ts.
 		gitRef: text("git_ref"),
 		gitUrl: text("git_url"),
 		gitProviderId: text("git_provider_id"),
@@ -1425,6 +1437,8 @@ export const service = pgTable(
 		previewReportGithub: boolean("preview_report_github")
 			.default(true)
 			.notNull(),
+		previewForks: boolean("preview_forks").default(false).notNull(),
+		previewFromFork: boolean("preview_from_fork").default(false).notNull(),
 		previewParentId: text("preview_parent_id").references(
 			(): AnyPgColumn => service.id,
 			{ onDelete: "cascade" },
@@ -1436,6 +1450,11 @@ export const service = pgTable(
 		channelBranch: text("channel_branch"),
 		channelTagPattern: text("channel_tag_pattern").default("v*").notNull(),
 		channelCanaryDomain: text("channel_canary_domain"),
+		channelInheritEnv: boolean("channel_inherit_env").default(true).notNull(),
+		channelEnvOverrides: jsonb("channel_env_overrides")
+			.$type<Record<string, string>>()
+			.default({})
+			.notNull(),
 		channelCanary: boolean("channel_canary").default(false).notNull(),
 		environmentName: text("environment_name"),
 		id: text("id").primaryKey(),
@@ -2241,7 +2260,7 @@ export const job = pgTable(
 
 // One user's OAuth connection to one configured git provider (see
 // instanceSettings.gitProviders) : the access/refresh token that lets
-// $lib/services/git-provider.service.ts list that user's repos and check
+// $lib/services/git/provider.service.ts list that user's repos and check
 // for a Dockerfile when creating a git-based service. providerId references
 // a GitProviderConfig.id (not a DB FK, same reasoning as appLog.serviceId
 // vs. the JSON-embedded provider configs : see gitProviders' docstring).
@@ -2821,6 +2840,21 @@ export const serviceLog = pgTable(
 			table.time,
 		),
 		index("serviceLog_system_time_idx").on(table.system, table.time),
+		index("serviceLog_serviceId_instance_time_idx").on(
+			table.serviceId,
+			table.instance,
+			table.time,
+		),
+		index("serviceLog_workstationId_instance_time_idx").on(
+			table.workstationId,
+			table.instance,
+			table.time,
+		),
+		index("serviceLog_system_instance_time_idx").on(
+			table.system,
+			table.instance,
+			table.time,
+		),
 		index("serviceLog_deploymentId_idx").on(table.deploymentId),
 		index("serviceLog_time_idx").on(table.time),
 		index("serviceLog_line_trgm_idx").using(

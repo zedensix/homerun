@@ -1,6 +1,6 @@
 import { BackupRunDTO } from "#lib/dto/backup-run-dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
 
 export const GET = async ({ locals, url }) => {
 	if (!locals.user) {

@@ -13,9 +13,9 @@ const { ResourceInsightsService } =
 const { SystemStatsService } =
 	await import("../../../src/lib/services/system-stats.service");
 const { WorkerClient } = await import("../../../src/lib/server/worker-client");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
-const { CronJobDTO } = await import("../../../src/lib/dto/cron-job-dto");
-const { WorkstationDTO } = await import("../../../src/lib/dto/workstation-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
+const { CronJobDTO } = await import("../../../src/lib/dto/cron-job/dto");
+const { WorkstationDTO } = await import("../../../src/lib/dto/workstation/dto");
 const { AgentClientService } =
 	await import("../../../src/lib/services/agent-client.service");
 

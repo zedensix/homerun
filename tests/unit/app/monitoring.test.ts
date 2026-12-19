@@ -14,24 +14,24 @@ const {
 	isTimeZone,
 	rangeStart,
 	startOfDay,
-} = await import("../../../src/lib/monitoring-ranges");
+} = await import("../../../src/lib/monitoring/ranges");
 const {
 	counterDelta,
 	countersBySlug,
 	parseTraefikMetrics,
 	slugForTraefikService,
-} = await import("../../../src/lib/traffic-metrics");
+} = await import("../../../src/lib/traefik/traffic-metrics");
 const { MonitoringService, padBuckets } =
 	await import("../../../src/lib/services/monitoring.service");
 const { StatsSampler } =
-	await import("../../../src/lib/services/stats/stats-sampler");
+	await import("../../../src/lib/services/stats/sampler");
 const { StatSampleDTO } = await import("../../../src/lib/dto/stat-sample-dto");
 const { TrafficSampleDTO } =
 	await import("../../../src/lib/dto/traffic-sample-dto");
 const { UptimeCheckDTO } =
 	await import("../../../src/lib/dto/uptime-check-dto");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
-const { WorkstationDTO } = await import("../../../src/lib/dto/workstation-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
+const { WorkstationDTO } = await import("../../../src/lib/dto/workstation/dto");
 const { WorkstationService } =
 	await import("../../../src/lib/services/workstation.service");
 const { DockerService } =
@@ -506,7 +506,7 @@ describe("scoped monitoring", () => {
 describe("monitoring formatting and requests", () => {
 	test("formats counts, durations, shares and sizes", async () => {
 		const { formatCount, formatMb, formatMs, formatPercent } =
-			await import("../../../src/lib/metrics-format");
+			await import("../../../src/lib/ui/metrics-format");
 		expect(formatCount(1234)).toBe((1234).toLocaleString());
 		expect(formatCount(25_000)).not.toContain("25,000");
 		expect(formatMs(null)).toBe("—");
@@ -521,7 +521,7 @@ describe("monitoring formatting and requests", () => {
 
 	test("reads the range and time zone, falling back to a week in UTC", async () => {
 		const { monitoringRequest } =
-			await import("../../../src/lib/server/monitoring-request");
+			await import("../../../src/lib/server/monitoring/request");
 		const cookies = (tz?: string) => ({ get: () => tz });
 		expect(
 			monitoringRequest(
@@ -540,7 +540,7 @@ describe("monitoring formatting and requests", () => {
 
 describe("period comparison", () => {
 	test("formats relative and point changes with a good or bad direction", async () => {
-		const { formatChange } = await import("../../../src/lib/metrics-format");
+		const { formatChange } = await import("../../../src/lib/ui/metrics-format");
 		expect(formatChange(120, 100, { higherIsBetter: false })).toEqual({
 			direction: "worse",
 			text: "+20.0%",
@@ -565,7 +565,7 @@ describe("period comparison", () => {
 
 	test("the previous window is yesterday so far, or the span right before", async () => {
 		const { previousWindow } =
-			await import("../../../src/lib/monitoring-ranges");
+			await import("../../../src/lib/monitoring/ranges");
 		const now = new Date("2026-09-29T15:00:00Z");
 		expect(previousWindow("all", null, now)).toBeNull();
 		expect(
@@ -584,7 +584,7 @@ describe("period comparison", () => {
 
 	test("each metric compares in its own terms", async () => {
 		const { monitoringChanges } =
-			await import("../../../src/lib/monitoring-changes");
+			await import("../../../src/lib/monitoring/changes");
 		const totals = (requests: number, ok: number, cpu: number) => ({
 			availability: {
 				external: { avgLatencyMs: 10, checks: 100, ok },

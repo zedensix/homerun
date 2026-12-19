@@ -7,7 +7,7 @@ import {
 	readGateCookies,
 	signGateToken,
 	verifyGateToken,
-} from "../../../src/lib/server/app-gate";
+} from "../../../src/lib/server/gate/app";
 import {
 	groupsAcross,
 	groupsFromIdToken,

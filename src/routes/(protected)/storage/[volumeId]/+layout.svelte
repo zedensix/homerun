@@ -4,7 +4,7 @@
 	import { FolderOpen, HardDrive } from "@lucide/svelte";
 
 	import TabNav from "#lib/components/tab-nav.svelte";
-	import { timeAgo } from "#lib/formatting.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data, children } = $props();
 	const vol = $derived(data.volume);

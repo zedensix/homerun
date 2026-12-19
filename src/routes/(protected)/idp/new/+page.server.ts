@@ -1,19 +1,19 @@
 import { fail } from "@sveltejs/kit";
 
-import { config } from "#lib/config.js";
-import { Logger } from "#lib/logger.js";
 import {
 	mcpAllowed,
 	mcpResource,
 	oidcEndpointBase,
 	oidcIssuer,
-} from "#lib/oidc-provider.js";
-import { parseOauthAppForm } from "#lib/server/oauth-app-form.js";
+} from "#lib/auth/oidc-provider.js";
+import { config } from "#lib/config.js";
+import { Logger } from "#lib/logger.js";
+import { parseOauthAppForm } from "#lib/server/oauth/app-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	OauthAppError,
 	OauthAppService,
-} from "#lib/services/oauth-app.service.js";
+} from "#lib/services/oauth/app.service.js";
 
 const logger = new Logger("OidcProvider");
 

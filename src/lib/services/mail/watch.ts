@@ -1,6 +1,6 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { MailMailboxDTO } from "#lib/dto/mail-mailbox-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { MailMailboxDTO } from "#lib/dto/mail/mailbox-dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	type DeliveryFailure,
@@ -8,7 +8,7 @@ import {
 	failureKey,
 	failuresSince,
 	parseMailLog,
-} from "#lib/mail-log.js";
+} from "#lib/mail/log.js";
 
 import { DockerService } from "../docker.service.ts";
 import { MailService } from "../mail.service.ts";

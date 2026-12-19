@@ -12,12 +12,12 @@ const { config } = await import("../../../src/lib/config");
 const { GitConnectionDTO } =
 	await import("../../../src/lib/dto/git-connection-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { PipelineRunDTO } =
 	await import("../../../src/lib/dto/pipeline-run-dto");
 const { RepositoryDTO } = await import("../../../src/lib/dto/repository-dto");
 const { GitProviderService } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 const { QueueService } =
 	await import("../../../src/lib/services/queue.service");
 const { TracingService } =
@@ -25,7 +25,7 @@ const { TracingService } =
 const { PipelineService } =
 	await import("../../../src/lib/services/pipeline.service");
 const { PipelineWebhookService } =
-	await import("../../../src/lib/services/pipeline-webhook.service");
+	await import("../../../src/lib/services/pipeline/webhook.service");
 const { pipelineSpanToken } =
 	await import("../../../src/lib/tracing/ingest-token");
 const { formatRunDuration } = await import("../../../src/lib/pipelines/list");

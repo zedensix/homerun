@@ -5,14 +5,14 @@
 	import { Input } from "@zedensix/ui/input";
 	import { onMount } from "svelte";
 
+	import type { Permissions } from "#lib/auth/permissions.js";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PermissionPicker from "#lib/components/permission-picker.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { SECRET_MASK } from "#lib/formatting.js";
-	import type { Permissions } from "#lib/permissions.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { SECRET_MASK } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

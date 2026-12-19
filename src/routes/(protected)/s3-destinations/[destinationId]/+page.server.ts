@@ -5,9 +5,9 @@ import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { Logger } from "#lib/logger.js";
 import { parseDestinationForm } from "#lib/server/backup-destination-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { BackupCapacityService } from "#lib/services/backup-capacity.service.js";
-import { enqueueBackupPurge } from "#lib/services/backup-queue.js";
-import { S3BackupService } from "#lib/services/s3-backup.service.js";
+import { BackupCapacityService } from "#lib/services/backup/capacity.service.js";
+import { enqueueBackupPurge } from "#lib/services/backup/queue.js";
+import { S3BackupService } from "#lib/services/s3/backup.service.js";
 
 const logger = new Logger("S3Destinations");
 

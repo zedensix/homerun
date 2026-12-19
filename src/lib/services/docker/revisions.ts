@@ -3,7 +3,7 @@ import {
 	swarmSampleFromTasks,
 	type SwarmTaskLike,
 	type WorkloadHealthSample,
-} from "#lib/revisions.js";
+} from "#lib/deploy/revisions.js";
 import { isNotFound } from "#lib/server/worker-client.js";
 
 import type { BaseDockerService, Constructor } from "./base.ts";

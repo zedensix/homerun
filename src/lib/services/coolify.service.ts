@@ -11,17 +11,17 @@ import {
 	str,
 } from "#lib/migrate/common.js";
 import {
-	type CoolifyStorage,
-	coolifyStorages,
-} from "#lib/migrate/coolify-runtime.js";
-import {
 	coolifyApplication,
 	coolifyDatabase,
 	coolifyEnv,
 	coolifyEnvironmentProjects,
 	coolifyProjectName,
 	coolifyService,
-} from "#lib/migrate/coolify.js";
+} from "#lib/migrate/coolify/index.js";
+import {
+	type CoolifyStorage,
+	coolifyStorages,
+} from "#lib/migrate/coolify/runtime.js";
 
 const logger = new Logger("Coolify");
 

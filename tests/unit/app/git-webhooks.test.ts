@@ -14,7 +14,7 @@ import {
 	previewSlug,
 	verifyGitWebhook,
 	webhookIdFrom,
-} from "../../../src/lib/git-webhooks";
+} from "../../../src/lib/git/webhooks";
 
 const secret = "s3cret";
 const body = JSON.stringify({ ref: "refs/heads/main" });

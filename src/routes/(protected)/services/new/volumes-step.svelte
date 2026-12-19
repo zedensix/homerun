@@ -12,12 +12,12 @@
 	import { untrack } from "svelte";
 
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import VolumeDiskSelect from "#lib/components/volume-disk-select.svelte";
+	import VolumeDiskSelect from "#lib/components/volume/disk-select.svelte";
 	import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
-	import type { DetectedConfig } from "#lib/image-config.js";
+	import type { DetectedConfig } from "#lib/image/config.js";
 	import { getUnknownHostVolumes } from "#lib/remote/docker-infra.remote.js";
 	import { getHostDisks } from "#lib/remote/volumes.remote.js";
-	import { dataPathFor } from "#lib/service-link.js";
+	import { dataPathFor } from "#lib/service/link.js";
 
 	import { errorClass, label } from "./field-classes";
 	import type { WizardVolume } from "./wizard-types";

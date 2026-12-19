@@ -1,4 +1,4 @@
-import { ErrorTrackingService } from "#lib/services/error-tracking.service.js";
+import { ErrorTrackingService } from "#lib/services/error/tracking.service.js";
 
 export const trailingSlash = "ignore";
 

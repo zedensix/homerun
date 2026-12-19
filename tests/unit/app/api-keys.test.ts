@@ -12,13 +12,13 @@ const listApiKeys = mock(async (_input: unknown): Promise<unknown> => ({
 	apiKeys: [],
 }));
 
-mock.module("#lib/services/auth.js", () => ({
+mock.module("#lib/services/auth/index.js", () => ({
 	auth: { api: { deleteApiKey, listApiKeys, updateApiKey } },
 	rebuildAuth: () => undefined,
 }));
 
 const { listOwnApiKeys, revokeApiKeyAction, updateApiKeyAction } =
-	await import("../../../src/lib/server/api-keys");
+	await import("../../../src/lib/server/api/keys");
 
 function form(fields: Record<string, string>): FormData {
 	const data = new FormData();

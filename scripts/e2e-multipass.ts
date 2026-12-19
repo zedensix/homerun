@@ -25,6 +25,8 @@ const SWARM_WORKER_VM = "homerun-e2e-swarm-worker";
 const SWARM_REPLICAS = 3;
 const FRESH_SWARM_VM = "homerun-e2e-fresh-swarm";
 const MIGRATE_VM = "homerun-e2e-migrate";
+const MOVE_FROM_VM = "homerun-e2e-move-from";
+const MOVE_TO_VM = "homerun-e2e-move-to";
 const DOKPLOY_VM = "homerun-e2e-dokploy";
 const DOKPLOY_PORT = 3000;
 const SIDE_BY_SIDE_FLAGS = [
@@ -44,6 +46,7 @@ const keep = args.has("--keep");
 const swarm = args.has("--swarm");
 const freshSwarm = args.has("--fresh-swarm");
 const migrate = args.has("--migrate");
+const move = args.has("--move");
 const dokploy = args.has("--dokploy");
 const localImage = args.has("--local-image");
 const localImageArchive = `${tmpdir()}/homerun-e2e-image.tar.gz`;
@@ -214,6 +217,7 @@ async function bootstrapAdmin(client: AppClient): Promise<void> {
 
 	await client.postForm("/onboarding?/finish", {
 		baseDomain: "homerun-e2e.local",
+		defaultUiMode: "advanced",
 		traefikCertResolver: "letsencrypt",
 		traefikEntrypoint: "web",
 	});
@@ -677,6 +681,176 @@ async function testMigration(vm: Vm): Promise<void> {
 	console.log("  Users, services, the marker and routing all survived.");
 }
 
+/**
+ * Scenario (c): installs this checkout on one VM, deploys a service with a
+ * named volume and a bind-mounted host path each holding a marker, sets up
+ * root's ssh key towards a second VM, runs `--move-to` there, then checks the
+ * users moved, the service was redeployed on the new VM and serves both
+ * markers through its Traefik with ownership kept, and nothing of Homerun's
+ * still runs on the old VM.
+ *
+ * @throws When any check fails or times out.
+ */
+async function testMove(fromVm: Vm, toVm: Vm): Promise<void> {
+	log(`Launching ${fromVm.name} and ${toVm.name}`);
+	await Promise.all([
+		fromVm.recreate(2, "3G", "20G"),
+		toVm.recreate(2, "3G", "20G"),
+	]);
+	const imageFlags = await loadLocalImage(fromVm);
+	await loadLocalImage(toVm);
+	const client = await installFull(fromVm, imageFlags);
+	await bootstrapAdmin(client);
+
+	log("Deploying a service with a volume and a bind mount, each with a marker");
+	const bindPath = "/srv/e2e-move";
+	await fromVm.exec([
+		"sudo",
+		"sh",
+		"-c",
+		`mkdir -p ${bindPath} && echo ${MARKER}-bind > ${bindPath}/bind.txt && chown -R 101:101 ${bindPath}`,
+	]);
+	const slug = "e2e-move-nginx";
+	const service = (await client.postJson("/api/v1/services", {
+		containerPort: 80,
+		image: "nginx",
+		name: slug,
+		slug,
+		tag: "alpine",
+	})) as { id: string };
+	await client.postForm(`/services/${service.id}/volumes?/createVolume`, {
+		containerPath: "/usr/share/nginx/html",
+		kind: "volume",
+		name: "e2e-move-marker",
+		source: "e2e-move-marker",
+	});
+	await client.postForm(`/services/${service.id}/volumes?/createVolume`, {
+		containerPath: "/usr/share/nginx/html/bind",
+		kind: "bind",
+		name: "e2e-move-bind",
+		source: bindPath,
+	});
+	await client.postJson(`/api/v1/services/${service.id}/deploy`, {});
+	await fromVm.dockerRoot([
+		"run",
+		"--rm",
+		"-v",
+		"e2e-move-marker:/volume",
+		"alpine:3",
+		"sh",
+		"-c",
+		`echo ${MARKER} > /volume/marker.txt && chown 101:101 /volume/marker.txt`,
+	]);
+	const host = `${slug}.homerun-e2e.local`;
+	await waitFor(
+		"both markers served on the old VM",
+		async () =>
+			(await throughTraefik(fromVm, host, "/marker.txt")).includes(MARKER) &&
+			(await throughTraefik(fromVm, host, "/bind/bind.txt")).includes(
+				`${MARKER}-bind`,
+			),
+		{ intervalMs: 2000, timeoutMs: 300_000 },
+	);
+
+	log("Giving root on the old VM a key the new VM accepts");
+	const publicKey = (
+		await fromVm.exec([
+			"sudo",
+			"sh",
+			"-c",
+			"test -f /root/.ssh/id_ed25519 || ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519; cat /root/.ssh/id_ed25519.pub",
+		])
+	).trim();
+	await toVm.exec([
+		"sudo",
+		"sh",
+		"-c",
+		`mkdir -p /root/.ssh && echo '${publicKey}' >> /root/.ssh/authorized_keys`,
+	]);
+
+	const toIp = await toVm.ip();
+	log(`Running --move-to=root@${toIp}`);
+	await fromVm.exec([
+		"sudo",
+		"/tmp/homerun-installer",
+		`--move-to=root@${toIp}`,
+		`--domain=${toIp}`,
+		"--yes",
+	]);
+
+	log("Checking data, the redeploy and routing on the new VM");
+	assert(
+		(await sql(toVm, 'select email from "user"')).includes(ADMIN_EMAIL),
+		"The admin user didn't move.",
+	);
+	await waitFor(
+		"service redeployed on the new VM",
+		async () =>
+			(await sql(
+				toVm,
+				`select current_status from service where id = '${service.id}'`,
+			)) === "running",
+		{ intervalMs: 5000, timeoutMs: 600_000 },
+	);
+	const owner = await toVm.dockerRoot([
+		"run",
+		"--rm",
+		"-v",
+		"e2e-move-marker:/volume",
+		"alpine:3",
+		"stat",
+		"-c",
+		"%u:%g",
+		"/volume/marker.txt",
+	]);
+	assert(owner.trim() === "101:101", `Marker ownership changed: ${owner}`);
+	const bindOwner = await toVm.exec([
+		"sudo",
+		"stat",
+		"-c",
+		"%u:%g",
+		`${bindPath}/bind.txt`,
+	]);
+	assert(
+		bindOwner.trim() === "101:101",
+		`Bind path ownership changed: ${bindOwner}`,
+	);
+	await waitFor(
+		"both markers served through the new VM's Traefik",
+		async () =>
+			(await throughTraefik(toVm, host, "/marker.txt")).includes(MARKER) &&
+			(await throughTraefik(toVm, host, "/bind/bind.txt")).includes(
+				`${MARKER}-bind`,
+			),
+		{ intervalMs: 2000, timeoutMs: 180_000 },
+	);
+	const leftRunning = await fromVm.dockerRoot([
+		"ps",
+		"-q",
+		"--filter",
+		"label=com.docker.compose.project=homerun",
+	]);
+	const tasksLeft = await fromVm.dockerRoot([
+		"ps",
+		"-q",
+		"--filter",
+		"label=homerun.managed=true",
+	]);
+	const infraLeft = await fromVm.dockerRoot([
+		"ps",
+		"-q",
+		"--filter",
+		"label=homerun.infra",
+	]);
+	assert(
+		leftRunning.trim() === "" &&
+			tasksLeft.trim() === "" &&
+			infraLeft.trim() === "",
+		"Homerun is still running on the old VM after the move.",
+	);
+	console.log("  Users, the service, both markers and routing all moved.");
+}
+
 /** A Dokploy instance's REST API, signed in by session cookie until an API key replaces it. */
 class DokployClient {
 	#headers: Record<string, string> = {};
@@ -1025,6 +1199,8 @@ async function cleanup(): Promise<void> {
 	await new Vm(SWARM_WORKER_VM).delete();
 	await new Vm(FRESH_SWARM_VM).delete();
 	await new Vm(MIGRATE_VM).delete();
+	await new Vm(MOVE_FROM_VM).delete();
+	await new Vm(MOVE_TO_VM).delete();
 	await rm(localImageArchive, { force: true });
 	await exec(["docker", "rm", "-f", CLI_CONTAINER], { allowFailure: true });
 }
@@ -1041,6 +1217,15 @@ async function main(): Promise<void> {
 			await testDokployMigration(new Vm(DOKPLOY_VM));
 			console.log(
 				`\n✔ Dokploy migration checks passed (${Math.round((Date.now() - startedAt) / 1000)}s).`,
+			);
+			await cleanup();
+			return;
+		}
+
+		if (move) {
+			await testMove(new Vm(MOVE_FROM_VM), new Vm(MOVE_TO_VM));
+			console.log(
+				`\n✔ Move checks passed (${Math.round((Date.now() - startedAt) / 1000)}s).`,
 			);
 			await cleanup();
 			return;

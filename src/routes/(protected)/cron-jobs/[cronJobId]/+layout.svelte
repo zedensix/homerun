@@ -12,11 +12,11 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import TabNav from "#lib/components/tab-nav.svelte";
-	import { describeCronJobTarget } from "#lib/cron-job-script.js";
-	import { timeAgo } from "#lib/formatting.js";
+	import { describeCronJobTarget } from "#lib/cron/job-script.js";
 	import { getCronJobRuns } from "#lib/remote/cron-runs.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, children } = $props();
 	const job = $derived(data.job);

@@ -4,13 +4,13 @@
 	import { onMount } from "svelte";
 
 	import EnvironmentBadge from "#lib/components/environment-badge.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
-	import { timeAgo } from "#lib/formatting.js";
+	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set(`${data.service.name} · Revisions`));
+	onMount(() => title.set(`${data.serviceLabel} · Revisions`));
 
 	const HEALTH_LABELS = {
 		healthy: {

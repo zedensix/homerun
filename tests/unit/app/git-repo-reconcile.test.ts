@@ -9,17 +9,17 @@ mock.module("$app/env", () => ({
 }));
 
 const { GitRepoReconcileService } =
-	await import("../../../src/lib/services/git-repo-reconcile.service");
+	await import("../../../src/lib/services/git/repo-reconcile.service");
 const { GitProviderService } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 const { GitConnectionDTO } =
 	await import("../../../src/lib/dto/git-connection-dto");
 const { RepositoryDTO } = await import("../../../src/lib/dto/repository-dto");
-const { ServiceGitDTO } = await import("../../../src/lib/dto/service-git-dto");
+const { ServiceGitDTO } = await import("../../../src/lib/dto/service/git-dto");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { GitRepoReconcileScheduler } =
-	await import("../../../src/lib/services/cron/git-repo-reconcile-scheduler");
+	await import("../../../src/lib/services/cron/git/repo-reconcile-scheduler");
 
 interface ServiceRow {
 	gitProviderId: string;

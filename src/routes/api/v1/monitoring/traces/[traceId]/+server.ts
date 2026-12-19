@@ -1,4 +1,4 @@
-import { apiCaller } from "#lib/server/api-route.js";
+import { apiCaller } from "#lib/server/api/route.js";
 import { traceSpans } from "#lib/server/trace-api.js";
 
 export const GET = async ({ params, locals }) => {

@@ -2,13 +2,13 @@ import {
 	buildServerCandidates,
 	type BuildSlot,
 	pickBuildServer,
-} from "#lib/build-servers.js";
-import { reserveBuildHost } from "#lib/dto/build-slot-dto.js";
+} from "#lib/build/servers.js";
+import { reserveBuildHost } from "#lib/dto/build/slot-dto.js";
 import type { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import type { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import type { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import type { JobDTO } from "#lib/dto/job-dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import { settings } from "#lib/settings.js";
 
 import { JobDeferredError } from "../queue/deferred.ts";

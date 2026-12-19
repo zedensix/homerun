@@ -11,9 +11,9 @@ mock.module("$app/env", () => ({
 const { Logger } = await import("../../../src/lib/logger");
 const { DeploymentDTO } = await import("../../../src/lib/dto/deployment-dto");
 const { NotificationDTO } =
-	await import("../../../src/lib/dto/notification-dto");
+	await import("../../../src/lib/dto/notification/dto");
 const { ServiceVolumeDTO } =
-	await import("../../../src/lib/dto/service-volume-dto");
+	await import("../../../src/lib/dto/service/volume-dto");
 const { WorkerClient, WorkerRequestError } =
 	await import("../../../src/lib/server/worker-client");
 const { ApiService } = await import("../../../src/lib/services/api.service");
@@ -22,13 +22,13 @@ const { DeploymentService } =
 const { DockerService } =
 	await import("../../../src/lib/services/docker.service");
 const { NotificationChannelService } =
-	await import("../../../src/lib/services/notification-channel.service");
+	await import("../../../src/lib/services/notification/channel.service");
 const { dockerHealthcheck } =
 	await import("../../../src/lib/services/docker/healthcheck");
 const { listeningHealthcheck } =
 	await import("../../../src/lib/services/docker/readiness");
 const { ImageVersionService } =
-	await import("../../../src/lib/services/image-version.service");
+	await import("../../../src/lib/services/image/version.service");
 
 type Service = Parameters<typeof ImageVersionService.describe>[0];
 interface RegistryTag {
@@ -70,6 +70,16 @@ let logOutput: string | null = null;
 let diagnosis: Record<string, unknown> | null = null;
 let mounts: Record<string, unknown>[] = [];
 let copyExitCode = 0;
+let postgresUpgrade: {
+	error?: string;
+	log: string[];
+	remounts: { from: string; source: string; to: string }[];
+	upgraded: boolean;
+} = {
+	log: [],
+	remounts: [],
+	upgraded: false,
+};
 const oneOffs: Record<string, unknown>[] = [];
 const removedVolumes: string[] = [];
 const listTagsCalls: { digestsWanted: string[] | null }[] = [];
@@ -177,6 +187,7 @@ beforeEach(() => {
 	diagnosis = null;
 	mounts = [];
 	copyExitCode = 0;
+	postgresUpgrade = { log: [], remounts: [], upgraded: false };
 	for (const list of [
 		oneOffs,
 		shellProbes,
@@ -224,6 +235,17 @@ beforeEach(() => {
 	});
 	stub(DeploymentDTO, "listForService", async () =>
 		deployments.map(deployment),
+	);
+	stub(DeploymentDTO, "listRevisions", async () => [
+		deployment({ imageRef: "gitea/gitea:1.24.2" }),
+	]);
+	stub(
+		WorkerClient,
+		"request",
+		async (method: string, path: string, options?: { body?: unknown }) => {
+			workerCalls.push([method.toLowerCase(), path, options?.body]);
+			return postgresUpgrade;
+		},
 	);
 	stub(DockerService, "buildAuthConfig", () => AUTH);
 	stub(ServiceVolumeDTO, "listForService", async () => mounts);
@@ -852,6 +874,109 @@ describe("ImageVersionService update trials", () => {
 			"homerun-trial-gitea-0",
 			"homerun-trial-gitea-0",
 		]);
+	});
+
+	test("upgrades a Postgres cluster in the volume copies, dumping it with the live image", async () => {
+		const { svc } = fakeService({ updateTrialEnabled: true });
+		mounts = [
+			{
+				mount: {
+					toJSON: () => ({
+						containerPath: "/var/lib/postgresql",
+						readOnly: false,
+					}),
+				},
+				volumeName: "data",
+				volumeSource: "gitea-data",
+			},
+		];
+		registryTags = [{ digest: "sha256:new", name: "1.24.4" }];
+		postgresUpgrade = {
+			log: ["Upgraded to Postgres 19."],
+			remounts: [],
+			upgraded: true,
+		};
+		const state = await ImageVersionService.check(svc);
+		expect(state?.trial?.status).toBe("passed");
+		expect(
+			workerCalls.find((call) => call[1] === "/v1/volumes/postgres-upgrade"),
+		).toEqual([
+			"post",
+			"/v1/volumes/postgres-upgrade",
+			{
+				env: ["A=1"],
+				image: "gitea/gitea@sha256:new",
+				previous: ["gitea/gitea:1.24.3", "gitea/gitea:1.24.2"],
+				volumes: [
+					{ source: "homerun-trial-gitea-0", target: "/var/lib/postgresql" },
+				],
+			},
+		]);
+		expect(state?.trial?.log).toContain("Upgraded to Postgres 19.");
+	});
+
+	test("a volume copy the Postgres upgrade moved is bound at its new path in the trial container", async () => {
+		const { svc } = fakeService({ updateTrialEnabled: true });
+		mounts = [
+			{
+				mount: {
+					toJSON: () => ({
+						containerPath: "/var/lib/postgresql/18/docker",
+						readOnly: false,
+					}),
+				},
+				volumeName: "data",
+				volumeSource: "gitea-data",
+			},
+		];
+		registryTags = [{ digest: "sha256:new", name: "1.24.4" }];
+		postgresUpgrade = {
+			log: [],
+			remounts: [
+				{
+					from: "/var/lib/postgresql/18/docker",
+					source: "homerun-trial-gitea-0",
+					to: "/var/lib/postgresql",
+				},
+			],
+			upgraded: true,
+		};
+		const state = await ImageVersionService.check(svc);
+		expect(state?.trial?.status).toBe("passed");
+		expect(containerCreate()?.body.HostConfig).toMatchObject({
+			Binds: ["homerun-trial-gitea-0:/var/lib/postgresql"],
+		});
+	});
+
+	test("a failed Postgres upgrade fails the trial before any container starts, logging what it did", async () => {
+		const { svc } = fakeService({ updateTrialEnabled: true });
+		mounts = [
+			{
+				mount: {
+					toJSON: () => ({
+						containerPath: "/var/lib/postgresql",
+						readOnly: false,
+					}),
+				},
+				volumeName: "data",
+				volumeSource: "gitea-data",
+			},
+		];
+		registryTags = [{ digest: "sha256:new", name: "1.24.4" }];
+		postgresUpgrade = {
+			error: "couldn't dump the Postgres 18 cluster: exited 1",
+			log: ["Dumping it with gitea/gitea:1.24.3"],
+			remounts: [],
+			upgraded: true,
+		};
+		const state = await ImageVersionService.check(svc);
+		expect(state?.trial?.status).toBe("failed");
+		expect(state?.trial?.message).toContain(
+			"couldn't dump the Postgres 18 cluster",
+		);
+		expect(state?.trial?.log).toContain("Dumping it with gitea/gitea:1.24.3");
+		expect(containerCreate()).toBeUndefined();
+		expect(removedVolumes).toContain("homerun-trial-gitea-0");
 	});
 
 	test("a failed volume copy fails the trial before any container starts", async () => {

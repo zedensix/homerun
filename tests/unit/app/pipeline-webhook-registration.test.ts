@@ -10,16 +10,16 @@ mock.module("$app/env", () => ({
 
 const { config } = await import("../../../src/lib/config");
 const { InstanceSettingsDTO } =
-	await import("../../../src/lib/dto/instance-settings-dto");
+	await import("../../../src/lib/dto/instance-settings/dto");
 const { GitConnectionDTO } =
 	await import("../../../src/lib/dto/git-connection-dto");
 const { RepositoryDTO } = await import("../../../src/lib/dto/repository-dto");
 const { GitProviderService } =
-	await import("../../../src/lib/services/git-provider.service");
+	await import("../../../src/lib/services/git/provider.service");
 const { PipelineService } =
 	await import("../../../src/lib/services/pipeline.service");
 const { PipelineWebhookService } =
-	await import("../../../src/lib/services/pipeline-webhook.service");
+	await import("../../../src/lib/services/pipeline/webhook.service");
 const { PipelineSyncScheduler } =
 	await import("../../../src/lib/services/cron/pipeline-sync-scheduler");
 

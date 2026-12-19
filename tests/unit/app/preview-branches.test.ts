@@ -4,7 +4,7 @@ import {
 	branchPatternProblem,
 	parseBranchPatterns,
 	previewBranchAllowed,
-} from "../../../src/lib/preview-branches";
+} from "../../../src/lib/deploy/preview-branches";
 
 describe("parseBranchPatterns", () => {
 	test("splits on lines and commas, trims and drops blanks and duplicates", () => {

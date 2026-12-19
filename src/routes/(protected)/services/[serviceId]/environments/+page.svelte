@@ -13,11 +13,11 @@
 	import { labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
-	import StatusBadge from "#lib/components/status-badge.svelte";
-	import { deployEnvironment } from "#lib/release-channels.js";
-	import { primaryHostname } from "#lib/service-domains.js";
+	import StatusBadge from "#lib/components/status/badge.svelte";
+	import { deployEnvironment } from "#lib/deploy/release-channels.js";
+	import { primaryHostname } from "#lib/service/domains.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const svc = $derived(data.service);
@@ -27,7 +27,7 @@
 		isGit ? (svc.gitRef ?? "main") : (svc.tag ?? "latest"),
 	);
 
-	onMount(() => title.set(`${svc.name} · Environments`));
+	onMount(() => title.set(`${data.serviceLabel} · Environments`));
 
 	const hostnameOf = (
 		row: Parameters<typeof primaryHostname>[0] & {

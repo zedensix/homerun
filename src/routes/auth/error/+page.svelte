@@ -8,12 +8,15 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { authClient, signIn, signOut } from "#lib/auth-client.js";
+	import { authClient, signIn, signOut } from "#lib/auth/client.js";
+	import {
+		clearOauthAttempt,
+		lastOauthAttempt,
+	} from "#lib/auth/oauth-attempt.js";
 	import AuthShell from "#lib/components/auth-shell.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
-	import { clearOauthAttempt, lastOauthAttempt } from "#lib/oauth-attempt.js";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

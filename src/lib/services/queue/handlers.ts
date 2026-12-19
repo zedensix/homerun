@@ -6,12 +6,12 @@ import type { JobType } from "#lib/types.js";
 
 import { MailService } from "../mail.service.ts";
 import { MailWatchService } from "../mail/watch.ts";
-import { NotificationChannelService } from "../notification-channel.service.ts";
+import { NotificationChannelService } from "../notification/channel.service.ts";
 import { ObjectStorageService } from "../object-storage.service.ts";
 import { PackageRegistryService } from "../package-registry.service.ts";
 import { PipelineService } from "../pipeline.service.ts";
 import { RegistryService } from "../registry.service.ts";
-import { S3BackupService } from "../s3-backup.service.ts";
+import { S3BackupService } from "../s3/backup.service.ts";
 import {
 	backupPruneJobPayload,
 	type CoreServiceJob,

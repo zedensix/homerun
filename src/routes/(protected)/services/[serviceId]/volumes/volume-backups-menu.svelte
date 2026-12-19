@@ -4,13 +4,16 @@
 	import { Button } from "@zedensix/ui/button";
 	import * as Popover from "@zedensix/ui/popover";
 
+	import {
+		RESTORE_MODES,
+		type RestoreMode,
+	} from "#lib/backup/restore-modes.js";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import { formatBytes } from "#lib/formatting.js";
 	import { getVolumeBackups } from "#lib/remote/backups.remote.js";
-	import { RESTORE_MODES, type RestoreMode } from "#lib/restore-modes.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { formatBytes } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		volume: {

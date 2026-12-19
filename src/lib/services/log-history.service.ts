@@ -1,9 +1,9 @@
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import {
 	InvalidLogPatternError,
 	type LogOwner,
 	ServiceLogDTO,
-} from "#lib/dto/service-log-dto.js";
+} from "#lib/dto/service/log-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	isLogRange,

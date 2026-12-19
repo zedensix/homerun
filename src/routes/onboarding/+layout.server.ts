@@ -1,7 +1,7 @@
 import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { AdminService } from "#lib/services/admin.service.js";
 
 export const load = async ({ locals }) => {

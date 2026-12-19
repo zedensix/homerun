@@ -6,8 +6,8 @@
 	import { onDestroy, onMount, type Snippet } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { authClient } from "#lib/auth-client.js";
-	import { toastError } from "#lib/toast.js";
+	import { authClient } from "#lib/auth/client.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		email: string;

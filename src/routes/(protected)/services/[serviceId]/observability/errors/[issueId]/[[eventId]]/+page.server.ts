@@ -1,15 +1,15 @@
 import { resolve } from "$app/paths";
 import { error, fail } from "@sveltejs/kit";
 
-import { ErrorEventDTO } from "#lib/dto/error-event-dto.js";
-import { ErrorIssueDTO } from "#lib/dto/error-issue-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ErrorEventDTO } from "#lib/dto/error/event-dto.js";
+import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { TraceSpanDTO } from "#lib/dto/trace-span-dto.js";
 import { frameLinks } from "#lib/error-tracking/frame-links.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { issueStatusFormSchema } from "#lib/server/validation/error-tracking.js";
-import { ErrorTrackingService } from "#lib/services/error-tracking.service.js";
+import { ErrorTrackingService } from "#lib/services/error/tracking.service.js";
 import { normalizeTraceId } from "#lib/tracing/list.js";
 
 const logger = new Logger("ErrorTracking");

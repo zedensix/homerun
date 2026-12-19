@@ -6,15 +6,15 @@
 	import * as Select from "@zedensix/ui/select";
 	import { tick } from "svelte";
 
-	import PermissionPicker from "#lib/components/permission-picker.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		parsePermissions,
 		type Permissions,
 		ROLE_OPTIONS,
 		roleLabel,
-	} from "#lib/permissions.js";
-	import { enhanceToast } from "#lib/toast.js";
+	} from "#lib/auth/permissions.js";
+	import PermissionPicker from "#lib/components/permission-picker.svelte";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		isSelf: boolean;

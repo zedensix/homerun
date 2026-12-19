@@ -48,7 +48,7 @@ sync by hand.
   and other CIs, and the raw API call, deploying the tag your pipeline just
   pushed.
 - **[Pull request previews](pull-request-previews.md)**: a service per pull
-  request, and why forks are never previewed.
+  request, and previewing forks only when you opt in.
 - **[Environments](environments.md)**: staging, demo or any other deployment of
   a service under its own name, and reporting deploys to GitHub.
 - **[Release channels](release-channels.md)**: a managed canary service fed by a
@@ -162,6 +162,9 @@ sync by hand.
 - **[Status pages](status-pages.md)**: private or public uptime pages.
 - **[Upgrading Homerun](upgrading.md)**: the one-click update, and upgrading by
   hand.
+- **[Moving to another server](moving-to-another-server.md)**: moving the whole
+  instance, data included, to a new server (a VPS, say) with one command, and
+  going back.
 - **[API & CLI](api-and-cli.md)**: the REST API, the live Swagger UI and the
   `homerun` CLI.
 - **[MCP server for AI agents](mcp.md)**: connecting Claude or any MCP agent (by

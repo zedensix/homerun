@@ -1,4 +1,4 @@
-import { endpointProblem } from "#lib/object-storage.js";
+import { endpointProblem } from "#lib/storage/object-storage.js";
 
 export interface ObjectStoreFormValues {
 	accessKeyId: string;

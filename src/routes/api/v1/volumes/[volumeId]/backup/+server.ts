@@ -1,6 +1,6 @@
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { Logger } from "#lib/logger.js";
-import { enqueueVolumeBackup } from "#lib/services/backup-queue.js";
+import { enqueueVolumeBackup } from "#lib/services/backup/queue.js";
 
 const logger = new Logger("API");
 

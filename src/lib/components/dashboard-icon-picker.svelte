@@ -12,7 +12,7 @@
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import { getDashboardIcons } from "#lib/remote/dashboard-icons.remote.js";
-	import { DASHBOARD_ICON_PREFIX, iconSrc } from "#lib/service-icon.js";
+	import { DASHBOARD_ICON_PREFIX, iconSrc } from "#lib/service/icon.js";
 
 	interface Props {
 		onpick: (icon: string) => void;

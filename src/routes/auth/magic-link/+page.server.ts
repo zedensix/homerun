@@ -1,6 +1,9 @@
-import { REDIRECT_TO_PARAM, safeRedirectTarget } from "#lib/redirect-target.js";
-import { gatedAppFor } from "#lib/server/app-gate-return.js";
-import { magicLinkEmail } from "#lib/services/email-sign-in.js";
+import {
+	REDIRECT_TO_PARAM,
+	safeRedirectTarget,
+} from "#lib/auth/redirect-target.js";
+import { gatedAppFor } from "#lib/server/gate/app-return.js";
+import { magicLinkEmail } from "#lib/services/email/sign-in.js";
 
 export const load = async ({ url }) => {
 	const token = url.searchParams.get("token") ?? "";

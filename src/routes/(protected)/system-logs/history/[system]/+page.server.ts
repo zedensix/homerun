@@ -1,4 +1,4 @@
-import { ServiceLogDTO } from "#lib/dto/service-log-dto.js";
+import { ServiceLogDTO } from "#lib/dto/service/log-dto.js";
 import { LogHistoryService } from "#lib/services/log-history.service.js";
 
 export const load = async ({ params, url }) => {

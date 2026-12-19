@@ -3,13 +3,13 @@ import { error, fail } from "@sveltejs/kit";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { VolumeFilesService } from "#lib/services/volume-files.service.js";
+import { VolumeFilesService } from "#lib/services/volume/files.service.js";
 import {
 	isEntryName,
 	isOctalMode,
 	MAX_EDITABLE_BYTES,
 	normalizeVolumePath,
-} from "#lib/volume-files.js";
+} from "#lib/storage/volume-files.js";
 
 const logger = new Logger("Storage");
 

@@ -14,8 +14,8 @@ import {
 import type {
 	IncidentSample,
 	ResourceIncidentState,
-} from "#lib/resource-incidents.js";
-import { RESOURCE_KINDS } from "#lib/resource-thresholds.js";
+} from "#lib/resource/incidents.js";
+import { RESOURCE_KINDS } from "#lib/resource/thresholds.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type ResourceIncident,

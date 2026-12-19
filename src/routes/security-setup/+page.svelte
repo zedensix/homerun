@@ -10,12 +10,12 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { signOut } from "#lib/auth-client.js";
+	import { signOut } from "#lib/auth/client.js";
 	import AuthShell from "#lib/components/auth-shell.svelte";
 	import PasskeyPanel from "#lib/components/passkey-panel.svelte";
 	import TwoFactorPanel from "#lib/components/two-factor-panel.svelte";
 	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

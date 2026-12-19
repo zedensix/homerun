@@ -6,7 +6,7 @@
 
 	import { searchEditorExtensions } from "#lib/remote/workstations.remote.js";
 	import type { EditorExtension } from "#lib/services/open-vsx.js";
-	import { EXTENSION_ID_RE } from "#lib/workstations.js";
+	import { EXTENSION_ID_RE } from "#lib/workstation/index.js";
 
 	interface Props {
 		id: string;

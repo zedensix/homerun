@@ -1,5 +1,5 @@
 import type { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
 
 /**
  * Applies the Homerun Manifest a git service keeps in its repository, read at

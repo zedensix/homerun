@@ -11,7 +11,7 @@ import {
 	dnsChallengeSetup,
 	httpreqEnv,
 	wildcardNames,
-} from "../../../src/lib/acme-dns";
+} from "../../../src/lib/traefik/acme-dns";
 
 describe("challengeDomainFor", () => {
 	test("picks the most specific domain covering the name", () => {

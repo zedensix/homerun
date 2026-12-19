@@ -62,7 +62,7 @@ job type moved to the Go worker (see `worker.md`), and
 `agentBuild` calls over HTTP for an agent-mode-hosted one. Changing the build
 pipeline is a normal single-package Go change now, not a two-sided sync — just
 re-run `tests/unit/app/agent-builder-parity.test.ts` (checks
-`src/lib/build-methods` against `builder-tools.json`, the app-side form options,
+`src/lib/build/methods` against `builder-tools.json`, the app-side form options,
 all that's left in TS) and `tests/unit/go/internal/agent/builders_test.go`/
 `tests/unit/go/internal/jobs/deploy`'s own tests.
 

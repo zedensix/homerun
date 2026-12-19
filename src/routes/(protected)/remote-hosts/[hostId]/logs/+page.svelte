@@ -4,7 +4,7 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { title } from "#lib/store/title.js";

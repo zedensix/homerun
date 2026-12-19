@@ -3,9 +3,9 @@
 	import { page } from "$app/state";
 	import { Send, SlidersHorizontal } from "@lucide/svelte";
 
+	import { can } from "#lib/auth/permissions.js";
 	import TabNav from "#lib/components/tab-nav.svelte";
-	import { can } from "#lib/permissions.js";
-	import { currentHref } from "#lib/ui-mode.js";
+	import { currentHref } from "#lib/ui/mode.js";
 
 	const { children, data } = $props();
 

@@ -1,4 +1,4 @@
-import { can } from "#lib/permissions.js";
+import { can } from "#lib/auth/permissions.js";
 import { DockerService } from "#lib/services/docker.service.js";
 
 export const GET = async ({ params, locals }) => {

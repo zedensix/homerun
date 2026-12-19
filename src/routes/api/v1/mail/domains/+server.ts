@@ -1,5 +1,5 @@
-import { MailDomainDTO } from "#lib/dto/mail-domain-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { MailDomainDTO } from "#lib/dto/mail/domain-dto.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { mailDomainApiBody } from "#lib/server/validation/mail-api.js";
 import { enqueueCoreServiceJob } from "#lib/services/core-service-queue.js";
 import { MailService } from "#lib/services/mail.service.js";

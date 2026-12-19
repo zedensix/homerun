@@ -1,7 +1,7 @@
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
-import { BASE_SORTS, sortKeysOf } from "#lib/list-sorts.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
+import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { parseListQuery } from "#lib/server/list-query.js";
-import { workstationAction } from "#lib/server/workstation-actions.js";
+import { workstationAction } from "#lib/server/workstation/actions.js";
 
 export const load = async ({ parent, url }) => {
 	const { preferences, user } = await parent();

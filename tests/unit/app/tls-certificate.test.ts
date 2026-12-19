@@ -8,7 +8,7 @@ import { tlsConfigYaml } from "../../../src/lib/services/docker/tls-config";
 import {
 	certificateCovers,
 	inspectCertificate,
-} from "../../../src/lib/tls-certificate";
+} from "../../../src/lib/traefik/tls-certificate";
 
 /** A self-signed certificate and its key for `names`, made with openssl. */
 function makeCertificate(names: string[], days = 30) {

@@ -7,7 +7,7 @@ const {
 	lifecycleExpirationDays,
 	lifecycleXml,
 	objectCountLabel,
-} = await import("../../../src/lib/object-storage");
+} = await import("../../../src/lib/storage/object-storage");
 const { parseObjectStoreForm } =
 	await import("../../../src/lib/server/validation/object-store");
 

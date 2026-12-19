@@ -12,9 +12,9 @@ const { db } = await import("../../../src/lib/server/db/lib");
 const { DockerService } =
 	await import("../../../src/lib/services/docker.service");
 const { Logger } = await import("../../../src/lib/logger");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { ServiceLifecycleService } =
-	await import("../../../src/lib/services/service-lifecycle.service");
+	await import("../../../src/lib/services/service/lifecycle.service");
 
 let inserted: Record<string, unknown>[] = [];
 let failInsert = false;

@@ -7,10 +7,10 @@
 	import { onMount } from "svelte";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
-	import CopyButton from "#lib/components/copy-button.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
+	import CopyButton from "#lib/components/copy/button.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const repo = $derived(data.repository);

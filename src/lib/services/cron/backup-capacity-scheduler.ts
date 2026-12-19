@@ -1,4 +1,4 @@
-import { BackupCapacityService } from "../backup-capacity.service.ts";
+import { BackupCapacityService } from "../backup/capacity.service.ts";
 import { BaseScheduler } from "./base-scheduler.ts";
 
 const HOUR_MS = 60 * 60 * 1000;

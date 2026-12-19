@@ -3,8 +3,8 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import CheckBox from "#lib/components/check-box.svelte";
-	import CopyBox from "#lib/components/copy-box.svelte";
-	import type { PushWebhookDetails } from "#lib/services/git-webhook.service.js";
+	import CopyBox from "#lib/components/copy/box.svelte";
+	import type { PushWebhookDetails } from "#lib/services/git/webhook.service.js";
 
 	interface Props {
 		autoDeployOnPush: boolean;

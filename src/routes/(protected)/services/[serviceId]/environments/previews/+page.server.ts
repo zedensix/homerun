@@ -1,31 +1,31 @@
 import { error, fail } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { config, serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { StackDTO } from "#lib/dto/stack-dto.js";
-import { parseDotEnv } from "#lib/env-parse.js";
-import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import {
 	branchPatternProblem,
 	parseBranchPatterns,
-} from "#lib/preview-branches.js";
-import { parseLoginWallForm } from "#lib/server/login-wall-form.js";
+} from "#lib/deploy/preview-branches.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { StackDTO } from "#lib/dto/stack-dto.js";
+import { Logger } from "#lib/logger.js";
+import { parseLoginWallForm } from "#lib/server/login-wall/form.js";
 import {
 	loginWallAvailability,
 	loginWallOptions,
-} from "#lib/server/login-wall-options.js";
+} from "#lib/server/login-wall/options.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
+import { parseEnvOverrides } from "#lib/server/validation/env-overrides.js";
 import {
 	defaultHostname,
 	previewDomainTemplateProblem,
-} from "#lib/service-domains.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
+} from "#lib/service/domains.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 import { PreviewService } from "#lib/services/preview.service.js";
 import {
 	ServiceSettingsError,
 	ServiceSettingsService,
-} from "#lib/services/service-settings.service.js";
+} from "#lib/services/service/settings.service.js";
 
 const logger = new Logger("Previews");
 
@@ -137,6 +137,15 @@ export const actions = {
 				values,
 			});
 		}
+		const overrides = parseEnvOverrides(
+			String(formData.get("previewEnvOverrides") ?? ""),
+		);
+		if ("error" in overrides) {
+			return fail(400, {
+				errors: { previewEnvOverrides: [overrides.error] },
+				values,
+			});
+		}
 		if (!(template || previewDefaultDomain)) {
 			return fail(400, {
 				errors: {
@@ -156,11 +165,8 @@ export const actions = {
 				previewCopyVolumes: formData.get("previewCopyVolumes") === "on",
 				previewDefaultDomain,
 				previewDomainTemplate: template || null,
-				previewEnvOverrides: Object.fromEntries(
-					parseDotEnv(String(formData.get("previewEnvOverrides") ?? "")).map(
-						(row) => [row.key, row.value],
-					),
-				),
+				previewEnvOverrides: overrides.overrides,
+				previewForks: formData.get("previewForks") === "on",
 				previewInheritEnv: formData.get("previewInheritEnv") === "on",
 				previewUptimeEnabled: formData.get("previewUptimeEnabled") === "on",
 				previewsEnabled,

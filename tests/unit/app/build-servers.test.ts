@@ -1,12 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+	buildLimitField,
+	buildResourceLimits,
 	buildServerCandidates,
 	buildServerChoice,
 	buildServerPick,
 	isBuildConcurrency,
+	isBuildCpuLimit,
+	isBuildMemoryLimit,
 	pickBuildServer,
-} from "../../../src/lib/build-servers";
+} from "../../../src/lib/build/servers";
 import { settings } from "../../../src/lib/settings";
 
 const ANY = settings.docker.anyBuildServer;
@@ -151,5 +155,63 @@ describe("isBuildConcurrency", () => {
 		expect(isBuildConcurrency(-1)).toBe(false);
 		expect(isBuildConcurrency(1.5)).toBe(false);
 		expect(isBuildConcurrency(Number.NaN)).toBe(false);
+	});
+});
+
+describe("build resource limits", () => {
+	test("CPUs take 0 to the maximum, fractions included", () => {
+		expect(isBuildCpuLimit(0)).toBe(true);
+		expect(isBuildCpuLimit(1.5)).toBe(true);
+		expect(isBuildCpuLimit(settings.docker.maxBuildCpuLimit)).toBe(true);
+		expect(isBuildCpuLimit(settings.docker.maxBuildCpuLimit + 1)).toBe(false);
+		expect(isBuildCpuLimit(-0.5)).toBe(false);
+		expect(isBuildCpuLimit(Number.NaN)).toBe(false);
+	});
+
+	test("memory takes 0 or a whole number from the minimum", () => {
+		const min = settings.docker.minBuildMemoryLimitMb;
+		expect(isBuildMemoryLimit(0)).toBe(true);
+		expect(isBuildMemoryLimit(min)).toBe(true);
+		expect(isBuildMemoryLimit(min - 1)).toBe(false);
+		expect(isBuildMemoryLimit(2048.5)).toBe(false);
+		expect(isBuildMemoryLimit(-1)).toBe(false);
+	});
+
+	test("this host uses its own caps, a remote server its own or the remote defaults", () => {
+		const instance = {
+			buildCpuLimit: 2,
+			buildMemoryLimitMb: 4096,
+			hostBuildCpuLimit: 1,
+			hostBuildMemoryLimitMb: 1024,
+		};
+		expect(buildResourceLimits(null, instance)).toEqual({
+			cpuLimit: 1,
+			memoryLimitMb: 1024,
+		});
+		expect(
+			buildResourceLimits(
+				{ buildCpuLimit: null, buildMemoryLimitMb: null },
+				instance,
+			),
+		).toEqual({ cpuLimit: 2, memoryLimitMb: 4096 });
+		expect(
+			buildResourceLimits(
+				{ buildCpuLimit: 0, buildMemoryLimitMb: 8192 },
+				instance,
+			),
+		).toEqual({ cpuLimit: 0, memoryLimitMb: 8192 });
+	});
+
+	test("a posted field is null when blank, memory converted from GB to MB", () => {
+		const form = new FormData();
+		form.set("cpus", "1.5");
+		form.set("memory", "2.5");
+		form.set("blank", " ");
+		form.set("junk", "lots");
+		expect(buildLimitField(form, "cpus", "cores")).toBe(1.5);
+		expect(buildLimitField(form, "memory", "gb")).toBe(2560);
+		expect(buildLimitField(form, "blank", "gb")).toBeNull();
+		expect(buildLimitField(form, "missing", "cores")).toBeNull();
+		expect(buildLimitField(form, "junk", "cores")).toBeNaN();
 	});
 });

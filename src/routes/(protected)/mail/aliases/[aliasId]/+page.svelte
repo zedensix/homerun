@@ -5,11 +5,11 @@
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import MailAliasFields from "#lib/components/mail-alias-fields.svelte";
+	import MailAliasFields from "#lib/components/mail/alias-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { queuedJobToast } from "#lib/job-toast.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

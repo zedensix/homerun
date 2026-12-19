@@ -8,10 +8,10 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import WorkstationFields from "#lib/components/workstation-fields.svelte";
-	import WorkstationPresetHead from "#lib/components/workstation-preset-head.svelte";
+	import WorkstationFields from "#lib/components/workstation/fields.svelte";
+	import WorkstationPresetHead from "#lib/components/workstation/preset-head.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 	const preset = $derived(data.preset);

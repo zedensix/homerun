@@ -3,7 +3,7 @@ import { WorkerClient } from "#lib/server/worker-client.js";
 import {
 	VOLUME_HELPER_IMAGE,
 	VOLUME_HELPER_TAG,
-} from "./backup/volume-services.ts";
+} from "./backup/volume/services.ts";
 
 /** How long the host's disk list is reused before the worker reads it again. */
 const CACHE_MS = 60 * 1000;

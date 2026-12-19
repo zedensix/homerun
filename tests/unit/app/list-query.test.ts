@@ -7,7 +7,7 @@ import {
 	BASE_SORTS,
 	sortKeysOf,
 	STACK_SORTS,
-} from "../../../src/lib/list-sorts";
+} from "../../../src/lib/list/sorts";
 import {
 	DEFAULT_PER_PAGE,
 	narrowFilter,

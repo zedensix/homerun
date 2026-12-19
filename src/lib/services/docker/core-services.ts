@@ -2,16 +2,16 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import { join } from "node:path";
 
+import { config } from "#lib/config.js";
+import { Logger } from "#lib/logger.js";
+import { WorkerRequestError } from "#lib/server/worker-client.js";
 import {
 	applyEnv,
 	DNS_CHALLENGE_RESOLVER,
 	dnsChallengeFlags,
 	type DnsChallengeSetup,
 	httpreqEnv,
-} from "#lib/acme-dns.js";
-import { config } from "#lib/config.js";
-import { Logger } from "#lib/logger.js";
-import { WorkerRequestError } from "#lib/server/worker-client.js";
+} from "#lib/traefik/acme-dns.js";
 
 import {
 	quietUptimeProbes,
@@ -26,9 +26,9 @@ import {
 	dashboardRouterPlan,
 } from "./dashboard.ts";
 import { MANAGED_LABEL } from "./labels.ts";
-import { CORE_LABEL, type NewtEndpoint } from "./newt.ts";
-import { OTEL_CONTAINER_NAME } from "./otel-container.ts";
-import { SWARM_REFRESH_SECONDS, swarmNetworkName } from "./swarm.ts";
+import { CORE_LABEL, type NewtEndpoint } from "./newt/index.ts";
+import { OTEL_CONTAINER_NAME } from "./otel/container.ts";
+import { SWARM_REFRESH_SECONDS, swarmNetworkName } from "./swarm/index.ts";
 import {
 	TRAEFIK_METRICS_COMMAND,
 	TRAEFIK_METRICS_FLAGS,
@@ -62,6 +62,7 @@ export interface InfraContainer {
 	project: string;
 	service: string;
 	state: string;
+	status: string;
 }
 
 export interface TraefikUpdateResult {
@@ -248,6 +249,7 @@ export function infraContainersFrom(
 				service:
 					labels["com.docker.compose.service"] ?? labels[CORE_LABEL] ?? "",
 				state: container.State,
+				status: container.Status ?? "",
 			};
 		})
 		.sort((a, b) => a.name.localeCompare(b.name));
@@ -272,6 +274,7 @@ export interface ListedContainer {
 	Names: string[];
 	NetworkSettings?: { Networks?: Record<string, unknown> };
 	State: string;
+	Status?: string;
 }
 
 /** A container inspect body, as much of it as this file reads. */

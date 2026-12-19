@@ -1,5 +1,5 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { GitWebhookService } from "#lib/services/git-webhook.service.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { GitWebhookService } from "#lib/services/git/webhook.service.js";
 
 export const GET = async ({ params, locals }) => {
 	if (!locals.user) {

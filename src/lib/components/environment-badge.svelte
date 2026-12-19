@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { environmentLabel } from "#lib/release-channels.js";
+	import { environmentLabel } from "#lib/deploy/release-channels.js";
 
 	const { environment }: { environment: string } = $props();
 

@@ -1,18 +1,22 @@
+import { buildResourceLimits } from "#lib/build/servers.js";
 import { config } from "#lib/config.js";
-import type { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
+import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import type { StackDTO } from "#lib/dto/stack-dto.js";
 import { RELEASE_ENV } from "#lib/error-tracking/dsn.js";
-import { cloneFailureHint } from "#lib/git-clone-url.js";
-import { splitImageRef } from "#lib/image-ref.js";
-import { runtimeOptionsFrom } from "#lib/service-runtime.js";
-import { stackScopedSlug } from "#lib/slug.js";
+import { cloneFailureHint } from "#lib/git/clone-url.js";
+import { splitImageRef } from "#lib/image/ref.js";
+import { runtimeOptionsFrom } from "#lib/service/runtime.js";
 import { withTracingEnv } from "#lib/tracing/env.js";
+import { stackScopedSlug } from "#lib/util/slug.js";
 
 import {
 	VOLUME_HELPER_IMAGE,
 	VOLUME_HELPER_TAG,
-} from "../backup/volume-services.ts";
+} from "../backup/volume/services.ts";
 import { DockerService } from "../docker.service.ts";
 import {
 	containerCreateTemplate,
@@ -35,13 +39,16 @@ import {
 	SKOPEO_TAG,
 	skopeoArchiveCommand,
 	skopeoCopyCommand,
-} from "../docker/image-scan-refs.ts";
+} from "../docker/image-scan/refs.ts";
 import { stackNetworkName } from "../docker/networks.ts";
 import { listeningHealthcheck } from "../docker/readiness.ts";
-import { swarmNetworkName, swarmServiceTemplate } from "../docker/swarm.ts";
-import { ErrorTrackingService } from "../error-tracking.service.ts";
-import { ImageMirrorGcService } from "../image-mirror-gc.service.ts";
-import { ImageScanService, type ScanPolicy } from "../image-scan.service.ts";
+import {
+	swarmNetworkName,
+	swarmServiceTemplate,
+} from "../docker/swarm/index.ts";
+import { ErrorTrackingService } from "../error/tracking.service.ts";
+import { ImageMirrorGcService } from "../image/mirror-gc.service.ts";
+import { ImageScanService, type ScanPolicy } from "../image/scan.service.ts";
 import {
 	resolveGitCredential,
 	type ServiceMounts,
@@ -203,8 +210,8 @@ function buildServerSpec(server: BuildServer) {
 /**
  * The git build part of the spec: the commit to check out (the one the
  * required status checks passed on, else the manifest's), the provider
- * credential, where it builds, the cache registry and the scan targets for
- * the image it ends up with.
+ * credential, where it builds with the CPU and memory caps its builds share,
+ * the cache registry and the scan targets for the image it ends up with.
  */
 async function buildSpec(
 	ctx: WorkerSpecContext,
@@ -222,6 +229,12 @@ async function buildSpec(
 		plan.kind !== "local-build" && plan.registry
 			? publishedImageRef(plan.registry, built)
 			: built;
+	const limits = buildResourceLimits(
+		plan.kind === "local-build"
+			? null
+			: await RemoteHostDTO.get(plan.server.hostId),
+		(await InstanceSettingsDTO.get()).buildResources,
+	);
 	return {
 		...built,
 		build: {
@@ -232,8 +245,10 @@ async function buildSpec(
 				),
 			),
 			commit: ctx.checkedCommit ?? ctx.manifestCommit ?? "",
+			cpuLimit: limits.cpuLimit,
 			credential: await resolveGitCredential(plan.git.gitUrl, ctx.userId),
 			git: plan.git,
+			memoryLimitMb: limits.memoryLimitMb,
 			noCache: ctx.noCache,
 			registry,
 			server: plan.kind === "local-build" ? null : buildServerSpec(plan.server),
@@ -373,6 +388,35 @@ function workloadSpec(ctx: WorkerSpecContext, workload: WorkloadPlan) {
 	}
 }
 
+/** The images a service's earlier revisions ran, newest first, which a Postgres major upgrade dumps the old cluster with. */
+export async function previousImages(serviceId: string): Promise<string[]> {
+	const revisions = await DeploymentDTO.listRevisions(serviceId, 20);
+	return [
+		...new Set(
+			revisions.flatMap((dep) => {
+				const ref = dep.toJSON().imageRef;
+				return ref ? [ref] : [];
+			}),
+		),
+	];
+}
+
+/**
+ * The services that use `serviceId` (a recorded dependency, or an env value
+ * naming it), which a Postgres major upgrade stops until it's done. None for
+ * a service with no writable mount, which has no data to upgrade.
+ */
+export async function dependents(
+	serviceId: string,
+	mounts: WorkerSpecContext["mounts"],
+): Promise<{ id: string; name: string }[]> {
+	if (!mounts.some((m) => !m.mount.toJSON().readOnly)) {
+		return [];
+	}
+	const { dependedOnBy } = await ServiceDependencyDTO.describe(serviceId);
+	return dependedOnBy.map(({ id, name }) => ({ id, name }));
+}
+
 /** The release a deploy's error tracking env names up front: a rollback's commit or image, a pulled image's ref. Null for a git build, whose commit the worker fills in. */
 function knownRelease(image: ImagePlan): string | null {
 	switch (image.kind) {
@@ -408,6 +452,7 @@ export async function deployWorkerSpec(
 	);
 	const routed = svc.dnsResolvable && plan.workload.networkMode !== "host";
 	return {
+		dependents: await dependents(svc.id, mounts),
 		deploymentId: dep.id,
 		env: [
 			...(sentry?.env ?? []),
@@ -435,6 +480,7 @@ export async function deployWorkerSpec(
 					]
 				: [],
 		),
+		previousImages: await previousImages(svc.id),
 		readiness: {
 			containerPort: svc.containerPort,
 			disabled: svc.healthcheckDisabled,
@@ -464,7 +510,11 @@ export async function deployWorkerSpec(
 		),
 		serviceId: svc.id,
 		socketPath: config.docker.socketPath,
-		volumes: mounts.map((m) => ({ readOnly: m.mount.toJSON().readOnly })),
+		volumes: mounts.map((m) => ({
+			readOnly: m.mount.toJSON().readOnly,
+			source: m.volumeSource,
+			target: m.mount.toJSON().containerPath,
+		})),
 		workload: workloadSpec(ctx, plan.workload),
 	};
 }

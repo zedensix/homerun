@@ -5,9 +5,9 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { toast } from "svelte-sonner";
 
-	import { authClient } from "#lib/auth-client.js";
+	import { authClient } from "#lib/auth/client.js";
 	import CheckBox from "#lib/components/check-box.svelte";
-	import { toastError } from "#lib/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		loading: boolean;

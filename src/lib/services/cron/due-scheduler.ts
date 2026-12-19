@@ -1,5 +1,5 @@
 import { BaseScheduler } from "./base-scheduler.ts";
-import { cronMatches, sameMinute } from "./cron-expression.ts";
+import { cronMatches, sameMinute } from "./expression.ts";
 
 export interface DueSchedulerConfig<T> {
 	fire: (entity: T) => Promise<unknown>;

@@ -2,12 +2,12 @@
 	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 
-	import TraceView from "#lib/components/tracing/trace-view.svelte";
+	import TraceView from "#lib/components/tracing/view.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set(`${data.service.name} · Trace`));
+	onMount(() => title.set(`${data.serviceLabel} · Trace`));
 </script>
 
 <TraceView

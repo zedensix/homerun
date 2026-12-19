@@ -8,11 +8,11 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import OauthProviderFields, {
 		type ProviderFieldValues,
-	} from "#lib/components/oauth-provider-fields.svelte";
+	} from "#lib/components/oauth/provider-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

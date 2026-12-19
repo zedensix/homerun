@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, KeyRound, ScrollText, Settings } from "@lucide/svelte";
 
-	import CopyBox from "#lib/components/copy-box.svelte";
+	import CopyBox from "#lib/components/copy/box.svelte";
 	import SectionNav from "#lib/components/section-nav.svelte";
 
 	const { children, data } = $props();

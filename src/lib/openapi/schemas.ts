@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-import { BUILD_METHODS } from "#lib/build-methods.js";
-import { HISTORY_TRIGGERS } from "#lib/deploy-trigger.js";
-import { AUTH_PATHS_MODES } from "#lib/path-patterns.js";
-import { UPDATE_CHANNELS } from "#lib/update-channel.js";
+import { AUTH_PATHS_MODES } from "#lib/auth/path-patterns.js";
+import { BUILD_METHODS } from "#lib/build/methods.js";
+import { HISTORY_TRIGGERS } from "#lib/deploy/trigger.js";
+import { UPDATE_CHANNELS } from "#lib/update/channel.js";
 
 /**
  * Response-shape schemas for the OpenAPI spec. Request bodies are generated
- * straight from `#lib/server/validation/api.ts`'s real validation schemas
+ * straight from `#lib/server/validation/api/index.ts`'s real validation schemas
  * (single source of truth, zero drift risk); these response schemas are
  * hand-mirrored from `src/lib/server/db/schema.ts`'s columns instead,
  * because every route's response is a DTO's `.toJSON()` : the raw DB row,
@@ -79,6 +79,8 @@ export const serviceResponse = z.object({
 	channelBranch: z.string().nullable(),
 	channelCanary: z.boolean(),
 	channelCanaryDomain: z.string().nullable(),
+	channelEnvOverrides: z.record(z.string(), z.string()),
+	channelInheritEnv: z.boolean(),
 	channelTagPattern: z.string(),
 	channelsEnabled: z.boolean(),
 	containerId: z.string().nullable(),
@@ -152,6 +154,8 @@ export const serviceResponse = z.object({
 	previewAuthRequired: z.boolean(),
 	previewDefaultDomain: z.boolean(),
 	previewReportGithub: z.boolean(),
+	previewForks: z.boolean(),
+	previewFromFork: z.boolean(),
 	previewBranchExclude: z.array(z.string()),
 	previewCopyVolumes: z.boolean(),
 	previewEnvOverrides: z.record(z.string(), z.string()),

@@ -7,14 +7,14 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RuntimeFields from "#lib/components/runtime-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { joinShellWords } from "#lib/shell-words.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
+	import { joinShellWords } from "#lib/util/shell-words.js";
 
 	const { data, form } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${svc.name} · Runtime`));
+	onMount(() => title.set(`${data.serviceLabel} · Runtime`));
 
 	const values = $derived(
 		(form?.values as Record<string, string> | undefined) ?? {

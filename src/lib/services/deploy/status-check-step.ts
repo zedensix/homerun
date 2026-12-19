@@ -1,8 +1,8 @@
 import { config } from "#lib/config.js";
 import type { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import type { JobDTO } from "#lib/dto/job-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
-import type { ServiceDTO } from "#lib/dto/service-dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
+import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { DEPLOY_LOG_SCOPE, Logger } from "#lib/logger.js";
 import {
@@ -10,12 +10,12 @@ import {
 	type CheckRound,
 	checkRound,
 	describeEvaluation,
-} from "#lib/status-checks.js";
+} from "#lib/status/checks.js";
 
-import { NotificationChannelService } from "../notification-channel.service.ts";
-import { statusChecksMessage } from "../notification-messages.ts";
+import { NotificationChannelService } from "../notification/channel.service.ts";
+import { statusChecksMessage } from "../notification/messages.ts";
 import { JobDeferredError } from "../queue/deferred.ts";
-import { StatusCheckService } from "../status-check.service.ts";
+import { StatusCheckService } from "../status/check.service.ts";
 
 const logger = new Logger(DEPLOY_LOG_SCOPE);
 

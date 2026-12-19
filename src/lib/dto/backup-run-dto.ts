@@ -9,7 +9,7 @@ import {
 	type SQL,
 } from "drizzle-orm";
 
-import type { BackupRunKind } from "#lib/revision-config.js";
+import type { BackupRunKind } from "#lib/deploy/revision-config.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type BackupRun,

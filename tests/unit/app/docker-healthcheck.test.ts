@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { dockerHealthcheck } from "#lib/services/docker/healthcheck.js";
-import { NEWT_HEALTHCHECK } from "#lib/services/docker/newt.js";
+import { NEWT_HEALTHCHECK } from "#lib/services/docker/newt/index.js";
 
 describe("dockerHealthcheck", () => {
 	test("blank keeps the image's own healthcheck", () => {

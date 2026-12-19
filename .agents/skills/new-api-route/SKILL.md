@@ -4,10 +4,10 @@ description: >-
   Workflow for adding or changing a route under src/routes/api/v1/, this repo's
   REST API: the auth check every handler needs since it sits outside
   (protected)'s guard, the separate zod body schema in
-  src/lib/server/validation/api.ts, keeping src/lib/openapi/registry.ts and
-  schemas.ts in sync by hand, and regenerating cmd/cli/'s OpenAPI-derived types
-  afterward. Use whenever a route under src/routes/api/v1/ is added, removed, or
-  has its request/response shape changed.
+  src/lib/server/validation/api/index.ts, keeping src/lib/openapi/registry.ts
+  and schemas.ts in sync by hand, and regenerating cmd/cli/'s OpenAPI-derived
+  types afterward. Use whenever a route under src/routes/api/v1/ is added,
+  removed, or has its request/response shape changed.
 ---
 
 # new-api-route
@@ -38,8 +38,8 @@ Long-running handlers need nothing special: the adapter's Bun `idleTimeout` is
 
 ## 2. Request body schema
 
-A JSON-body zod schema in `src/lib/server/validation/api.ts`, **separate** from
-any FormData-shaped schema in `src/lib/server/validation/service.ts` — that
+A JSON-body zod schema in `src/lib/server/validation/api/index.ts`, **separate**
+from any FormData-shaped schema in `src/lib/server/validation/service.ts` — that
 one's checkbox/`envKey[]`/`envValue[]` preprocessing is form-specific and
 doesn't belong here. `safeParse` the body, return 400 with
 `result.error.flatten()` on failure, same shape as `stacks/+server.ts`'s `POST`.
@@ -48,7 +48,7 @@ doesn't belong here. `safeParse` the body, return 400 with
 
 If this is a `GET` returning a collection, use
 `parseApiListQuery(url)`/`jsonPage(items, meta)` from
-`src/lib/server/api-pagination.ts` — default 100/page, max 100, `page`/`q` query
+`src/lib/server/api/pagination.ts` — default 100/page, max 100, `page`/`q` query
 params — over a paged DTO finder (`listXPaged`), not the unpaged `list`. The
 response body stays a plain array; total/page/per-page ride in
 `x-total-count`/`x-page`/`x-per-page` headers, don't grow the body into an

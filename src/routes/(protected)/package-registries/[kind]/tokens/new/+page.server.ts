@@ -3,7 +3,7 @@ import { fail } from "@sveltejs/kit";
 import {
 	isPackageRegistryKind,
 	packageRegistryUsage,
-} from "#lib/package-registries.js";
+} from "#lib/registry/package-registries.js";
 import { highlightCode } from "#lib/server/shiki.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { PackageRegistryService } from "#lib/services/package-registry.service.js";

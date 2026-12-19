@@ -10,21 +10,21 @@
 	import AdvancedDisclosure from "#lib/components/advanced-disclosure.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { timeAgo } from "#lib/formatting.js";
-	import { scaleToZeroLabel } from "#lib/scale-to-zero.js";
-	import { title } from "#lib/store/title.js";
 	import {
 		isDefaultSwarmPlacement,
 		swarmPlacementFrom,
-	} from "#lib/swarm-placement.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	} from "#lib/deploy/swarm-placement.js";
+	import { scaleToZeroLabel } from "#lib/service/scale-to-zero.js";
+	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { visibleIn } from "#lib/ui/mode.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 	const svc = $derived(data.service);
 	const placement = $derived(swarmPlacementFrom(svc.swarmPlacement));
 
-	onMount(() => title.set(`${svc.name} · Compute`));
+	onMount(() => title.set(`${data.serviceLabel} · Compute`));
 
 	const label = "block mb-1.5 text-sm font-medium text-text";
 	const errorClass = "mt-1.5 text-xs text-red-500";

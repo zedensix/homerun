@@ -3,7 +3,7 @@
 	import { ChevronLeft } from "@lucide/svelte";
 	import type { Component, Snippet } from "svelte";
 
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 
 	export interface SectionLink {
 		href: string;

@@ -2,7 +2,7 @@ import { query } from "$app/server";
 import { z } from "zod";
 
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 import { DockerService } from "#lib/services/docker.service.js";
 import type { ContainerStatus, RevisionHealth } from "#lib/types.js";

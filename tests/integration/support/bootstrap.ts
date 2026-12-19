@@ -1,7 +1,7 @@
 /**
  * Bootstraps the very first (admin) account and mints a real API key, both
  * over plain HTTP against the real running app : no in-process `$lib/*`
- * imports here on purpose. `src/lib/services/auth.ts` (and everything it
+ * imports here on purpose. `src/lib/services/auth/index.ts` (and everything it
  * transitively imports, `$app/environment`/`$app/server`/
  * `better-auth/svelte-kit`) only resolves inside SvelteKit's own Vite
  * build, a bare `bun test` process can't import it directly, confirmed

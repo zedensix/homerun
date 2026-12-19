@@ -60,6 +60,9 @@ type Options struct {
 	MigrateToRootful bool
 	// Mode is which of the two installs to perform.
 	Mode InstallMode
+	// MoveTo is the ssh destination (root@<host>) an existing rootful
+	// --mode=full install is moved to, see move.go.
+	MoveTo string
 	// RootlessUser is the rootless-Docker system user to create, or reuse if it
 	// already exists.
 	RootlessUser string
@@ -147,6 +150,9 @@ func ParseArgs(argv []string) (Options, bool, error) {
 			}
 		case strings.HasPrefix(arg, "--domain="):
 			opts.Domain = strings.TrimPrefix(arg, "--domain=")
+		case strings.HasPrefix(arg, "--move-to="):
+			opts.MoveTo = strings.TrimPrefix(arg, "--move-to=")
+			opts.Mode = ModeFull
 		case strings.HasPrefix(arg, "--image="):
 			opts.Image = strings.TrimPrefix(arg, "--image=")
 		case strings.HasPrefix(arg, "--user="):
@@ -201,6 +207,12 @@ func Validate(opts Options) string {
 	if opts.MigrateToRootful && opts.Docker == FlavourRootless {
 		return "--migrate-to-rootful moves an install onto the system daemon : drop --docker=rootless."
 	}
+	if opts.MoveTo != "" && (opts.MigrateToRootful || opts.Docker == FlavourRootless) {
+		return "--move-to moves a rootful install to another rootful one : drop --migrate-to-rootful and --docker=rootless."
+	}
+	if opts.MoveTo != "" && (opts.DashboardPort != 0 || opts.HTTPPort != 0 || opts.HTTPSPort != 0 || opts.Image != "" || opts.AdvertiseAddress != "") {
+		return "--move-to keeps this install's ports, image and version : only --domain=, --user= and --yes apply."
+	}
 	if (opts.DashboardPort != 0 || opts.HTTPPort != 0 || opts.HTTPSPort != 0) && opts.Mode != ModeFull {
 		return "--dashboard-port, --http-port and --https-port only apply to --mode=full."
 	}
@@ -243,6 +255,15 @@ Options:
                       system daemon in swarm mode : copies every volume, keeps
                       .env and homerun.yaml, redeploys every service. Safe to
                       re-run after a failure.
+  --move-to=root@<host>
+                      Move this rootful --mode=full install to another
+                      server over ssh : stops Homerun here, copies .env,
+                      homerun.yaml, every Docker volume and every host path
+                      a service bind-mounts, installs the same version there
+                      and redeploys every service. Root here needs a key
+                      root@<host> accepts. Nothing is deleted here. Pass
+                      --domain= when the address changes. Safe to re-run
+                      after a failure.
   --dashboard-port=<n>
                       Host port the dashboard is published on (--mode=full,
                       default: 3000)

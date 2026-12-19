@@ -1,24 +1,37 @@
-import { isBuildConcurrency } from "#lib/build-servers.js";
+import {
+	BUILD_CPU_LIMIT_ERROR,
+	BUILD_MEMORY_LIMIT_ERROR,
+	type BuildServerSettings,
+	isBuildConcurrency,
+	isBuildCpuLimit,
+	isBuildMemoryLimit,
+} from "#lib/build/servers.js";
 import { serviceDomain } from "#lib/config.js";
+import {
+	MAX_RETAINED_IMAGES,
+	MIN_RETAINED_IMAGES,
+} from "#lib/deploy/revisions.js";
 import {
 	type InstanceSettingsDockerInput,
 	InstanceSettingsDTO,
 	type InstanceSettingsSmtpInput,
 	type InstanceSettingsTraefikInput,
-} from "#lib/dto/instance-settings-dto.js";
+} from "#lib/dto/instance-settings/dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { errorPageTextsFromForm, isHexColor } from "#lib/error-pages.js";
-import type { BlockSeverity } from "#lib/image-scan.js";
-import { type IpBanSettings, MAX_BAN_WINDOW_MINUTES } from "#lib/ip-bans.js";
+import type { BlockSeverity } from "#lib/image/scan.js";
+import { type IpBanSettings, MAX_BAN_WINDOW_MINUTES } from "#lib/ip/bans.js";
 import { Logger } from "#lib/logger.js";
-import { parseAlertTiming } from "#lib/resource-incidents.js";
-import { parseThresholds } from "#lib/resource-thresholds.js";
-import { MAX_RETAINED_IMAGES, MIN_RETAINED_IMAGES } from "#lib/revisions.js";
+import { parseAlertTiming } from "#lib/resource/incidents.js";
+import { parseThresholds } from "#lib/resource/thresholds.js";
 import { normalizeBaseDomain } from "#lib/server/validation/base-domain.js";
 import { applyAndRebuild } from "#lib/server/validation/instance-settings-form.js";
-import { isDnsLabel } from "#lib/service-domains.js";
+import { isDnsLabel } from "#lib/service/domains.js";
 import { settings } from "#lib/settings.js";
-import { inspectCertificate } from "#lib/tls-certificate.js";
+import {
+	errorPageTextsFromForm,
+	isHexColor,
+} from "#lib/traefik/error-pages.js";
+import { inspectCertificate } from "#lib/traefik/tls-certificate.js";
 
 import { CrowdsecService } from "./crowdsec.service.ts";
 import { markStaleServiceDns } from "./dns.service.ts";
@@ -174,17 +187,25 @@ class InstanceSettingsServiceClass {
 	 *   default build server doesn't exist.
 	 */
 	async saveBuildServers(
-		input: {
-			buildConcurrency: number;
-			buildOnHost: boolean;
-			defaultBuildServer: string;
-		},
+		input: BuildServerSettings,
 		userId: string,
 	): Promise<void> {
 		if (!isBuildConcurrency(input.buildConcurrency)) {
 			throw new InstanceSettingsError(
 				`Concurrent builds must be between 0 (no limit) and ${settings.docker.maxBuildConcurrency}.`,
 			);
+		}
+		if (
+			!isBuildCpuLimit(input.buildCpuLimit) ||
+			!isBuildCpuLimit(input.hostBuildCpuLimit)
+		) {
+			throw new InstanceSettingsError(BUILD_CPU_LIMIT_ERROR);
+		}
+		if (
+			!isBuildMemoryLimit(input.buildMemoryLimitMb) ||
+			!isBuildMemoryLimit(input.hostBuildMemoryLimitMb)
+		) {
+			throw new InstanceSettingsError(BUILD_MEMORY_LIMIT_ERROR);
 		}
 		const pick = input.defaultBuildServer;
 		if (!(await isKnownBuildServerPick(pick))) {
@@ -193,7 +214,7 @@ class InstanceSettingsServiceClass {
 		const instance = await InstanceSettingsDTO.get();
 		await instance.updateBuildServers(input);
 		logger.info(
-			`Build server settings updated: concurrency=${input.buildConcurrency} buildOnHost=${input.buildOnHost} default=${pick || "host"} user=${userId}`,
+			`Build server settings updated: concurrency=${input.buildConcurrency} hostCpus=${input.hostBuildCpuLimit} hostMemoryMb=${input.hostBuildMemoryLimitMb} remoteCpus=${input.buildCpuLimit} remoteMemoryMb=${input.buildMemoryLimitMb} buildOnHost=${input.buildOnHost} default=${pick || "host"} user=${userId}`,
 		);
 	}
 

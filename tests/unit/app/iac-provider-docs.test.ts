@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	providerDocs,
 	RESOURCE_EXAMPLES,
-} from "../../../src/lib/iac/provider-docs";
+} from "../../../src/lib/iac/provider/docs";
 import {
 	IAC_DATA_SOURCES,
 	IAC_RESOURCES,

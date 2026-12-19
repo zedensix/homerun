@@ -1,7 +1,7 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { serviceConfig } from "#lib/service-config.js";
+import { serviceConfig } from "#lib/service/config.js";
 
 export const GET = async ({ params, locals }) => {
 	if (!locals.user) {

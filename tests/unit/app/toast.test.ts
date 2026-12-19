@@ -6,7 +6,7 @@ const promise = mock(
 mock.module("svelte-sonner", () => ({ toast: { promise } }));
 
 const { enhanceToast, saveToast, toastError } =
-	await import("../../../src/lib/toast");
+	await import("../../../src/lib/ui/toast");
 
 type Settle = (result: unknown) => Promise<void>;
 

@@ -8,7 +8,7 @@ import {
 	parseDockerfile,
 	primaryPort,
 	withManifest,
-} from "#lib/image-config.js";
+} from "#lib/image/config.js";
 
 const MULTI_STAGE = `# syntax=docker/dockerfile:1
 ARG NODE=22

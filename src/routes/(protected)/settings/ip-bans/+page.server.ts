@@ -1,11 +1,11 @@
 import { fail } from "@sveltejs/kit";
 
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import {
 	DEFAULT_IP_BAN_SETTINGS,
 	MAX_BAN_WINDOW_MINUTES,
-} from "#lib/ip-bans.js";
+} from "#lib/ip/bans.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	InstanceSettingsError,

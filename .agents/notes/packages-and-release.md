@@ -27,7 +27,7 @@ homerun worker's own in-process struct for the other two build kinds) carries an
 optional `Credential` (`{username, token}`) that `deploy/helpers.ts`'s
 `resolveGitCredential` fills, since the agent has no access to the git-provider
 tables. `authenticatedCloneURL` and `redactCloneURL` (`internal/agent/git.go`)
-are the only implementation left of what `src/lib/git-clone-url.ts` used to also
+are the only implementation left of what `src/lib/git/clone-url.ts` used to also
 carry (`authenticatedCloneUrl`/`redactCloneUrl`, deleted from the app once
 nothing there called them anymore), and every log line and error message goes
 through the redaction so a token can't reach the deployment log.
@@ -451,7 +451,7 @@ own runtime).
   build-tool script and checksums the homerun worker runs in either mode; golden
   files under `tests/unit/go/internal/agent/testdata/*.json` plus
   `tests/unit/app/agent-builder-parity.test.ts` (on the app side, now only
-  checking `src/lib/build-methods` against `builder-tools.json`'s method list
+  checking `src/lib/build/methods` against `builder-tools.json`'s method list
   and bake defaults, the form options the app still owns) keep the two from
   drifting on what the UI offers versus what the builder accepts. Env var
   renames from the standalone-agent era, no compat shim: `AGENT_TOKEN` →
@@ -482,12 +482,20 @@ own runtime).
   merge) or the standalone full stack under that account, never as root.
   `--migrate-to-rootful` (`migrate.go`'s `Migrate`) moves a rootless full
   install onto the system daemon in swarm mode, volumes and all, and is
-  re-runnable; `--image=` swaps the app image (the e2e suite uses it to run a
-  locally built one). **Binaries and Docker images only, nothing built from
-  source on the target host** (superseding an earlier draft that cloned the repo
-  and ran `bun run build` there): `bootstrap.sh` downloads the
-  `homerun-installer-<arch>` release binary itself and `exec`s it (no Bun, no
-  git); `--mode=agent` downloads the matching `homerun-worker-<arch>` release
+  re-runnable; `--move-to=root@<host>` (`move.go`'s `Move`, run on the old host)
+  pushes a rootful full install to another server over ssh (the old box reaches
+  the VPS, never the reverse, so a NAT'd home server can move): queues
+  `pending_service_redeploy` in the old database, stops everything Homerun runs
+  there, streams `.env`, `homerun.yaml`, every named volume and every
+  bind-mounted host path across, then runs the installer there with the same
+  user, version and image (this binary when the arches match, the release's
+  otherwise) and lets the boot redeploy rebuild git services; also re-runnable,
+  state under `.move/<target>`; `--image=` swaps the app image (the e2e suite
+  uses it to run a locally built one). **Binaries and Docker images only,
+  nothing built from source on the target host** (superseding an earlier draft
+  that cloned the repo and ran `bun run build` there): `bootstrap.sh` downloads
+  the `homerun-installer-<arch>` release binary itself and `exec`s it (no Bun,
+  no git); `--mode=agent` downloads the matching `homerun-worker-<arch>` release
   binary straight to `/usr/local/bin/homerun-worker`; `--mode=full` writes the
   static, generated `compose.yaml` (`internal/installer/compose.yaml`,
   `go:embed` as `ComposeFile`, plus `compose.swarm.yaml` on a swarm install;
@@ -553,9 +561,14 @@ own runtime).
   install boots in swarm mode and routes a 2-replica service, `--migrate`
   installs the previous release rootless, deploys a service with a named volume
   holding a marker, runs `--migrate-to-rootful` and checks users, mode, the
-  redeploy, the marker's ownership and routing. `--dokploy` installs Dokploy
-  (driven through its own REST API: sign-up, API key, an nginx app on a named
-  volume with a domain, a Postgres), installs Homerun next to it with
+  redeploy, the marker's ownership and routing. `--move` installs this checkout
+  on one VM with a swarm service holding a marker in a named volume and another
+  in a bind-mounted host path, gives root a key the second VM accepts, runs
+  `--move-to` and checks users, the redeploy, both markers' ownership and
+  routing on the new VM, and that nothing of Homerun's runs on the old one.
+  `--dokploy` installs Dokploy (driven through its own REST API: sign-up, API
+  key, an nginx app on a named volume with a domain, a Postgres), installs
+  Homerun next to it with
   `--dashboard-port=4500 --http-port=8080 --https-port=8443`, checks Dokploy
   still serves on 80, imports both through Settings → Migrate, stops each on
   Dokploy, deploys the Homerun copy and checks both markers survived on the
@@ -789,6 +802,20 @@ whose BSD `sed -i` differs from the updater's busybox one), and `docker:cli`
 does ship the compose plugin. **Not verified**: a real end-to-end update on an
 installed instance, and the CI changes above (nothing here can run GitHub
 Actions).
+
+**The dialog's live view** (`update/progress.svelte`, `update/pings.svelte`)
+polls `getUpdateProgress` (`SelfUpdateService.report()`: `progress()` split by
+`#lib/update/steps.js`'s `updateStepsFrom` on the script's `==>` lines, the
+running version, and `listInfraContainers` plus the updater) every 1.5 s, and
+pings `/api/v1/ready` with a plain `fetch` for the round trip, since that URL
+answers the same on every version and needs no session while a remote function's
+id can change between versions. A failed poll keeps the last report and marks
+the dashboard down; a report naming the target version, or the updater exiting
+0, ends it and reloads after 5 s; a ready ping with the report still failing 15
+s later offers a manual reload. A step's `==>` line in the script is what moves
+the stepper, so renaming one there means updating `STEP_MARKERS` too. Opening
+the dialog while the updater runs (another tab, a reload mid-update) resumes the
+view from `progress().version`.
 
 **The hold is in memory, not a DB column**, on purpose: it lives exactly as long
 as the process that's about to be replaced, so the new container boots with the

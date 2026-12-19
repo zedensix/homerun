@@ -1,14 +1,14 @@
 import { fail } from "@sveltejs/kit";
 
-import { OauthClientEnvironmentDTO } from "#lib/dto/oauth-client-environment-dto.js";
-import { OauthClientSecretDTO } from "#lib/dto/oauth-client-secret-dto.js";
+import { OauthClientEnvironmentDTO } from "#lib/dto/oauth/client-environment-dto.js";
+import { OauthClientSecretDTO } from "#lib/dto/oauth/client-secret-dto.js";
 import { Logger } from "#lib/logger.js";
-import { adminApp } from "#lib/server/oauth-app-admin.js";
-import { parseEnvironmentForm } from "#lib/server/oauth-app-form.js";
+import { adminApp } from "#lib/server/oauth/app-admin.js";
+import { parseEnvironmentForm } from "#lib/server/oauth/app-form.js";
 import {
 	OauthAppError,
 	OauthAppService,
-} from "#lib/services/oauth-app.service.js";
+} from "#lib/services/oauth/app.service.js";
 
 const logger = new Logger("OidcProvider");
 

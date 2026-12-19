@@ -4,9 +4,9 @@
 	import { Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import { formatDate } from "#lib/formatting.js";
 	import type { CrowdsecDecision } from "#lib/services/crowdsec.service.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { formatDate } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const {
 		canWrite,

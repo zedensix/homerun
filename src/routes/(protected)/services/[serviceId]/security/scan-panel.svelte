@@ -14,7 +14,6 @@
 	import Alert from "#lib/components/alert.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import {
 		BLOCK_SEVERITY_OPTIONS,
 		evaluateScanPolicy,
@@ -23,8 +22,9 @@
 		type ScanBlockPolicy,
 		type ScanSeverity,
 		type SeverityCounts,
-	} from "#lib/image-scan.js";
-	import { enhanceToast } from "#lib/toast.js";
+	} from "#lib/image/scan.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import { SEVERITY_CLASS } from "./severity-class";
 

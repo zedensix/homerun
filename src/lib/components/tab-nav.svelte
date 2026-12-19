@@ -3,8 +3,8 @@
 	import { ChevronLeft, ChevronRight } from "@lucide/svelte";
 	import { type Component, type Snippet, untrack } from "svelte";
 
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
-	import { useSubNav } from "#lib/sub-nav.svelte.js";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
+	import { useSubNav } from "#lib/ui/sub-nav.svelte.js";
 
 	export interface NavTab {
 		/** Rendered as a real link when set (route tabs); otherwise a button firing onSelect (in-page section tabs). */

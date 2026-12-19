@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { updateComputeSchema } from "../../../src/lib/server/validation/service";
 import {
 	formatNodeLabels,
 	isDefaultSwarmPlacement,
@@ -9,7 +8,8 @@ import {
 	parseNodeLabels,
 	swarmPlacementFrom,
 	swarmPlacementSpec,
-} from "../../../src/lib/swarm-placement";
+} from "../../../src/lib/deploy/swarm-placement";
+import { updateComputeSchema } from "../../../src/lib/server/validation/service";
 
 describe("swarmPlacementSpec", () => {
 	test("leaves placement unset by default", () => {

@@ -4,7 +4,7 @@ import {
 	matchesWatchPath,
 	parseWatchPaths,
 	pushMatchesWatchPaths,
-} from "../../../src/lib/watch-paths";
+} from "../../../src/lib/git/watch-paths";
 
 describe("parseWatchPaths", () => {
 	test("one trimmed pattern per line, without blanks or duplicates", () => {

@@ -6,7 +6,7 @@
 	import CheckBox from "#lib/components/check-box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import { saveToast } from "#lib/toast.js";
+	import { saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 </script>

@@ -29,8 +29,8 @@ import {
 	repoRelativePath,
 	repoWebUrl,
 	sourceFileUrl,
-} from "#lib/error-tracking/source-links.js";
-import { errorIssueMessage } from "#lib/services/notification-messages.js";
+} from "#lib/error-tracking/source/links.js";
+import { errorIssueMessage } from "#lib/services/notification/messages.js";
 
 const encoder = new TextEncoder();
 const NOW = new Date("2026-09-26T12:00:00.000Z");

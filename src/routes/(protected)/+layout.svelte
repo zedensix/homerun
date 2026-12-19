@@ -8,21 +8,21 @@
 	import { MediaQuery } from "svelte/reactivity";
 	import { slide } from "svelte/transition";
 
+	import { can, mayVisit } from "#lib/auth/permissions.js";
 	import AppVersion from "#lib/components/app-version.svelte";
-	import BrandMark from "#lib/components/brand-mark.svelte";
+	import BrandMark from "#lib/components/brand/mark.svelte";
 	import Breadcrumbs from "#lib/components/breadcrumbs.svelte";
-	import ErrorBoundary from "#lib/components/error-boundary.svelte";
+	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import GlobalSearch from "#lib/components/global-search.svelte";
-	import MobileCreateFab from "#lib/components/mobile-create-fab.svelte";
-	import MobileDrawer from "#lib/components/mobile-drawer.svelte";
-	import MobileTabBar from "#lib/components/mobile-tab-bar.svelte";
-	import NotificationBell from "#lib/components/notification-bell.svelte";
+	import MobileCreateFab from "#lib/components/mobile/create-fab.svelte";
+	import MobileDrawer from "#lib/components/mobile/drawer.svelte";
+	import MobileTabBar from "#lib/components/mobile/tab-bar.svelte";
+	import NotificationBell from "#lib/components/notification/bell.svelte";
 	import ProfileMenu from "#lib/components/profile-menu.svelte";
-	import { appearanceCss } from "#lib/palettes.js";
-	import { can, mayVisit } from "#lib/permissions.js";
-	import { provideSubNav } from "#lib/sub-nav.svelte.js";
-	import { DEFAULT_SURFACE, effectiveSurface } from "#lib/surfaces.js";
-	import { visibleItems } from "#lib/ui-mode.js";
+	import { visibleItems } from "#lib/ui/mode.js";
+	import { appearanceCss } from "#lib/ui/palettes.js";
+	import { provideSubNav } from "#lib/ui/sub-nav.svelte.js";
+	import { DEFAULT_SURFACE, effectiveSurface } from "#lib/ui/surfaces.js";
 
 	import {
 		allNavItems,

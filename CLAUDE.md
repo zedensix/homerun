@@ -347,19 +347,19 @@ pattern for any new skill.
     and `src/lib/components/profile-menu.svelte` are the reference
     implementations. Validate inside the callback and `throw` there too, rather
     than toasting early and returning, so there's one path in and one path out.
-  - **A `use:enhance` form** uses `enhanceToast({...})` from `src/lib/toast.ts`,
-    which bridges enhance's callback shape onto a real promise. It takes
-    `loading`/`success`/`error` (where `success` may be a `(data) => string`
-    reading the action's returned data), optional sonner `action`/`description`,
-    `reset` (forwarded to `update()`, which is always called with
-    `navigate: false`: kit 3's `enhance` otherwise navigates to another route's
-    page when a form posts to that route's action, and every form here stays on
-    its page), and the lifecycle hooks `onStart`/`onSubmit` (pre-submit,
-    receives the `FormData`, for things like stamping a client-generated
-    deployment id) /`onSettled`/`onSuccess`/`onFailure` (both receive the
-    action's data) /`onComplete` (runs _after_ `update()`, for a trailing
-    `refreshAll()`). `saveToast("<Section> settings")` is the shorthand for the
-    settings-style "save this section" form. Put pending-state resets in
+  - **A `use:enhance` form** uses `enhanceToast({...})` from
+    `src/lib/ui/toast.ts`, which bridges enhance's callback shape onto a real
+    promise. It takes `loading`/`success`/`error` (where `success` may be a
+    `(data) => string` reading the action's returned data), optional sonner
+    `action`/`description`, `reset` (forwarded to `update()`, which is always
+    called with `navigate: false`: kit 3's `enhance` otherwise navigates to
+    another route's page when a form posts to that route's action, and every
+    form here stays on its page), and the lifecycle hooks `onStart`/`onSubmit`
+    (pre-submit, receives the `FormData`, for things like stamping a
+    client-generated deployment id) /`onSettled`/`onSuccess`/`onFailure` (both
+    receive the action's data) /`onComplete` (runs _after_ `update()`, for a
+    trailing `refreshAll()`). `saveToast("<Section> settings")` is the shorthand
+    for the settings-style "save this section" form. Put pending-state resets in
     `onSettled`, not in a hand-written callback. `enhanceToast` already extracts
     a failure's message from either `data.error` or the first entry of this
     repo's zod-shaped `data.errors` field map, so a route never needs to dig
@@ -386,7 +386,7 @@ pattern for any new skill.
     always wrong here. Pass `reset: true` only for a form that genuinely wants
     clearing.
 - **The exceptions are narrow and all of them are non-mutating or instant**: a
-  synchronous result with nothing to await (`env-paste-button.svelte`'s parse, a
+  synchronous result with nothing to await (`env/paste-button.svelte`'s parse, a
   clipboard copy), and a background _load_ that already renders its own inline
   spinner or skeleton rather than blocking on user intent, which today means
   every remote query (see `.agents/notes/services-and-templates.md`): the repo
@@ -474,7 +474,7 @@ pattern for any new skill.
 
     Across all three, a genuinely pure/stateless transform (`docker/labels.ts`,
     `cron/cron-expression.ts`, `api.service.ts`'s
-    `parseImageRef`/`parseWwwAuthenticate`, `git-provider.service.ts`'s
+    `parseImageRef`/`parseWwwAuthenticate`, `git/provider.service.ts`'s
     `endpoints`/`authHeader`) is fine left as a plain module-scope function,
     it's the _stateful, side-effecting, or genuinely-multi-concern_ modules this
     convention targets, not every last helper. Every one of these examples keeps

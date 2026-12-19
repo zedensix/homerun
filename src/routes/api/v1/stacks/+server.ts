@@ -1,7 +1,7 @@
 import { StackDTO } from "#lib/dto/stack-dto.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { createStackApiBody } from "#lib/server/validation/api.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { createStackApiBody } from "#lib/server/validation/api/index.js";
 import {
 	StackSettingsError,
 	StackSettingsService,

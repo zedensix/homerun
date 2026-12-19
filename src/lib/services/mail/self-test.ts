@@ -2,18 +2,18 @@ import { Resolver } from "node:dns/promises";
 import { connect as connectTcp, type Socket } from "node:net";
 import { connect as connectTls, type TLSSocket } from "node:tls";
 
-import { MailDomainDTO } from "#lib/dto/mail-domain-dto.js";
+import { MailDomainDTO } from "#lib/dto/mail/domain-dto.js";
 import {
 	isSmtpGreeting,
 	type MailCheck,
 	queuedMessages,
 	stoppedPrograms,
-} from "#lib/mail-doveadm.js";
+} from "#lib/mail/doveadm.js";
 import {
 	deliveryFailures,
 	parseMailLog,
 	summarizeMailLog,
-} from "#lib/mail-log.js";
+} from "#lib/mail/log.js";
 
 import { DockerService } from "../docker.service.ts";
 import { MailService } from "../mail.service.ts";

@@ -5,8 +5,8 @@
 	import { Input } from "@zedensix/ui/input";
 	import * as Select from "@zedensix/ui/select";
 
+	import { CUSTOM_ROLE, ROLE_OPTIONS } from "#lib/auth/permissions.js";
 	import { labelClass as label } from "#lib/components/form-styles.js";
-	import { CUSTOM_ROLE, ROLE_OPTIONS } from "#lib/permissions.js";
 
 	interface Props {
 		error?: string;

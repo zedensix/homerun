@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 
-import { MailMailboxDTO } from "#lib/dto/mail-mailbox-dto.js";
+import { MailMailboxDTO } from "#lib/dto/mail/mailbox-dto.js";
 
 export const load = async ({ params }) => {
 	const mailbox = await MailMailboxDTO.get(params.mailboxId);

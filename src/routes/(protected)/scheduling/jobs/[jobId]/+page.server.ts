@@ -1,8 +1,8 @@
 import { error } from "@sveltejs/kit";
 
-import { describeCleanupResult } from "#lib/cleanup-result.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
 import { TraceSpanDTO } from "#lib/dto/trace-span-dto.js";
+import { describeCleanupResult } from "#lib/ui/cleanup-result.js";
 
 export const load = async ({ params }) => {
 	const job = await JobDTO.get(params.jobId);

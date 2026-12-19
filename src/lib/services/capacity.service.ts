@@ -1,6 +1,6 @@
 import { config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { ResourceIncidentDTO } from "#lib/dto/resource-incident-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
@@ -10,7 +10,7 @@ import {
 	type IncidentSample,
 	ResourceIncidentTracker,
 	toIncidentSample,
-} from "#lib/resource-incidents.js";
+} from "#lib/resource/incidents.js";
 import {
 	describeReading,
 	type HostUsageInput,
@@ -18,11 +18,11 @@ import {
 	RESOURCE_LABELS,
 	type ResourceKind,
 	type ResourceReading,
-} from "#lib/resource-thresholds.js";
+} from "#lib/resource/thresholds.js";
 
 import type { AgentConnection } from "./agent-client.service.ts";
-import { NotificationChannelService } from "./notification-channel.service.ts";
-import type { ChannelMessage } from "./notification-messages.ts";
+import { NotificationChannelService } from "./notification/channel.service.ts";
+import type { ChannelMessage } from "./notification/messages.ts";
 import {
 	type InsightResource,
 	ResourceInsightsService,

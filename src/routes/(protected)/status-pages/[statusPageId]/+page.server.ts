@@ -1,7 +1,7 @@
 import { resolve } from "$app/paths";
 import { error, fail, redirect } from "@sveltejs/kit";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { StatusPageDTO } from "#lib/dto/status-page-dto.js";
 import { BEAT_WINDOW, UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
@@ -11,11 +11,11 @@ import { statusPageSchema } from "#lib/server/validation/status-page.js";
 import {
 	StatusPageSettingsError,
 	StatusPageSettingsService,
-} from "#lib/services/status-page-settings.service.js";
+} from "#lib/services/status/page-settings.service.js";
 import {
 	picksFromForm,
 	statusPageServiceOptions,
-} from "#lib/status-page-members.js";
+} from "#lib/status/page-members.js";
 
 export const load = async ({ params, parent, request, url }) => {
 	await parent();

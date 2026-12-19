@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SCAN_SEVERITIES } from "#lib/image-scan.js";
+import { SCAN_SEVERITIES } from "#lib/image/scan.js";
 import {
 	authenticationSettingsApiBody,
 	errorPagesApiBody,
@@ -11,8 +11,8 @@ import {
 	smtpSettingsApiBody,
 	tlsSettingsApiBody,
 } from "#lib/server/validation/settings-api.js";
-import { UI_MODES } from "#lib/ui-mode.js";
-import { UPDATE_CHANNELS } from "#lib/update-channel.js";
+import { UI_MODES } from "#lib/ui/mode.js";
+import { UPDATE_CHANNELS } from "#lib/update/channel.js";
 
 import type { ParamDef, ResponseDef, RouteDef } from "./registry";
 import { errorResponse } from "./schemas";
@@ -43,8 +43,12 @@ export const instanceSettingsResponse = z.object({
 	authCrossSubdomainCookies: z.boolean().nullable(),
 	baseDomain: nullableText,
 	buildConcurrency: z.number().int(),
+	buildCpuLimit: nullableText,
+	buildMemoryLimitMb: z.number().int(),
 	buildOnHost: z.boolean(),
 	defaultBuildServer: z.string(),
+	hostBuildCpuLimit: nullableText,
+	hostBuildMemoryLimitMb: z.number().int(),
 	serviceSubdomain: nullableText,
 	cpuHardThreshold: percent,
 	cpuSoftThreshold: percent,

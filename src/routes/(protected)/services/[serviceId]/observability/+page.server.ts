@@ -1,4 +1,4 @@
-import { monitoringRequest } from "#lib/server/monitoring-request.js";
+import { monitoringRequest } from "#lib/server/monitoring/request.js";
 import { MonitoringService } from "#lib/services/monitoring.service.js";
 
 export const load = async ({ cookies, params, url }) => {

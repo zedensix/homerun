@@ -1,23 +1,23 @@
 import { fail } from "@sveltejs/kit";
 
-import { type ActivityEvent, deploymentEvent } from "#lib/activity-lanes.js";
+import { type ActivityEvent, deploymentEvent } from "#lib/activity/lanes.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
-import { NotificationDTO } from "#lib/dto/notification-dto.js";
-import { ServiceDependencyDTO } from "#lib/dto/service-dependency-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceEventDTO } from "#lib/dto/service-event-dto.js";
+import { NotificationDTO } from "#lib/dto/notification/dto.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceEventDTO } from "#lib/dto/service/event-dto.js";
 import { StatSampleDTO } from "#lib/dto/stat-sample-dto.js";
 import { Logger } from "#lib/logger.js";
-import { isMonitoringRange, rangeStart } from "#lib/monitoring-ranges.js";
-import { monitoringRequest } from "#lib/server/monitoring-request.js";
+import { isMonitoringRange, rangeStart } from "#lib/monitoring/ranges.js";
+import { monitoringRequest } from "#lib/server/monitoring/request.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { linkKeys } from "#lib/service-graph.js";
+import { linkKeys } from "#lib/service/graph.js";
 import { DeploymentService } from "#lib/services/deploy.service.js";
 import { DockerService } from "#lib/services/docker.service.js";
 import { MonitoringService } from "#lib/services/monitoring.service.js";
 import { RevisionService } from "#lib/services/revision.service.js";
-import { ServiceLifecycleService } from "#lib/services/service-lifecycle.service.js";
+import { ServiceLifecycleService } from "#lib/services/service/lifecycle.service.js";
 
 const logger = new Logger("Services");
 

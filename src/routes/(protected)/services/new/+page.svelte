@@ -12,14 +12,14 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import StepperMobileHeader from "#lib/components/stepper-mobile-header.svelte";
+	import StepperMobileHeader from "#lib/components/stepper/mobile-header.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import type { DetectedConfig } from "#lib/image-config.js";
-	import { runtimeOptionsSummary } from "#lib/service-runtime.js";
-	import { stackScopedSlug } from "#lib/slug.js";
+	import type { DetectedConfig } from "#lib/image/config.js";
+	import { runtimeOptionsSummary } from "#lib/service/runtime.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
+	import { stackScopedSlug } from "#lib/util/slug.js";
 
 	import BasicInfoStep, { slugify } from "./basic-info-step.svelte";
 	import DraftPreview from "./draft-preview.svelte";

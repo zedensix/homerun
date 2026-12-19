@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { SECRET_MASK } from "../../../src/lib/formatting";
 import type { GeneratedFile, Inventory } from "../../../src/lib/iac/generate";
 import {
 	detectPulumiDrift,
@@ -12,6 +11,7 @@ import {
 	renderTypeScript,
 } from "../../../src/lib/iac/pulumi";
 import { iacResource } from "../../../src/lib/iac/resources";
+import { SECRET_MASK } from "../../../src/lib/ui/formatting";
 
 const service = iacResource("homerun_service");
 if (!service) {

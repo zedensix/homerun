@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	formatEventValue,
 	serviceChanges,
-} from "../../../src/lib/service-events";
+} from "../../../src/lib/service/events";
 
 describe("formatEventValue", () => {
 	test("reads booleans, lists, empties and objects as one short line", () => {
@@ -144,5 +144,17 @@ describe("serviceChanges", () => {
 			{ autoRollback: true, image: "b", name: "y", tag: "2" },
 		);
 		expect(event.summary).toBe("Changed auto rollback, image, name and 1 more");
+	});
+});
+
+describe("canary environment overrides", () => {
+	test("name the change without printing a key or a value", () => {
+		const [event] = serviceChanges(
+			{ channelEnvOverrides: {} },
+			{ channelEnvOverrides: { TOKEN: "s3cr3t" } },
+		);
+		expect(event?.detail).toEqual(["Canary environment overrides changed"]);
+		expect(JSON.stringify(event)).not.toContain("s3cr3t");
+		expect(JSON.stringify(event)).not.toContain("TOKEN");
 	});
 });

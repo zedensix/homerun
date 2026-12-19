@@ -1,7 +1,7 @@
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { remoteHostApiJson } from "#lib/server/infrastructure-api-json.js";
+import { remoteHostApiJson } from "#lib/server/api/infrastructure-json.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { remoteHostApiBody } from "#lib/server/validation/infrastructure-api.js";
 import {
 	RemoteHostSettingsError,

@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 
 	import { title } from "#lib/store/title.js";
-	import { visibleIn } from "#lib/ui-mode.js";
+	import { visibleIn } from "#lib/ui/mode.js";
 
 	import ExposedPortsSection from "./exposed-ports-section.svelte";
 	import PublishedPortsSection from "./published-ports-section.svelte";
@@ -10,7 +10,7 @@
 	const { data } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${svc.name} · Ports`));
+	onMount(() => title.set(`${data.serviceLabel} · Ports`));
 
 	const published = $derived(
 		visibleIn(data.uiMode, "service/networking#published-ports") ||

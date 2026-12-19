@@ -2,7 +2,7 @@ import type { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
 import type { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 
 import { DockerService } from "../docker.service.ts";
-import type { BackupObject } from "../s3-backup.service.ts";
+import type { BackupObject } from "../s3/backup.service.ts";
 import {
 	RCLONE_ENTRYPOINT,
 	RCLONE_IMAGE,

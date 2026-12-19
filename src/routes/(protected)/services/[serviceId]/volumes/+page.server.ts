@@ -2,8 +2,8 @@ import { fail } from "@sveltejs/kit";
 
 import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
@@ -12,11 +12,11 @@ import {
 	backupConfigError,
 	DEFAULT_BACKUP_SCHEDULE,
 } from "#lib/server/volume-backup-form.js";
-import { restoreVolumeBackup } from "#lib/services/backup/volume-restore.js";
+import { restoreVolumeBackup } from "#lib/services/backup/volume/restore.js";
 import {
 	VolumeSettingsError,
 	VolumeSettingsService,
-} from "#lib/services/volume-settings.service.js";
+} from "#lib/services/volume/settings.service.js";
 
 const logger = new Logger("Services");
 

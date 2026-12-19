@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 
-	import ChartHoverTarget from "#lib/components/chart-hover-target.svelte";
+	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
 	import ResourceInsightsDialog from "#lib/components/resource-insights-dialog.svelte";
 	import RingGauge from "#lib/components/ring-gauge.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";

@@ -1,13 +1,13 @@
 import { resolve } from "$app/paths";
 import { error, fail, redirect } from "@sveltejs/kit";
 
-import { can } from "#lib/permissions.js";
+import { can } from "#lib/auth/permissions.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	GitProviderConfigError,
 	GitProviderConfigService,
 	type GitProviderSettings,
-} from "#lib/services/git-provider-config.service.js";
+} from "#lib/services/git/provider-config.service.js";
 
 const SELF_HOSTABLE = new Set(["gitlab", "gitea"]);
 

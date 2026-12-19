@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { PULL_POLICIES } from "../../../src/lib/pull-policy";
+import { PULL_POLICIES } from "../../../src/lib/deploy/pull-policy";
 
 describe("PULL_POLICIES", () => {
 	test("always is first, so it's the default the picker lands on", () => {

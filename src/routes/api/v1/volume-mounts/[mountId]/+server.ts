@@ -1,6 +1,6 @@
-import { ServiceVolumeDTO } from "#lib/dto/service-volume-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { updateVolumeMountApiBody } from "#lib/server/validation/api-resources.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { updateVolumeMountApiBody } from "#lib/server/validation/api/resources.js";
 
 export const GET = async ({ locals, params }) => {
 	const caller = apiCaller(locals);

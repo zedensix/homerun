@@ -1,4 +1,4 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
@@ -8,7 +8,7 @@ import {
 	previewEntries,
 	sourceSlug,
 } from "#lib/migrate/common.js";
-import { uniqueSlug } from "#lib/slug.js";
+import { uniqueSlug } from "#lib/util/slug.js";
 
 import { ComposeImportService } from "./compose-import.service.ts";
 

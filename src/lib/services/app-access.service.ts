@@ -4,9 +4,10 @@ import {
 	acceptsEmailSignIn,
 	accountProviderIdFor,
 	emailMatchesPattern,
-} from "#lib/auth-providers.js";
+} from "#lib/auth/providers.js";
+import { isServiceAccount } from "#lib/auth/user-types.js";
 import { serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import { db } from "#lib/server/db/lib.js";
@@ -15,10 +16,9 @@ import {
 	type Service,
 	user as userTable,
 } from "#lib/server/db/schema.js";
-import { primaryHostname } from "#lib/service-domains.js";
-import { isServiceAccount } from "#lib/user-types.js";
+import { primaryHostname } from "#lib/service/domains.js";
 
-import { emailSignInAvailability } from "./email-sign-in.ts";
+import { emailSignInAvailability } from "./email/sign-in.ts";
 
 const GROUP_CLAIMS = ["groups", "roles", "grp"];
 
@@ -367,7 +367,7 @@ class AppAccessServiceClass {
 		if (accounts.length === 0) {
 			return;
 		}
-		const { auth } = await import("#lib/services/auth.js");
+		const { auth } = await import("#lib/services/auth/index.js");
 		await Promise.all(
 			accounts.map(async (entry) => {
 				try {

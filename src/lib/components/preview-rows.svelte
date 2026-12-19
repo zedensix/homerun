@@ -2,8 +2,8 @@
 	import { resolve } from "$app/paths";
 	import { Bird, GitPullRequest, Layers } from "@lucide/svelte";
 
-	import StatusBadge from "#lib/components/status-badge.svelte";
-	import type { PreviewRow } from "#lib/service-graph.js";
+	import StatusBadge from "#lib/components/status/badge.svelte";
+	import type { PreviewRow } from "#lib/service/graph.js";
 	import type { ContainerStatus } from "#lib/types.js";
 
 	interface Props {

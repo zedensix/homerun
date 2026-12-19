@@ -12,11 +12,11 @@
 	import { toast } from "svelte-sonner";
 	import { renderSVG } from "uqr";
 
-	import { authClient } from "#lib/auth-client.js";
-	import CopyBox from "#lib/components/copy-box.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
-	import { totpSecretFromUri } from "#lib/security-policy.js";
-	import { toastError } from "#lib/toast.js";
+	import { authClient } from "#lib/auth/client.js";
+	import { totpSecretFromUri } from "#lib/auth/security-policy.js";
+	import CopyBox from "#lib/components/copy/box.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		enabled: boolean;

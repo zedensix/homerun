@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { ArrowLeft } from "@lucide/svelte";
 
-	import IacApiKeyPanel from "#lib/components/iac-api-key-panel.svelte";
+	import IacApiKeyPanel from "#lib/components/iac/api-key-panel.svelte";
 
 	const { data, form } = $props();
 </script>

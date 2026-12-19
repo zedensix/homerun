@@ -17,7 +17,7 @@ import {
 	repoPathFromGitUrl,
 	StatusCheckApiError,
 	StatusCheckClient,
-} from "../../../src/lib/status-checks";
+} from "../../../src/lib/status/checks";
 
 const SHA = "a".repeat(40);
 

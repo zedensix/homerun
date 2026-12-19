@@ -2,7 +2,7 @@
 	import { LayoutGrid, List } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
-	import type { ViewMode } from "#lib/view-mode.svelte.js";
+	import type { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { view }: { view: ViewMode } = $props();
 </script>

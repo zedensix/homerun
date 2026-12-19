@@ -5,13 +5,13 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import { OAUTH_PRESETS, type OauthPreset } from "#lib/auth-providers.js";
+	import { OAUTH_PRESETS, type OauthPreset } from "#lib/auth/providers.js";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import OauthProviderFields, {
 		type ProviderFieldValues,
-	} from "#lib/components/oauth-provider-fields.svelte";
+	} from "#lib/components/oauth/provider-fields.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 

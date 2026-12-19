@@ -14,7 +14,7 @@ import {
 	rewriteHostnames,
 	serviceHostnames,
 	splitDomain,
-} from "#lib/service-domains.js";
+} from "#lib/service/domains.js";
 
 const base = "example.com";
 const svc = {

@@ -7,7 +7,7 @@ const {
 	parseQuota,
 	queuedMessages,
 	stoppedPrograms,
-} = await import("../../../src/lib/mail-doveadm");
+} = await import("../../../src/lib/mail/doveadm");
 
 describe("parseMailboxStatus", () => {
 	test("reads every folder, INBOX first", () => {

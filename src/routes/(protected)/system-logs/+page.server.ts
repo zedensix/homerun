@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { AppLogDTO } from "#lib/dto/app-log-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { DockerService } from "#lib/services/docker.service.js";

@@ -3,13 +3,13 @@ import { Resolver } from "node:dns/promises";
 
 import { config } from "#lib/config.js";
 import { DomainDTO } from "#lib/dto/domain-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { MailAliasDTO } from "#lib/dto/mail-alias-dto.js";
-import { MailDomainDTO } from "#lib/dto/mail-domain-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { MailAliasDTO } from "#lib/dto/mail/alias-dto.js";
+import { MailDomainDTO } from "#lib/dto/mail/domain-dto.js";
 import {
 	MailMailboxDTO,
 	type MailMailboxKind,
-} from "#lib/dto/mail-mailbox-dto.js";
+} from "#lib/dto/mail/mailbox-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
 	type AliasEntry,
@@ -31,8 +31,8 @@ import {
 	postfixReceiveAccess,
 	postfixVirtual,
 	requiredMailRecords,
-} from "#lib/mail.js";
-import { DOMAIN_RE } from "#lib/service-domains.js";
+} from "#lib/mail/index.js";
+import { DOMAIN_RE } from "#lib/service/domains.js";
 
 import { normalizeName } from "./dns-providers/http.ts";
 import type { DnsRecordInput } from "./dns-providers/types.ts";
@@ -48,8 +48,8 @@ import {
 	mailCertResolver,
 	mailProxyDovecotConf,
 	mailProxyUserPatches,
-} from "./docker/mail-container.ts";
-import { DomainDnsService } from "./domain-dns.service.ts";
+} from "./docker/mail/container.ts";
+import { DomainDnsService } from "./domain/dns.service.ts";
 import { MailOwnerService } from "./mail/owners.ts";
 import { MailRelayService } from "./mail/relay.ts";
 import { PangolinMailPorts } from "./pangolin/mail-ports.ts";

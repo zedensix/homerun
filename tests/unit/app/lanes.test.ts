@@ -8,7 +8,7 @@ import {
 	laneHue,
 	laneStart,
 	stackHues,
-} from "../../../src/lib/lanes";
+} from "../../../src/lib/monitoring/lanes";
 
 const now = new Date("2026-10-31T15:55:00Z");
 const first = Math.floor(laneStart(now).getTime() / 1000 / LANE_BUCKET_SECONDS);

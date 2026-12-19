@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
@@ -24,6 +25,7 @@ import (
 	"github.com/moby/moby/api/types/jsonstream"
 	"github.com/moby/moby/api/types/registry"
 	"github.com/moby/moby/client"
+	"golang.org/x/sync/singleflight"
 
 	"github.com/zedensix/homerun/internal/logging"
 )
@@ -35,6 +37,11 @@ const engineScope = "docker"
 // Client is a Docker Engine API client bound to one daemon.
 type Client struct {
 	api *client.Client
+
+	infoAt     time.Time
+	infoCached *Info
+	infoCall   singleflight.Group
+	infoMu     sync.Mutex
 }
 
 // New builds a client for the daemon listening on socketPath, the Docker

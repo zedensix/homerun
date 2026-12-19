@@ -16,7 +16,7 @@
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
 	import { title } from "#lib/store/title.js";
-	import { currentHref, visibleIn } from "#lib/ui-mode.js";
+	import { currentHref, visibleIn } from "#lib/ui/mode.js";
 
 	const { data, children } = $props();
 

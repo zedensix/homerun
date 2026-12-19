@@ -1,5 +1,5 @@
 import { config, serviceDomain } from "#lib/config.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import {
@@ -7,11 +7,11 @@ import {
 	hostnameOwner,
 	serviceRoutedHosts,
 } from "#lib/server/hostname-owner.js";
-import { defaultHostname, domainHosts } from "#lib/service-domains.js";
+import { defaultHostname, domainHosts } from "#lib/service/domains.js";
 
-import type { DnsSyncResult } from "./dns-result.ts";
+import type { DnsSyncResult } from "./dns/result.ts";
 import { dashboardHostFrom } from "./docker/dashboard.ts";
-import { DomainDnsService } from "./domain-dns.service.ts";
+import { DomainDnsService } from "./domain/dns.service.ts";
 import { PangolinService } from "./pangolin.service.ts";
 
 const logger = new Logger("DNS");

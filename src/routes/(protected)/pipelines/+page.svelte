@@ -7,11 +7,11 @@
 	import { onMount } from "svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PipelineRepositoryTable from "#lib/components/pipelines/pipeline-repository-table.svelte";
-	import PipelineRunList from "#lib/components/pipelines/pipeline-run-list.svelte";
-	import PipelineStats from "#lib/components/pipelines/pipeline-stats.svelte";
-	import { queuedJobToast } from "#lib/job-toast.js";
+	import PipelineRepositoryTable from "#lib/components/pipelines/repository-table.svelte";
+	import PipelineRunList from "#lib/components/pipelines/run-list.svelte";
+	import PipelineStats from "#lib/components/pipelines/stats.svelte";
 	import { title } from "#lib/store/title.js";
+	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
 	const overview = $derived(data.overview);

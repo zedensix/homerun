@@ -15,7 +15,7 @@ const {
 	latestCronJobRun,
 	parseScriptRuntime,
 	scriptPath,
-} = await import("../../../src/lib/cron-job-script");
+} = await import("../../../src/lib/cron/job-script");
 const { parseCronJobForm, parseCronJobInput, parseCronJobSection } =
 	await import("../../../src/lib/server/cron-job-form");
 

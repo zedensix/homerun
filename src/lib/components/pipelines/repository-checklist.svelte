@@ -8,10 +8,10 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { untrack } from "svelte";
 
-	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git-provider-kinds.js";
+	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git/provider-kinds.js";
 	import { listProviderRepos } from "#lib/remote/git-repos.remote.js";
 	import type { GitProviderKind } from "#lib/server/db/schema.js";
-	import type { GitRepo } from "#lib/services/git-provider.service.js";
+	import type { GitRepo } from "#lib/services/git/provider.service.js";
 
 	interface ConnectedGitProvider {
 		id: string;

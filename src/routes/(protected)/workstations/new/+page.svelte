@@ -20,17 +20,19 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
-	import Stepper, { type StepperStep } from "#lib/components/stepper.svelte";
-	import WorkstationFields from "#lib/components/workstation-fields.svelte";
+	import Stepper, {
+		type StepperStep,
+	} from "#lib/components/stepper/stepper.svelte";
+	import WorkstationFields from "#lib/components/workstation/fields.svelte";
 	import { workstationDomainOwner } from "#lib/remote/workstations.remote.js";
-	import { slugify } from "#lib/slug.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
+	import { slugify } from "#lib/util/slug.js";
 	import {
 		DEFAULT_WORKSTATION_FIELDS,
 		defaultWorkstationDomain,
 		WORKSTATION_STEPS,
-	} from "#lib/workstations.js";
+	} from "#lib/workstation/index.js";
 
 	const { data, form } = $props();
 

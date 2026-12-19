@@ -1,14 +1,14 @@
 import { error, fail } from "@sveltejs/kit";
 
-import { githubAppRegistration } from "#lib/github-app.js";
-import { can, permissionDeniedMessage } from "#lib/permissions.js";
+import { can, permissionDeniedMessage } from "#lib/auth/permissions.js";
+import { githubAppRegistration } from "#lib/git/github-app.js";
 import { browserOrigin } from "#lib/server/canonical-origin.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	GitProviderConfigError,
 	GitProviderConfigService,
-} from "#lib/services/git-provider-config.service.js";
-import { GitProviderService } from "#lib/services/git-provider.service.js";
+} from "#lib/services/git/provider-config.service.js";
+import { GitProviderService } from "#lib/services/git/provider.service.js";
 
 const GITHUB_ORG_PATTERN = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
 

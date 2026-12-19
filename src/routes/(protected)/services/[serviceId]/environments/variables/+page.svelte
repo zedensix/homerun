@@ -4,16 +4,16 @@
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount } from "svelte";
 
-	import EnvVarsEditor from "#lib/components/env-vars-editor.svelte";
+	import EnvVarsEditor from "#lib/components/env/vars-editor.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${svc.name} · Environment Variables`));
+	onMount(() => title.set(`${data.serviceLabel} · Environment Variables`));
 
 	let submitting = $state(false);
 	let savingEnvFiles = $state(false);

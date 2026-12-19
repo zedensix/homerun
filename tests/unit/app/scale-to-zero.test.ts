@@ -4,7 +4,7 @@ import {
 	scaleToZeroLabel,
 	shouldSleep,
 	wakeRedirectTarget,
-} from "../../../src/lib/scale-to-zero";
+} from "../../../src/lib/service/scale-to-zero";
 
 const now = new Date("2026-10-15T12:00:00Z");
 const minutesAgo = (minutes: number) =>

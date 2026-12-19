@@ -2,15 +2,15 @@ import { query } from "$app/server";
 import { z } from "zod";
 
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { ServiceLogDTO } from "#lib/dto/service-log-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceLogDTO } from "#lib/dto/service/log-dto.js";
 import { TrafficSampleDTO } from "#lib/dto/traffic-sample-dto.js";
 import {
 	buildLane,
 	type Lane,
 	LANE_BUCKET_SECONDS,
 	laneStart,
-} from "#lib/lanes.js";
+} from "#lib/monitoring/lanes.js";
 import { requirePermission } from "#lib/server/remote-auth.js";
 
 export const getLanes = query(

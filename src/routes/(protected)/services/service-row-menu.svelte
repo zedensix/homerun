@@ -13,7 +13,7 @@
 	} from "@lucide/svelte";
 	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 
-	import type { ServiceAction } from "#lib/service-actions.js";
+	import type { ServiceAction } from "#lib/service/actions.js";
 
 	interface Service {
 		containerId: string | null;

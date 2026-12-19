@@ -1,5 +1,5 @@
-import { createServiceAccountKeyApiBody } from "#lib/server/validation/api.js";
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
+import { createServiceAccountKeyApiBody } from "#lib/server/validation/api/index.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
 
 const DEFAULT_EXPIRY_DAYS = 90;
 

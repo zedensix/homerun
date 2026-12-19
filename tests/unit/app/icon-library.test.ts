@@ -8,8 +8,8 @@ mock.module("$app/env", () => ({
 	dev: false,
 }));
 
-const { TemplateDTO } = await import("../../../src/lib/dto/template-dto");
-const { EXTRA_ICONS } = await import("../../../src/lib/icon-library");
+const { TemplateDTO } = await import("../../../src/lib/dto/template/dto");
+const { EXTRA_ICONS } = await import("../../../src/lib/ui/icon-library");
 const { listIconLibrary } =
 	await import("../../../src/lib/server/icon-library");
 

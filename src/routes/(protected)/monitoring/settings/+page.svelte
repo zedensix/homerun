@@ -8,12 +8,12 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
 	import {
 		OTEL_COLLECTOR_HOST,
 		OTEL_GRPC_PORT,
 		OTEL_HTTP_PORT,
 	} from "#lib/tracing/env.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 

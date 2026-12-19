@@ -1,5 +1,5 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { PreviewApiService } from "#lib/services/preview-api.service.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { PreviewApiService } from "#lib/services/preview/api.service.js";
 
 export const GET = async ({ params, locals }) => {
 	if (!locals.user) {

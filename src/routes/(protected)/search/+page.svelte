@@ -8,14 +8,14 @@
 	import { SEARCH_KIND_ICONS } from "#lib/components/search-kind-icons.js";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { searchContent } from "#lib/remote/search.remote.js";
+	import { title } from "#lib/store/title.js";
 	import {
 		filterPages,
 		SEARCH_MAX_LENGTH,
 		SEARCH_MIN_LENGTH,
 		SEARCH_PAGES,
 		type SearchGroup,
-	} from "#lib/search.js";
-	import { title } from "#lib/store/title.js";
+	} from "#lib/ui/search.js";
 
 	const { data } = $props();
 

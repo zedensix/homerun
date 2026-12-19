@@ -23,8 +23,8 @@ a blur/shadow stack, route it through a token here instead.
   figures only_ (`font-variant-numeric`), so live-updating numbers don't reflow.
 - **The default accent is bordeaux** (`oklch(0.4 0.12 20)` in light, a lighter
   `0.74` text accent and a `0.46` fill in dark), set on `:root`/`.dark` and
-  replaced wholesale by a palette (`src/lib/palettes.ts`). Low-opacity tints of
-  it read as pink, so `--color-accent-light` and `--accent` (selected rows,
+  replaced wholesale by a palette (`src/lib/ui/palettes.ts`). Low-opacity tints
+  of it read as pink, so `--color-accent-light` and `--accent` (selected rows,
   hover fills) are a desaturated version of it rather than the accent at a few
   percent. Primary buttons are filled with the accent, never black.
 - **The shell is a sidebar plus a pane.** `(protected)/+layout.svelte` is
@@ -47,7 +47,7 @@ a blur/shadow stack, route it through a token here instead.
   (`Select`) don't.
 - **Pills, not boxes.** Under Lanes, buttons, `TabNav` (a segmented control
   whose active tab is filled with the accent), `SectionNav` items, the header's
-  search and controls, and status badges (`status-badge.svelte`: outlined, an
+  search and controls, and status badges (`status/badge.svelte`: outlined, an
   icon and coloured bold text on the card colour) are fully rounded. Inputs keep
   a `0.75rem` radius. A page's `h1.text-lg` title is enlarged to 24px by one
   Lanes rule instead of per page.
@@ -58,22 +58,22 @@ a blur/shadow stack, route it through a token here instead.
   content) are shared by the Overview and service pages. Bar charts use
   `--bar-fill`/`--bar-stripe` for the muted hatched bars and the accent for the
   highlighted one.
-- **Every chart answers a hover.** The tooltip is always `chart-tooltip.svelte`
+- **Every chart answers a hover.** The tooltip is always `chart/tooltip.svelte`
   (an inverted pill, `x`/`y` in px from the nearest `relative` box, `above` or
   `below`), never a hand-rolled one or a `title`. A chart with many entries
   (bars, lines, strips) keeps its highlight in a `ChartHover`
-  (`src/lib/chart-hover.svelte.ts`): `track` on pointer move and down, `leave`
-  (a mouse clears it, a touch keeps it), `key` for the arrows, Home and End,
-  `clear` on blur, `bind:clientWidth={hover.width}` and `hover.x` for the
+  (`src/lib/ui/chart-hover.svelte.ts`): `track` on pointer move and down,
+  `leave` (a mouse clears it, a touch keeps it), `key` for the arrows, Home and
+  End, `clear` on blur, `bind:clientWidth={hover.width}` and `hover.x` for the
   tooltip's clamped x. The plot is a focusable `role="slider"` with an
   `aria-valuetext` naming the entry; the hovered bar stays and the others dim, a
   line gets a crosshair and a dot. A strip that sits inside a link
   (`lane-strip.svelte` in the services tree and diagram) is pointer-only, since
   a focusable control can't nest in an `<a>`. A single value (a ring, a meter, a
-  capacity bar) goes in `chart-hover-target.svelte`, a button that shows its
+  capacity bar) goes in `chart/hover-target.svelte`, a button that shows its
   `tip` snippet on hover, focus or tap. The pure lookups (`bucketAt`,
   `nearestPoint`, `stepIndex`, `entryX`, `clampX`) live in
-  `src/lib/chart-hover.ts`. Show only what the component already has: `Lane`
+  `src/lib/ui/chart-hover.ts`. Show only what the component already has: `Lane`
   carries its `start` and each deploy's `at` for exactly that. Inside an
   `overflow-hidden` panel, the first row opens its tooltip `below`.
 - **Navigation up is the header's breadcrumb trail, not per-page back links.**
@@ -91,7 +91,7 @@ a blur/shadow stack, route it through a token here instead.
   document into a second scrollbar.
 - **Colours come from palettes, and they have to move more than one variable, on
   the document root.** `/profile/appearance` picks a palette
-  (`src/lib/palettes.ts`: an accent plus five chart hues) or a custom accent;
+  (`src/lib/ui/palettes.ts`: an accent plus five chart hues) or a custom accent;
   `appearanceCss` turns that into `--color-accent`, `--color-ink`, `--primary`,
   `--ring`, the `--chart-*` hues and the aurora's `--brand-2/3`, and only ever
   emits a known palette or a validated hex. Category tiles use the `chart-*`
@@ -133,7 +133,7 @@ also matches inside `--glass-highlight`, which is how a dangling
 `var(--panel-highlight)` got left behind in three files : grep the CSS variable
 names separately afterward.
 
-**One list/grid component, `entity-list.svelte`.** It takes `items` (each
+**One list/grid component, `entity/list.svelte`.** It takes `items` (each
 `{id, title, subtitle?, description?, href?}`) plus optional
 `media`/`badge`/`meta`/`actions` snippets and a `selectedIds`/`onToggleSelect`
 pair, and renders both the list view (one `panel`, rows separated by hairlines)
@@ -146,19 +146,19 @@ remaining five list pages (remote hosts, backup destinations, cron jobs, build
 cache, git providers) still hand-roll their row internals inside the same
 panel/divider shell, see `TODO.md`.
 
-`entity-list.svelte` also takes a **`wrapper`** snippet, which the services list
+`entity/list.svelte` also takes a **`wrapper`** snippet, which the services list
 uses to put every row inside a right-click `ContextMenu` (start/stop/ restart,
 settings, delete, Link to…, group into a stack, ungroup) without each page
 rebuilding its own row markup. The wrapper receives the item and a no-argument
 body snippet; that shape is deliberate, a `Snippet<[T]>` body can't be assigned
 across the generic boundary.
 
-**The resource graphs** (`usage-chart.svelte`, `service-usage-table.svelte`)
+**The resource graphs** (`usage-chart.svelte`, `service/usage-table.svelte`)
 read `stat_sample` through `src/lib/remote/stats.remote.ts`. The chart is a
 plain inline SVG path over a `0 0 100 40` viewBox — no chart library, same "a
 self-hosted app shouldn't need a CDN" reasoning as the bundled fonts — with
 metric (CPU/memory/traffic) and range (live…all) switches, and it refreshes
-itself every 5s only on the live range. `service-graph.svelte` is the service
+itself every 5s only on the live range. `service/graph.svelte` is the service
 overview's Connections diagram.
 
 **Verify a visual change by actually looking at it.** `tests/e2e/`'s harness
@@ -183,21 +183,21 @@ uses.
 
 Not a full componentized design system, this app still doesn't have one, but a
 real shared list-page toolkit now exists alongside the smaller extracted
-patterns: `status-badge.svelte` (pre-existing), `empty-state.svelte`
+patterns: `status/badge.svelte` (pre-existing), `empty-state.svelte`
 (icon/title/subtitle + optional CTA snippet, used on Storage and Remote Hosts so
 far, other list pages still have their empty state inlined), `form-styles.ts`
 (the `inputClass`/`labelClass`/`errorClass` Tailwind strings almost every form
 page redefines identically, imported directly as class strings, not a wrapper
 component, so it doesn't force a markup shape change on pages that predate it;
-wired into Remote Hosts and the service Networking tab so far), `stepper.svelte`
-(the step-indicator-bar-plus-Back/Next chrome and unlocked-step gating every
-multi-step form needs, extracted while building the onboarding wizard, see
-Onboarding below; `services/new` keeps its own `wizard-nav.svelte` since its
-steps are all clickable at any time and it has two submit buttons),
-`panel-header.svelte` (icon tile + eyebrow title + description + optional
-trailing action, the header of most `panel` sections), `run-status-badge.svelte`
-(a backup/cron run's running/success/failed state),
-`git-build-fields.svelte`/`registry-fields.svelte` (shared by `services/new` and
+wired into Remote Hosts and the service Networking tab so far),
+`stepper/stepper.svelte` (the step-indicator-bar-plus-Back/Next chrome and
+unlocked-step gating every multi-step form needs, extracted while building the
+onboarding wizard, see Onboarding below; `services/new` keeps its own
+`wizard-nav.svelte` since its steps are all clickable at any time and it has two
+submit buttons), `panel-header.svelte` (icon tile + eyebrow title +
+description + optional trailing action, the header of most `panel` sections),
+`run-status-badge.svelte` (a backup/cron run's running/success/failed state),
+`git/build-fields.svelte`/`registry-fields.svelte` (shared by `services/new` and
 the service's Environments & Deployments → Source section), and
 `skeleton.svelte` (one pulsing placeholder block, sized by a `class` prop, the
 pending branch every remote-query-backed panel renders, see Remote functions
@@ -206,7 +206,7 @@ optional `title` and `actions` snippet, `role="alert"` when it's an error —
 eight pages had hand-rolled the same `border-red-200 bg-red-50 …` div before it
 existed), `async-block.svelte` (pending/ready/failed over one remote query, with
 a Retry, see Remote functions in `services-and-templates.md`), and
-`error-boundary.svelte` (a `<svelte:boundary>` whose `failed` snippet is an
+`error/boundary.svelte` (a `<svelte:boundary>` whose `failed` snippet is an
 `Alert` with a **Try again** that calls `reset` — wrapped around
 `{@render children()}` in `(protected)/+layout.svelte`, so a render error in any
 dashboard page is a banner in the content area with the sidebar and header still
@@ -219,17 +219,17 @@ refactor unrelated pages.
 query rather than taking it as a prop off a route's `load` (see Remote functions
 below), so a page that wants one just renders it: `host-resources.svelte` (host
 CPU, memory and disk, own 5s poll), `job-queue-panel.svelte` (Scheduling's job
-queue, own 3s poll), `notification-bell.svelte` (the header's feed, plus its own
-mutations), `git-repo-picker.svelte` (the "Browse repos" picker, shared by
+queue, own 3s poll), `notification/bell.svelte` (the header's feed, plus its own
+mutations), `git/repo-picker.svelte` (the "Browse repos" picker, shared by
 `services/new` and the service's Source section, calls back with the picked
-repo), and `image-check-warning.svelte` (the debounced "this image wasn't found
+repo), and `image/check-warning.svelte` (the debounced "this image wasn't found
 in its registry" warning, shared by the same two pages).
 
 **The list-page toolkit**, used by every entity list page (services, stacks,
 templates, storage, remote-hosts, s3-destinations, build-cache-registries,
 users, backups):
 
-- `entity-toolbar.svelte` is **URL-driven**, not prop-bound: it reads the
+- `entity/toolbar.svelte` is **URL-driven**, not prop-bound: it reads the
   current `q` and each filter group's value straight off `page.url.searchParams`
   and writes changes back with `goto(url, {reset: false, replace: true})`,
   debounced 300ms for the search box, clearing every page param in `pageParams`
@@ -255,10 +255,10 @@ users, backups):
   `"page"`) and `label`, so a page with two independent paged lists (the
   templates gallery's built-in/custom sections) can render two of these against
   two different params.
-- `view-mode.svelte.ts`'s `ViewMode` class + `view-mode-toggle.svelte`: one
+- `view/mode.svelte.ts`'s `ViewMode` class + `view-mode-toggle.svelte`: one
   page's list/card preference, stored per account in
   `user_preferences.view_modes` (a key to mode map, keys matching
-  `VIEW_MODE_KEY` in `src/lib/view-modes.ts`), which the protected layout's
+  `VIEW_MODE_KEY` in `src/lib/view/modes.ts`), which the protected layout's
   `load` already returns as `data.preferences`, so the constructor reads it off
   `page.data` and the server renders the stored mode from the first byte (no
   `localStorage` read after mount, no flip on reload).
@@ -269,18 +269,18 @@ users, backups):
   `UserPreferencesDTO.updateViewMode`) under a promise toast, switching back if
   the save fails, and mirrors the choice onto the cached layout data so coming
   back to the page in the same session keeps it. Deliberately its own module
-  rather than living inside `entity-list.svelte`, specifically so one page can
+  rather than living inside `entity/list.svelte`, specifically so one page can
   render several `EntityList`s sharing a single toggle (services groups its rows
   by stack, one `EntityList` per group); before this, each group toggled
   independently, a real pre-existing bug this fixes, not just a refactor.
-- `entity-list.svelte` takes `view: ViewMode` plus an optional `cardGridClass`
+- `entity/list.svelte` takes `view: ViewMode` plus an optional `cardGridClass`
   (defaults to a 3-column grid; templates passes a 4-column one). Its old
   `viewKey` string prop and its module-block `EntityViewMode` export are gone,
-  that type now lives in `src/lib/view-modes.ts`. Every list page now renders
+  that type now lives in `src/lib/view/modes.ts`. Every list page now renders
   straight from `data` (already one page, already filtered/searched) rather than
   deriving a client-side `filtered` array, and tells a true empty state apart
   from a no-match one via `data.total === 0 && !data.filtered`.
-- Multi-select (services, storage): `list-selection.svelte.ts`'s `ListSelection`
+- Multi-select (services, storage): `list/selection.svelte.ts`'s `ListSelection`
   class holds the selected ids and, constructed during component init with a
   `() => visibleIds` getter, drops any id that leaves the visible page
   (paging/search/filter), so the bulk bar never submits rows you can't see.
@@ -297,7 +297,7 @@ users, backups):
 **The signed-out surfaces** (`auth/sign-in`, `auth/sign-up`,
 `auth/sign-up/confirm`, `auth/accept-invite`, `auth/error`) all render through
 `auth-shell.svelte`: one `max-w-md` column centred on an otherwise empty page,
-carrying `brand-mark.svelte`, then the heading block, then the form in a `panel`
+carrying `brand/mark.svelte`, then the heading block, then the form in a `panel`
 card. It takes `eyebrow`/`heading`/`subheading` props plus `children` (the
 form), an optional `below` snippet for content outside that card (the confirm
 page's dev-bypass panel) and an optional `footer` snippet for the trailing
@@ -305,15 +305,15 @@ page's dev-bypass panel) and an optional `footer` snippet for the trailing
 product-pitch panel (highlights, a mono deploy-log card, a blurred accent blob)
 filling the left half — deliberately dropped: this is a single-user self-hosted
 app's login screen, nobody arriving at it needs to be sold the product.
-`brand-mark.svelte` is the accent square + `homerun` mono wordmark from the
+`brand/mark.svelte` is the accent square + `homerun` mono wordmark from the
 sidebar, in `sm`/`lg`; it's also the "gated by" footer on `app-auth`.
-`password-field.svelte` (label + `Input` + show/hide eye toggle) and
-`password-strength.svelte` (the four-bar meter over `getPasswordStrength`)
+`password/field.svelte` (label + `Input` + show/hide eye toggle) and
+`password/strength.svelte` (the four-bar meter over `getPasswordStrength`)
 replaced the copy of that markup each of those four forms carried. The pages
 that predated this also carried stale `LocalRun` branding and a hand-rolled
 `inputClass`, both gone.
 
-**Every list page now renders its rows through `entity-list.svelte`.** Remote
+**Every list page now renders its rows through `entity/list.svelte`.** Remote
 hosts, backup destinations, cron jobs, build cache registries and git providers
 used to hand-roll their row internals inside the same panel/divider shell, which
 is how they drifted : different title weights, different subtitle separators, a
@@ -347,21 +347,21 @@ already used `ConfirmDialog` before this and needed no change.
 single and bulk deletes. A bulk action where every service fails surfaces the
 first rejection's message rather than reporting success.
 
-## Hidden values and the env editor (`SECRET_MASK`, `env-vars-editor.svelte`)
+## Hidden values and the env editor (`SECRET_MASK`, `env/vars-editor.svelte`)
 
 Anything the dashboard shows hidden (a secret env var, an API key with no known
 start, an OIDC app secret before its last four characters, a URL's password, the
 masked `terraform.tfvars` preview, an empty password field's placeholder) uses
-`SECRET_MASK` from `src/lib/formatting.ts`: 24 bullets whatever the real length,
-so a mask never gives the length away. Don't write a bullet literal or a
+`SECRET_MASK` from `src/lib/ui/formatting.ts`: 24 bullets whatever the real
+length, so a mask never gives the length away. Don't write a bullet literal or a
 length-derived `"•".repeat(value.length)` anywhere else.
 
 A secret's real value is never put back into an input either: a password input
-prefilled with it shows one dot per character. `env-vars-editor.svelte` (the
+prefilled with it shows one dot per character. `env/vars-editor.svelte` (the
 service's Environment Variables section and every cron job form) starts a marked
 row with an empty value, `SECRET_MASK` as placeholder and `keep` set to its
-stored name (`envEditorRows` in `env-parse.ts`); the row posts that name as
-`envKeep` while its value is empty, typing clears it, and
+stored name (`envEditorRows` in `service/env-parse.ts`); the row posts that name
+as `envKeep` while its value is empty, typing clears it, and
 `parseEnvVars(form, stored)` puts the stored value back. Unlocking an untouched
 secret shows the stored value (`toggleEnvRowSecret`). Every other credential
 form already posts an empty password field with a "leave blank to keep"
@@ -431,9 +431,10 @@ per-user instead of a singleton row.
   block), so no component needs to know about the override. Scoped to
   `(protected)/` only, not pre-login pages, since this is a dashboard
   preference, not a site-wide brand color.
-- **The look** is one style, Lanes (`DEFAULT_SURFACE` in `src/lib/surfaces.ts`):
-  a `data-surface` attribute on `<html>`, `lanes` unless a preset overrides it,
-  with its token overrides in `layout.css` (`[data-surface="lanes"]`, plus a
+- **The look** is one style, Lanes (`DEFAULT_SURFACE` in
+  `src/lib/ui/surfaces.ts`): a `data-surface` attribute on `<html>`, `lanes`
+  unless a preset overrides it, with its token overrides in `layout.css`
+  (`[data-surface="lanes"]`, plus a
   `.dark[data-surface="lanes"], .dark [data-surface="lanes"]` block for what
   differs in dark). There used to be eight styles to pick from (Glass, Sleek,
   Neumorphism, Boxy, Claymorphism, Skeuomorphism, Material You and Lanes);
@@ -457,8 +458,8 @@ per-user instead of a singleton row.
   in `text-subtle` with only the current page's in the accent (see the bullets
   at the top of this note). Colour is kept for status and for stacks: every
   style defines `--lane-0`..`--lane-3` (the palette's chart colours 1, 2, 3
-  and 5) on `[data-surface]`, and `stackHues` (`src/lib/lanes.ts`) gives each
-  top-level stack one of them, a substack sharing its root's.
+  and 5) on `[data-surface]`, and `stackHues` (`src/lib/monitoring/lanes.ts`)
+  gives each top-level stack one of them, a substack sharing its root's.
 - **The lane** (`lane-strip.svelte`) is the 24-hour strip drawn for a service on
   the Services Dependencies view, on the Diagram's cards and, counting stored
   log lines instead of requests (`noun="line"`, red on any error line with
@@ -470,7 +471,7 @@ per-user instead of a singleton row.
   query for many ids, scoped to the caller's services, built by `buildLane` from
   `TrafficSampleDTO.seriesByService` and `DeploymentDTO.listSinceForServices`.
 - **Presets** (`preset`, nullable: win95, win98, winxp, win7, msn, retro,
-  `PRESETS` in `src/lib/surfaces.ts`) ride the same `data-surface` attribute:
+  `PRESETS` in `src/lib/ui/surfaces.ts`) ride the same `data-surface` attribute:
   `effectiveSurface()` puts the preset there instead of `lanes` when one is set,
   so nothing of Lanes leaks in, and the protected layout drops the palette's
   accent CSS. A preset block forces a whole palette (text, surfaces, borders,
@@ -494,22 +495,22 @@ per-user instead of a singleton row.
   the whole page to be re-blended every frame) are `display: none` through
   `--aurora-display`/`--grain-display` wherever their opacity is 0, since an
   invisible layer still costs its compositing.
-- **Tabs** (`tabLayout`: `horizontal` | `vertical`, `src/lib/tab-layout.ts`):
+- **Tabs** (`tabLayout`: `horizontal` | `vertical`, `src/lib/ui/tab-layout.ts`):
   `TabNav` draws pill tabs above the page, or, beside it, hands its tabs to the
-  protected layout through the `SubNav` context (`src/lib/sub-nav.svelte.ts`),
-  which renders them as a second `data-slot="app-sidebar"` column next to the
-  main one, styled like its items. That column sits after the frame in the DOM
-  and is moved by `md:order-*`, so the server renders it on first paint (the
-  tabs are registered while the page renders, after the sidebar would have
-  been). It only shows while the URL is under one of its tab links, so leaving
-  the section drops it whatever the teardown order. Below `md` the pill strip is
-  used either way.
+  protected layout through the `SubNav` context
+  (`src/lib/ui/sub-nav.svelte.ts`), which renders them as a second
+  `data-slot="app-sidebar"` column next to the main one, styled like its items.
+  That column sits after the frame in the DOM and is moved by `md:order-*`, so
+  the server renders it on first paint (the tabs are registered while the page
+  renders, after the sidebar would have been). It only shows while the URL is
+  under one of its tab links, so leaving the section drops it whatever the
+  teardown order. Below `md` the pill strip is used either way.
 - `(protected)/+layout.server.ts`'s shared `load` (same one that fetches
   notifications, see above) now also fetches `UserPreferencesDTO.get(...)` and
   returns `preferences: preferences.toJSON()`, since the sidebar itself, not
   just the Appearance page, needs it on every protected render.
 
-## Simple and advanced UI modes (`src/lib/ui-mode.ts`, `user_preferences.uiMode`, `instance_settings.defaultUiMode`)
+## Simple and advanced UI modes (`src/lib/ui/mode.ts`, `user_preferences.uiMode`, `instance_settings.defaultUiMode`)
 
 Two ways to render the same dashboard: **simple** (homelab click-ops: short
 sidebar, templates up front, engineering settings out of sight) and **advanced**
@@ -517,7 +518,7 @@ sidebar, templates up front, engineering settings out of sight) and **advanced**
 blocks a route, never changes what a service does. Operator-facing list of what
 each mode shows: `docs/ui-modes.md`, keep the two in sync.
 
-- **One definition**: `ADVANCED_ONLY` in `src/lib/ui-mode.ts`, a set of stable
+- **One definition**: `ADVANCED_ONLY` in `src/lib/ui/mode.ts`, a set of stable
   ids. Sidebar entries are keyed by their path (`/registry`), tabs and sections
   by their route under the page (`service/environments/revisions`,
   `settings/ip-bans`), blocks inside a page by `<page>#<block>`
@@ -549,8 +550,8 @@ each mode shows: `docs/ui-modes.md`, keep the two in sync.
   saving the visible fields would reset the hidden one.
 - **Switching**: Profile → Appearance → Interface (`updateUiMode`, "" clears to
   follow the instance), the profile menu's one-click toggle (`setUiMode` remote
-  command, allowlisted for read-only accounts in `permissions.ts` since it's a
-  personal preference, followed by `refreshAll()`), Settings → General →
+  command, allowlisted for read-only accounts in `auth/permissions.ts` since
+  it's a personal preference, followed by `refreshAll()`), Settings → General →
   Interface mode (`updateUiMode`, admin) and onboarding's Core step, which sets
   the instance default. `ui-mode-picker.svelte` is the shared radio-card picker
   for all three forms.
@@ -561,7 +562,7 @@ each mode shows: `docs/ui-modes.md`, keep the two in sync.
   `RevisionService.findTarget(svc, null)`), shown only when there's a previous
   revision, since Revisions is hidden there.
 
-## Error boundaries (`error-boundary.svelte`)
+## Error boundaries (`error/boundary.svelte`)
 
 A render error never blanks more than the piece that broke. `ErrorBoundary` (a
 `svelte:boundary` with a retrying alert, or a small inline retry button with
@@ -576,10 +577,10 @@ it's used. Load errors are still `+error.svelte`'s job.
 ## Mobile shell (below `md`)
 
 Below 768px the protected layout behaves like a native app instead of a shrunk
-desktop. `mobile-tab-bar.svelte` is a bottom bar (Home, Services, Deploys,
+desktop. `mobile/tab-bar.svelte` is a bottom bar (Home, Services, Deploys,
 Alerts with the unread badge from the same remote query the bell polls, Menu),
 filtered through `mayVisit`; the header's bell is hidden there since Alerts
-replaces it. Menu opens `mobile-drawer.svelte`: a custom bottom sheet (not the
+replaces it. Menu opens `mobile/drawer.svelte`: a custom bottom sheet (not the
 vaul `ui/drawer`), 97% opaque so the page behind doesn't bleed through, that
 flies up, scales the app frame behind it, and closes on scrim tap, Escape or a
 downward swipe past 100px while its nav is scrolled to the top.

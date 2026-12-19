@@ -1,5 +1,5 @@
 import { AuditLogDTO } from "#lib/dto/audit-log-dto.js";
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
 
 export const GET = async ({ params, locals }) => {
 	if (!locals.user) {

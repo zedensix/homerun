@@ -9006,6 +9006,14 @@
 											"minimum": -9007199254740991,
 											"type": "integer"
 										},
+										"buildCpuLimit": {
+											"type": ["string", "null"]
+										},
+										"buildMemoryLimitMb": {
+											"maximum": 9007199254740991,
+											"minimum": -9007199254740991,
+											"type": "integer"
+										},
 										"buildOnHost": {
 											"type": "boolean"
 										},
@@ -9051,6 +9059,14 @@
 											"type": "integer"
 										},
 										"gpuSoftThreshold": {
+											"maximum": 9007199254740991,
+											"minimum": -9007199254740991,
+											"type": "integer"
+										},
+										"hostBuildCpuLimit": {
+											"type": ["string", "null"]
+										},
+										"hostBuildMemoryLimitMb": {
 											"maximum": 9007199254740991,
 											"minimum": -9007199254740991,
 											"type": "integer"
@@ -9132,8 +9148,12 @@
 										"authCrossSubdomainCookies",
 										"baseDomain",
 										"buildConcurrency",
+										"buildCpuLimit",
+										"buildMemoryLimitMb",
 										"buildOnHost",
 										"defaultBuildServer",
+										"hostBuildCpuLimit",
+										"hostBuildMemoryLimitMb",
 										"serviceSubdomain",
 										"cpuHardThreshold",
 										"cpuSoftThreshold",
@@ -9243,6 +9263,40 @@
 										"minimum": -9007199254740991,
 										"type": "integer"
 									},
+									"buildCpuLimit": {
+										"anyOf": [
+											{
+												"anyOf": [
+													{
+														"maximum": 256,
+														"minimum": 0,
+														"type": "number"
+													},
+													{
+														"pattern": "^\\d+(\\.\\d+)?$",
+														"type": "string"
+													}
+												]
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The CPU cores every build on a remote build server shares unless the server sets its own, like 1.5. Null or 0 for no limit. Answered as a string."
+									},
+									"buildMemoryLimitMb": {
+										"anyOf": [
+											{
+												"maximum": 9007199254740991,
+												"minimum": 0,
+												"type": "integer"
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The memory in MB every build on a remote build server shares unless the server sets its own, 0 for no limit, else at least 256."
+									},
 									"buildOnHost": {
 										"description": "Whether git builds may run on this host while build servers are registered. Off sends every build to a build server.",
 										"type": "boolean"
@@ -9300,6 +9354,40 @@
 										"maximum": 9007199254740991,
 										"minimum": -9007199254740991,
 										"type": "integer"
+									},
+									"hostBuildCpuLimit": {
+										"anyOf": [
+											{
+												"anyOf": [
+													{
+														"maximum": 256,
+														"minimum": 0,
+														"type": "number"
+													},
+													{
+														"pattern": "^\\d+(\\.\\d+)?$",
+														"type": "string"
+													}
+												]
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The CPU cores every build on this host shares, like 1.5. Null or 0 for no limit. Answered as a string."
+									},
+									"hostBuildMemoryLimitMb": {
+										"anyOf": [
+											{
+												"maximum": 9007199254740991,
+												"minimum": 0,
+												"type": "integer"
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The memory in MB every build on this host shares, 0 for no limit, else at least 256."
 									},
 									"imageScanBlockFixableOnly": {
 										"type": "boolean"
@@ -9407,6 +9495,14 @@
 											"minimum": -9007199254740991,
 											"type": "integer"
 										},
+										"buildCpuLimit": {
+											"type": ["string", "null"]
+										},
+										"buildMemoryLimitMb": {
+											"maximum": 9007199254740991,
+											"minimum": -9007199254740991,
+											"type": "integer"
+										},
 										"buildOnHost": {
 											"type": "boolean"
 										},
@@ -9452,6 +9548,14 @@
 											"type": "integer"
 										},
 										"gpuSoftThreshold": {
+											"maximum": 9007199254740991,
+											"minimum": -9007199254740991,
+											"type": "integer"
+										},
+										"hostBuildCpuLimit": {
+											"type": ["string", "null"]
+										},
+										"hostBuildMemoryLimitMb": {
 											"maximum": 9007199254740991,
 											"minimum": -9007199254740991,
 											"type": "integer"
@@ -9533,8 +9637,12 @@
 										"authCrossSubdomainCookies",
 										"baseDomain",
 										"buildConcurrency",
+										"buildCpuLimit",
+										"buildMemoryLimitMb",
 										"buildOnHost",
 										"defaultBuildServer",
+										"hostBuildCpuLimit",
+										"hostBuildMemoryLimitMb",
 										"serviceSubdomain",
 										"cpuHardThreshold",
 										"cpuSoftThreshold",
@@ -13681,6 +13789,10 @@
 											"type": "string"
 										},
 										"type": "object"
+									},
+									"previewForks": {
+										"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+										"type": "boolean"
 									},
 									"previewInheritEnv": {
 										"description": "Whether pull request previews start from this service's environment variables.",
@@ -24025,6 +24137,21 @@
 											"agentUrl": {
 												"type": ["string", "null"]
 											},
+											"buildCpuLimit": {
+												"type": ["string", "null"]
+											},
+											"buildMemoryLimitMb": {
+												"anyOf": [
+													{
+														"maximum": 9007199254740991,
+														"minimum": -9007199254740991,
+														"type": "integer"
+													},
+													{
+														"type": "null"
+													}
+												]
+											},
 											"createdAt": {
 												"description": "ISO 8601 timestamp",
 												"type": "string"
@@ -24077,6 +24204,8 @@
 										"required": [
 											"agentTokenSet",
 											"agentUrl",
+											"buildCpuLimit",
+											"buildMemoryLimitMb",
 											"createdAt",
 											"dockerHost",
 											"enabled",
@@ -24163,6 +24292,40 @@
 										"description": "The agent's base URL (kind agent), e.g. http://10.0.0.5:7420.",
 										"type": "string"
 									},
+									"buildCpuLimit": {
+										"anyOf": [
+											{
+												"anyOf": [
+													{
+														"maximum": 256,
+														"minimum": 0,
+														"type": "number"
+													},
+													{
+														"pattern": "^\\d+(\\.\\d+)?$",
+														"type": "string"
+													}
+												]
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The CPU cores every build on it shares, like 1.5, 0 for no limit. Null follows the instance's buildCpuLimit. Answered as a string."
+									},
+									"buildMemoryLimitMb": {
+										"anyOf": [
+											{
+												"maximum": 9007199254740991,
+												"minimum": 0,
+												"type": "integer"
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The memory in MB every build on it shares, 0 for no limit, else at least 256. Null follows the instance's buildMemoryLimitMb."
+									},
 									"dockerHost": {
 										"description": "The Docker daemon (kind docker): tcp://host:2376 or ssh://user@host.",
 										"type": "string"
@@ -24223,6 +24386,21 @@
 										"agentUrl": {
 											"type": ["string", "null"]
 										},
+										"buildCpuLimit": {
+											"type": ["string", "null"]
+										},
+										"buildMemoryLimitMb": {
+											"anyOf": [
+												{
+													"maximum": 9007199254740991,
+													"minimum": -9007199254740991,
+													"type": "integer"
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
 										"createdAt": {
 											"description": "ISO 8601 timestamp",
 											"type": "string"
@@ -24275,6 +24453,8 @@
 									"required": [
 										"agentTokenSet",
 										"agentUrl",
+										"buildCpuLimit",
+										"buildMemoryLimitMb",
 										"createdAt",
 										"dockerHost",
 										"enabled",
@@ -24470,6 +24650,21 @@
 										"agentUrl": {
 											"type": ["string", "null"]
 										},
+										"buildCpuLimit": {
+											"type": ["string", "null"]
+										},
+										"buildMemoryLimitMb": {
+											"anyOf": [
+												{
+													"maximum": 9007199254740991,
+													"minimum": -9007199254740991,
+													"type": "integer"
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
 										"createdAt": {
 											"description": "ISO 8601 timestamp",
 											"type": "string"
@@ -24522,6 +24717,8 @@
 									"required": [
 										"agentTokenSet",
 										"agentUrl",
+										"buildCpuLimit",
+										"buildMemoryLimitMb",
 										"createdAt",
 										"dockerHost",
 										"enabled",
@@ -24634,6 +24831,40 @@
 										"description": "The agent's base URL (kind agent), e.g. http://10.0.0.5:7420.",
 										"type": "string"
 									},
+									"buildCpuLimit": {
+										"anyOf": [
+											{
+												"anyOf": [
+													{
+														"maximum": 256,
+														"minimum": 0,
+														"type": "number"
+													},
+													{
+														"pattern": "^\\d+(\\.\\d+)?$",
+														"type": "string"
+													}
+												]
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The CPU cores every build on it shares, like 1.5, 0 for no limit. Null follows the instance's buildCpuLimit. Answered as a string."
+									},
+									"buildMemoryLimitMb": {
+										"anyOf": [
+											{
+												"maximum": 9007199254740991,
+												"minimum": 0,
+												"type": "integer"
+											},
+											{
+												"type": "null"
+											}
+										],
+										"description": "The memory in MB every build on it shares, 0 for no limit, else at least 256. Null follows the instance's buildMemoryLimitMb."
+									},
 									"dockerHost": {
 										"description": "The Docker daemon (kind docker): tcp://host:2376 or ssh://user@host.",
 										"type": "string"
@@ -24692,6 +24923,21 @@
 										"agentUrl": {
 											"type": ["string", "null"]
 										},
+										"buildCpuLimit": {
+											"type": ["string", "null"]
+										},
+										"buildMemoryLimitMb": {
+											"anyOf": [
+												{
+													"maximum": 9007199254740991,
+													"minimum": -9007199254740991,
+													"type": "integer"
+												},
+												{
+													"type": "null"
+												}
+											]
+										},
 										"createdAt": {
 											"description": "ISO 8601 timestamp",
 											"type": "string"
@@ -24744,6 +24990,8 @@
 									"required": [
 										"agentTokenSet",
 										"agentUrl",
+										"buildCpuLimit",
+										"buildMemoryLimitMb",
 										"createdAt",
 										"dockerHost",
 										"enabled",
@@ -27381,6 +27629,18 @@
 											"channelCanaryDomain": {
 												"type": ["string", "null"]
 											},
+											"channelEnvOverrides": {
+												"additionalProperties": {
+													"type": "string"
+												},
+												"propertyNames": {
+													"type": "string"
+												},
+												"type": "object"
+											},
+											"channelInheritEnv": {
+												"type": "boolean"
+											},
 											"channelTagPattern": {
 												"type": "string"
 											},
@@ -27779,6 +28039,12 @@
 												},
 												"type": "object"
 											},
+											"previewForks": {
+												"type": "boolean"
+											},
+											"previewFromFork": {
+												"type": "boolean"
+											},
 											"previewInheritEnv": {
 												"type": "boolean"
 											},
@@ -28110,6 +28376,8 @@
 											"channelBranch",
 											"channelCanary",
 											"channelCanaryDomain",
+											"channelEnvOverrides",
+											"channelInheritEnv",
 											"channelTagPattern",
 											"channelsEnabled",
 											"containerId",
@@ -28162,6 +28430,8 @@
 											"previewAuthRequired",
 											"previewDefaultDomain",
 											"previewReportGithub",
+											"previewForks",
+											"previewFromFork",
 											"previewBranchExclude",
 											"previewCopyVolumes",
 											"previewEnvOverrides",
@@ -28396,6 +28666,21 @@
 											},
 											"channelCanaryDomain": {
 												"type": ["string", "null"]
+											},
+											"channelEnvOverrides": {
+												"additionalProperties": {
+													"type": "string"
+												},
+												"description": "Environment variables set on the release channel canary over what it inherited; {branch} and {slug} are filled in.",
+												"propertyNames": {
+													"pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+													"type": "string"
+												},
+												"type": "object"
+											},
+											"channelInheritEnv": {
+												"description": "Whether the release channel canary starts from this service's environment variables, with this service's hostnames pointed at the canary.",
+												"type": "boolean"
 											},
 											"channelTagPattern": {
 												"minLength": 1,
@@ -28783,6 +29068,10 @@
 												},
 												"type": "object"
 											},
+											"previewForks": {
+												"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+												"type": "boolean"
+											},
 											"previewInheritEnv": {
 												"description": "Whether pull request previews start from this service's environment variables.",
 												"type": "boolean"
@@ -29098,6 +29387,21 @@
 											},
 											"channelCanaryDomain": {
 												"type": ["string", "null"]
+											},
+											"channelEnvOverrides": {
+												"additionalProperties": {
+													"type": "string"
+												},
+												"description": "Environment variables set on the release channel canary over what it inherited; {branch} and {slug} are filled in.",
+												"propertyNames": {
+													"pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+													"type": "string"
+												},
+												"type": "object"
+											},
+											"channelInheritEnv": {
+												"description": "Whether the release channel canary starts from this service's environment variables, with this service's hostnames pointed at the canary.",
+												"type": "boolean"
 											},
 											"channelTagPattern": {
 												"minLength": 1,
@@ -29494,6 +29798,10 @@
 												},
 												"type": "object"
 											},
+											"previewForks": {
+												"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+												"type": "boolean"
+											},
 											"previewInheritEnv": {
 												"description": "Whether pull request previews start from this service's environment variables.",
 												"type": "boolean"
@@ -29793,6 +30101,18 @@
 										},
 										"channelCanaryDomain": {
 											"type": ["string", "null"]
+										},
+										"channelEnvOverrides": {
+											"additionalProperties": {
+												"type": "string"
+											},
+											"propertyNames": {
+												"type": "string"
+											},
+											"type": "object"
+										},
+										"channelInheritEnv": {
+											"type": "boolean"
 										},
 										"channelTagPattern": {
 											"type": "string"
@@ -30192,6 +30512,12 @@
 											},
 											"type": "object"
 										},
+										"previewForks": {
+											"type": "boolean"
+										},
+										"previewFromFork": {
+											"type": "boolean"
+										},
 										"previewInheritEnv": {
 											"type": "boolean"
 										},
@@ -30518,6 +30844,8 @@
 										"channelBranch",
 										"channelCanary",
 										"channelCanaryDomain",
+										"channelEnvOverrides",
+										"channelInheritEnv",
 										"channelTagPattern",
 										"channelsEnabled",
 										"containerId",
@@ -30570,6 +30898,8 @@
 										"previewAuthRequired",
 										"previewDefaultDomain",
 										"previewReportGithub",
+										"previewForks",
+										"previewFromFork",
 										"previewBranchExclude",
 										"previewCopyVolumes",
 										"previewEnvOverrides",
@@ -30999,6 +31329,18 @@
 										"channelCanaryDomain": {
 											"type": ["string", "null"]
 										},
+										"channelEnvOverrides": {
+											"additionalProperties": {
+												"type": "string"
+											},
+											"propertyNames": {
+												"type": "string"
+											},
+											"type": "object"
+										},
+										"channelInheritEnv": {
+											"type": "boolean"
+										},
 										"channelTagPattern": {
 											"type": "string"
 										},
@@ -31397,6 +31739,12 @@
 											},
 											"type": "object"
 										},
+										"previewForks": {
+											"type": "boolean"
+										},
+										"previewFromFork": {
+											"type": "boolean"
+										},
 										"previewInheritEnv": {
 											"type": "boolean"
 										},
@@ -31723,6 +32071,8 @@
 										"channelBranch",
 										"channelCanary",
 										"channelCanaryDomain",
+										"channelEnvOverrides",
+										"channelInheritEnv",
 										"channelTagPattern",
 										"channelsEnabled",
 										"containerId",
@@ -31775,6 +32125,8 @@
 										"previewAuthRequired",
 										"previewDefaultDomain",
 										"previewReportGithub",
+										"previewForks",
+										"previewFromFork",
 										"previewBranchExclude",
 										"previewCopyVolumes",
 										"previewEnvOverrides",
@@ -32028,6 +32380,21 @@
 									},
 									"channelCanaryDomain": {
 										"type": ["string", "null"]
+									},
+									"channelEnvOverrides": {
+										"additionalProperties": {
+											"type": "string"
+										},
+										"description": "Environment variables set on the release channel canary over what it inherited; {branch} and {slug} are filled in.",
+										"propertyNames": {
+											"pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+											"type": "string"
+										},
+										"type": "object"
+									},
+									"channelInheritEnv": {
+										"description": "Whether the release channel canary starts from this service's environment variables, with this service's hostnames pointed at the canary.",
+										"type": "boolean"
 									},
 									"channelTagPattern": {
 										"minLength": 1,
@@ -32424,6 +32791,10 @@
 										},
 										"type": "object"
 									},
+									"previewForks": {
+										"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+										"type": "boolean"
+									},
 									"previewInheritEnv": {
 										"description": "Whether pull request previews start from this service's environment variables.",
 										"type": "boolean"
@@ -32710,6 +33081,18 @@
 										},
 										"channelCanaryDomain": {
 											"type": ["string", "null"]
+										},
+										"channelEnvOverrides": {
+											"additionalProperties": {
+												"type": "string"
+											},
+											"propertyNames": {
+												"type": "string"
+											},
+											"type": "object"
+										},
+										"channelInheritEnv": {
+											"type": "boolean"
 										},
 										"channelTagPattern": {
 											"type": "string"
@@ -33109,6 +33492,12 @@
 											},
 											"type": "object"
 										},
+										"previewForks": {
+											"type": "boolean"
+										},
+										"previewFromFork": {
+											"type": "boolean"
+										},
 										"previewInheritEnv": {
 											"type": "boolean"
 										},
@@ -33435,6 +33824,8 @@
 										"channelBranch",
 										"channelCanary",
 										"channelCanaryDomain",
+										"channelEnvOverrides",
+										"channelInheritEnv",
 										"channelTagPattern",
 										"channelsEnabled",
 										"containerId",
@@ -33487,6 +33878,8 @@
 										"previewAuthRequired",
 										"previewDefaultDomain",
 										"previewReportGithub",
+										"previewForks",
+										"previewFromFork",
 										"previewBranchExclude",
 										"previewCopyVolumes",
 										"previewEnvOverrides",
@@ -33937,6 +34330,20 @@
 										"enabled": {
 											"type": "boolean"
 										},
+										"envOverrides": {
+											"additionalProperties": {
+												"type": "string"
+											},
+											"description": "Environment variables set on the canary over what it inherited, {branch} and {slug} filled in",
+											"propertyNames": {
+												"type": "string"
+											},
+											"type": "object"
+										},
+										"inheritEnv": {
+											"description": "Whether the canary starts from this service's environment variables, its hostnames pointed at the canary",
+											"type": "boolean"
+										},
 										"stableRef": {
 											"description": "The ref the stable service (this one) builds: the last tag deployed, or its branch until the first tag",
 											"type": ["string", "null"]
@@ -33951,6 +34358,8 @@
 										"canary",
 										"canaryDomain",
 										"enabled",
+										"envOverrides",
+										"inheritEnv",
 										"stableRef",
 										"tagPattern"
 									],
@@ -34058,6 +34467,21 @@
 										"description": "Turn release channels on or off. Off deletes the canary service.",
 										"type": "boolean"
 									},
+									"envOverrides": {
+										"additionalProperties": {
+											"type": "string"
+										},
+										"description": "Environment variables set on the canary over what it inherited; {branch} and {slug} are filled in. Replaces the current set; omit to keep it.",
+										"propertyNames": {
+											"pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+											"type": "string"
+										},
+										"type": "object"
+									},
+									"inheritEnv": {
+										"description": "Whether the canary starts from this service's environment variables, with this service's own hostnames in them pointed at the canary. Omit to keep the current setting.",
+										"type": "boolean"
+									},
 									"tagPattern": {
 										"description": "Glob a pushed tag must match to deploy the stable service, e.g. v*. Defaults to the one already set.",
 										"minLength": 1,
@@ -34137,6 +34561,20 @@
 										"enabled": {
 											"type": "boolean"
 										},
+										"envOverrides": {
+											"additionalProperties": {
+												"type": "string"
+											},
+											"description": "Environment variables set on the canary over what it inherited, {branch} and {slug} filled in",
+											"propertyNames": {
+												"type": "string"
+											},
+											"type": "object"
+										},
+										"inheritEnv": {
+											"description": "Whether the canary starts from this service's environment variables, its hostnames pointed at the canary",
+											"type": "boolean"
+										},
 										"stableRef": {
 											"description": "The ref the stable service (this one) builds: the last tag deployed, or its branch until the first tag",
 											"type": ["string", "null"]
@@ -34151,6 +34589,8 @@
 										"canary",
 										"canaryDomain",
 										"enabled",
+										"envOverrides",
+										"inheritEnv",
 										"stableRef",
 										"tagPattern"
 									],
@@ -37814,6 +38254,10 @@
 											"type": "string"
 										},
 										"type": "object"
+									},
+									"previewForks": {
+										"description": "Whether pull requests opened from a fork get a preview too. Their code runs with whatever env vars previews get, so only turn it on for a repo whose forks you trust.",
+										"type": "boolean"
 									},
 									"previewInheritEnv": {
 										"description": "Whether pull request previews start from this service's environment variables.",
@@ -45884,6 +46328,10 @@
 											},
 											"state": {
 												"type": "string"
+											},
+											"status": {
+												"description": "Docker's own summary, like `Up 3 minutes (healthy)`.",
+												"type": "string"
 											}
 										},
 										"required": [
@@ -45892,7 +46340,8 @@
 											"name",
 											"project",
 											"service",
-											"state"
+											"state",
+											"status"
 										],
 										"type": "object"
 									},

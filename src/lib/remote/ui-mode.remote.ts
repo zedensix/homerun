@@ -4,7 +4,7 @@ import { z } from "zod";
 import { UserPreferencesDTO } from "#lib/dto/user-preferences-dto.js";
 import { Logger } from "#lib/logger.js";
 import { requireUser } from "#lib/server/remote-auth.js";
-import { UI_MODES } from "#lib/ui-mode.js";
+import { UI_MODES } from "#lib/ui/mode.js";
 
 const logger = new Logger("Appearance");
 

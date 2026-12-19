@@ -1,10 +1,10 @@
-import { DnsConnectionDTO } from "#lib/dto/dns-connection-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
-import { updateDnsConnectionApiBody } from "#lib/server/validation/api-resources.js";
+import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
+import { updateDnsConnectionApiBody } from "#lib/server/validation/api/resources.js";
 import {
 	connectionFields,
 	parseConnectionForm,
-} from "#lib/server/validation/dns-forms.js";
+} from "#lib/server/validation/dns/forms.js";
 import { AcmeDnsService } from "#lib/services/acme-dns.service.js";
 import { dnsProviderById } from "#lib/services/dns-providers/index.js";
 

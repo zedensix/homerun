@@ -1,11 +1,11 @@
+import { SERVICE_ACCOUNT } from "#lib/auth/user-types.js";
 import type { Inventory } from "#lib/iac/generate.js";
 import {
 	oauthProviderApiJson,
 	userApiJson,
-} from "#lib/server/identity-api-json.js";
-import { OauthProviderConfigService } from "#lib/services/oauth-provider-config.service.js";
+} from "#lib/server/api/identity-json.js";
+import { OauthProviderConfigService } from "#lib/services/oauth/provider-config.service.js";
 import { UserService } from "#lib/services/user.service.js";
-import { SERVICE_ACCOUNT } from "#lib/user-types.js";
 
 /** The people's accounts (service accounts have their own type) and the OAuth sign-in providers, in the REST API's shape, for the IaC inventory. */
 export async function identityInventory(): Promise<Inventory> {

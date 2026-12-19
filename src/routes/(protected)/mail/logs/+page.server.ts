@@ -2,7 +2,7 @@ import {
 	deliveryFailures,
 	parseMailLog,
 	summarizeMailLog,
-} from "#lib/mail-log.js";
+} from "#lib/mail/log.js";
 import { DockerService } from "#lib/services/docker.service.js";
 
 const TAIL_CHOICES = [500, 1500, 5000];

@@ -1,10 +1,10 @@
 import { DomainDTO } from "#lib/dto/domain-dto.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { domainApiBody } from "#lib/server/validation/infrastructure-api.js";
 import {
 	DomainSettingsError,
 	DomainSettingsService,
-} from "#lib/services/domain-settings.service.js";
+} from "#lib/services/domain/settings.service.js";
 
 export const GET = async ({ locals }) => {
 	const caller = apiCaller(locals);

@@ -13,7 +13,7 @@ import {
 	UI_MODES,
 	visibleIn,
 	visibleItems,
-} from "#lib/ui-mode.js";
+} from "#lib/ui/mode.js";
 
 describe("effectiveUiMode", () => {
 	test("the account's own choice wins", () => {

@@ -6,16 +6,16 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PipelineRunList from "#lib/components/pipelines/pipeline-run-list.svelte";
-	import PipelineStats from "#lib/components/pipelines/pipeline-stats.svelte";
-	import { timeAgo } from "#lib/formatting.js";
+	import PipelineRunList from "#lib/components/pipelines/run-list.svelte";
+	import PipelineStats from "#lib/components/pipelines/stats.svelte";
 	import { title } from "#lib/store/title.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
 	const svc = $derived(data.service);
 	const linked = $derived(data.linked);
 
-	onMount(() => title.set(`${svc.name} · Pipelines`));
+	onMount(() => title.set(`${data.serviceLabel} · Pipelines`));
 </script>
 
 {#if !linked}

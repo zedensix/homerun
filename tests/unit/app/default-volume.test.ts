@@ -9,7 +9,7 @@ mock.module("$app/env", () => ({
 }));
 
 const { ServiceVolumeDTO } =
-	await import("../../../src/lib/dto/service-volume-dto");
+	await import("../../../src/lib/dto/service/volume-dto");
 const { StorageVolumeDTO } =
 	await import("../../../src/lib/dto/storage-volume-dto");
 const { attachDefaultDataVolume, attachTemplateVolumes } =

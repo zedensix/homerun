@@ -1,8 +1,8 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { MailDomainDTO } from "#lib/dto/mail-domain-dto.js";
-import { isMailboxKind } from "#lib/mail.js";
+import { MailDomainDTO } from "#lib/dto/mail/domain-dto.js";
+import { isMailboxKind } from "#lib/mail/index.js";
 import { parseMailboxFields } from "#lib/server/mail-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { enqueueCoreServiceJob } from "#lib/services/core-service-queue.js";

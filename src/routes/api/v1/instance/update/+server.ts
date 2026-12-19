@@ -1,5 +1,5 @@
 import { Logger } from "#lib/logger.js";
-import { startUpdateApiBody } from "#lib/server/validation/api.js";
+import { startUpdateApiBody } from "#lib/server/validation/api/index.js";
 import { SelfUpdateService } from "#lib/services/self-update.service.js";
 
 const logger = new Logger("API");

@@ -16,7 +16,7 @@
 		labelClass as label,
 	} from "#lib/components/form-styles.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
 

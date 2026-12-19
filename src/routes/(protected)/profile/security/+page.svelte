@@ -12,18 +12,18 @@
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import { authClient } from "#lib/auth-client.js";
+	import { authClient } from "#lib/auth/client.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PasskeyPanel from "#lib/components/passkey-panel.svelte";
-	import PasswordField from "#lib/components/password-field.svelte";
+	import PasswordField from "#lib/components/password/field.svelte";
 	import SetPasswordPanel from "#lib/components/set-password-panel.svelte";
 	import TwoFactorPanel from "#lib/components/two-factor-panel.svelte";
+	import { title } from "#lib/store/title.js";
 	import {
 		getPasswordStrength,
 		getPasswordStrengthMeta,
-	} from "#lib/formatting.js";
-	import { title } from "#lib/store/title.js";
-	import { toastError } from "#lib/toast.js";
+	} from "#lib/ui/formatting.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	import ConnectedAccountsSection from "./connected-accounts-section.svelte";
 	import DeleteAccountDialog from "./delete-account-dialog.svelte";

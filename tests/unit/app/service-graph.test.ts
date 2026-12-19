@@ -15,14 +15,14 @@ import {
 	referencesHost,
 	replacementCycle,
 	toPreviewRow,
-} from "../../../src/lib/service-graph";
+} from "../../../src/lib/service/graph";
 import {
 	ancestorIds,
 	descendantIds,
 	flattenStackTree,
 	stackPath,
 	wouldCycle,
-} from "../../../src/lib/stack-tree";
+} from "../../../src/lib/service/stack-tree";
 
 const vortex: {
 	envVars: Record<string, string>;

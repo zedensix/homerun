@@ -1,7 +1,7 @@
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { Logger } from "#lib/logger.js";
 import { listIconLibrary } from "#lib/server/icon-library.js";
-import { iconProblem } from "#lib/service-icon.js";
+import { iconProblem } from "#lib/service/icon.js";
 
 const logger = new Logger("Stacks");
 const SLUG_RE = /^[a-z0-9-]{1,63}$/;

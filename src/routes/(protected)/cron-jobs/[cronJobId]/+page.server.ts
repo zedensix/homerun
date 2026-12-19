@@ -1,11 +1,11 @@
 import { fail } from "@sveltejs/kit";
 
-import { CronJobRunDTO } from "#lib/dto/cron-job-run-dto.js";
+import { CronJobRunDTO } from "#lib/dto/cron-job/run-dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
 import { Logger } from "#lib/logger.js";
 import { manageableCronJob } from "#lib/server/cron-job-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { enqueueCronJobRun } from "#lib/services/cron-job-queue.js";
+import { enqueueCronJobRun } from "#lib/services/cron/job-queue.js";
 
 const logger = new Logger("CronJob");
 

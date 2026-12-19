@@ -1,12 +1,12 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { can } from "#lib/permissions.js";
+import { can } from "#lib/auth/permissions.js";
 import { connectedGitProviders } from "#lib/server/git-connections.js";
-import { loginWallOptions } from "#lib/server/login-wall-options.js";
+import { loginWallOptions } from "#lib/server/login-wall/options.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { parseWorkstationPreset } from "#lib/server/workstation-form.js";
-import { workstationHosts } from "#lib/server/workstation-presets.js";
+import { parseWorkstationPreset } from "#lib/server/workstation/form.js";
+import { workstationHosts } from "#lib/server/workstation/presets.js";
 import {
 	WorkstationSettingsError,
 	WorkstationSettingsService,

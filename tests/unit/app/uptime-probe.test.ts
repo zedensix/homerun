@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from "bun:test";
+import { describe, expect, mock, spyOn, test } from "bun:test";
 
 mock.module("$app/env", () => ({
 	browser: false,
@@ -13,7 +13,7 @@ const {
 	isProbed,
 	probeErrorMessage,
 	tcpConnect,
-} = await import("../../../src/lib/services/uptime/uptime-probe");
+} = await import("../../../src/lib/services/uptime/probe");
 
 describe("externalProbeSkipReason", () => {
 	test("skips loopback hostnames, with or without a port", () => {
@@ -126,10 +126,17 @@ describe("tcpConnect", () => {
 		await expect(tcpConnect("127.0.0.1", port, 2000)).rejects.toThrow();
 	});
 
-	test("rejects with a timeout on an unroutable address", async () => {
-		await expect(tcpConnect("10.255.255.1", 5432, 250)).rejects.toThrow(
-			"Timed out.",
+	test("rejects with a timeout when the connection never settles", async () => {
+		const connect = spyOn(Bun, "connect").mockImplementation(
+			() => new Promise(() => {}) as ReturnType<typeof Bun.connect>,
 		);
+		try {
+			await expect(tcpConnect("10.255.255.1", 5432, 50)).rejects.toThrow(
+				"Timed out.",
+			);
+		} finally {
+			connect.mockRestore();
+		}
 	});
 });
 

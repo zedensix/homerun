@@ -4,16 +4,16 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
-	import DeployLogPanel from "#lib/components/deploy-log-panel.svelte";
+	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RunStatusBadge from "#lib/components/run-status-badge.svelte";
 	import {
 		cronJobRunTriggerLabel,
 		latestCronJobRun,
-	} from "#lib/cron-job-script.js";
+	} from "#lib/cron/job-script.js";
 	import { getCronJobRuns } from "#lib/remote/cron-runs.remote.js";
-	import { formatDuration } from "#lib/resource-incidents.js";
+	import { formatDuration } from "#lib/resource/incidents.js";
 
 	const { data } = $props();
 

@@ -11,7 +11,7 @@ import {
 	or,
 } from "drizzle-orm";
 
-import type { IpIntel } from "#lib/ip-intel.js";
+import type { IpIntel } from "#lib/ip/intel.js";
 import { db } from "#lib/server/db/lib.js";
 import { type IpBan, ipBan } from "#lib/server/db/schema.js";
 import {

@@ -1,10 +1,10 @@
 import { Logger } from "#lib/logger.js";
-import { MAIL_PORTS } from "#lib/mail.js";
+import { MAIL_PORTS } from "#lib/mail/index.js";
 
 import {
 	MAIL_CONTAINER_NAME,
 	MAIL_PROXY_PORTS,
-} from "../docker/mail-container.ts";
+} from "../docker/mail/container.ts";
 import { PangolinService } from "../pangolin.service.ts";
 import {
 	PangolinApiError,

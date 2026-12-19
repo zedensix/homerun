@@ -1,4 +1,4 @@
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
 
 export const DELETE = async ({ params, locals }) => {
 	if (!locals.user) {

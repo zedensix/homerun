@@ -4,8 +4,8 @@ import {
 	cronScheduleProblem,
 	customSslChange,
 	routingPatch,
-} from "../../../src/lib/service-settings";
-import { storageVolumeProblem } from "../../../src/lib/storage-volume-input";
+} from "../../../src/lib/service/settings";
+import { storageVolumeProblem } from "../../../src/lib/storage/volume-input";
 
 const current = {
 	containerPort: 80,

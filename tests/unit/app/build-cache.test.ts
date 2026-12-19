@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	buildCacheChoice,
 	BUILTIN_BUILD_CACHE,
-} from "../../../src/lib/build-cache";
+} from "../../../src/lib/build/cache";
 
 describe("buildCacheChoice", () => {
 	test("the built-in pick sets the flag and no registry", () => {

@@ -17,9 +17,9 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import ScheduleField from "#lib/components/schedule-field.svelte";
-	import { timeAgo } from "#lib/formatting.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import RestorePanel from "./restore-panel.svelte";
 	import RunLogTable from "./run-log-table.svelte";

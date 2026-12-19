@@ -1,12 +1,12 @@
+import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
 import { config } from "#lib/config.js";
 import { Logger } from "#lib/logger.js";
-import type { AuthPathsMode } from "#lib/path-patterns.js";
 import {
 	type ExposedPort,
 	portBindings,
 	portKey,
 	type PublishedPort,
-} from "#lib/published-ports.js";
+} from "#lib/service/published-ports.js";
 import type { ContainerStatus } from "#lib/types.js";
 
 import { decryptSecret } from "../secrets.ts";

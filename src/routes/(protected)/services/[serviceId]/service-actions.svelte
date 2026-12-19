@@ -17,9 +17,9 @@
 	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { Spinner } from "@zedensix/ui/spinner";
 
-	import type { DeployProgress } from "#lib/deploy-progress.svelte.js";
-	import { isDeployed } from "#lib/service-state.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import type { DeployProgress } from "#lib/deploy/progress.svelte.js";
+	import { isDeployed } from "#lib/service/state.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		actionPath: string;

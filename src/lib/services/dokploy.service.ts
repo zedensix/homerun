@@ -12,7 +12,7 @@ import {
 	dokployIdKey,
 	type DokployRef,
 	dokployRefs,
-} from "#lib/migrate/dokploy.js";
+} from "#lib/migrate/dokploy/index.js";
 
 const logger = new Logger("Dokploy");
 

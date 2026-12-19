@@ -82,17 +82,54 @@ func (c *Client) info(ctx context.Context) (system.Info, error) {
 	return result.Info, err
 }
 
-// SystemInfo reads `docker info`.
+// infoTTL is how long SystemInfo answers from its last read. Every field it
+// projects only changes when the swarm is joined or left, and `docker info` can
+// take seconds on a busy daemon, so a burst of callers (one per swarm service on
+// every status tick) shares one read instead of each queueing its own.
+const infoTTL = 15 * time.Second
+
+// SystemInfo reads `docker info`, answering from a read under infoTTL old.
+// Concurrent callers share one read in flight, which runs to ControlTimeout
+// even when the caller that started it gives up first.
 func (c *Client) SystemInfo(ctx context.Context) (*Info, error) {
-	full, err := c.info(ctx)
-	if err != nil {
-		return nil, err
+	c.infoMu.Lock()
+	cached, at := c.infoCached, c.infoAt
+	c.infoMu.Unlock()
+	if cached != nil && time.Since(at) < infoTTL {
+		return cached, nil
 	}
-	info := &Info{SecurityOptions: full.SecurityOptions, ServerVersion: full.ServerVersion}
-	info.Swarm.ControlAvailable = full.Swarm.ControlAvailable
-	info.Swarm.LocalNodeState = string(full.Swarm.LocalNodeState)
-	info.Swarm.NodeID = full.Swarm.NodeID
-	return info, nil
+	result := c.infoCall.DoChan("info", func() (any, error) {
+		full, err := c.info(context.WithoutCancel(ctx))
+		if err != nil {
+			return nil, err
+		}
+		info := &Info{SecurityOptions: full.SecurityOptions, ServerVersion: full.ServerVersion}
+		info.Swarm.ControlAvailable = full.Swarm.ControlAvailable
+		info.Swarm.LocalNodeState = string(full.Swarm.LocalNodeState)
+		info.Swarm.NodeID = full.Swarm.NodeID
+		c.infoMu.Lock()
+		c.infoCached, c.infoAt = info, time.Now()
+		c.infoMu.Unlock()
+		return info, nil
+	})
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case answer := <-result:
+		if answer.Err != nil {
+			return nil, answer.Err
+		}
+		info, _ := answer.Val.(*Info)
+		return info, nil
+	}
+}
+
+// forgetInfo drops SystemInfo's cached read, after a call that changed the
+// swarm state it projects.
+func (c *Client) forgetInfo() {
+	c.infoMu.Lock()
+	c.infoCached = nil
+	c.infoMu.Unlock()
 }
 
 // ServerVersion reads `docker version`.

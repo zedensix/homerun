@@ -6,7 +6,7 @@
 	import { Spinner } from "@zedensix/ui/spinner";
 
 	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		templates: {

@@ -6,7 +6,7 @@ import {
 	apiCaller,
 	apiError,
 	readApiBody,
-} from "../../../src/lib/server/api-route";
+} from "../../../src/lib/server/api/route";
 import {
 	cronJobApiBody,
 	notificationChannelApiBody,
@@ -15,7 +15,7 @@ import {
 	updateCronJobApiBody,
 	updateStatusPageApiBody,
 	volumeMountApiBody,
-} from "../../../src/lib/server/validation/api-resources";
+} from "../../../src/lib/server/validation/api/resources";
 
 function jsonRequest(body: string): Request {
 	return new Request("http://localhost/api/v1/x", { body, method: "POST" });

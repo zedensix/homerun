@@ -13,7 +13,7 @@ import {
 	normalizeIp,
 	shouldBan,
 	withIpBanDefaults,
-} from "../../../src/lib/ip-bans";
+} from "../../../src/lib/ip/bans";
 
 describe("IP ban settings", () => {
 	test("nothing stored gives the defaults: on, 10 hits in 10 minutes, banned for good", () => {

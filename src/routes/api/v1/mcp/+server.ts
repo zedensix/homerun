@@ -1,4 +1,4 @@
-import { serveMcp } from "#lib/server/mcp-server.js";
+import { serveMcp } from "#lib/server/mcp/server.js";
 
 export const DELETE = serveMcp;
 export const GET = serveMcp;

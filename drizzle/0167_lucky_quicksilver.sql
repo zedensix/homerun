@@ -1,0 +1,3 @@
+CREATE INDEX IF NOT EXISTS "serviceLog_serviceId_instance_time_idx" ON "service_log" USING btree ("service_id","instance","time");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "serviceLog_workstationId_instance_time_idx" ON "service_log" USING btree ("workstation_id","instance","time");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "serviceLog_system_instance_time_idx" ON "service_log" USING btree ("system","instance","time");

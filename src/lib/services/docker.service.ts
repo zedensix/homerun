@@ -28,30 +28,33 @@ export type {
 	RegistryAuth,
 	VolumeMountParams,
 } from "./docker/containers.ts";
-export type { MirrorCopyResult, ScanImageParams } from "./docker/image-scan.ts";
-export type { MailExecResult, MailHealth } from "./docker/mail.ts";
-export type { MailConfigFile } from "./docker/mail-container.ts";
+export type {
+	MirrorCopyResult,
+	ScanImageParams,
+} from "./docker/image-scan/index.ts";
+export type { MailExecResult, MailHealth } from "./docker/mail/index.ts";
+export type { MailConfigFile } from "./docker/mail/container.ts";
 export type { OneOffRunParams, OneOffRunResult } from "./docker/one-off.ts";
-export type { SwarmNodeInfo } from "./docker/swarm.ts";
-export type { SwarmReplica } from "./docker/swarm-replicas.ts";
+export type { SwarmNodeInfo } from "./docker/swarm/index.ts";
+export type { SwarmReplica } from "./docker/swarm/replicas.ts";
 
 import { BaseDockerService } from "./docker/base.ts";
 import { DockerCleanupMixin } from "./docker/cleanup.ts";
 import { DockerContainerMixin } from "./docker/containers.ts";
 import { DockerCoreServicesMixin } from "./docker/core-services.ts";
 import { DockerCustomSslMixin } from "./docker/custom-ssl.ts";
-import { DockerGarageMixin } from "./docker/garage.ts";
-import { DockerImageScanMixin } from "./docker/image-scan.ts";
-import { DockerMailMixin } from "./docker/mail.ts";
+import { DockerGarageMixin } from "./docker/garage/index.ts";
+import { DockerImageScanMixin } from "./docker/image-scan/index.ts";
+import { DockerMailMixin } from "./docker/mail/index.ts";
 import { DockerNetworkMixin } from "./docker/networks.ts";
-import { DockerNewtMixin } from "./docker/newt-tunnel.ts";
+import { DockerNewtMixin } from "./docker/newt/tunnel.ts";
 import { DockerOneOffMixin } from "./docker/one-off.ts";
-import { DockerOtelMixin } from "./docker/otel.ts";
-import { DockerPackageRegistryMixin } from "./docker/package-registry.ts";
+import { DockerOtelMixin } from "./docker/otel/index.ts";
+import { DockerPackageRegistryMixin } from "./docker/package-registry/index.ts";
 import { DockerReconcileMixin } from "./docker/reconcile.ts";
 import { DockerRevisionMixin } from "./docker/revisions.ts";
-import { DockerSwarmReplicasMixin } from "./docker/swarm-replicas.ts";
-import { DockerSwarmMixin } from "./docker/swarm.ts";
+import { DockerSwarmMixin } from "./docker/swarm/index.ts";
+import { DockerSwarmReplicasMixin } from "./docker/swarm/replicas.ts";
 import { DockerTerminalMixin } from "./docker/terminal.ts";
 
 // Merge order matters only where one concern calls another's methods via

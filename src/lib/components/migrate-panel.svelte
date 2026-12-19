@@ -14,7 +14,7 @@
 		MigrationEntryKind,
 		MigrationFormState,
 	} from "#lib/migrate/common.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const {
 		form,

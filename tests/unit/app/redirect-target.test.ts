@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	safeRedirectTarget,
 	signInUrlFor,
-} from "../../../src/lib/redirect-target";
+} from "../../../src/lib/auth/redirect-target";
 
 describe("safeRedirectTarget", () => {
 	test("keeps a same-origin path with its query and hash", () => {

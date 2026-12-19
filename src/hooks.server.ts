@@ -8,36 +8,40 @@ import { svelteKitHandler } from "better-auth/svelte-kit";
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/bun-sql/migrator";
 
-import { applyInstanceSettings, config } from "#lib/config.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { ServiceDependencyDTO } from "#lib/dto/service-dependency-dto.js";
-import { ERROR_PAGE_PATH } from "#lib/error-pages.js";
-import { isIngestPath } from "#lib/error-tracking/envelope.js";
-import { GIT_WEBHOOK_PATH } from "#lib/git-webhooks.js";
-import { basicAuthPassword, IAC_API_PREFIX } from "#lib/iac-state.js";
-import { Logger } from "#lib/logger.js";
 import {
 	OIDC_BASE_PATH,
 	rebaseOnOrigin,
 	withGeminiMcpResource,
-} from "#lib/oidc-provider.js";
+} from "#lib/auth/oidc-provider.js";
 import {
 	APP_ONLY_MESSAGE,
 	intersectPermissions,
 	isAppOnly,
 	parsePermissions,
 	permissionsForRole,
-} from "#lib/permissions.js";
+} from "#lib/auth/permissions.js";
 import {
-	appOnlyRejection,
-	permissionRejection,
-	serviceAccountRejection,
-} from "#lib/server/access-gate.js";
-import { clientAddress } from "#lib/server/client-address.js";
+	BANNED_ACCOUNT_MESSAGE,
+	isServiceAccount,
+	SERVICE_ACCOUNT_DISABLED_MESSAGE,
+} from "#lib/auth/user-types.js";
+import { applyInstanceSettings, config } from "#lib/config.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
+import { isIngestPath } from "#lib/error-tracking/envelope.js";
+import { GIT_WEBHOOK_PATH } from "#lib/git/webhooks.js";
+import { basicAuthPassword, IAC_API_PREFIX } from "#lib/iac/state.js";
+import { Logger } from "#lib/logger.js";
+import { clientAddress } from "#lib/server/client/address.js";
 import { isForbiddenCrossSiteForm } from "#lib/server/csrf.js";
 import { db as appDb, getDb, resetDb } from "#lib/server/db/index.js";
 import { user as userTable } from "#lib/server/db/schema.js";
 import { seedBuiltinTemplates } from "#lib/server/db/seed.js";
+import {
+	appOnlyRejection,
+	permissionRejection,
+	serviceAccountRejection,
+} from "#lib/server/gate/access.js";
 import {
 	guardRegistration,
 	guardTokenRequest,
@@ -53,22 +57,18 @@ import {
 	pruneUndecryptableSigningKeys,
 	rebuildAuth,
 	verifyMcpAccessToken,
-} from "#lib/services/auth.js";
+} from "#lib/services/auth/index.js";
 import { CronService } from "#lib/services/cron.service.js";
 import { detectAuthCheckUrl } from "#lib/services/cron/core-services-watch.js";
 import { DeploymentService } from "#lib/services/deploy.service.js";
-import { IpBanService } from "#lib/services/ip-ban.service.js";
+import { IpBanService } from "#lib/services/ip/ban.service.js";
 import { OrchestrationService } from "#lib/services/orchestration.service.js";
 import { JobWorker } from "#lib/services/queue/worker.js";
 import { RedirectService } from "#lib/services/redirect.service.js";
-import { ServiceAccountService } from "#lib/services/service-account.service.js";
-import { DEFAULT_SURFACE } from "#lib/surfaces.js";
+import { ServiceAccountService } from "#lib/services/service/account.service.js";
 import { isOtlpPath } from "#lib/tracing/otlp.js";
-import {
-	BANNED_ACCOUNT_MESSAGE,
-	isServiceAccount,
-	SERVICE_ACCOUNT_DISABLED_MESSAGE,
-} from "#lib/user-types.js";
+import { ERROR_PAGE_PATH } from "#lib/traefik/error-pages.js";
+import { DEFAULT_SURFACE } from "#lib/ui/surfaces.js";
 
 const ENDPOINT_ROUTE_IDS = new Set(
 	Object.keys(import.meta.glob("./routes/**/+server.ts")).map((path) =>

@@ -1,5 +1,5 @@
-import { MailDomainDTO } from "#lib/dto/mail-domain-dto.js";
-import { MailMailboxDTO } from "#lib/dto/mail-mailbox-dto.js";
+import { MailDomainDTO } from "#lib/dto/mail/domain-dto.js";
+import { MailMailboxDTO } from "#lib/dto/mail/mailbox-dto.js";
 
 export const load = async () => {
 	const [domains, mailboxes] = await Promise.all([

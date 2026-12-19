@@ -11,7 +11,7 @@ import {
 	tagFamilies,
 	tagFamily,
 	tagsMatchingDigest,
-} from "../../../src/lib/image-versions";
+} from "../../../src/lib/image/versions";
 
 describe("parseVersionTag", () => {
 	test("reads numbers, suffix and prerelease-ness", () => {

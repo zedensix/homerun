@@ -1,18 +1,20 @@
 import { getRequestEvent, query } from "$app/server";
 import { z } from "zod";
 
-import { BuildCacheRegistryDTO } from "#lib/dto/build-cache-registry-dto.js";
-import { CronJobDTO } from "#lib/dto/cron-job-dto.js";
-import { InstanceSettingsDTO } from "#lib/dto/instance-settings-dto.js";
-import { NotificationChannelDTO } from "#lib/dto/notification-channel-dto.js";
+import { can, mayVisit } from "#lib/auth/permissions.js";
+import { BuildCacheRegistryDTO } from "#lib/dto/build/cache-registry-dto.js";
+import { CronJobDTO } from "#lib/dto/cron-job/dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { NotificationChannelDTO } from "#lib/dto/notification/channel-dto.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { StatusPageDTO } from "#lib/dto/status-page-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
-import { TemplateDTO } from "#lib/dto/template-dto.js";
-import { can, mayVisit } from "#lib/permissions.js";
+import { TemplateDTO } from "#lib/dto/template/dto.js";
+import { requireUser } from "#lib/server/remote-auth.js";
+import { UserService } from "#lib/services/user.service.js";
 import {
 	groupResults,
 	matchesSearch,
@@ -21,9 +23,7 @@ import {
 	SEARCH_MIN_LENGTH,
 	type SearchGroup,
 	type SearchResult,
-} from "#lib/search.js";
-import { requireUser } from "#lib/server/remote-auth.js";
-import { UserService } from "#lib/services/user.service.js";
+} from "#lib/ui/search.js";
 
 /**
  * The absolute path of dashboard route `id` (a route id like

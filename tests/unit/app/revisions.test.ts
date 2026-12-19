@@ -17,7 +17,7 @@ import {
 	withExitMeaning,
 	withReadiness,
 	type WorkloadHealthSample,
-} from "../../../src/lib/revisions";
+} from "../../../src/lib/deploy/revisions";
 
 let clock = 0;
 

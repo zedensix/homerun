@@ -15,12 +15,12 @@ const { DeploymentService } =
 const { QueueService } =
 	await import("../../../src/lib/services/queue.service");
 const { PreviewApiService } =
-	await import("../../../src/lib/services/preview-api.service");
+	await import("../../../src/lib/services/preview/api.service");
 const { PreviewService } =
 	await import("../../../src/lib/services/preview.service");
 const { RevisionService } =
 	await import("../../../src/lib/services/revision.service");
-const { ServiceGitDTO } = await import("../../../src/lib/dto/service-git-dto");
+const { ServiceGitDTO } = await import("../../../src/lib/dto/service/git-dto");
 const { StackDTO } = await import("../../../src/lib/dto/stack-dto");
 
 type Parent = Parameters<typeof PreviewApiService.promote>[0]["parent"];

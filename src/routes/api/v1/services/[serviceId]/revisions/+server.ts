@@ -1,4 +1,4 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { RevisionService } from "#lib/services/revision.service.js";
 
 export const GET = async ({ params, locals }) => {

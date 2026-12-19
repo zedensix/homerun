@@ -7,6 +7,22 @@ When done delete the entry, no bloat.
 
 ## Small
 
+- [ ] The Baserow template is pinned to 2.4.3: `baserow/baserow:3.0.0` restarts
+      in a loop in Templates E2E (supervisord stops every process and exits 0).
+      Find what 3.0's all-in-one image needs and take the bump.
+- [ ] `scripts/bump-template-versions.ts` has no way to hold a template back
+      from a known-broken release (Flowise 3.1.4 crashes at boot with a missing
+      module upstream), so the weekly PR re-proposes it and fails until upstream
+      ships a fix.
+- [ ] The dashboard's Host card reports the root filesystem's disk, not the one
+      holding Docker's data, when `/var/lib/docker` is a separate mount.
+- [ ] The template page's Repository/Readme panel calls the GitHub API
+      unauthenticated (60 requests an hour per IP, 3 per template), shared with
+      the self-update check; send a token when a GitHub git provider is
+      connected.
+- [ ] The CLI's `services channels enable` has no flags for the canary's env
+      inheritance and overrides yet; the API, MCP tool, Terraform provider and
+      Channels tab have them.
 - [ ] #113 is back on 1.0.72: a fresh git build published to a private cache
       registry reportedly fails on swarm worker nodes with "No such image". The
       typed SDK keeps `X-Registry-Auth` on service create, update, restart and
@@ -26,6 +42,11 @@ When done delete the entry, no bloat.
       deploy waits on them: a failed rollout left no lines from its tasks for
       its whole 15 minutes, and the crash-looping tasks swarm kept afterwards
       were stored under the previous revision's deployment id.
+- [ ] Build CPU and memory caps don't reach Heroku/Paketo buildpacks builds:
+      `pack` starts its lifecycle containers on the daemon directly, outside the
+      capped BuildKit container. Capping them would mean running pack against a
+      daemon it can be told to limit, or `--docker-host` at a proxy that adds
+      the limits to the containers it creates.
 - [ ] Resource incidents have no REST API, MCP tool or CLI command yet: only
       Monitoring → Incidents reads them.
 - [ ] A remote host connected as a raw Docker daemon (`tcp://`, `ssh://`) isn't
@@ -41,8 +62,18 @@ When done delete the entry, no bloat.
       list/card choice doesn't stick, and `causes::text ilike` searches escaped
       text. Fix the encoding once (a custom column type, or binding jsonb as
       text) and repair the stored rows.
+- [ ] A git deploy reads its Homerun Manifest on the manager through four to
+      eight throwaway git containers, even when the build runs on a remote build
+      server, so a busy manager daemon fails the deploy before the build host is
+      ever asked. Read it on the build server that will clone the repo anyway,
+      or in one container instead of one per git command.
 
 ## Medium
+
+- [ ] The installer's `--move-to` copies every volume with Homerun stopped, so
+      the downtime grows with the data over a home upload; a first pass while it
+      runs and a final rsync of the difference once stopped would cut it to
+      minutes.
 
 - [ ] Mail server: verify the relay's certificate; docker-mailserver sets
       `smtp_tls_security_level = encrypt` for a relay, which encrypts but

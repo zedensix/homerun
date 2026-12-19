@@ -1,6 +1,6 @@
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 
-import { MAIL_DATA_VOLUME } from "../docker/mail-container.ts";
+import { MAIL_DATA_VOLUME } from "../docker/mail/container.ts";
 
 /**
  * The mail data volume as a Storage entry, so Backups treats every

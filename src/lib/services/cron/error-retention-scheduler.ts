@@ -1,4 +1,4 @@
-import { ErrorTrackingService } from "../error-tracking.service.ts";
+import { ErrorTrackingService } from "../error/tracking.service.ts";
 import { BaseScheduler } from "./base-scheduler.ts";
 
 const HOUR_MS = 60 * 60 * 1000;

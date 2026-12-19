@@ -4,12 +4,12 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import EmptyState from "#lib/components/empty-state.svelte";
 	import {
 		areaLabel,
 		type PermissionArea,
 		type Permissions,
-	} from "#lib/permissions.js";
+	} from "#lib/auth/permissions.js";
+	import EmptyState from "#lib/components/empty-state.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();

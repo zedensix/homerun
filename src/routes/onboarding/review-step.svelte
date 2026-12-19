@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Rocket } from "@lucide/svelte";
 
-	import { isUiMode, UI_MODE_LABELS } from "#lib/ui-mode.js";
+	import { isUiMode, UI_MODE_LABELS } from "#lib/ui/mode.js";
 
 	import StepPanel from "./step-panel.svelte";
 	import type { OnboardingWizard } from "./wizard-state.svelte";

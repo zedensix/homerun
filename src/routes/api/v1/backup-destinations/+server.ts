@@ -1,9 +1,9 @@
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
-import { backupDestinationApiJson } from "#lib/server/api-json.js";
-import { jsonPage, parseApiListQuery } from "#lib/server/api-pagination.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { backupDestinationApiJson } from "#lib/server/api/json.js";
+import { jsonPage, parseApiListQuery } from "#lib/server/api/pagination.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { parseDestinationForm } from "#lib/server/backup-destination-form.js";
-import { backupDestinationApiBody } from "#lib/server/validation/api-resources.js";
+import { backupDestinationApiBody } from "#lib/server/validation/api/resources.js";
 
 export const GET = async ({ locals, url }) => {
 	const caller = apiCaller(locals);

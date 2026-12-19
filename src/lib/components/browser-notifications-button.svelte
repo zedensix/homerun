@@ -10,9 +10,9 @@
 		disableBrowserPush,
 		enableBrowserPush,
 		tabNotificationsEnabled,
-	} from "#lib/browser-push.js";
-	import { browserNotificationPermission } from "#lib/notification-feed.js";
-	import { toastError } from "#lib/toast.js";
+	} from "#lib/browser/push.js";
+	import { browserNotificationPermission } from "#lib/notification/feed.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	interface Props {
 		onchange?: () => void;

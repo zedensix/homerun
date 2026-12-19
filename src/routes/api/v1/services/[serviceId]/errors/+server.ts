@@ -1,6 +1,6 @@
-import { ErrorIssueDTO } from "#lib/dto/error-issue-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { jsonPage } from "#lib/server/api-pagination.js";
+import { ErrorIssueDTO } from "#lib/dto/error/issue-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { jsonPage } from "#lib/server/api/pagination.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 
 export const GET = async ({ params, locals, url }) => {

@@ -1,4 +1,3 @@
-import { SECRET_MASK } from "#lib/formatting.js";
 import {
 	compareInstances,
 	type DriftReport,
@@ -20,7 +19,8 @@ import {
 	type IacAttribute,
 	type IacResource,
 	importIdOf,
-} from "#lib/iac/resources.js";
+} from "#lib/iac/resources/index.js";
+import { SECRET_MASK } from "#lib/ui/formatting.js";
 
 /** The npm package `pulumi package add terraform-provider` generates for the provider. */
 export const PULUMI_PACKAGE = "@pulumi/homerun";

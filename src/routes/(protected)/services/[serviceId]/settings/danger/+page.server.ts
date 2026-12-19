@@ -1,14 +1,14 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { WorkloadDetachError } from "#lib/services/docker/workload-removal.js";
 import {
 	ServiceBusyError,
 	ServiceLifecycleService,
-} from "#lib/services/service-lifecycle.service.js";
+} from "#lib/services/service/lifecycle.service.js";
 
 const logger = new Logger("Services");
 

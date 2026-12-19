@@ -1,13 +1,13 @@
 import { fail } from "@sveltejs/kit";
 
-import { WorkstationDTO } from "#lib/dto/workstation-dto.js";
+import { WorkstationDTO } from "#lib/dto/workstation/dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { workstationAction } from "#lib/server/workstation-actions.js";
+import { workstationAction } from "#lib/server/workstation/actions.js";
 import {
 	generateWorkstationPassword,
 	parseAutoStop,
-} from "#lib/server/workstation-form.js";
+} from "#lib/server/workstation/form.js";
 import { encryptSecret } from "#lib/services/secrets.js";
 import { WorkstationService } from "#lib/services/workstation.service.js";
 import {

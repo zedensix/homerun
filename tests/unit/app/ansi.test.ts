@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import { render } from "@testing-library/svelte";
 
-import { parseAnsiLine, stripAnsi } from "../../../src/lib/ansi";
+import { parseAnsiLine, stripAnsi } from "../../../src/lib/ui/ansi";
 
 const ESC = "\x1b[";
 

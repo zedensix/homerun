@@ -11,7 +11,7 @@
 	import { onDestroy, tick } from "svelte";
 
 	import AnsiLine from "#lib/components/ansi-line.svelte";
-	import { appendCapped } from "#lib/log-buffer.js";
+	import { appendCapped } from "#lib/ui/log-buffer.js";
 
 	// Extracted from the Logs tab (services/[serviceId]/logs/+page.svelte) so
 	// the same live-streamed, ANSI-colored log panel can also be embedded
@@ -24,7 +24,7 @@
 		logsUrl,
 	}: {
 		serviceId: string;
-		/** The container or swarm service to stream from, null when there's nothing deployed : see $lib/service-state.ts. Never gated on health, a failed workload's logs are exactly what's wanted. */
+		/** The container or swarm service to stream from, null when there's nothing deployed : see $lib/service/state.ts. Never gated on health, a failed workload's logs are exactly what's wanted. */
 		workloadId: string | null;
 		heightClass?: string;
 		/** Overrides the per-service stream, for a container that isn't one (see System Logs). */

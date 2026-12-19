@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
-import { permissionsForRole } from "../../../src/lib/permissions";
+import { permissionsForRole } from "../../../src/lib/auth/permissions";
 import {
 	filterPages,
 	groupResults,
 	matchesSearch,
 	SEARCH_PAGES,
 	type SearchResult,
-} from "../../../src/lib/search";
+} from "../../../src/lib/ui/search";
 
 describe("matchesSearch", () => {
 	test("matches case-insensitively on any field", () => {

@@ -1,8 +1,8 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 import {
 	InvalidLogPatternError,
 	ServiceLogDTO,
-} from "#lib/dto/service-log-dto.js";
+} from "#lib/dto/service/log-dto.js";
 import { parseLogHistoryQuery } from "#lib/logs/history.js";
 
 export const GET = async ({ params, locals, url }) => {

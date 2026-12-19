@@ -1,11 +1,11 @@
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
-import { apiCaller, apiError, readApiBody } from "#lib/server/api-route.js";
+import { apiCaller, apiError, readApiBody } from "#lib/server/api/route.js";
 import { updateDomainApiBody } from "#lib/server/validation/infrastructure-api.js";
 import {
 	DomainSettingsError,
 	DomainSettingsService,
-} from "#lib/services/domain-settings.service.js";
+} from "#lib/services/domain/settings.service.js";
 
 const logger = new Logger("DNS");
 

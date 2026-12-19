@@ -9,14 +9,14 @@ mock.module("$app/env", () => ({
 }));
 
 const { config } = await import("../../../src/lib/config");
-const { ServiceDTO } = await import("../../../src/lib/dto/service-dto");
+const { ServiceDTO } = await import("../../../src/lib/dto/service/dto");
 const { UserService } = await import("../../../src/lib/services/user.service");
 const { gatedService, invalidateGatedService } =
-	await import("../../../src/lib/server/gated-service-cache");
+	await import("../../../src/lib/server/gate/service-cache");
 const { parseLoginWallForm, splitList } =
-	await import("../../../src/lib/server/login-wall-form");
+	await import("../../../src/lib/server/login-wall/form");
 const { loginWallAvailability, loginWallOptions } =
-	await import("../../../src/lib/server/login-wall-options");
+	await import("../../../src/lib/server/login-wall/options");
 
 afterEach(() => restoreStubs());
 

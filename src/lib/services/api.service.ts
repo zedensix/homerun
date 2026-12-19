@@ -1,11 +1,11 @@
-import type { OciImageConfig } from "#lib/image-config.js";
-import type { RegistryTag } from "#lib/image-versions.js";
+import type { OciImageConfig } from "#lib/image/config.js";
+import type { RegistryTag } from "#lib/image/versions.js";
 import { Logger } from "#lib/logger.js";
 import {
 	parseImageRef,
 	parseWwwAuthenticate,
 	type WwwAuthenticate,
-} from "#lib/registry-ref.js";
+} from "#lib/registry/ref.js";
 
 import type { RegistryAuth } from "./docker/containers.ts";
 

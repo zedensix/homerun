@@ -39,7 +39,7 @@ so `requireUser()` alone lets any signed-in user read it.
 ## 3. Validate arguments, don't cast
 
 Pass a zod schema as the function's first argument, same posture as the REST
-API's `src/lib/server/validation/api.ts`:
+API's `src/lib/server/validation/api/index.ts`:
 
 ```ts
 export const listThings = query(z.string(), async (id) => {...});
@@ -67,10 +67,10 @@ never changes identity.
   reactive accessors directly, `query.ready` / `query.current` / `query.error`,
   with the pending branch rendering `src/lib/components/skeleton.svelte`.
   Reference: `host-resources.svelte` (`onMount` + `setInterval` calling
-  `stats.refresh()`), `job-queue-panel.svelte`, `notification-bell.svelte`.
+  `stats.refresh()`), `job-queue-panel.svelte`, `notification/bell.svelte`.
 - **One-shot, user-triggered lookup** (a button click, a picker's on-demand
   fetch): assign a fresh promise to `$state` and `{#await}` that, so the block
-  re-runs per invocation. Reference: `git-repo-picker.svelte`'s "List repos"
+  re-runs per invocation. Reference: `git/repo-picker.svelte`'s "List repos"
   click assigning `reposPromise = listProviderRepos(providerId)`.
 
 Don't `{#await}` a bare `query()` call directly if it needs to reflect a later

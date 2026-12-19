@@ -1,9 +1,9 @@
 import { fail } from "@sveltejs/kit";
 
+import { can } from "#lib/auth/permissions.js";
 import { RemoteHostDTO } from "#lib/dto/remote-host-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { Logger } from "#lib/logger.js";
-import { can } from "#lib/permissions.js";
 import {
 	manageableCronJob,
 	parseCronJobSection,

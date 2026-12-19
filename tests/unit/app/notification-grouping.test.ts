@@ -7,12 +7,12 @@ import {
 	NotificationGrouper,
 	SCHEDULED_MAX_HOLD_MS,
 	scheduledNotification,
-} from "../../../src/lib/services/notification-grouping";
+} from "../../../src/lib/services/notification/grouping";
 import {
 	backupMessage,
 	type ChannelMessage,
 	cronJobMessage,
-} from "../../../src/lib/services/notification-messages";
+} from "../../../src/lib/services/notification/messages";
 
 function msg(
 	title: string,

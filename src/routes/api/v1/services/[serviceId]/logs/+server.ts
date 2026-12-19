@@ -1,5 +1,5 @@
-import { ServiceDTO } from "#lib/dto/service-dto.js";
-import { isDeployed } from "#lib/service-state.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { isDeployed } from "#lib/service/state.js";
 import { DockerService } from "#lib/services/docker.service.js";
 
 export const GET = async ({ params, locals, url }) => {

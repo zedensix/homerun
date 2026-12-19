@@ -8,14 +8,14 @@
 	import CheckBox from "#lib/components/check-box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import TraceList from "#lib/components/tracing/trace-list.svelte";
+	import TraceList from "#lib/components/tracing/list.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanceToast } from "#lib/toast.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${svc.name} · Traces`));
+	onMount(() => title.set(`${data.serviceLabel} · Traces`));
 
 	let saving = $state(false);
 

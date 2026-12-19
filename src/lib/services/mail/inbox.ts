@@ -1,10 +1,10 @@
-import type { MailMailboxDTO } from "#lib/dto/mail-mailbox-dto.js";
+import type { MailMailboxDTO } from "#lib/dto/mail/mailbox-dto.js";
 import {
 	type MailFolder,
 	type MailQuota,
 	parseMailboxStatus,
 	parseQuota,
-} from "#lib/mail-doveadm.js";
+} from "#lib/mail/doveadm.js";
 
 import { DockerService } from "../docker.service.ts";
 

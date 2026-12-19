@@ -1,6 +1,6 @@
-import { historyTrigger } from "#lib/deploy-trigger.js";
+import { historyTrigger } from "#lib/deploy/trigger.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
-import { ServiceDTO } from "#lib/dto/service-dto.js";
+import { ServiceDTO } from "#lib/dto/service/dto.js";
 
 export const GET = async ({ params, locals, url }) => {
 	if (!locals.user) {

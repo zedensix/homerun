@@ -1,7 +1,7 @@
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
 import { Logger } from "#lib/logger.js";
 import { parseRedirectInput } from "#lib/server/redirect-form.js";
-import { redirectApiBody } from "#lib/server/validation/api.js";
+import { redirectApiBody } from "#lib/server/validation/api/index.js";
 import {
 	redirectHost,
 	RedirectService,
