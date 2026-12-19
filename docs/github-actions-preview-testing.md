@@ -66,8 +66,8 @@ image.
   write access (ship asks for `contents: write` and `pull-requests: write` to
   merge). The merge goes through the same branch protection as a person's.
 
-Pull requests from forks are never previewed, and their workflows don't get your
-secrets anyway, so all three workflows skip them.
+Fork pull requests' workflows don't get your secrets, so all three workflows
+skip them.
 
 The workflows use Homerun's [GitHub Actions](ci-cd.md#github-actions), pinned to
 a release tag: use the same version as your instance. The preview action's pull

@@ -154,6 +154,8 @@ export const serviceResponse = z.object({
 	previewAuthRequired: z.boolean(),
 	previewDefaultDomain: z.boolean(),
 	previewReportGithub: z.boolean(),
+	previewForks: z.boolean(),
+	previewFromFork: z.boolean(),
 	previewBranchExclude: z.array(z.string()),
 	previewCopyVolumes: z.boolean(),
 	previewEnvOverrides: z.record(z.string(), z.string()),

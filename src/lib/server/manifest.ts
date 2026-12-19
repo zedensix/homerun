@@ -77,6 +77,7 @@ const PREVIEW_KEYS = [
 	"previewDefaultDomain",
 	"previewDomainTemplate",
 	"previewEnvOverrides",
+	"previewForks",
 	"previewInheritEnv",
 	"previewUptimeEnabled",
 	"previewsEnabled",

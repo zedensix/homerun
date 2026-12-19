@@ -36,7 +36,7 @@
 		"@kitql/helpers": "0.8.15",
 		"@lucide/svelte": "1.91.0",
 		"@zedensix/ui": "1.0.6",
-		"@playwright/test": "1.64.1",
+		"@playwright/test": "1.66.0",
 		"@sveltejs/adapter-bun": "1.0.0",
 		"@sveltejs/kit": "3.0.1",
 		"@sveltejs/vite-plugin-svelte": "7.3.1",
