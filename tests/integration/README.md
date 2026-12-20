@@ -210,7 +210,7 @@ Three things that fail this test without anything being wrong in Homerun:
   connection from that IPv4 address, on all ports, for a while
   (`connection refused` from rclone). Wait it out, a retry only extends it.
 
-## S3 backups against a real bucket (`s3-backup.test.ts`)
+## S3 backups against a bucket (`s3-backup.test.ts`)
 
 Skipped unless these are set. It backs a Docker volume holding a random file up
 to the bucket, wipes the volume, restores it and compares every file's sha256,
@@ -226,9 +226,20 @@ its ownership and a symlink, printing how long each half took.
 | `HOMERUN_TEST_S3_PREFIX`            | no       | `homerun-it`                    |
 | `HOMERUN_TEST_S3_SIZE_MB`           | no       | `96`                            |
 
-Each run writes one archive under `<prefix>/<run id>/` and leaves it there: give
-the bucket a lifecycle rule that expires that prefix. In CI the endpoint and
-bucket are repository variables and the two keys are repository secrets
-(`HOMERUN_TEST_S3_ACCESS_KEY_ID`, `HOMERUN_TEST_S3_SECRET_ACCESS_KEY`), passed
-to `code_quality.yaml` by its callers; a fork PR gets neither, so the test skips
-there until Fork Tests reruns the suite with them, once approved.
+Each run writes one archive under `<prefix>/<run id>/` and leaves it there. CI
+needs no secrets for it: the Tests (TS) job starts a throwaway RustFS container
+publishing port 9000, creates the bucket with the AWS CLI and points the
+endpoint at the Docker bridge gateway (`http://172.17.0.1:9000` on a stock
+runner), an address both the test process and the backup's helper containers
+reach. Locally, the same works:
+
+```bash
+docker run -d --name rustfs -p 9000:9000 -e RUSTFS_ACCESS_KEY=homerun-it -e RUSTFS_SECRET_KEY=homerun-it-rustfs rustfs/rustfs:1.1.0
+```
+
+```bash
+AWS_ACCESS_KEY_ID=homerun-it AWS_SECRET_ACCESS_KEY=homerun-it-rustfs AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url http://172.17.0.1:9000 s3 mb s3://homerun-integration-tests
+```
+
+then set the endpoint to `http://172.17.0.1:9000`, the bucket and the two keys
+above.
