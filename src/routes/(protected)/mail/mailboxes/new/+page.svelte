@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
@@ -7,6 +6,7 @@
 	import MailMailboxFields from "#lib/components/mail/mailbox-fields.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import { MAIL_MAILBOX_KINDS } from "#lib/mail/index.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -28,17 +28,19 @@
 	action="?/create"
 	class="panel space-y-4 rounded-md p-5"
 	method="POST"
-	use:enhance={enhanceToast({
-		error: "Couldn't add the mailbox.",
-		loading: "Adding the mailbox",
-		onSettled: () => {
-			submitting = false;
-		},
-		onStart: () => {
-			submitting = true;
-		},
-		success: "Address added. The mail server picks it up in a moment.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't add the mailbox.",
+			loading: "Adding the mailbox",
+			onSettled: () => {
+				submitting = false;
+			},
+			onStart: () => {
+				submitting = true;
+			},
+			success: "Address added. The mail server picks it up in a moment.",
+		}),
+	)}
 >
 	<div>
 		<h2 class="text-text text-sm font-semibold">Add an address</h2>

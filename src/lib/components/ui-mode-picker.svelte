@@ -59,7 +59,7 @@
 	role="radiogroup"
 >
 	{#each options as option (option.value)}
-		{@const Icon = option.icon}
+		{const Icon = $derived(option.icon)}
 		<button
 			aria-checked={value === option.value}
 			class="flex items-start gap-3 rounded-md border p-3 text-left transition-colors {value ===

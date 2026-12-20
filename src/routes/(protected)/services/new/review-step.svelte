@@ -253,7 +253,7 @@
 	});
 </script>
 
-<section class="panel rounded-md" class:hidden>
+<section class={["panel rounded-md", { hidden }]}>
 	<PanelHeader
 		description="Check everything once more, then create it."
 		icon={ClipboardCheck}

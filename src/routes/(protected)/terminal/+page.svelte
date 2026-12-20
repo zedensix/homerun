@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { KeyRound, Server, TerminalSquare } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -86,7 +86,7 @@
 					action="?/configure"
 					class="grid gap-3 p-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-end"
 					method="POST"
-					use:enhance={saveToast(`${machine.name}'s SSH settings`)}
+					{@attach enhanced(saveToast(`${machine.name}'s SSH settings`))}
 				>
 					<input name="machineId" type="hidden" value={machine.id} />
 					<div>

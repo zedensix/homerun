@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ExternalLink, FileText, Palette } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
@@ -10,6 +9,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { ERROR_PAGE_KINDS } from "#lib/traefik/error-pages.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -54,17 +54,19 @@
 			action="?/updateBranding"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the branding.",
-				loading: "Saving error page branding",
-				onSettled: () => {
-					savingBranding = false;
-				},
-				onStart: () => {
-					savingBranding = true;
-				},
-				success: "Branding saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the branding.",
+					loading: "Saving error page branding",
+					onSettled: () => {
+						savingBranding = false;
+					},
+					onStart: () => {
+						savingBranding = true;
+					},
+					success: "Branding saved.",
+				}),
+			)}
 		>
 			<div class="grid gap-4 sm:grid-cols-3">
 				<div>
@@ -127,17 +129,19 @@
 			action="?/updateText"
 			class="divide-border divide-y"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the page text.",
-				loading: "Saving error page text",
-				onSettled: () => {
-					savingText = false;
-				},
-				onStart: () => {
-					savingText = true;
-				},
-				success: "Page text saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the page text.",
+					loading: "Saving error page text",
+					onSettled: () => {
+						savingText = false;
+					},
+					onStart: () => {
+						savingText = true;
+					},
+					success: "Page text saved.",
+				}),
+			)}
 		>
 			{#each ERROR_PAGE_KINDS as { kind, label: pageLabel } (kind)}
 				<div class="space-y-3 p-5">

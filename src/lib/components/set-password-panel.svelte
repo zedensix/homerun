@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Lock, Mail } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
 	import { Spinner } from "@zedensix/ui/spinner";
 
 	import PasswordField from "#lib/components/password/field.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -50,20 +50,22 @@
 		<form
 			action="?/sendPasswordCode"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't send a code.",
-				loading: "Sending a code",
-				onSettled: () => {
-					sending = false;
-				},
-				onStart: () => {
-					sending = true;
-				},
-				onSuccess: () => {
-					codeSent = true;
-				},
-				success: `We emailed a code to ${email}.`,
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't send a code.",
+					loading: "Sending a code",
+					onSettled: () => {
+						sending = false;
+					},
+					onStart: () => {
+						sending = true;
+					},
+					onSuccess: () => {
+						codeSent = true;
+					},
+					success: `We emailed a code to ${email}.`,
+				}),
+			)}
 		>
 			<Button disabled={sending || saving} type="submit" variant="outline">
 				{#if sending}
@@ -80,20 +82,22 @@
 				action="?/setPassword"
 				class="space-y-4"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't set your password.",
-					loading: "Setting your password",
-					onFailure: () => {
-						code = "";
-					},
-					onSettled: () => {
-						saving = false;
-					},
-					onStart: () => {
-						saving = true;
-					},
-					success: "Password set. You can sign in with it from now on.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't set your password.",
+						loading: "Setting your password",
+						onFailure: () => {
+							code = "";
+						},
+						onSettled: () => {
+							saving = false;
+						},
+						onStart: () => {
+							saving = true;
+						},
+						success: "Password set. You can sign in with it from now on.",
+					}),
+				)}
 			>
 				<div>
 					<label

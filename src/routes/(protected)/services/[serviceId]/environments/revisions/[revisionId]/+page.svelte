@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, History, RotateCcw, ScrollText } from "@lucide/svelte";
@@ -14,6 +13,7 @@
 	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { historyTriggerLabel } from "#lib/deploy/trigger.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -254,24 +254,26 @@
 	class="hidden"
 	method="POST"
 	bind:this={revisionForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't queue the revision.",
-		loading: "Queueing the revision",
-		onSuccess: async () => {
-			await goto(
-				resolve("/(protected)/services/[serviceId]", {
-					serviceId: service.id,
-				}),
-			);
-		},
-		onSettled: () => {
-			deploying = false;
-		},
-		onStart: () => {
-			deploying = true;
-		},
-		success: "Rollback queued.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't queue the revision.",
+			loading: "Queueing the revision",
+			onSuccess: async () => {
+				await goto(
+					resolve("/(protected)/services/[serviceId]", {
+						serviceId: service.id,
+					}),
+				);
+			},
+			onSettled: () => {
+				deploying = false;
+			},
+			onStart: () => {
+				deploying = true;
+			},
+			success: "Rollback queued.",
+		}),
+	)}
 >
 	<input name="restoreConfig" type="hidden" value={restoreConfig ? "on" : ""} />
 </form>

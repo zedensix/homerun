@@ -145,7 +145,7 @@
 		{/snippet}
 
 		{#snippet badge(item: { id: string })}
-			{@const page = pageById(item.id)}
+			{const page = $derived(pageById(item.id))}
 			{#if page}
 				{#if page.downCount > 0}
 					<span
@@ -164,7 +164,7 @@
 		{/snippet}
 
 		{#snippet meta(item: { id: string })}
-			{@const page = pageById(item.id)}
+			{const page = $derived(pageById(item.id))}
 			{#if page}
 				<span class="text-text-subtle shrink-0 text-xs">
 					{page.serviceCount} tracked · {page.isPublic ? "public" : "private"}

@@ -256,7 +256,7 @@
 					/>
 				{/snippet}
 				{#snippet media(item: { id: string })}
-					{@const svc = services.get(item.id)}
+					{const svc = $derived(services.get(item.id))}
 					<TemplateIcon
 						category={svc?.category ?? null}
 						class="size-8 rounded-lg"
@@ -279,8 +279,8 @@
 		<div class="panel overflow-hidden rounded-xl">
 			{#each sections as { depth, stack: section } (section.id)}
 				{#if !hidden(section.id)}
-					{@const forest = forestFor(section.id)}
-					{@const health = healthOf(section.id)}
+					{const forest = $derived(forestFor(section.id))}
+					{const health = $derived(healthOf(section.id))}
 					{#if section.id !== stack.id}
 						<div
 							class="bg-surface-2/60 border-border/60 flex h-11 items-center gap-2 border-y pr-4 pl-[calc(0.5rem+var(--depth)*1.25rem)] first:border-t-0"

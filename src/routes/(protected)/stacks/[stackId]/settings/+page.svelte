@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { AlertTriangle, FolderKanban, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -21,6 +20,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import DeleteOverview from "./delete-overview.svelte";
@@ -56,17 +56,19 @@
 			action="?/rename"
 			class="space-y-4 p-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving the stack",
-				onSettled: () => {
-					renaming = false;
-				},
-				onStart: () => {
-					renaming = true;
-				},
-				success: "Saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving the stack",
+					onSettled: () => {
+						renaming = false;
+					},
+					onStart: () => {
+						renaming = true;
+					},
+					success: "Saved.",
+				}),
+			)}
 		>
 			{#if form?.error}
 				<p class="text-sm text-red-500">{form.error}</p>
@@ -113,17 +115,19 @@
 			action="?/updateIcon"
 			class="space-y-4 p-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the icon.",
-				loading: "Saving the icon",
-				onSettled: () => {
-					savingIcon = false;
-				},
-				onStart: () => {
-					savingIcon = true;
-				},
-				success: "Saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the icon.",
+					loading: "Saving the icon",
+					onSettled: () => {
+						savingIcon = false;
+					},
+					onStart: () => {
+						savingIcon = true;
+					},
+					success: "Saved.",
+				}),
+			)}
 		>
 			<input name="icon" type="hidden" value={icon} />
 			<TemplateIcon
@@ -145,17 +149,19 @@
 			action="?/move"
 			class="space-y-4 p-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't move the stack.",
-				loading: "Moving the stack",
-				onSettled: () => {
-					moving = false;
-				},
-				onStart: () => {
-					moving = true;
-				},
-				success: "Stack moved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't move the stack.",
+					loading: "Moving the stack",
+					onSettled: () => {
+						moving = false;
+					},
+					onStart: () => {
+						moving = true;
+					},
+					success: "Stack moved.",
+				}),
+			)}
 		>
 			<input name="parentId" type="hidden" value={parentId} />
 			<div>
@@ -205,22 +211,24 @@
 				action="?/delete"
 				method="POST"
 				bind:this={deleteForm}
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the stack.",
-					loading: "Deleting the stack",
-					onFailure: (result) => {
-						deleting = false;
-						if (result?.detachFailed && !forceDelete) {
-							detachError = String(result.error ?? "");
-							forceDeleteDialogOpen = true;
-						}
-						forceDelete = false;
-					},
-					onStart: () => {
-						deleting = true;
-					},
-					success: "Stack deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the stack.",
+						loading: "Deleting the stack",
+						onFailure: (result) => {
+							deleting = false;
+							if (result?.detachFailed && !forceDelete) {
+								detachError = String(result.error ?? "");
+								forceDeleteDialogOpen = true;
+							}
+							forceDelete = false;
+						},
+						onStart: () => {
+							deleting = true;
+						},
+						success: "Stack deleted.",
+					}),
+				)}
 			>
 				<input
 					name="force"

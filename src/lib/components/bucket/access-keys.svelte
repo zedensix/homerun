@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { KeyRound, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
@@ -9,6 +8,7 @@
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import type { GarageBucketKey } from "#lib/services/s3/garage-admin.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -76,14 +76,16 @@
 				action="?/createKey"
 				class="space-y-3"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't create that key.",
-					loading: "Creating the key",
-					onSuccess: () => {
-						name = "";
-					},
-					success: "Key created.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't create that key.",
+						loading: "Creating the key",
+						onSuccess: () => {
+							name = "";
+						},
+						success: "Key created.",
+					}),
+				)}
 			>
 				<div class="max-w-sm">
 					<label class={labelClass} for="keyName">Name</label>
@@ -140,11 +142,13 @@
 							<form
 								action="?/revokeKey"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: "Couldn't revoke that key.",
-									loading: "Revoking the key",
-									success: "Key revoked.",
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: "Couldn't revoke that key.",
+										loading: "Revoking the key",
+										success: "Key revoked.",
+									}),
+								)}
 							>
 								<input
 									name="accessKeyId"

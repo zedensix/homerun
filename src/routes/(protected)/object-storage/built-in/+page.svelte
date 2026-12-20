@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Globe, HardDrive } from "@lucide/svelte";
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
@@ -58,17 +58,20 @@
 			id="garage-enabled"
 			action="?/setEnabled"
 			method="POST"
-			use:enhance={queuedJobToast({
-				error: "Couldn't change the built-in store.",
-				loading: "Queueing the change",
-				onSettled: () => {
-					toggling = false;
-				},
-				onStart: () => {
-					toggling = true;
-				},
-				success: "The built-in store is being reconfigured in the background.",
-			})}
+			{@attach enhanced(
+				queuedJobToast({
+					error: "Couldn't change the built-in store.",
+					loading: "Queueing the change",
+					onSettled: () => {
+						toggling = false;
+					},
+					onStart: () => {
+						toggling = true;
+					},
+					success:
+						"The built-in store is being reconfigured in the background.",
+				}),
+			)}
 		>
 			<CheckBox
 				helperText="Turning it off stops the container. Buckets and objects stay in their volumes for when it's back on."
@@ -100,17 +103,19 @@
 		class="px-5 py-4"
 		action="?/setPublicHost"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't publish the store.",
-			loading: "Queueing the change",
-			onSettled: () => {
-				publishing = false;
-			},
-			onStart: () => {
-				publishing = true;
-			},
-			success: "The store's route is being reconfigured in the background.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't publish the store.",
+				loading: "Queueing the change",
+				onSettled: () => {
+					publishing = false;
+				},
+				onStart: () => {
+					publishing = true;
+				},
+				success: "The store's route is being reconfigured in the background.",
+			}),
+		)}
 	>
 		<label class={labelClass} for="garagePublicHost">Hostname</label>
 		<input

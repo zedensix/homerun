@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { page } from "$app/state";
 	import { Input } from "@zedensix/ui/input";
 
@@ -8,6 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -37,12 +37,14 @@
 			action="?/updateTraefik"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving Traefik settings",
-				success: (data) =>
-					(data?.traefikDetail as string | null) ?? "Traefik settings saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving Traefik settings",
+					success: (data) =>
+						(data?.traefikDetail as string | null) ?? "Traefik settings saved.",
+				}),
+			)}
 		>
 			<div>
 				<label class={label} for="traefikAcmeEmail">ACME account email</label>

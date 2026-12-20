@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { CloudUpload, Pencil, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -15,6 +14,7 @@
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -79,11 +79,13 @@
 	<form
 		action="?/delete"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't delete : make sure no volume still uses it.",
-			loading: "Deleting the destination",
-			success: "Destination deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete : make sure no volume still uses it.",
+				loading: "Deleting the destination",
+				success: "Destination deleted.",
+			}),
+		)}
 	>
 		<input name="destinationId" type="hidden" value={dest.id} />
 		<Button

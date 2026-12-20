@@ -67,9 +67,9 @@
 </script>
 
 {#snippet row(entry: QueuedJob)}
-	{@const meta = JOB_STATUS_CONFIG[entry.status]}
-	{@const TypeIcon = JOB_TYPE_ICONS[entry.type]}
-	{@const duration = took(entry)}
+	{const meta = $derived(JOB_STATUS_CONFIG[entry.status])}
+	{const TypeIcon = $derived(JOB_TYPE_ICONS[entry.type])}
+	{const duration = $derived(took(entry))}
 	<a
 		class="panel hover:bg-surface-2 flex flex-col gap-2 rounded-md p-4 transition-colors sm:flex-row sm:items-center sm:gap-4"
 		href={resolve("/(protected)/scheduling/jobs/[jobId]", { jobId: entry.id })}

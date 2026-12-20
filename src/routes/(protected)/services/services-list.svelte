@@ -417,9 +417,9 @@
 		aria-label="Filter by status"
 	>
 		{#each STATUS_TABS as tab (tab.label)}
-			{@const active = activeStatuses === tab.statuses.join(",")}
-			{@const count = tabCount(tab.statuses)}
-			{@const TabIcon = tab.icon}
+			{const active = $derived(activeStatuses === tab.statuses.join(","))}
+			{const count = $derived(tabCount(tab.statuses))}
+			{const TabIcon = $derived(tab.icon)}
 			<a
 				class="flex h-full items-center gap-1.5 rounded-full px-3.5 text-[0.78rem] font-bold transition-colors {active
 					? 'bg-primary text-primary-foreground'

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { onMount } from "svelte";
 
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import RedirectFields from "#lib/components/redirect-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -38,17 +38,19 @@
 			action="?/update"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving the redirect",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Redirect saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving the redirect",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Redirect saved.",
+				}),
+			)}
 		>
 			{#if form?.error}
 				<p class="text-sm text-red-500">{form.error}</p>

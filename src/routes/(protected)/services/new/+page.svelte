@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import {
 		Check,
 		ClipboardCheck,
@@ -17,6 +16,7 @@
 	import type { DetectedConfig } from "#lib/image/config.js";
 	import { runtimeOptionsSummary } from "#lib/service/runtime.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { visibleIn } from "#lib/ui/mode.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { stackScopedSlug } from "#lib/util/slug.js";
@@ -198,28 +198,30 @@
 			action="?/create"
 			class="space-y-6"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Creating the service",
-				onSubmit: ({ submitter }) => {
-					submittingAction = (
-						submitter as HTMLButtonElement | null
-					)?.formAction.includes("createAndDeploy")
-						? "createAndDeploy"
-						: "create";
-				},
-				onFailure: () => {
-					// The failing field could be on any step : jump back to the
-					// first one so the top error banner and per-field messages are
-					// actually visible, not stranded behind whatever step the user
-					// happened to be on when they hit Create.
-					currentStep = 0;
-				},
-				onSettled: () => {
-					submittingAction = null;
-				},
-				success: "Service created.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Creating the service",
+					onSubmit: ({ submitter }) => {
+						submittingAction = (
+							submitter as HTMLButtonElement | null
+						)?.formAction.includes("createAndDeploy")
+							? "createAndDeploy"
+							: "create";
+					},
+					onFailure: () => {
+						// The failing field could be on any step : jump back to the
+						// first one so the top error banner and per-field messages are
+						// actually visible, not stranded behind whatever step the user
+						// happened to be on when they hit Create.
+						currentStep = 0;
+					},
+					onSettled: () => {
+						submittingAction = null;
+					},
+					success: "Service created.",
+				}),
+			)}
 		>
 			{#if data.stackId}
 				<input name="stackId" type="hidden" value={data.stackId} />

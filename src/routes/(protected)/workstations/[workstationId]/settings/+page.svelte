@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { AlertTriangle, Layers, Stethoscope, Trash2 } from "@lucide/svelte";
@@ -24,6 +23,7 @@
 	import WorkstationRepoFields from "#lib/components/workstation/repo-fields.svelte";
 	import { testWorkstation } from "#lib/remote/workstations.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 	import {
 		appendDevcontainerForm,
@@ -120,7 +120,7 @@
 		id="ws-general"
 		action="?/general"
 		method="POST"
-		use:enhance={sectionToast("general", "the name")}
+		{@attach enhanced(sectionToast("general", "the name"))}
 	>
 		<section class="panel rounded-xl">
 			<PanelHeader title="Workstation">
@@ -143,7 +143,7 @@
 		id="ws-repository"
 		action="?/repository"
 		method="POST"
-		use:enhance={sectionToast("repository", "the repository")}
+		{@attach enhanced(sectionToast("repository", "the repository"))}
 	>
 		<WorkstationRepoFields
 			onrepochange={(gitUrl, branch) => {
@@ -170,12 +170,14 @@
 		class="hidden"
 		action="?/devcontainer"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the dev container config.",
-			loading: "Saving the dev container config",
-			onSubmit: ({ formData }) => appendDevcontainerForm(formData, current),
-			success: "Saved. Start the workstation again to apply it.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the dev container config.",
+				loading: "Saving the dev container config",
+				onSubmit: ({ formData }) => appendDevcontainerForm(formData, current),
+				success: "Saved. Start the workstation again to apply it.",
+			}),
+		)}
 	></form>
 
 	<form
@@ -183,7 +185,7 @@
 		bind:this={editorForm}
 		action="?/editor"
 		method="POST"
-		use:enhance={sectionToast("editor", "the editor")}
+		{@attach enhanced(sectionToast("editor", "the editor"))}
 	>
 		{#key applied}
 			<WorkstationEditorFields values={current}>
@@ -198,7 +200,7 @@
 		id="ws-git"
 		action="?/git"
 		method="POST"
-		use:enhance={sectionToast("git", "the git setup")}
+		{@attach enhanced(sectionToast("git", "the git setup"))}
 	>
 		<WorkstationGitFields providers={data.gitProviders} values={ws}>
 			{#snippet trailing()}
@@ -224,7 +226,7 @@
 		bind:this={containerForm}
 		action="?/container"
 		method="POST"
-		use:enhance={sectionToast("container", "the container")}
+		{@attach enhanced(sectionToast("container", "the container"))}
 	>
 		{#key applied}
 			<WorkstationContainerFields values={current}>
@@ -239,33 +241,35 @@
 		id="ws-preset"
 		action="?/savePreset"
 		method="POST"
-		use:enhance={enhanceToast({
-			action: {
-				label: "Open",
-				onClick: () => {
-					if (savedPresetId) {
-						void goto(
-							resolve("/(protected)/workstations/presets/[presetId]", {
-								presetId: savedPresetId,
-							}),
-						);
-					}
+		{@attach enhanced(
+			enhanceToast({
+				action: {
+					label: "Open",
+					onClick: () => {
+						if (savedPresetId) {
+							void goto(
+								resolve("/(protected)/workstations/presets/[presetId]", {
+									presetId: savedPresetId,
+								}),
+							);
+						}
+					},
 				},
-			},
-			error: "Couldn't save the preset.",
-			loading: "Saving as a preset",
-			onSettled: () => {
-				saving = null;
-			},
-			onStart: () => {
-				saving = "preset";
-			},
-			onSuccess: (result) => {
-				savedPresetId =
-					typeof result?.presetId === "string" ? result.presetId : null;
-			},
-			success: "Saved as a preset.",
-		})}
+				error: "Couldn't save the preset.",
+				loading: "Saving as a preset",
+				onSettled: () => {
+					saving = null;
+				},
+				onStart: () => {
+					saving = "preset";
+				},
+				onSuccess: (result) => {
+					savedPresetId =
+						typeof result?.presetId === "string" ? result.presetId : null;
+				},
+				success: "Saved as a preset.",
+			}),
+		)}
 	>
 		<section class="panel rounded-xl">
 			<PanelHeader
@@ -375,17 +379,19 @@
 				action="?/delete"
 				method="POST"
 				bind:this={deleteForm}
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the workstation.",
-					loading: "Deleting the workstation",
-					onSettled: () => {
-						deleting = false;
-					},
-					onStart: () => {
-						deleting = true;
-					},
-					success: "Workstation deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the workstation.",
+						loading: "Deleting the workstation",
+						onSettled: () => {
+							deleting = false;
+						},
+						onStart: () => {
+							deleting = true;
+						},
+						success: "Workstation deleted.",
+					}),
+				)}
 			>
 				<input
 					name="volume"

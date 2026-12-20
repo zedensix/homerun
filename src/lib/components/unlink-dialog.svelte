@@ -7,10 +7,10 @@
 </script>
 
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let {
@@ -27,14 +27,16 @@
 		class="hidden"
 		action="{resolve('services')}/{link.from.id}?/unlink"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: `Couldn't unlink ${link.from.name} from ${link.to.name}.`,
-			loading: `Unlinking ${link.from.name} from ${link.to.name}`,
-			success:
-				link.keys.length > 0
-					? `${link.from.name} no longer points at ${link.to.name}. Redeploy it to apply.`
-					: `${link.from.name} no longer depends on ${link.to.name}.`,
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: `Couldn't unlink ${link.from.name} from ${link.to.name}.`,
+				loading: `Unlinking ${link.from.name} from ${link.to.name}`,
+				success:
+					link.keys.length > 0
+						? `${link.from.name} no longer points at ${link.to.name}. Redeploy it to apply.`
+						: `${link.from.name} no longer depends on ${link.to.name}.`,
+			}),
+		)}
 	>
 		<input name="targetId" type="hidden" value={link.to.id} />
 	</form>

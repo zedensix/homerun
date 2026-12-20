@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Bird, GitBranch, Rocket, Tag } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -17,6 +16,7 @@
 	import { canarySlug } from "#lib/deploy/release-channels.js";
 	import { formatDotEnvValue } from "#lib/service/env-parse.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -86,17 +86,19 @@
 				action="?/updateChannels"
 				class="space-y-5 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't save the release channels.",
-					loading: "Saving release channels",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "Saved.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't save the release channels.",
+						loading: "Saving release channels",
+						onSettled: () => {
+							submitting = false;
+						},
+						onStart: () => {
+							submitting = true;
+						},
+						success: "Saved.",
+					}),
+				)}
 			>
 				{#if form && "values" in form && "error" in form && form.error}
 					<Alert>{form.error}</Alert>
@@ -258,17 +260,19 @@
 							<form
 								action="?/deploy"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: `Couldn't deploy ${env.environment}.`,
-									loading: `Queueing a ${env.environment} deploy`,
-									onSettled: () => {
-										deploying = null;
-									},
-									onStart: () => {
-										deploying = env.environment;
-									},
-									success: `${env.environment === "canary" ? "Canary" : "Stable"} deploy queued.`,
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: `Couldn't deploy ${env.environment}.`,
+										loading: `Queueing a ${env.environment} deploy`,
+										onSettled: () => {
+											deploying = null;
+										},
+										onStart: () => {
+											deploying = env.environment;
+										},
+										success: `${env.environment === "canary" ? "Canary" : "Stable"} deploy queued.`,
+									}),
+								)}
 							>
 								<input
 									name="environment"

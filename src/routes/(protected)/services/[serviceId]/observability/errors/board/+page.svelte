@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Bug, CircleCheck, EyeOff, RotateCcw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 	import ErrorLevelBadge from "#lib/components/error/level-badge.svelte";
 	import type { IssueStatus } from "#lib/error-tracking/event.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -133,18 +133,20 @@
 			class="hidden"
 			method="POST"
 			bind:this={moveForm}
-			use:enhance={enhanceToast({
-				error: "Couldn't move the issue.",
-				loading: "Moving the issue",
-				onSettled: () => {
-					moving = null;
-				},
-				success: (result) => {
-					const status = (result as { status?: IssueStatus } | undefined)
-						?.status;
-					return status ? `Issue ${COLUMNS[status].verb}.` : "Issue moved.";
-				},
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't move the issue.",
+					loading: "Moving the issue",
+					onSettled: () => {
+						moving = null;
+					},
+					success: (result) => {
+						const status = (result as { status?: IssueStatus } | undefined)
+							?.status;
+						return status ? `Issue ${COLUMNS[status].verb}.` : "Issue moved.";
+					},
+				}),
+			)}
 		>
 			<input name="issueId" type="hidden" value={moving?.id ?? ""} />
 			<input name="status" type="hidden" value={moving?.status ?? ""} />
@@ -152,8 +154,8 @@
 
 		<div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
 			{#each data.columns as column (column.status)}
-				{@const meta = COLUMNS[column.status]}
-				{@const Icon = meta.icon}
+				{const meta = $derived(COLUMNS[column.status])}
+				{const Icon = $derived(meta.icon)}
 				<section
 					aria-label="{meta.label} issues"
 					class="panel flex min-h-48 flex-col rounded-md transition-colors {over ===
@@ -239,7 +241,7 @@
 									</span>
 									<span class="flex items-center gap-0.5">
 										{#each data.columns.filter((target) => target.status !== column.status) as target (target.status)}
-											{@const TargetIcon = COLUMNS[target.status].icon}
+											{const TargetIcon = $derived(COLUMNS[target.status].icon)}
 											<Button
 												aria-label="Move to {COLUMNS[target.status].label}"
 												class="size-7"

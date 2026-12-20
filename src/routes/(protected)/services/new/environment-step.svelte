@@ -63,7 +63,7 @@
 	}
 </script>
 
-<section class="rounded-md panel" class:hidden>
+<section class={["rounded-md panel", { hidden }]}>
 	<PanelHeader
 		description="Passed to the container at deploy time."
 		title="Environment variables"

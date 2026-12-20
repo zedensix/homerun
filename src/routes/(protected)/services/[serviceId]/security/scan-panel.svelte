@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -23,6 +22,7 @@
 		type ScanSeverity,
 		type SeverityCounts,
 	} from "#lib/image/scan.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -94,18 +94,20 @@
 			<form
 				action="?/scan"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't queue the scan.",
-					loading: "Queueing a scan",
-					onComplete: () => refreshAll(),
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "Scan queued.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't queue the scan.",
+						loading: "Queueing a scan",
+						onComplete: () => refreshAll(),
+						onSettled: () => {
+							submitting = false;
+						},
+						onStart: () => {
+							submitting = true;
+						},
+						success: "Scan queued.",
+					}),
+				)}
 			>
 				<Button
 					disabled={submitting || scanning || !deployed}

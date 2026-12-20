@@ -35,8 +35,8 @@
 		{/each}
 	</div>
 	{#if steps[activeStep]}
-		{@const current = steps[activeStep]}
-		{@const CurrentIcon = current.icon}
+		{const current = $derived(steps[activeStep])}
+		{const CurrentIcon = $derived(current.icon)}
 		<div class="mt-4 flex items-center gap-3">
 			<span
 				class="bg-accent-light text-accent flex size-10 shrink-0 items-center justify-center rounded-xl"

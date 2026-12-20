@@ -111,7 +111,7 @@
 		<div class="max-h-80 overflow-y-auto">
 			<div class="grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2">
 				{#each matches.slice(0, limit) as entry (entry.name)}
-					{@const value = `${DASHBOARD_ICON_PREFIX}${entry.name}`}
+					{const value = $derived(`${DASHBOARD_ICON_PREFIX}${entry.name}`)}
 					<button
 						class="
               flex aspect-square items-center justify-center rounded-md border p-2 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset {selected ===

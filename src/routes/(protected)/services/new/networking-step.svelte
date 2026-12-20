@@ -94,7 +94,7 @@
 	});
 </script>
 
-<section class="rounded-md panel" class:hidden>
+<section class={["rounded-md panel", { hidden }]}>
 	<PanelHeader
 		description="The port it listens on, and how it's routed."
 		icon={Network}

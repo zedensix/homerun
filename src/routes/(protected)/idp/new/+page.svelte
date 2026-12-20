@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowRight } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -15,6 +14,7 @@
 		type OauthEnvironmentFieldValues,
 	} from "#lib/components/oauth/environment-fields.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -100,17 +100,19 @@
 				action="?/create"
 				class="space-y-5 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't register the app.",
-					loading: "Registering the app",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "App registered.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't register the app.",
+						loading: "Registering the app",
+						onSettled: () => {
+							submitting = false;
+						},
+						onStart: () => {
+							submitting = true;
+						},
+						success: "App registered.",
+					}),
+				)}
 			>
 				{#if form?.error}
 					<p

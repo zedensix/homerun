@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { FileCode, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
@@ -7,6 +6,7 @@
 	import CopyBox from "#lib/components/copy/box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import type { SourceMapRelease } from "#lib/dto/error/source-map-dto.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -83,11 +83,13 @@
 	action="?/deleteSourceMaps"
 	method="POST"
 	bind:this={deleteForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't delete the source maps.",
-		loading: "Deleting the source maps",
-		success: "Source maps deleted.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't delete the source maps.",
+			loading: "Deleting the source maps",
+			success: "Source maps deleted.",
+		}),
+	)}
 >
 	<input name="release" type="hidden" value={deleting ?? ""} />
 </form>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { AlertTriangle, FileUp, HardDrive, Rocket } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -19,6 +18,7 @@
 	import VolumeDiskSelect from "#lib/components/volume/disk-select.svelte";
 	import { getHostDisks } from "#lib/remote/volumes.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -86,17 +86,19 @@
 		action="?/preview"
 		class="panel space-y-3 rounded-md p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't parse that compose file.",
-			loading: "Parsing the compose file",
-			onSettled: () => {
-				parsing = false;
-			},
-			onStart: () => {
-				parsing = true;
-			},
-			success: "Parsed : review what gets created below.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't parse that compose file.",
+				loading: "Parsing the compose file",
+				onSettled: () => {
+					parsing = false;
+				},
+				onStart: () => {
+					parsing = true;
+				},
+				success: "Parsed : review what gets created below.",
+			}),
+		)}
 	>
 		<label class={labelClass} for="compose">compose.yaml</label>
 		<textarea
@@ -120,17 +122,19 @@
 			action="?/import"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't import that stack.",
-				loading: "Importing the stack",
-				onSettled: () => {
-					importing = false;
-				},
-				onStart: () => {
-					importing = true;
-				},
-				success: "Stack imported.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't import that stack.",
+					loading: "Importing the stack",
+					onSettled: () => {
+						importing = false;
+					},
+					onStart: () => {
+						importing = true;
+					},
+					success: "Stack imported.",
+				}),
+			)}
 		>
 			<input name="compose" type="hidden" value={text} />
 

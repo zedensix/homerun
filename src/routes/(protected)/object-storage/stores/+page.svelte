@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ChevronRight, Plug } from "@lucide/svelte";
 
 	import ObjectStoreFields from "#lib/components/object-store/fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -83,20 +83,22 @@
 			class="px-5 py-4"
 			action="?/create"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't connect that store.",
-				loading: "Checking the store",
-				onSettled: () => {
-					connecting = false;
-				},
-				onStart: () => {
-					connecting = true;
-				},
-				onSuccess: () => {
-					formKey += 1;
-				},
-				success: "Store connected.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't connect that store.",
+					loading: "Checking the store",
+					onSettled: () => {
+						connecting = false;
+					},
+					onStart: () => {
+						connecting = true;
+					},
+					onSuccess: () => {
+						formKey += 1;
+					},
+					success: "Store connected.",
+				}),
+			)}
 		>
 			<ObjectStoreFields />
 		</form>

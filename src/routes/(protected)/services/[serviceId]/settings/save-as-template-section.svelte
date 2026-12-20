@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { LayoutGrid } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 </script>
 
@@ -26,11 +26,13 @@
 		<form
 			action="?/saveAsTemplate"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the template.",
-				loading: "Saving as a template",
-				success: "Saved as a template.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the template.",
+					loading: "Saving as a template",
+					success: "Saved as a template.",
+				}),
+			)}
 		>
 			<Button class="shrink-0" type="submit" variant="outline">
 				Save as template

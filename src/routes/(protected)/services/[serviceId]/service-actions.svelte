@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import {
 		Ban,
 		Download,
@@ -19,6 +18,7 @@
 
 	import type { DeployProgress } from "#lib/deploy/progress.svelte.js";
 	import { isDeployed } from "#lib/service/state.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -88,11 +88,13 @@
 		<form
 			action="{actionPath}?/cancel"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't cancel the deploy.",
-				loading: `Cancelling the deploy of ${service.name}`,
-				success: "Deploy cancelled.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't cancel the deploy.",
+					loading: `Cancelling the deploy of ${service.name}`,
+					success: "Deploy cancelled.",
+				}),
+			)}
 		>
 			<Button type="submit" variant="outline">
 				<Ban class="size-4" />
@@ -105,7 +107,7 @@
 		<form
 			action="{actionPath}?/restart"
 			method="POST"
-			use:enhance={withPending("restart")}
+			{@attach enhanced(withPending("restart"))}
 		>
 			<Button disabled={busy} type="submit" variant="outline">
 				{#if progress.pendingAction === "restart"}
@@ -187,7 +189,7 @@
 	<form
 		action="{actionPath}?/deploy"
 		method="POST"
-		use:enhance={progress.deployEnhance()}
+		{@attach enhanced(progress.deployEnhance())}
 	>
 		<Button disabled={busy} type="submit">
 			{#if progress.pendingAction === "deploy"}
@@ -209,7 +211,7 @@
 		<form
 			action="{actionPath}?/deploy"
 			method="POST"
-			use:enhance={progress.deployEnhance()}
+			{@attach enhanced(progress.deployEnhance())}
 			bind:this={freshForm}
 		>
 			<input name="noCache" type="hidden" value="1" />
@@ -218,48 +220,50 @@
 		<form
 			action="{actionPath}?/pull"
 			method="POST"
-			use:enhance={withPending("pull")}
+			{@attach enhanced(withPending("pull"))}
 			bind:this={pullForm}
 		></form>
 	{/if}
 	<form
 		action="{actionPath}?/stop"
 		method="POST"
-		use:enhance={withPending("stop")}
+		{@attach enhanced(withPending("stop"))}
 		bind:this={stopForm}
 	></form>
 	<form
 		action="{actionPath}?/start"
 		method="POST"
-		use:enhance={withPending("start")}
+		{@attach enhanced(withPending("start"))}
 		bind:this={startForm}
 	></form>
 	<form
 		action="{actionPath}?/kill"
 		method="POST"
-		use:enhance={withPending("kill")}
+		{@attach enhanced(withPending("kill"))}
 		bind:this={killForm}
 	></form>
 	<form
 		action="{actionPath}?/rollback"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't roll back.",
-			loading: `Rolling ${service.name} back to the previous version`,
-			onFailure: () => {
-				progress.pendingAction = null;
-			},
-			onStart: () => {
-				progress.pendingAction = "rollback";
-			},
-			onSuccess: (result) => {
-				progress.pendingAction = "deploy";
-				if (typeof result?.deploymentId === "string") {
-					progress.watchProgress(result.deploymentId);
-				}
-			},
-			success: "Rollback queued.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't roll back.",
+				loading: `Rolling ${service.name} back to the previous version`,
+				onFailure: () => {
+					progress.pendingAction = null;
+				},
+				onStart: () => {
+					progress.pendingAction = "rollback";
+				},
+				onSuccess: (result) => {
+					progress.pendingAction = "deploy";
+					if (typeof result?.deploymentId === "string") {
+						progress.watchProgress(result.deploymentId);
+					}
+				},
+				success: "Rollback queued.",
+			}),
+		)}
 		bind:this={rollbackForm}
 	></form>
 </div>

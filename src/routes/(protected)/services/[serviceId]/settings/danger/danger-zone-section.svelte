@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { AlertTriangle, Trash2Icon, TriangleAlertIcon } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
@@ -8,6 +7,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import DeleteVolumesOption from "#lib/components/delete-volumes-option.svelte";
 	import type { ActiveJob } from "#lib/services/service/lifecycle.service.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -53,22 +53,24 @@
 			class="flex flex-wrap items-center justify-between gap-4"
 			method="POST"
 			bind:this={deleteForm}
-			use:enhance={enhanceToast({
-				error: "Couldn't delete the service.",
-				loading: "Deleting the service",
-				onFailure: (result) => {
-					deleting = false;
-					if (result?.detachFailed && !forceDelete) {
-						detachError = String(result.error ?? "");
-						forceDeleteDialogOpen = true;
-					}
-					forceDelete = false;
-				},
-				onStart: () => {
-					deleting = true;
-				},
-				success: "Service deleted.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't delete the service.",
+					loading: "Deleting the service",
+					onFailure: (result) => {
+						deleting = false;
+						if (result?.detachFailed && !forceDelete) {
+							detachError = String(result.error ?? "");
+							forceDeleteDialogOpen = true;
+						}
+						forceDelete = false;
+					},
+					onStart: () => {
+						deleting = true;
+					},
+					success: "Service deleted.",
+				}),
+			)}
 		>
 			<input
 				name="force"

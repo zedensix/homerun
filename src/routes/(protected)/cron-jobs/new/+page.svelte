@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Check } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 	import CronJobFields from "#lib/components/cron-job/fields.svelte";
 	import CronJobSettingsFields from "#lib/components/cron-job/settings-fields.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -38,17 +38,19 @@
 		action="?/create"
 		class="space-y-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't create that cron job.",
-			loading: "Creating the cron job",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Cron job created.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't create that cron job.",
+				loading: "Creating the cron job",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Cron job created.",
+			}),
+		)}
 	>
 		<CronJobSettingsFields
 			values={{

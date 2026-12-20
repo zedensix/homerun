@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { AppWindow, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
@@ -7,6 +6,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -72,11 +72,13 @@
 							<form
 								action="?/revokeApp"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: "Couldn't revoke that app.",
-									loading: "Revoking the app",
-									success: "App revoked.",
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: "Couldn't revoke that app.",
+										loading: "Revoking the app",
+										success: "App revoked.",
+									}),
+								)}
 							>
 								<input name="clientId" type="hidden" value={app.clientId} />
 								<Button

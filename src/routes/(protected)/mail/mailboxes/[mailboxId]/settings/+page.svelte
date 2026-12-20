@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { AtSign, KeyRound, Trash2, TriangleAlert } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
@@ -8,6 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -37,17 +37,19 @@
 		action="?/update"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't save the mailbox.",
-			loading: "Saving the mailbox",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: "Mailbox saved.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't save the mailbox.",
+				loading: "Saving the mailbox",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: "Mailbox saved.",
+			}),
+		)}
 	>
 		{#if form?.action === "update" && form.error}
 			<p class="text-sm text-red-500">{form.error}</p>
@@ -81,20 +83,22 @@
 		action="?/password"
 		class="p-5"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't change the password.",
-			loading: "Changing the password",
-			onSettled: () => {
-				changingPassword = false;
-			},
-			onStart: () => {
-				changingPassword = true;
-			},
-			onSuccess: () => {
-				password = "";
-			},
-			success: "Password changed.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't change the password.",
+				loading: "Changing the password",
+				onSettled: () => {
+					changingPassword = false;
+				},
+				onStart: () => {
+					changingPassword = true;
+				},
+				onSuccess: () => {
+					password = "";
+				},
+				success: "Password changed.",
+			}),
+		)}
 	>
 		<PasswordField
 			autocomplete="new-password"
@@ -128,11 +132,13 @@
 		class="flex flex-wrap items-center justify-between gap-4 p-5"
 		method="POST"
 		bind:this={deleteForm}
-		use:enhance={enhanceToast({
-			error: "Couldn't delete the mailbox.",
-			loading: "Deleting the mailbox",
-			success: "Mailbox deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete the mailbox.",
+				loading: "Deleting the mailbox",
+				success: "Mailbox deleted.",
+			}),
+		)}
 	>
 		<div>
 			<p class="text-text text-sm font-medium">Delete this mailbox</p>

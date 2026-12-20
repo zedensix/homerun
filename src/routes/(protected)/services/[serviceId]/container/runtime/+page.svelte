@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { TerminalSquare } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
@@ -8,6 +7,7 @@
 	import RuntimeFields from "#lib/components/runtime-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { joinShellWords } from "#lib/util/shell-words.js";
 
@@ -50,17 +50,19 @@
 		action="?/updateRuntime"
 		class="space-y-5 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Saving runtime settings",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Saving runtime settings",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Saved.",
+			}),
+		)}
 	>
 		{#if form?.error}
 			<Alert>{form.error}</Alert>

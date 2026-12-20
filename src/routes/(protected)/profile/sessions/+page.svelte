@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { LogOut, Monitor, ShieldCheck, TriangleAlert } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -48,7 +48,7 @@
 		{:else}
 			<div class="space-y-2.5">
 				{#each data.sessions as s (s.id)}
-					{@const isCurrent = s.id === data.currentSessionId}
+					{const isCurrent = $derived(s.id === data.currentSessionId)}
 					<div
 						class="flex items-center gap-4 rounded-md border border-border p-4"
 					>
@@ -77,11 +77,13 @@
 							<form
 								action="?/revoke"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: "Couldn't revoke that session.",
-									loading: "Revoking the session",
-									success: "Session revoked.",
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: "Couldn't revoke that session.",
+										loading: "Revoking the session",
+										success: "Session revoked.",
+									}),
+								)}
 							>
 								<input name="sessionId" type="hidden" value={s.id} />
 								<Button

@@ -106,6 +106,13 @@ describe("newestStableTag", () => {
 		expect(newestStableTag("18-alpine", ["16-alpine", "18-alpine"])).toBeNull();
 	});
 
+	test("skips a held tag for the newest one before it", () => {
+		expect(
+			newestStableTag("3.1.3", ["3.1.3", "3.1.4", "3.1.5"], ["3.1.5"]),
+		).toBe("3.1.4");
+		expect(newestStableTag("3.1.3", ["3.1.3", "3.1.4"], ["3.1.4"])).toBeNull();
+	});
+
 	test("leaves floating and pre-release tags alone", () => {
 		expect(newestStableTag("latest", ["1", "2"])).toBeNull();
 		expect(newestStableTag("2.0-beta", ["2.0", "3.0"])).toBeNull();

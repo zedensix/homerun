@@ -414,7 +414,7 @@
 	{#each dependencyLayers(ids, depMap) as row, i (i)}
 		<div class="flex flex-wrap justify-center gap-4">
 			{#each row as id (id)}
-				{@const svc = byId.get(id)}
+				{const svc = $derived(byId.get(id))}
 				{#if svc}
 					{@render card(svc)}
 				{/if}
@@ -424,8 +424,8 @@
 {/snippet}
 
 {#snippet group(stack: StackNode, depth: number)}
-	{@const members = membersOf(stack.id)}
-	{@const children = childrenOf(stack.id)}
+	{const members = $derived(membersOf(stack.id))}
+	{const children = $derived(childrenOf(stack.id))}
 	<section
 		class="border-border rounded-xl border p-4 {depth === 0
 			? 'bg-transparent'
@@ -554,7 +554,7 @@
 				>
 			</defs>
 			{#each edges as edge (edge.key)}
-				{@const lit = focused === edge.from || focused === edge.to}
+				{const lit = $derived(focused === edge.from || focused === edge.to)}
 				<path
 					class="transition-opacity {lit ? 'text-accent' : ''} {focused && !lit
 						? 'opacity-15'

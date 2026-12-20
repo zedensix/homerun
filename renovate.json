@@ -16,6 +16,17 @@
 			"/^\\.github/prek-ci\\.ya?ml$/"
 		]
 	},
+	"customManagers": [
+		{
+			"customType": "regex",
+			"managerFilePatterns": ["/^\\.github/prek-ci\\.ya?ml$/"],
+			"matchStrings": [
+				"language:\\s*golang\\s+language_version:\\s*(?<currentValue>\\S+)"
+			],
+			"depNameTemplate": "go",
+			"datasourceTemplate": "golang-version"
+		}
+	],
 	"packageRules": [
 		{
 			"matchDepNames": ["typescript"],

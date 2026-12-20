@@ -101,7 +101,7 @@
 			Host resource stats are unavailable right now.
 		</p>
 	{:else}
-		{@const s = stats.ready ? stats.current : seen.last}
+		{const s = $derived(stats.ready ? stats.current : seen.last)}
 		<div
 			class="divide-border flex flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0"
 		>

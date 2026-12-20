@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ShieldBan, ShieldCheck } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
@@ -8,6 +7,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -42,17 +42,19 @@
 			action="?/updateIpBans"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the IP ban settings.",
-				loading: "Saving IP ban settings",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "IP ban settings saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the IP ban settings.",
+					loading: "Saving IP ban settings",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: "IP ban settings saved.",
+				}),
+			)}
 		>
 			<CheckBox
 				helperText="Off still blocks the paths, it only stops counting towards a ban."
@@ -146,17 +148,19 @@
 			action="?/updateCrowdsec"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the CrowdSec settings.",
-				loading: "Checking the CrowdSec login",
-				onSettled: () => {
-					savingCrowdsec = false;
-				},
-				onStart: () => {
-					savingCrowdsec = true;
-				},
-				success: "CrowdSec settings saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the CrowdSec settings.",
+					loading: "Checking the CrowdSec login",
+					onSettled: () => {
+						savingCrowdsec = false;
+					},
+					onStart: () => {
+						savingCrowdsec = true;
+					},
+					success: "CrowdSec settings saved.",
+				}),
+			)}
 		>
 			<div class="grid gap-4 sm:grid-cols-3">
 				<div>

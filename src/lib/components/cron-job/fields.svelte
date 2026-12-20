@@ -95,7 +95,7 @@
 		<p class={labelClass}>Type</p>
 		<div class="flex flex-wrap gap-2">
 			{#each KINDS as option (option.value)}
-				{@const locked = option.value === "exec" && !hostAccess}
+				{const locked = $derived(option.value === "exec" && !hostAccess)}
 				<button
 					class="min-w-40 flex-1 rounded-md border px-3 py-2.5 text-left text-sm font-medium transition-all {kindClass(
 						option.value,
@@ -282,7 +282,7 @@
 		>
 			{showRegistry ? "Hide" : "Use"} a private registry
 		</Button>
-		<div class="grid gap-3 sm:grid-cols-3" class:hidden={!showRegistry}>
+		<div class={["grid gap-3 sm:grid-cols-3", { hidden: !showRegistry }]}>
 			<div>
 				<label class={labelClass} for="registryUrl">Registry URL</label>
 				<Input

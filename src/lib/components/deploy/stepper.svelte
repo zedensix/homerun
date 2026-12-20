@@ -209,8 +209,8 @@
 	</div>
 	<ol class="flex overflow-x-auto pb-1">
 		{#each states as { phase, state }, i (phase.id)}
-			{@const Icon = ICONS[phase.id]}
-			{@const seconds = secondsIn(i)}
+			{const Icon = $derived(ICONS[phase.id])}
+			{const seconds = $derived(secondsIn(i))}
 			<li
 				class="relative flex min-w-18 flex-1 flex-col items-center gap-1.5 text-center"
 				title="{phase.label}: {phase.hint}{state === 'skipped'

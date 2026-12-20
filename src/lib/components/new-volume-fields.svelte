@@ -48,7 +48,7 @@
 
 <!--
   Just the form fields : no <form> tag of its own, so each consumer wraps
-  it in their own <form action=...> with their own use:enhance behavior
+  it in their own <form action=...> with their own {@attach enhanced()} behavior
   (a full-page create-then-redirect on /storage/new, an in-place
   create-then-refresh in a modal on a service's Volumes tab). Same
   "shared chrome, not shared shape" split as $lib/server/form-styles.ts.

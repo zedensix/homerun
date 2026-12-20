@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Link2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import {
@@ -19,6 +18,7 @@
 		linkFormatsFor,
 		linkRoles,
 	} from "#lib/service/link.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface LinkableService {
@@ -96,24 +96,26 @@
 		action="{actionBase}?/link"
 		class="space-y-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't link the services.",
-			loading: "Linking",
-			onSuccess: () => {
-				open = false;
-			},
-			success: (result) => {
-				const data = result as
-					| { consumer?: string; grouped?: boolean; linked?: string[] }
-					| undefined;
-				const keys = data?.linked ?? [];
-				const vars =
-					keys.length > 0
-						? `Added ${keys.join(", ")} to ${data?.consumer ?? "the service"}`
-						: "Linked";
-				return data?.grouped ? `${vars}, and grouped them.` : `${vars}.`;
-			},
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't link the services.",
+				loading: "Linking",
+				onSuccess: () => {
+					open = false;
+				},
+				success: (result) => {
+					const data = result as
+						| { consumer?: string; grouped?: boolean; linked?: string[] }
+						| undefined;
+					const keys = data?.linked ?? [];
+					const vars =
+						keys.length > 0
+							? `Added ${keys.join(", ")} to ${data?.consumer ?? "the service"}`
+							: "Linked";
+					return data?.grouped ? `${vars}, and grouped them.` : `${vars}.`;
+				},
+			}),
+		)}
 	>
 		<input name="serviceId" type="hidden" value={service?.id ?? ""} />
 		<input name="targetId" type="hidden" value={linkTargetId} />

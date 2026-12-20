@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Check, ChevronsUpDown, FolderKanban, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import * as Command from "@zedensix/ui/command";
@@ -7,6 +6,7 @@
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -66,14 +66,16 @@
 		action="{actionBase}?/group"
 		class="space-y-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't move the service.",
-			loading: "Moving the service",
-			onSuccess: () => {
-				open = false;
-			},
-			success: "Moved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't move the service.",
+				loading: "Moving the service",
+				onSuccess: () => {
+					open = false;
+				},
+				success: "Moved.",
+			}),
+		)}
 	>
 		<input name="serviceId" type="hidden" value={service?.id ?? ""} />
 		<input name="stackId" type="hidden" value={groupStackId} />

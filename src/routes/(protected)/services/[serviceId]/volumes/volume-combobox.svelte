@@ -94,7 +94,7 @@
 				{#if hostVolumes.length > 0}
 					<Command.Group heading="On this machine">
 						{#each hostVolumes as hostName (hostName)}
-							{@const hostValue = `${HOST_VOLUME_PREFIX}${hostName}`}
+							{const hostValue = $derived(`${HOST_VOLUME_PREFIX}${hostName}`)}
 							<Command.Item
 								onSelect={() => pick(hostValue)}
 								value="{hostName} {hostValue}"

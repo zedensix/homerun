@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import {
 		Cpu,
 		Globe,
@@ -18,6 +18,7 @@
 		type StepperStep,
 	} from "#lib/components/stepper/stepper.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { ONBOARDING_FIELD_STEP } from "#lib/ui/onboarding-fields.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -223,7 +224,7 @@
 			</div>
 		{/if}
 
-		<form action="?/finish" method="POST" use:enhance={submitWizard}>
+		<form action="?/finish" method="POST" {@attach enhanced(submitWizard)}>
 			<Stepper onNext={validateStep} steps={STEPS} bind:activeStep>
 				<CoreStep hidden={activeStep !== 0} {showError} {wizard} />
 

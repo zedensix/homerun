@@ -117,7 +117,7 @@
 			>
 				{#if kind === "bar"}
 					{#each points as point, index (point.at)}
-						{@const width = Math.max(100 / points.length - 0.6, 0.4)}
+						{const width = $derived(Math.max(100 / points.length - 0.6, 0.4))}
 						<rect
 							class="transition-opacity"
 							fill="currentColor"

@@ -84,8 +84,8 @@
 		class="border-border bg-bg/88 pointer-events-auto flex items-stretch gap-0.5 rounded-[1.75rem] border px-1.5 py-1 shadow-xl backdrop-blur-xl"
 	>
 		{#each items as item (item.href)}
-			{@const active = isActive(item)}
-			{@const Icon = item.icon}
+			{const active = $derived(isActive(item))}
+			{const Icon = $derived(item.icon)}
 			<a
 				class="{itemClass} {active
 					? 'text-text font-semibold'

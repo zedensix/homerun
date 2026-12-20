@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { KeyRound } from "@lucide/svelte";
 	import * as Select from "@zedensix/ui/select";
 
@@ -14,6 +13,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { IAC_TOOL_INFO, type IacTool } from "#lib/iac/tools.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -74,17 +74,19 @@
 			class="grid gap-4 sm:grid-cols-2"
 			action="?/createApiKey"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create the key.",
-				loading: "Creating the key",
-				onSettled: () => {
-					creating = false;
-				},
-				onStart: () => {
-					creating = true;
-				},
-				success: "Key created.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create the key.",
+					loading: "Creating the key",
+					onSettled: () => {
+						creating = false;
+					},
+					onStart: () => {
+						creating = true;
+					},
+					success: "Key created.",
+				}),
+			)}
 		>
 			<div>
 				<label class={labelClass} for="iac-key-name">Name</label>

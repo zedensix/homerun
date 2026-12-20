@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { page } from "$app/state";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
@@ -9,6 +8,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -43,7 +43,7 @@
 		action="?/updateSmtp"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={(input) => {
+		{@attach enhanced((input) => {
 			const test = input.action.search === "?/sendTest";
 			return enhanceToast({
 				error: test
@@ -56,7 +56,7 @@
 					? `Test email sent to ${data.user.email}.`
 					: "SMTP settings saved.",
 			})(input);
-		}}
+		})}
 	>
 		{#if issueFor("smtpHost")}
 			<p class="text-xs text-amber-600 dark:text-amber-400">

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { CloudUpload } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -18,6 +17,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import ScheduleField from "#lib/components/schedule-field.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -74,17 +74,19 @@
 			action="?/updateBackup"
 			class="space-y-3 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving the volume",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving the volume",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Saved.",
+				}),
+			)}
 		>
 			{#if form?.error}
 				<p class="text-xs text-red-500">{form.error}</p>
@@ -206,11 +208,13 @@
 	<form
 		action="?/backupNow"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't queue the backup.",
-			loading: "Queueing the backup",
-			success: "Backup queued : it shows up below once it starts.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't queue the backup.",
+				loading: "Queueing the backup",
+				success: "Backup queued : it shows up below once it starts.",
+			}),
+		)}
 	>
 		<Button
 			disabled={backingUp || !vol.s3DestinationId}

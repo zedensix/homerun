@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import type { CrowdsecDecision } from "#lib/services/crowdsec.service.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatDate } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -71,11 +71,13 @@
 									'/(protected)/monitoring/crowdsec',
 								)}?/deleteDecision"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: "Couldn't delete that decision.",
-									loading: `Deleting the decision on ${decision.value}`,
-									success: `Decision on ${decision.value} deleted.`,
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: "Couldn't delete that decision.",
+										loading: `Deleting the decision on ${decision.value}`,
+										success: `Decision on ${decision.value} deleted.`,
+									}),
+								)}
 							>
 								<input name="id" type="hidden" value={decision.id} />
 								<Button size="sm" type="submit" variant="outline">

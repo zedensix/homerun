@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { LockKeyhole } from "@lucide/svelte";
 	import { Textarea } from "@zedensix/ui/textarea";
@@ -15,6 +14,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -148,24 +148,26 @@
 			{action}
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the access rules.",
-				loading: "Saving access rules",
-				onSettled: () => {
-					submittingAuth = false;
-				},
-				onStart: () => {
-					submittingAuth = true;
-				},
-				success: (data) => {
-					if (!(data as { redeploying?: boolean } | undefined)?.redeploying) {
-						return "Access rules saved.";
-					}
-					return subject === "workstation"
-						? "Access rules saved. Restarting the workstation so the login wall change reaches Traefik."
-						: "Access rules saved. Redeploying so the login wall change reaches Traefik.";
-				},
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the access rules.",
+					loading: "Saving access rules",
+					onSettled: () => {
+						submittingAuth = false;
+					},
+					onStart: () => {
+						submittingAuth = true;
+					},
+					success: (data) => {
+						if (!(data as { redeploying?: boolean } | undefined)?.redeploying) {
+							return "Access rules saved.";
+						}
+						return subject === "workstation"
+							? "Access rules saved. Restarting the workstation so the login wall change reaches Traefik."
+							: "Access rules saved. Redeploying so the login wall change reaches Traefik.";
+					},
+				}),
+			)}
 		>
 			{@render fields()}
 		</form>

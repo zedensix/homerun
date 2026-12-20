@@ -84,7 +84,7 @@
 				vector-effect="non-scaling-stroke"
 			/>
 			{#if hovered !== null}
-				{@const x = entryX(hovered, values.length, WIDTH, true)}
+				{const x = $derived(entryX(hovered, values.length, WIDTH, true))}
 				<line
 					stroke={color}
 					stroke-dasharray="2 3"

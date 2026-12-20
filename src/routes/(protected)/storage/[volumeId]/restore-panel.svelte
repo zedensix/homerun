@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { RotateCcw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
@@ -9,6 +8,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getVolumeBackups } from "#lib/remote/backups.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -119,18 +119,20 @@
 						<form
 							action="?/restore"
 							method="POST"
-							use:enhance={enhanceToast({
-								error: "Couldn't queue the restore.",
-								loading: "Queueing the restore",
-								onSettled: () => {
-									restoringKey = null;
-								},
-								onStart: () => {
-									restoringKey = backup.key;
-								},
-								success:
-									"Restore queued : it shows up in the run log once it starts.",
-							})}
+							{@attach enhanced(
+								enhanceToast({
+									error: "Couldn't queue the restore.",
+									loading: "Queueing the restore",
+									onSettled: () => {
+										restoringKey = null;
+									},
+									onStart: () => {
+										restoringKey = backup.key;
+									},
+									success:
+										"Restore queued : it shows up in the run log once it starts.",
+								}),
+							)}
 						>
 							<input name="key" type="hidden" value={backup.key} />
 							<input

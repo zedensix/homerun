@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { Settings, Trash2, TriangleAlert } from "@lucide/svelte";
@@ -11,6 +10,7 @@
 	import IacToolPicker from "#lib/components/iac/tool-picker.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -38,17 +38,19 @@
 			class="space-y-5 px-5 py-4"
 			action="?/update"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving the project",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Project saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving the project",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: "Project saved.",
+				}),
+			)}
 		>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<div>
@@ -114,12 +116,14 @@
 				bind:this={deleteForm}
 				action="?/delete"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the project.",
-					loading: "Deleting the project",
-					onSuccess: () => goto(resolve("iac")),
-					success: "Project deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the project.",
+						loading: "Deleting the project",
+						onSuccess: () => goto(resolve("iac")),
+						success: "Project deleted.",
+					}),
+				)}
 			>
 				<Button
 					onclick={() => {

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -24,6 +23,7 @@
 	import { describeSchedule, scheduleFromCron } from "#lib/cron/schedule.js";
 	import { formatDuration } from "#lib/resource/incidents.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -132,17 +132,19 @@
 					<form
 						action="?/prune"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't clean up the old backups.",
-							loading: "Queueing the cleanup",
-							onSettled: () => {
-								pruning = false;
-							},
-							onStart: () => {
-								pruning = true;
-							},
-							success: "Cleanup queued : follow it in the job queue.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't clean up the old backups.",
+								loading: "Queueing the cleanup",
+								onSettled: () => {
+									pruning = false;
+								},
+								onStart: () => {
+									pruning = true;
+								},
+								success: "Cleanup queued : follow it in the job queue.",
+							}),
+						)}
 					>
 						<Button
 							disabled={pruning}
@@ -164,18 +166,20 @@
 					<form
 						action="?/runAll"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't queue the backups.",
-							loading: "Queueing every backup",
-							onSettled: () => {
-								runningAll = false;
-							},
-							onStart: () => {
-								runningAll = true;
-							},
-							success: (data) =>
-								`${data?.queued} ${data?.queued === 1 ? "backup" : "backups"} queued : they show up below once they start.`,
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't queue the backups.",
+								loading: "Queueing every backup",
+								onSettled: () => {
+									runningAll = false;
+								},
+								onStart: () => {
+									runningAll = true;
+								},
+								success: (data) =>
+									`${data?.queued} ${data?.queued === 1 ? "backup" : "backups"} queued : they show up below once they start.`,
+							}),
+						)}
 					>
 						<Button
 							disabled={runningAll}
@@ -241,11 +245,14 @@
 							<form
 								action="?/run"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: "Couldn't queue the backup.",
-									loading: "Queueing the backup",
-									success: "Backup queued : it shows up below once it starts.",
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: "Couldn't queue the backup.",
+										loading: "Queueing the backup",
+										success:
+											"Backup queued : it shows up below once it starts.",
+									}),
+								)}
 							>
 								<input name="volumeId" type="hidden" value={vol.id} />
 
@@ -307,10 +314,12 @@
 						</thead>
 						<tbody>
 							{#each data.runs as run (run.id)}
-								{@const durationMs = run.finishedAt
-									? new Date(run.finishedAt).getTime() -
-										new Date(run.startedAt).getTime()
-									: null}
+								{const durationMs = $derived(
+									run.finishedAt
+										? new Date(run.finishedAt).getTime() -
+												new Date(run.startedAt).getTime()
+										: null,
+								)}
 								<tr
 									class="border-border/60 hover:bg-surface-2 cursor-pointer border-b last:border-0"
 									onclick={() => toggleRun(run.id)}

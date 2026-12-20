@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { KeySquare, MonitorSmartphone, Send } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
@@ -7,6 +6,7 @@
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import MailMailboxStorage from "#lib/components/mail/mailbox-storage.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -111,20 +111,22 @@
 		action="?/sendTest"
 		class="flex flex-wrap items-end gap-3 px-5 py-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't send the test email.",
-			loading: "Handing the message to the mail server",
-			onSettled: () => {
-				sending = false;
-			},
-			onStart: () => {
-				sending = true;
-			},
-			success: (result) =>
-				typeof result?.recipient === "string"
-					? `Queued for ${result.recipient}. Check its inbox, and the Server tab's queue if it doesn't show up.`
-					: "Test email queued.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't send the test email.",
+				loading: "Handing the message to the mail server",
+				onSettled: () => {
+					sending = false;
+				},
+				onStart: () => {
+					sending = true;
+				},
+				success: (result) =>
+					typeof result?.recipient === "string"
+						? `Queued for ${result.recipient}. Check its inbox, and the Server tab's queue if it doesn't show up.`
+						: "Test email queued.",
+			}),
+		)}
 	>
 		<div class="min-w-64 flex-1">
 			<label class={labelClass} for="mailTestRecipient">Send to</label>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { CircleCheck, KeyRound } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
@@ -10,6 +9,7 @@
 		labelClass,
 	} from "#lib/components/form-styles.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 
 	const { data, form } = $props();
 
@@ -56,7 +56,7 @@
 			action="?/approve"
 			class="panel rounded-md p-5"
 			method="POST"
-			use:enhance
+			{@attach enhanced()}
 		>
 			<p class="text-text-muted mb-4 text-sm">
 				Confirm the code shown by

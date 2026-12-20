@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import {
 		Boxes,
 		Eraser,
@@ -24,6 +23,7 @@
 		getOrphanStackNetworks,
 	} from "#lib/remote/docker-infra.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import type { EnhanceToastOptions } from "#lib/ui/toast.js";
 
@@ -108,7 +108,7 @@
 			{/each}
 		{/snippet}
 		{#snippet children(preview)}
-			{@const tiles = [
+			{const tiles = $derived([
 				{
 					label: "Images",
 					sub: `${formatBytes(sumSize(preview.images.items))} reclaimable`,
@@ -134,7 +134,7 @@
 					sub: `${preview.buildCache.items.length} unused record(s)`,
 					value: formatBytes(preview.buildCache.totalSizeBytes ?? 0),
 				},
-			]}
+			])}
 			<div class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-5">
 				{#each tiles as tile (tile.label)}
 					<div class="panel rounded-md p-4">
@@ -157,7 +157,7 @@
 						<form
 							action="?/pruneSystem"
 							method="POST"
-							use:enhance={pruneToast("pruneSystem")}
+							{@attach enhanced(pruneToast("pruneSystem"))}
 						>
 							<Button
 								disabled={pendingAction !== null}
@@ -217,10 +217,12 @@
 								<form
 									action="?/reclaimStackNetworks"
 									method="POST"
-									use:enhance={pruneToast("reclaimStackNetworks", {
-										loading: "Queueing the network cleanup",
-										onComplete: () => orphans.refresh(),
-									})}
+									{@attach enhanced(
+										pruneToast("reclaimStackNetworks", {
+											loading: "Queueing the network cleanup",
+											onComplete: () => orphans.refresh(),
+										}),
+									)}
 								>
 									<Button
 										disabled={pendingAction !== null}
@@ -238,7 +240,7 @@
 								<form
 									action="?/pruneNetworks"
 									method="POST"
-									use:enhance={pruneToast("pruneNetworks")}
+									{@attach enhanced(pruneToast("pruneNetworks"))}
 								>
 									<Button
 										disabled={pendingAction !== null}
@@ -309,11 +311,13 @@
 						<form
 							action="?/pruneMirror"
 							method="POST"
-							use:enhance={pruneToast("pruneMirror", {
-								error: "Couldn't start the mirror cleanup.",
-								loading: "Queueing the mirror cleanup",
-								onComplete: () => mirror.refresh(),
-							})}
+							{@attach enhanced(
+								pruneToast("pruneMirror", {
+									error: "Couldn't start the mirror cleanup.",
+									loading: "Queueing the mirror cleanup",
+									onComplete: () => mirror.refresh(),
+								}),
+							)}
 						>
 							<Button
 								disabled={pendingAction !== null || !mirror.current?.running}
@@ -381,7 +385,7 @@
 						action="?/pruneVolumes"
 						class="ml-11 sm:ml-auto"
 						method="POST"
-						use:enhance={pruneToast("pruneVolumes")}
+						{@attach enhanced(pruneToast("pruneVolumes"))}
 					>
 						<Button
 							disabled={pendingAction !== null}

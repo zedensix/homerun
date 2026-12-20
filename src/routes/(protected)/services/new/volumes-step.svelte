@@ -158,7 +158,7 @@
 	}
 </script>
 
-<section class="rounded-md panel" class:hidden>
+<section class={["rounded-md panel", { hidden }]}>
 	<PanelHeader
 		description="Persistent storage mounted into the container. Anything written outside a volume is lost on redeploy."
 		icon={HardDrive}

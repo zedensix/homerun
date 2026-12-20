@@ -81,10 +81,11 @@
 			<Skeleton class="h-16 w-full" />
 		{/snippet}
 		{#snippet children(readiness)}
-			{@const ready =
+			{const ready = $derived(
 				readiness.swarmActive &&
-				readiness.overlayReady &&
-				readiness.traefikSwarmProvider}
+					readiness.overlayReady &&
+					readiness.traefikSwarmProvider,
+			)}
 			<div
 				class="rounded-md border p-3 text-xs {ready
 					? 'border-emerald-500/30 bg-emerald-500/5'

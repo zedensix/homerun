@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { Button } from "@zedensix/ui/button";
@@ -8,6 +7,7 @@
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
@@ -32,19 +32,21 @@
 		action="?/create"
 		class="mb-6 space-y-4 rounded-md panel p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Adding the registry",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			onSuccess: () =>
-				goto(resolve("build-cache-registries"), { refreshAll: true }),
-			success: "Registry added.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Adding the registry",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				onSuccess: () =>
+					goto(resolve("build-cache-registries"), { refreshAll: true }),
+				success: "Registry added.",
+			}),
+		)}
 	>
 		{#if form?.error}
 			<p class="text-sm text-red-500">{form.error}</p>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { ArchiveRestore, ChevronDown, RotateCcw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import * as Popover from "@zedensix/ui/popover";
@@ -12,6 +11,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getVolumeBackups } from "#lib/remote/backups.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -138,14 +138,18 @@
 	class="hidden"
 	method="POST"
 	bind:this={form}
-	use:enhance={enhanceToast({
-		error: "Couldn't queue the restore.",
-		loading: "Queueing the restore",
-		success: (data) =>
-			data && "restoreQueued" in data && typeof data.restoreQueued === "string"
-				? data.restoreQueued
-				: "Restore queued.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't queue the restore.",
+			loading: "Queueing the restore",
+			success: (data) =>
+				data &&
+				"restoreQueued" in data &&
+				typeof data.restoreQueued === "string"
+					? data.restoreQueued
+					: "Restore queued.",
+		}),
+	)}
 >
 	<input name="volumeId" type="hidden" value={volume.id} />
 	<input name="key" type="hidden" value={key} />
@@ -167,7 +171,7 @@
 	<fieldset class="space-y-2">
 		<legend class="text-text-muted mb-1 text-xs font-medium">How</legend>
 		{#each RESTORE_MODES as option (option.id)}
-			{@const unavailable = option.id === "revision" && isHostPath}
+			{const unavailable = $derived(option.id === "revision" && isHostPath)}
 			<label
 				class="flex items-start gap-3 rounded-md border p-3 {mode === option.id
 					? 'border-accent bg-accent-light'

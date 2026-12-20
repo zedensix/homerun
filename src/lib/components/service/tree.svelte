@@ -128,9 +128,9 @@
 	{#each rows as row, i (i)}
 		<li>
 			{#if row.kind === "service"}
-				{@const svc = row.svc}
-				{@const image = imageParts(svc.image)}
-				{@const dependents = usedBy?.get(svc.id) ?? []}
+				{const svc = $derived(row.svc)}
+				{const image = $derived(imageParts(svc.image))}
+				{const dependents = $derived(usedBy?.get(svc.id) ?? [])}
 				{#snippet line()}
 					<a
 						class="hover:bg-surface-2 focus-visible:bg-surface-2 flex h-11 items-center gap-2.5 pr-4 pl-[calc(1rem+var(--depth)*1.25rem)] transition-colors outline-none"
@@ -185,7 +185,7 @@
 					{@render line()}
 				{/if}
 			{:else if row.kind === "ref"}
-				{@const svc = row.svc}
+				{const svc = $derived(row.svc)}
 				<div
 					class="text-text-subtle flex h-8 items-center gap-2 pr-4 pl-[calc(1rem+var(--depth)*1.25rem)] text-xs"
 				>
@@ -215,7 +215,7 @@
 					</a>
 				</div>
 			{:else}
-				{@const preview = row.preview}
+				{const preview = $derived(row.preview)}
 				<a
 					class="hover:bg-surface-2 text-text-muted flex h-8 items-center gap-2 pr-4 pl-[calc(1rem+var(--depth)*1.25rem)] text-xs transition-colors"
 					href={resolve("/(protected)/services/[serviceId]", {

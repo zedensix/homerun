@@ -43,8 +43,9 @@
 		/>
 	</div>
 {:else}
-	{@const Icon =
-		!category && fallback ? fallback : templateCategoryIcon(category)}
+	{const Icon = $derived(
+		!category && fallback ? fallback : templateCategoryIcon(category),
+	)}
 	<div
 		class="flex shrink-0 items-center justify-center rounded-md {color.bg} {color.text} {className}"
 	>

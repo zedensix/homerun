@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, Trash2 } from "@lucide/svelte";
@@ -10,6 +9,7 @@
 	import CopyBox from "#lib/components/copy/box.svelte";
 	import CopyButton from "#lib/components/copy/button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -66,12 +66,14 @@
 			<form
 				action="?/deleteRepository"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't delete that repository.",
-					loading: `Deleting ${repo.repository}`,
-					onSuccess: () => goto(resolve("/(protected)/registry")),
-					success: "Repository deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete that repository.",
+						loading: `Deleting ${repo.repository}`,
+						onSuccess: () => goto(resolve("/(protected)/registry")),
+						success: "Repository deleted.",
+					}),
+				)}
 			>
 				<Button
 					onclick={(event: MouseEvent) =>
@@ -134,7 +136,7 @@
 			</thead>
 			<tbody>
 				{#each repo.tags as tag (tag.tag)}
-					{@const reference = `${host}/${repo.repository}:${tag.tag}`}
+					{const reference = $derived(`${host}/${repo.repository}:${tag.tag}`)}
 					<tr
 						class="border-border/60 hover:bg-surface-2 border-b last:border-0"
 					>
@@ -159,11 +161,13 @@
 								<form
 									action="?/deleteTag"
 									method="POST"
-									use:enhance={enhanceToast({
-										error: "Couldn't delete that tag.",
-										loading: `Deleting ${repo.repository}:${tag.tag}`,
-										success: "Tag deleted.",
-									})}
+									{@attach enhanced(
+										enhanceToast({
+											error: "Couldn't delete that tag.",
+											loading: `Deleting ${repo.repository}:${tag.tag}`,
+											success: "Tag deleted.",
+										}),
+									)}
 								>
 									<input name="tag" type="hidden" value={tag.tag} />
 									<Button

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { Pencil } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -8,6 +7,7 @@
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -48,15 +48,17 @@
 			action="?/updateMount"
 			class="space-y-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't update the mount.",
-				loading: "Updating the mount",
-				onSuccess: () => {
-					open = false;
-					return refreshAll();
-				},
-				success: "Mount updated. Redeploy for it to take effect.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't update the mount.",
+					loading: "Updating the mount",
+					onSuccess: () => {
+						open = false;
+						return refreshAll();
+					},
+					success: "Mount updated. Redeploy for it to take effect.",
+				}),
+			)}
 		>
 			<input name="mountId" type="hidden" value={mount.id} />
 

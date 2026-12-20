@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { LaptopMinimal, Layers, Play, Plus, Square } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -15,6 +14,7 @@
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { getWorkstationUsage } from "#lib/remote/stats.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -81,7 +81,7 @@
 {/snippet}
 
 {#snippet badge(ws: Row)}
-	{@const sample = ws.running ? usage[ws.id] : undefined}
+	{const sample = $derived(ws.running ? usage[ws.id] : undefined)}
 	{#if sample}
 		<span
 			class="tech bg-surface-2 text-text-muted shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold"
@@ -111,15 +111,17 @@
 	<form
 		action={ws.running ? "?/stop" : "?/start"}
 		method="POST"
-		use:enhance={enhanceToast({
-			error: ws.running
-				? "Couldn't stop the workstation."
-				: "Couldn't start the workstation.",
-			loading: ws.running
-				? "Stopping the workstation"
-				: "Starting the workstation",
-			success: ws.running ? "Workstation stopped." : "Workstation starting.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: ws.running
+					? "Couldn't stop the workstation."
+					: "Couldn't start the workstation.",
+				loading: ws.running
+					? "Stopping the workstation"
+					: "Starting the workstation",
+				success: ws.running ? "Workstation stopped." : "Workstation starting.",
+			}),
+		)}
 	>
 		<input name="workstationId" type="hidden" value={ws.id} />
 		<Button

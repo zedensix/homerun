@@ -24,7 +24,7 @@
 	role="radiogroup"
 >
 	{#each IAC_TOOLS as tool (tool)}
-		{@const Icon = icons[tool]}
+		{const Icon = $derived(icons[tool])}
 		<button
 			aria-checked={value === tool}
 			class="flex items-start gap-3 rounded-md border p-3 text-left transition-colors {value ===

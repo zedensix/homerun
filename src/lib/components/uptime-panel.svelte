@@ -70,8 +70,8 @@
 	kind: "internal" | "external",
 	skipped: string | null,
 )}
-	{@const latest = series.at(-1)}
-	{@const percent = uptimePercent(series)}
+	{const latest = $derived(series.at(-1))}
+	{const percent = $derived(uptimePercent(series))}
 	<div class="px-4 py-3">
 		<div class="flex items-center gap-2">
 			<Icon class="text-text-subtle size-3.5 shrink-0" />

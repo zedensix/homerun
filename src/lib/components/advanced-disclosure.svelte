@@ -39,7 +39,7 @@
 				<span class="text-text-subtle truncate text-xs">{description}</span>
 			{/if}
 		</button>
-		<div class="border-border space-y-5 border-t p-4" class:hidden={!open}>
+		<div class={["border-border space-y-5 border-t p-4", { hidden: !open }]}>
 			{@render children()}
 		</div>
 	</div>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import { title } from "#lib/store/title.js";
 	import type { NotificationChannelKind } from "#lib/types.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
@@ -58,17 +58,19 @@
 		<form
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't add the channel.",
-				loading: "Adding the channel",
-				onSettled: () => {
-					creating = false;
-				},
-				onStart: () => {
-					creating = true;
-				},
-				success: "Channel added.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't add the channel.",
+					loading: "Adding the channel",
+					onSettled: () => {
+						creating = false;
+					},
+					onStart: () => {
+						creating = true;
+					},
+					success: "Channel added.",
+				}),
+			)}
 		>
 			<div class="grid gap-4 md:grid-cols-3">
 				<div>

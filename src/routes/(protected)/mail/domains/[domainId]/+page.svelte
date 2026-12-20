@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -17,6 +16,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import CopyButton from "#lib/components/copy/button.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -53,20 +53,22 @@
 					<form
 						action="?/publish"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't publish the records.",
-							loading: "Publishing the records",
-							onSettled: () => {
-								publishing = false;
-							},
-							onStart: () => {
-								publishing = true;
-							},
-							success: (result) =>
-								Array.isArray(result?.lines)
-									? result.lines.join(" · ")
-									: "Records published.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't publish the records.",
+								loading: "Publishing the records",
+								onSettled: () => {
+									publishing = false;
+								},
+								onStart: () => {
+									publishing = true;
+								},
+								success: (result) =>
+									Array.isArray(result?.lines)
+										? result.lines.join(" · ")
+										: "Records published.",
+							}),
+						)}
 					>
 						<Button disabled={publishing} size="sm" type="submit"
 							><CloudUpload class="size-4" />Publish to {data.managedBy}</Button
@@ -153,11 +155,13 @@
 		class="flex flex-wrap items-center justify-between gap-4 p-5"
 		method="POST"
 		bind:this={deleteForm}
-		use:enhance={enhanceToast({
-			error: "Couldn't delete the domain.",
-			loading: "Deleting the domain",
-			success: "Domain deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete the domain.",
+				loading: "Deleting the domain",
+				success: "Domain deleted.",
+			}),
+		)}
 	>
 		<div>
 			<p class="text-text text-sm font-medium">Delete this domain</p>

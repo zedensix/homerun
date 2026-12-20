@@ -99,7 +99,7 @@
 </script>
 
 {#snippet content(tab: NavTab, isActive: boolean)}
-	{@const TabIcon = tab.icon}
+	{const TabIcon = $derived(tab.icon)}
 	<TabIcon
 		class="size-3.5 shrink-0 transition-colors {isActive
 			? 'text-accent'
@@ -123,7 +123,7 @@
 >
 	<div class="bg-surface-2 inline-flex min-w-max gap-1 rounded-lg p-1">
 		{#each tabs as tab (tab.id)}
-			{@const isActive = tab.id === active}
+			{const isActive = $derived(tab.id === active)}
 			{#if tab.href}
 				<a
 					class={tabClass(isActive)}
@@ -154,7 +154,7 @@
 		data-slot="tab-hub"
 	>
 		{#each tabs as tab, index (tab.id)}
-			{@const TabIcon = tab.icon}
+			{const TabIcon = $derived(tab.icon)}
 			<a
 				class="border-border bg-surface active:bg-surface-2 flex items-center gap-3 rounded-2xl border p-3.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				href={cardHref(tab, index)}

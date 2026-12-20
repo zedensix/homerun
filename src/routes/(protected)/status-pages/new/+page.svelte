@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 	import type { StatusPagePick } from "#lib/status/page-members.js";
 	import { title } from "#lib/store/title.js";
 	import type { StatusPageScope } from "#lib/types.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -49,17 +49,19 @@
 	<form
 		class="panel space-y-6 rounded-md p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't create the status page.",
-			loading: "Creating the status page",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: "Status page created.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't create the status page.",
+				loading: "Creating the status page",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: "Status page created.",
+			}),
+		)}
 	>
 		<StatusPageFields
 			bind:name

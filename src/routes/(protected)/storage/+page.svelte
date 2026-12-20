@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		CloudOff,
@@ -28,6 +28,7 @@
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { getVolumeSizes } from "#lib/remote/volume-sizes.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -200,14 +201,16 @@
 			<form
 				action="?/delete"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the volume.",
-					loading: "Deleting the volume",
-					success: (result) =>
-						(result as { backupsQueued?: boolean } | undefined)?.backupsQueued
-							? "Volume deleted. Its backups are being deleted."
-							: "Volume deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the volume.",
+						loading: "Deleting the volume",
+						success: (result) =>
+							(result as { backupsQueued?: boolean } | undefined)?.backupsQueued
+								? "Volume deleted. Its backups are being deleted."
+								: "Volume deleted.",
+					}),
+				)}
 			>
 				<input name="volumeId" type="hidden" value={vol.id} />
 				<input
@@ -237,7 +240,7 @@
 		{/snippet}
 
 		{#snippet meta(item: { id: string })}
-			{@const vol = data.volumes.find((v) => v.id === item.id)}
+			{const vol = $derived(data.volumes.find((v) => v.id === item.id))}
 			<VolumeSizeLabel
 				size={sizes.current?.find((row) => row.id === item.id)}
 			/>
@@ -252,7 +255,7 @@
 		{/snippet}
 
 		{#snippet actions(item: { id: string })}
-			{@const vol = data.volumes.find((v) => v.id === item.id)}
+			{const vol = $derived(data.volumes.find((v) => v.id === item.id))}
 			{#if vol}
 				{@render volActions(vol)}
 			{/if}

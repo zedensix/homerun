@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Eraser, HardDrive } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import type { MailFolder, MailQuota } from "#lib/mail/doveadm.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -97,14 +97,16 @@
 			action="?/emptyFolder"
 			method="POST"
 			bind:this={emptyForm}
-			use:enhance={enhanceToast({
-				error: "Couldn't empty the folder.",
-				loading: "Emptying the folder",
-				success: (result) =>
-					typeof result?.folder === "string"
-						? `${result.folder} emptied.`
-						: "Folder emptied.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't empty the folder.",
+					loading: "Emptying the folder",
+					success: (result) =>
+						typeof result?.folder === "string"
+							? `${result.folder} emptied.`
+							: "Folder emptied.",
+				}),
+			)}
 		>
 			<input name="folder" type="hidden" value={pendingFolder} />
 		</form>

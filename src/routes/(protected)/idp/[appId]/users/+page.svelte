@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { UserRound, Users, UserX } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { tick } from "svelte";
@@ -7,6 +6,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatDate, timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -102,16 +102,19 @@
 	class="hidden"
 	method="POST"
 	bind:this={revokeForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't revoke access.",
-		loading: "Revoking access",
-		success: (result) => {
-			const count = (result as { revoked?: number } | undefined)?.revoked ?? 0;
-			return count === 1
-				? "Access revoked."
-				: `Access revoked for ${count} people.`;
-		},
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't revoke access.",
+			loading: "Revoking access",
+			success: (result) => {
+				const count =
+					(result as { revoked?: number } | undefined)?.revoked ?? 0;
+				return count === 1
+					? "Access revoked."
+					: `Access revoked for ${count} people.`;
+			},
+		}),
+	)}
 >
 	<input name="userId" type="hidden" value={target?.userId ?? ""} />
 </form>

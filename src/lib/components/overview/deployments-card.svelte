@@ -99,8 +99,10 @@
 	{:else}
 		<ul>
 			{#each rows as dep (dep.id)}
-				{@const trigger = historyTrigger(null, dep.trigger)}
-				{@const TriggerIcon = trigger ? TRIGGER_ICONS[trigger] : Upload}
+				{const trigger = $derived(historyTrigger(null, dep.trigger))}
+				{const TriggerIcon = $derived(
+					trigger ? TRIGGER_ICONS[trigger] : Upload,
+				)}
 				<li class="border-border not-first:border-t">
 					<a
 						class="hover:bg-surface-2 -mx-5.5 grid h-12.5 grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_7.5rem_1rem] items-center gap-3.5 px-5.5 text-[0.8125rem] transition-colors md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_7.5rem_1rem]"

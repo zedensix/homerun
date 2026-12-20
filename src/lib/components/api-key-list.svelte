@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { KeyRound, Pencil, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -12,6 +11,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import type { ApiKeyView } from "#lib/server/api/keys.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { SECRET_MASK } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -111,11 +111,13 @@
 				<form
 					action="?/revoke"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't revoke that key.",
-						loading: "Revoking the key",
-						success: "Key revoked.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't revoke that key.",
+							loading: "Revoking the key",
+							success: "Key revoked.",
+						}),
+					)}
 				>
 					<input name="keyId" type="hidden" value={key.id} />
 					<Button

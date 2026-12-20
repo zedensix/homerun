@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Layers } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
@@ -10,6 +9,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -43,17 +43,19 @@
 			action="?/update"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving the registry",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Registry saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving the registry",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Registry saved.",
+				}),
+			)}
 		>
 			{#if form?.error}
 				<p class="text-sm text-red-500">{form.error}</p>

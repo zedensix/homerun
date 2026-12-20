@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Crown, Pencil, Trash2, X } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import type { NodeEnrollmentSummary } from "#lib/dto/node-enrollment-dto.js";
 	import type { SwarmNodeInfo } from "#lib/services/docker.service.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import NodeLabelsDialog from "./node-labels-dialog.svelte";
@@ -69,11 +69,13 @@
 					<form
 						action="?/revokeEnrollment"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't revoke the enrollment.",
-							loading: "Revoking",
-							success: "Enrollment revoked.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't revoke the enrollment.",
+								loading: "Revoking",
+								success: "Enrollment revoked.",
+							}),
+						)}
 					>
 						<input name="enrollmentId" type="hidden" value={enrollment.id} />
 						<Button size="icon-sm" title="Revoke" type="submit" variant="ghost">
@@ -166,11 +168,13 @@
 										<form
 											action="?/removeNode"
 											method="POST"
-											use:enhance={enhanceToast({
-												error: "Couldn't remove the node.",
-												loading: `Removing ${node.hostname}`,
-												success: `${node.hostname} removed from the swarm.`,
-											})}
+											{@attach enhanced(
+												enhanceToast({
+													error: "Couldn't remove the node.",
+													loading: `Removing ${node.hostname}`,
+													success: `${node.hostname} removed from the swarm.`,
+												}),
+											)}
 										>
 											<input name="nodeId" type="hidden" value={node.id} />
 											<Button

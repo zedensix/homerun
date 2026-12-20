@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 	import type { Snippet } from "svelte";
 
 	import type { ListSelection } from "#lib/list/selection.svelte.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 
 	interface Props {
 		action: string;
@@ -37,7 +38,7 @@
 			class="panel-strong pointer-events-auto flex flex-wrap items-center gap-2 rounded-md px-4 py-3 shadow-lg"
 			method="POST"
 			bind:this={form}
-			use:enhance={submit}
+			{@attach enhanced(submit)}
 		>
 			{#each selection.ids as id (id)}
 				<input name={idField} type="hidden" value={id} />

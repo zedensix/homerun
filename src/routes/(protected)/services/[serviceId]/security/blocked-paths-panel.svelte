@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus, ShieldBan } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -12,6 +11,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -54,20 +54,22 @@
 			action="?/updateBlockedPaths"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the blocked paths.",
-				loading: "Saving blocked paths",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: (data) =>
-					(data as { redeploying?: boolean } | undefined)?.redeploying
-						? "Blocked paths saved. Redeploying so Traefik picks them up."
-						: "Blocked paths saved. They apply on the next deploy.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the blocked paths.",
+					loading: "Saving blocked paths",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: (data) =>
+						(data as { redeploying?: boolean } | undefined)?.redeploying
+							? "Blocked paths saved. Redeploying so Traefik picks them up."
+							: "Blocked paths saved. They apply on the next deploy.",
+				}),
+			)}
 		>
 			<div class="flex flex-wrap gap-2">
 				{#each PATH_PATTERN_PRESETS as preset (preset.id)}

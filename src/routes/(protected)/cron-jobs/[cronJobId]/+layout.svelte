@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
@@ -15,6 +14,7 @@
 	import { describeCronJobTarget } from "#lib/cron/job-script.js";
 	import { getCronJobRuns } from "#lib/remote/cron-runs.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -83,17 +83,19 @@
 		<form
 			action="{runsHref}?/runNow"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't queue that run.",
-				loading: "Queueing the run",
-				onSuccess: async () => {
-					if (page.url.pathname !== runsHref) {
-						await goto(runsHref);
-					}
-					await getCronJobRuns(job.id).refresh();
-				},
-				success: "Run queued : its output follows under Runs.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't queue that run.",
+					loading: "Queueing the run",
+					onSuccess: async () => {
+						if (page.url.pathname !== runsHref) {
+							await goto(runsHref);
+						}
+						await getCronJobRuns(job.id).refresh();
+					},
+					success: "Run queued : its output follows under Runs.",
+				}),
+			)}
 		>
 			<Button size="sm" type="submit" variant="outline">
 				<Play class="size-4" />

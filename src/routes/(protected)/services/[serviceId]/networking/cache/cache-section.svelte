@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Zap } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -43,17 +43,19 @@
 			action="?/updateCache"
 			class="space-y-1.5 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the cache setting.",
-				loading: "Saving the cache setting",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Saved. Redeploy for it to take effect.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the cache setting.",
+					loading: "Saving the cache setting",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Saved. Redeploy for it to take effect.",
+				}),
+			)}
 		>
 			<div>
 				<label class={label} for="httpCacheTtl">Cache for (seconds)</label>

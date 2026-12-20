@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus, Ticket, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -58,11 +58,13 @@
 				<form
 					action="?/revoke"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't revoke that token.",
-						loading: `Revoking ${token.username}`,
-						success: "Token revoked.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't revoke that token.",
+							loading: `Revoking ${token.username}`,
+							success: "Token revoked.",
+						}),
+					)}
 				>
 					<input name="id" type="hidden" value={token.id} />
 					<Button

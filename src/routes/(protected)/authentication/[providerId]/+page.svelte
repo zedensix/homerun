@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ExternalLink, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -12,6 +11,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -59,17 +59,19 @@
 			action="?/update"
 			class="space-y-5 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the provider.",
-				loading: "Saving the provider",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Provider saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the provider.",
+					loading: "Saving the provider",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Provider saved.",
+				}),
+			)}
 		>
 			{#if form?.error}
 				<p

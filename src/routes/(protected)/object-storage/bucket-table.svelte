@@ -36,7 +36,7 @@
 		</thead>
 		<tbody>
 			{#each rows as row (`${row.storeId}/${row.name}`)}
-				{@const usage = usageOf(row)}
+				{const usage = $derived(usageOf(row))}
 				<tr
 					class="border-border/60 hover:bg-surface-2 group relative border-b last:border-0"
 				>

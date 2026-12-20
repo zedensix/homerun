@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		ExternalLink,
@@ -22,6 +21,7 @@
 	import StatusBadge from "#lib/components/status/badge.svelte";
 	import { formatDotEnvValue } from "#lib/service/env-parse.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import PreviewBranchFields from "./preview-branch-fields.svelte";
@@ -105,24 +105,26 @@
 				action="?/updatePreviews"
 				class="space-y-5 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Check the form for errors.",
-					loading: "Saving preview settings",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: (result) => {
-						const removed =
-							(result as { filteredOut?: number } | undefined)?.filteredOut ??
-							0;
-						return removed > 0
-							? `Saved. ${removed} preview${removed === 1 ? "" : "s"} no longer allowed removed.`
-							: "Saved.";
-					},
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Check the form for errors.",
+						loading: "Saving preview settings",
+						onSettled: () => {
+							submitting = false;
+						},
+						onStart: () => {
+							submitting = true;
+						},
+						success: (result) => {
+							const removed =
+								(result as { filteredOut?: number } | undefined)?.filteredOut ??
+								0;
+							return removed > 0
+								? `Saved. ${removed} preview${removed === 1 ? "" : "s"} no longer allowed removed.`
+								: "Saved.";
+						},
+					}),
+				)}
 			>
 				{#if form && "error" in form && form.error}
 					<Alert>{form.error}</Alert>
@@ -257,29 +259,31 @@
 						<form
 							action="?/deployOpen"
 							method="POST"
-							use:enhance={enhanceToast({
-								error: "Couldn't deploy the open pull requests.",
-								loading: "Looking for open pull requests",
-								onSettled: () => {
-									deployingOpen = false;
-								},
-								onStart: () => {
-									deployingOpen = true;
-								},
-								success: (result) => {
-									const { deployed = 0, skipped = 0 } =
-										(result as
-											{ deployed?: number; skipped?: number } | undefined) ??
-										{};
-									const queued =
-										deployed === 0
-											? "No new preview to deploy."
-											: `${deployed} preview${deployed === 1 ? "" : "s"} queued.`;
-									return skipped > 0
-										? `${queued} ${skipped} pull request${skipped === 1 ? "" : "s"} skipped (already up to date, from a fork, or filtered out).`
-										: queued;
-								},
-							})}
+							{@attach enhanced(
+								enhanceToast({
+									error: "Couldn't deploy the open pull requests.",
+									loading: "Looking for open pull requests",
+									onSettled: () => {
+										deployingOpen = false;
+									},
+									onStart: () => {
+										deployingOpen = true;
+									},
+									success: (result) => {
+										const { deployed = 0, skipped = 0 } =
+											(result as
+												{ deployed?: number; skipped?: number } | undefined) ??
+											{};
+										const queued =
+											deployed === 0
+												? "No new preview to deploy."
+												: `${deployed} preview${deployed === 1 ? "" : "s"} queued.`;
+										return skipped > 0
+											? `${queued} ${skipped} pull request${skipped === 1 ? "" : "s"} skipped (already up to date, from a fork, or filtered out).`
+											: queued;
+									},
+								}),
+							)}
 						>
 							<Button
 								disabled={deployingOpen}
@@ -353,17 +357,19 @@
 								<form
 									action="?/redeploy"
 									method="POST"
-									use:enhance={enhanceToast({
-										error: "Couldn't redeploy the preview.",
-										loading: `Redeploying #${preview.prNumber}`,
-										onSettled: () => {
-											pendingId = null;
-										},
-										onStart: () => {
-											pendingId = preview.id;
-										},
-										success: "Redeploy queued.",
-									})}
+									{@attach enhanced(
+										enhanceToast({
+											error: "Couldn't redeploy the preview.",
+											loading: `Redeploying #${preview.prNumber}`,
+											onSettled: () => {
+												pendingId = null;
+											},
+											onStart: () => {
+												pendingId = preview.id;
+											},
+											success: "Redeploy queued.",
+										}),
+									)}
 								>
 									<input name="previewId" type="hidden" value={preview.id} />
 									<Button
@@ -405,17 +411,19 @@
 		action="?/delete"
 		class="hidden"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't delete the preview.",
-			loading: `Deleting preview ${deleteTarget?.label ?? ""}`,
-			onSettled: () => {
-				pendingId = null;
-			},
-			onStart: () => {
-				pendingId = deleteTarget?.id ?? null;
-			},
-			success: "Preview deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete the preview.",
+				loading: `Deleting preview ${deleteTarget?.label ?? ""}`,
+				onSettled: () => {
+					pendingId = null;
+				},
+				onStart: () => {
+					pendingId = deleteTarget?.id ?? null;
+				},
+				success: "Preview deleted.",
+			}),
+		)}
 	>
 		<input name="previewId" type="hidden" value={deleteTarget?.id ?? ""} />
 	</form>

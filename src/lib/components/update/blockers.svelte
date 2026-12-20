@@ -11,7 +11,7 @@
 
 <ul class="divide-border border-border divide-y rounded-md border">
 	{#each jobs as entry (entry.id)}
-		{@const meta = JOB_STATUS_CONFIG[entry.status]}
+		{const meta = $derived(JOB_STATUS_CONFIG[entry.status])}
 		<li class="flex flex-col gap-1 px-3 py-2 text-sm">
 			<div class="flex flex-wrap items-center gap-2">
 				{#if entry.stale}

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 	import { Textarea } from "@zedensix/ui/textarea";
 
@@ -7,6 +6,7 @@
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
 	import { formatNodeLabels } from "#lib/deploy/swarm-placement.js";
 	import type { SwarmNodeInfo } from "#lib/services/docker.service.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let {
@@ -28,20 +28,22 @@
 			action="?/setNodeLabels"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the labels.",
-				loading: `Saving ${node.hostname}'s labels`,
-				onSettled: () => {
-					pending = false;
-				},
-				onStart: () => {
-					pending = true;
-				},
-				onSuccess: () => {
-					open = false;
-				},
-				success: "Labels saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the labels.",
+					loading: `Saving ${node.hostname}'s labels`,
+					onSettled: () => {
+						pending = false;
+					},
+					onStart: () => {
+						pending = true;
+					},
+					onSuccess: () => {
+						open = false;
+					},
+					success: "Labels saved.",
+				}),
+			)}
 		>
 			<input name="nodeId" type="hidden" value={node.id} />
 			<div>

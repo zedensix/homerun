@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -26,6 +25,7 @@
 	import WorkstationFields from "#lib/components/workstation/fields.svelte";
 	import { workstationDomainOwner } from "#lib/remote/workstations.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { slugify } from "#lib/util/slug.js";
 	import {
@@ -138,17 +138,19 @@
 		action="?/create"
 		class="space-y-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't create that workstation.",
-			loading: "Creating the workstation",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Workstation created.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't create that workstation.",
+				loading: "Creating the workstation",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Workstation created.",
+			}),
+		)}
 	>
 		<Stepper bind:activeStep onNext={canLeave} {steps}>
 			{#key presetId}

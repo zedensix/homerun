@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Input } from "@zedensix/ui/input";
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { PACKAGE_REGISTRY_INFO } from "#lib/registry/package-registries.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
@@ -36,17 +36,19 @@
 		class="space-y-4"
 		action="?/save"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: `Couldn't change the ${info.title}.`,
-			loading: "Queueing the change",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: `The ${info.title} is being reconfigured in the background.`,
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: `Couldn't change the ${info.title}.`,
+				loading: "Queueing the change",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: `The ${info.title} is being reconfigured in the background.`,
+			}),
+		)}
 	>
 		<CheckBox
 			helperText="Starts the registry's container on the Homerun network. Every request needs a token from the Tokens tab."

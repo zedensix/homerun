@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import {
 		Ban,
 		CircleCheck,
@@ -15,6 +14,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -49,17 +49,19 @@
 			class="grid gap-4 p-5 md:grid-cols-2"
 			action="?/update"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the provider.",
-				loading: "Saving the provider",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Provider saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the provider.",
+					loading: "Saving the provider",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: "Provider saved.",
+				}),
+			)}
 		>
 			<div>
 				<label class="text-text mb-1.5 block text-sm font-medium" for="name"
@@ -148,14 +150,16 @@
 				action="?/setEnabled"
 				class="flex flex-wrap items-center justify-between gap-4 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't change the provider.",
-					loading: data.provider.enabled
-						? "Disabling the provider"
-						: "Enabling the provider",
-					success: (result) =>
-						result?.enabled ? "Provider enabled." : "Provider disabled.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't change the provider.",
+						loading: data.provider.enabled
+							? "Disabling the provider"
+							: "Enabling the provider",
+						success: (result) =>
+							result?.enabled ? "Provider enabled." : "Provider disabled.",
+					}),
+				)}
 			>
 				<input
 					name="enabled"
@@ -192,11 +196,13 @@
 				class="flex flex-wrap items-center justify-between gap-4 p-5"
 				method="POST"
 				bind:this={deleteForm}
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the provider.",
-					loading: "Deleting the provider",
-					success: "Provider deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the provider.",
+						loading: "Deleting the provider",
+						success: "Provider deleted.",
+					}),
+				)}
 			>
 				<div>
 					<p class="text-text text-sm font-medium">Delete this provider</p>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { Settings } from "@lucide/svelte";
@@ -18,6 +17,7 @@
 	import { defaultHostname } from "#lib/service/domains.js";
 	import { isDeployed } from "#lib/service/state.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import IdentitySection from "./identity-section.svelte";
@@ -80,29 +80,31 @@
 			action="?/update"
 			class="space-y-5 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				action: isDeployed(svc)
-					? {
-							label: "Redeploy",
-							onClick: () =>
-								goto(
-									resolve("/(protected)/services/[serviceId]", {
-										serviceId: svc.id,
-									}),
-								),
-						}
-					: undefined,
-				description: "Changes take effect on the next deploy.",
-				error: "Check the form for errors.",
-				loading: "Saving the service",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					action: isDeployed(svc)
+						? {
+								label: "Redeploy",
+								onClick: () =>
+									goto(
+										resolve("/(protected)/services/[serviceId]", {
+											serviceId: svc.id,
+										}),
+									),
+							}
+						: undefined,
+					description: "Changes take effect on the next deploy.",
+					error: "Check the form for errors.",
+					loading: "Saving the service",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Saved.",
+				}),
+			)}
 		>
 			<div>
 				<label class={label} for="name">

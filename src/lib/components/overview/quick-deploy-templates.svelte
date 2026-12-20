@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus, Rocket } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 
 	import TemplateIcon from "#lib/components/template-icon.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -74,7 +74,7 @@
 				<form
 					action="{resolve('templates')}?/quickDeploy"
 					method="POST"
-					use:enhance={quickDeployEnhance(template)}
+					{@attach enhanced(quickDeployEnhance(template))}
 				>
 					<input name="templateId" type="hidden" value={template.id} />
 					<Button

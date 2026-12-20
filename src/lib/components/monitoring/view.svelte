@@ -163,7 +163,7 @@
 			class="border-border inline-flex flex-wrap rounded-lg border p-0.5"
 		>
 			{#each MONITORING_RANGES as range (range.id)}
-				{@const RangeIcon = RANGE_ICONS[range.id]}
+				{const RangeIcon = $derived(RANGE_ICONS[range.id])}
 				<a
 					aria-current={monitoring.range === range.id ? "page" : undefined}
 					class="flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors {monitoring.range ===

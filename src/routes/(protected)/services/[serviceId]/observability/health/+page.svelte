@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { HeartPulse } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
 	import { onMount } from "svelte";
@@ -8,6 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { visibleIn } from "#lib/ui/mode.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -180,17 +180,19 @@
 				action="?/updateHealth"
 				class="space-y-5 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Check the form for errors.",
-					loading: "Saving healthcheck settings",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "Saved. Redeploy to apply.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Check the form for errors.",
+						loading: "Saving healthcheck settings",
+						onSettled: () => {
+							submitting = false;
+						},
+						onStart: () => {
+							submitting = true;
+						},
+						success: "Saved. Redeploy to apply.",
+					}),
+				)}
 			>
 				<CheckBox
 					helperText="No healthcheck at all: the image's own is overridden, Homerun adds no port check, and a deploy doesn't wait on the service's HTTP answer. Use it for workers that don't listen on anything."

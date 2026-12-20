@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Building2, House, Monitor, Moon, Sun } from "@lucide/svelte";
 	import { setMode } from "mode-watcher";
 	import type { Component } from "svelte";
 
 	import { handleSwitchMode } from "#lib/auth/account-actions.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { UI_MODE_LABELS, type UiMode } from "#lib/ui/mode.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -79,7 +79,7 @@
 		<h2 class="text-text-subtle mb-2 px-1 text-xs font-medium">Interface</h2>
 		<div class="bg-surface-2 flex gap-1 rounded-2xl p-1">
 			{#each modes as mode (mode.value)}
-				{@const Icon = mode.icon}
+				{const Icon = $derived(mode.icon)}
 				<button
 					class={segmentClass(uiMode === mode.value)}
 					aria-pressed={uiMode === mode.value}
@@ -99,19 +99,21 @@
 			class="bg-surface-2 flex gap-1 rounded-2xl p-1"
 			action="{resolve('profile/appearance')}?/updateTheme"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the theme.",
-				loading: "Saving the theme",
-				onSubmit: ({ formData }) => {
-					const value = formData.get("theme") as Theme;
-					picked = value;
-					setMode(value);
-				},
-				success: "Theme saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the theme.",
+					loading: "Saving the theme",
+					onSubmit: ({ formData }) => {
+						const value = formData.get("theme") as Theme;
+						picked = value;
+						setMode(value);
+					},
+					success: "Theme saved.",
+				}),
+			)}
 		>
 			{#each themes as option (option.value)}
-				{@const Icon = option.icon}
+				{const Icon = $derived(option.icon)}
 				<button
 					class={segmentClass(currentTheme === option.value)}
 					aria-pressed={currentTheme === option.value}

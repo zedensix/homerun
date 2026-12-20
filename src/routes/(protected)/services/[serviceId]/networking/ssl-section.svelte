@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { ShieldCheck } from "@lucide/svelte";
 	import { Textarea } from "@zedensix/ui/textarea";
 
@@ -8,6 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { domainHosts, isUnderDomain } from "#lib/service/domains.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -76,17 +76,19 @@
 			action="?/updateSsl"
 			class="space-y-3 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the certificate and try again.",
-				loading: "Saving the certificate",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Saved. Redeploy for it to take effect.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the certificate and try again.",
+					loading: "Saving the certificate",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Saved. Redeploy for it to take effect.",
+				}),
+			)}
 		>
 			<p class="text-text-muted text-xs">
 				Optional: your own certificate for

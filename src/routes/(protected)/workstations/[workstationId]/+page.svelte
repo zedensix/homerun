@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		ExternalLink,
@@ -21,6 +20,7 @@
 	import { workstationStatus } from "#lib/remote/workstations.remote.js";
 	import { title } from "#lib/store/title.js";
 	import type { ContainerStatus } from "#lib/types.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import {
 		autoStopLabel,
@@ -122,7 +122,11 @@
 							<ExternalLink class="size-4" />Open IDE
 						</Button>
 					{/if}
-					<form action="?/start" method="POST" use:enhance={lifecycle("start")}>
+					<form
+						action="?/start"
+						method="POST"
+						{@attach enhanced(lifecycle("start"))}
+					>
 						<Button
 							disabled={pending !== "" || busy}
 							type="submit"
@@ -139,7 +143,11 @@
 						</Button>
 					</form>
 					{#if running || busy}
-						<form action="?/stop" method="POST" use:enhance={lifecycle("stop")}>
+						<form
+							action="?/stop"
+							method="POST"
+							{@attach enhanced(lifecycle("stop"))}
+						>
 							<Button disabled={pending !== ""} type="submit" variant="outline">
 								{#if pending === "stop"}
 									<Spinner />
@@ -202,18 +210,20 @@
 			class="space-y-3 p-5"
 			action="?/autoStop"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the auto-stop.",
-				loading: "Saving the auto-stop",
-				onComplete: () => status.refresh(),
-				onSettled: () => {
-					pending = "";
-				},
-				onStart: () => {
-					pending = "autoStop";
-				},
-				success: "Auto-stop saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the auto-stop.",
+					loading: "Saving the auto-stop",
+					onComplete: () => status.refresh(),
+					onSettled: () => {
+						pending = "";
+					},
+					onStart: () => {
+						pending = "autoStop";
+					},
+					success: "Auto-stop saved.",
+				}),
+			)}
 		>
 			<div class="grid gap-3 sm:grid-cols-[16rem_10rem_auto] sm:items-end">
 				<div>
@@ -323,17 +333,20 @@
 					<form
 						action="?/resetPassword"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't reset the password.",
-							loading: "Resetting the password",
-							onSettled: () => {
-								pending = "";
-							},
-							onStart: () => {
-								pending = "password";
-							},
-							success: "Password reset. Recreate the workstation to apply it.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't reset the password.",
+								loading: "Resetting the password",
+								onSettled: () => {
+									pending = "";
+								},
+								onStart: () => {
+									pending = "password";
+								},
+								success:
+									"Password reset. Recreate the workstation to apply it.",
+							}),
+						)}
 					>
 						<Button
 							disabled={pending !== ""}

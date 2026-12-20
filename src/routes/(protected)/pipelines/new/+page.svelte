@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { GitBranch } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 	import { labelClass } from "#lib/components/form-styles.js";
 	import RepositoryChecklist from "#lib/components/pipelines/repository-checklist.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -49,17 +49,19 @@
 			action="?/watch"
 			class="panel rounded-md p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't watch those repositories.",
-				loading: "Watching the repositories",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Watching them. Their first syncs are queued.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't watch those repositories.",
+					loading: "Watching the repositories",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Watching them. Their first syncs are queued.",
+				}),
+			)}
 		>
 			<RepositoryChecklist
 				{labelClass}

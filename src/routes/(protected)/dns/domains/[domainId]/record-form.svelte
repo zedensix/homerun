@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 	import {
 		Select as SelectRoot,
@@ -11,6 +10,7 @@
 
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import { DNS_RECORD_TYPES } from "#lib/services/dns-providers/types.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -35,12 +35,14 @@
 	action="?/saveRecord"
 	class="border-border grid gap-3 border-b p-5 sm:grid-cols-[1fr_8rem_2fr_6rem_6rem_auto] sm:items-end"
 	method="POST"
-	use:enhance={enhanceToast({
-		error: "Couldn't save the record.",
-		loading: "Saving the record",
-		onSuccess: onDone,
-		success: "Record saved.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't save the record.",
+			loading: "Saving the record",
+			onSuccess: onDone,
+			success: "Record saved.",
+		}),
+	)}
 >
 	<input name="recordId" type="hidden" value={record?.id ?? ""} />
 	<div>

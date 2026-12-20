@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { Input } from "@zedensix/ui/input";
@@ -23,6 +22,7 @@
 	} from "#lib/deploy/revisions.js";
 	import { BLOCK_SEVERITY_OPTIONS } from "#lib/image/scan.js";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast, saveToast } from "#lib/ui/toast.js";
 
 	import BuildServersPanel from "./build-servers-panel.svelte";
@@ -82,7 +82,7 @@
 			action="?/updateDocker"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Docker settings")}
+			{@attach enhanced(saveToast("Docker settings"))}
 		>
 			<div>
 				<label class={label} for="dockerSocketPath">Socket path</label>
@@ -138,7 +138,7 @@
 			action="?/updateImageScan"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Image scanning settings")}
+			{@attach enhanced(saveToast("Image scanning settings"))}
 		>
 			<CheckBox
 				checked={data.settings.imageScanEnabled ?? true}
@@ -206,7 +206,7 @@
 			action="?/updateRetainedImages"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Retained images settings")}
+			{@attach enhanced(saveToast("Retained images settings"))}
 		>
 			<div>
 				<label class={label} for="retainedImagesPerService"
@@ -270,16 +270,18 @@
 			action="?/updateOrchestration"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't apply the orchestration mode.",
-				loading: "Applying the orchestration mode",
-				onFailure: () => {
-					orchestrationMode = data.settings.orchestrationMode ?? "standalone";
-				},
-				success: (data) =>
-					(data?.orchestrationSteps as string[] | undefined)?.at(-1) ??
-					"Orchestration settings saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't apply the orchestration mode.",
+					loading: "Applying the orchestration mode",
+					onFailure: () => {
+						orchestrationMode = data.settings.orchestrationMode ?? "standalone";
+					},
+					success: (data) =>
+						(data?.orchestrationSteps as string[] | undefined)?.at(-1) ??
+						"Orchestration settings saved.",
+				}),
+			)}
 		>
 			{#if data.swarmUnavailableReason}
 				<Alert title="Swarm isn't available on this daemon" variant="warning">

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Ticket, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
@@ -8,6 +7,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import CopyBox from "#lib/components/copy/box.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -57,14 +57,16 @@
 		action="?/create"
 		class="flex flex-wrap items-center gap-2"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't create that token.",
-			loading: "Creating the token",
-			onSuccess: () => {
-				username = "";
-			},
-			success: "Token created.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't create that token.",
+				loading: "Creating the token",
+				onSuccess: () => {
+					username = "";
+				},
+				success: "Token created.",
+			}),
+		)}
 	>
 		<Input
 			autocomplete="off"
@@ -99,11 +101,13 @@
 				<form
 					action="?/revoke"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't revoke that token.",
-						loading: `Revoking ${token.username}`,
-						success: "Token revoked.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't revoke that token.",
+							loading: `Revoking ${token.username}`,
+							success: "Token revoked.",
+						}),
+					)}
 				>
 					<input name="id" type="hidden" value={token.id} />
 					<Button

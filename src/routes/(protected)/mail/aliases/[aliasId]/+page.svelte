@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Forward, Trash2, TriangleAlert } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -8,6 +7,7 @@
 	import MailAliasFields from "#lib/components/mail/alias-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -41,17 +41,19 @@
 		action="?/update"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't save the alias.",
-			loading: "Saving the alias",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: "Alias saved.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't save the alias.",
+				loading: "Saving the alias",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: "Alias saved.",
+			}),
+		)}
 	>
 		{#if form?.error}
 			<p class="text-sm text-red-500">{form.error}</p>
@@ -80,11 +82,13 @@
 		class="flex flex-wrap items-center justify-between gap-4 p-5"
 		method="POST"
 		bind:this={deleteForm}
-		use:enhance={enhanceToast({
-			error: "Couldn't delete the alias.",
-			loading: "Deleting the alias",
-			success: "Alias deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete the alias.",
+				loading: "Deleting the alias",
+				success: "Alias deleted.",
+			}),
+		)}
 	>
 		<div>
 			<p class="text-text text-sm font-medium">Delete this alias</p>

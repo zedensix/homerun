@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Globe, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Checkbox } from "@zedensix/ui/checkbox";
@@ -13,6 +12,7 @@
 		type ServiceDomainFields,
 		serviceHostnames,
 	} from "#lib/service/domains.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -130,30 +130,32 @@
 			action="?/updateDomains"
 			class="@container space-y-3 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the domains and try again.",
-				loading: "Saving the domains",
-				onFailure: (data) => {
-					conflicts = data?.canTakeOver
-						? (data.conflicts as { entry: string; owner: string }[])
-						: [];
-				},
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				onSuccess: () => {
-					conflicts = [];
-				},
-				success: (data) => {
-					const takenOver = (data?.takenOver as string[] | undefined) ?? [];
-					return takenOver.length > 0
-						? `Taken over from ${takenOver.join(", ")}. This service is redeploying; ${takenOver.join(", ")} keeps serving it until its own next deploy.`
-						: "Saved. Redeploy for it to take effect.";
-				},
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the domains and try again.",
+					loading: "Saving the domains",
+					onFailure: (data) => {
+						conflicts = data?.canTakeOver
+							? (data.conflicts as { entry: string; owner: string }[])
+							: [];
+					},
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					onSuccess: () => {
+						conflicts = [];
+					},
+					success: (data) => {
+						const takenOver = (data?.takenOver as string[] | undefined) ?? [];
+						return takenOver.length > 0
+							? `Taken over from ${takenOver.join(", ")}. This service is redeploying; ${takenOver.join(", ")} keeps serving it until its own next deploy.`
+							: "Saved. Redeploy for it to take effect.";
+					},
+				}),
+			)}
 		>
 			<input name="primaryDomain" type="hidden" value={primary} />
 			<div class="space-y-2">

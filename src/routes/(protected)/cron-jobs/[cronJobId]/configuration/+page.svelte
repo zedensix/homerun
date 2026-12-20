@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
-
 	import Alert from "#lib/components/alert.svelte";
 	import CronJobFields from "#lib/components/cron-job/fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -17,17 +16,19 @@
 	action="?/update"
 	class="space-y-4"
 	method="POST"
-	use:enhance={enhanceToast({
-		error: "Couldn't save the configuration.",
-		loading: "Saving the configuration",
-		onSettled: () => {
-			saving = false;
-		},
-		onStart: () => {
-			saving = true;
-		},
-		success: "Configuration saved.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't save the configuration.",
+			loading: "Saving the configuration",
+			onSettled: () => {
+				saving = false;
+			},
+			onStart: () => {
+				saving = true;
+			},
+			success: "Configuration saved.",
+		}),
+	)}
 >
 	{#if form?.error}
 		<Alert>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Boxes, ChevronRight, Package } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 	import Pagination from "#lib/components/pagination.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
@@ -32,11 +32,13 @@
 	<form
 		action="?/collectGarbage"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't start garbage collection.",
-			loading: "Queueing garbage collection",
-			success: "Garbage collection is running in the background.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't start garbage collection.",
+				loading: "Queueing garbage collection",
+				success: "Garbage collection is running in the background.",
+			}),
+		)}
 	>
 		<Button type="submit" variant="outline">Collect garbage</Button>
 	</form>
@@ -86,11 +88,10 @@
 					</thead>
 					<tbody>
 						{#each listing.items as entry (entry.repository)}
-							{@const href = resolve(
-								"/(protected)/registry/images/[...repository]",
-								{
+							{const href = $derived(
+								resolve("/(protected)/registry/images/[...repository]", {
 									repository: entry.repository,
-								},
+								}),
 							)}
 							<tr
 								class="border-border/60 hover:bg-surface-2 group relative border-b last:border-0"

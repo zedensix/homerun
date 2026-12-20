@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Check } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -17,6 +16,7 @@
 		type StackNode,
 		stackPath,
 	} from "#lib/service/stack-tree.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let {
@@ -62,14 +62,16 @@
 			})}?/move"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: `Couldn't move ${stack.name}.`,
-				loading: `Moving ${stack.name}`,
-				onSuccess: () => {
-					open = false;
-				},
-				success: `${stack.name} moved.`,
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: `Couldn't move ${stack.name}.`,
+					loading: `Moving ${stack.name}`,
+					onSuccess: () => {
+						open = false;
+					},
+					success: `${stack.name} moved.`,
+				}),
+			)}
 		>
 			<input name="parentId" type="hidden" value={parentId} />
 			<div>

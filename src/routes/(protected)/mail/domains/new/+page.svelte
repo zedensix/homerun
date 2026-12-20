@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Globe } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -7,6 +6,7 @@
 
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -35,17 +35,19 @@
 		action="?/create"
 		class="panel space-y-4 rounded-md p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't add the domain.",
-			loading: "Adding the domain and generating its DKIM key",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Domain added. Publish its DNS records next.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't add the domain.",
+				loading: "Adding the domain and generating its DKIM key",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Domain added. Publish its DNS records next.",
+			}),
+		)}
 	>
 		<div>
 			<h2 class="text-text text-sm font-semibold">Add a mail domain</h2>

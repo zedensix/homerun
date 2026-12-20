@@ -123,7 +123,7 @@
 				</div>
 			{:then groups}
 				{#each groups as group (group.kind)}
-					{@const KindIcon = SEARCH_KIND_ICONS[group.kind]}
+					{const KindIcon = $derived(SEARCH_KIND_ICONS[group.kind])}
 					<section>
 						<h2 class="text-text-subtle mb-2 px-1 text-xs font-medium">
 							{group.heading}

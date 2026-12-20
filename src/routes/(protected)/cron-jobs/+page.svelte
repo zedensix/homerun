@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		Clock,
@@ -25,6 +24,7 @@
 	import { describeCronJobTarget } from "#lib/cron/job-script.js";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
@@ -113,11 +113,13 @@
 	<form
 		action="?/runNow"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't queue that run.",
-			loading: "Queueing the run",
-			success: "Run queued.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't queue that run.",
+				loading: "Queueing the run",
+				success: "Run queued.",
+			}),
+		)}
 	>
 		<input name="jobId" type="hidden" value={job.id} />
 
@@ -129,11 +131,13 @@
 	<form
 		action="?/delete"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't delete that cron job.",
-			loading: "Deleting the cron job",
-			success: "Cron job deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete that cron job.",
+				loading: "Deleting the cron job",
+				success: "Cron job deleted.",
+			}),
+		)}
 	>
 		<input name="jobId" type="hidden" value={job.id} />
 		<Button

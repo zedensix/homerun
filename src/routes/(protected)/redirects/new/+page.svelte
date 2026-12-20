@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { Button } from "@zedensix/ui/button";
@@ -7,6 +6,7 @@
 
 	import RedirectFields from "#lib/components/redirect-fields.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
@@ -30,18 +30,20 @@
 		action="?/create"
 		class="panel mb-6 space-y-4 rounded-md p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Adding the redirect",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			onSuccess: () => goto(resolve("redirects"), { refreshAll: true }),
-			success: "Redirect added.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Adding the redirect",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				onSuccess: () => goto(resolve("redirects"), { refreshAll: true }),
+				success: "Redirect added.",
+			}),
+		)}
 	>
 		{#if form?.error}
 			<p class="text-sm text-red-500">{form.error}</p>

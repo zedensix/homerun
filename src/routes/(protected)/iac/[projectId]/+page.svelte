@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Database, FileCode2, History, Lock } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -9,6 +8,7 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { IAC_TOOL_INFO } from "#lib/iac/tools.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -77,11 +77,13 @@
 						<form
 							action="?/forceUnlock"
 							method="POST"
-							use:enhance={enhanceToast({
-								error: "Couldn't unlock the state.",
-								loading: "Unlocking the state",
-								success: "State unlocked.",
-							})}
+							{@attach enhanced(
+								enhanceToast({
+									error: "Couldn't unlock the state.",
+									loading: "Unlocking the state",
+									success: "State unlocked.",
+								}),
+							)}
 						>
 							<Button
 								onclick={(event: MouseEvent) =>
@@ -177,12 +179,14 @@
 											<form
 												action="?/rollback"
 												method="POST"
-												use:enhance={enhanceToast({
-													error: "Couldn't roll back.",
-													loading: `Rolling back to serial ${version.serial}`,
-													success: (result) =>
-														`Rolled back: serial ${String(result?.serial ?? "")} is current.`,
-												})}
+												{@attach enhanced(
+													enhanceToast({
+														error: "Couldn't roll back.",
+														loading: `Rolling back to serial ${version.serial}`,
+														success: (result) =>
+															`Rolled back: serial ${String(result?.serial ?? "")} is current.`,
+													}),
+												)}
 											>
 												<input
 													name="versionId"

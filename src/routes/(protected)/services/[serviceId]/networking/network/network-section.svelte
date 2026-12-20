@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Network, Server } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
 	import {
@@ -16,6 +15,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { internalUrl, maskUrlPassword } from "#lib/service/link.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -107,17 +107,19 @@
 		action="?/updatePorts"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Saving network settings",
-			onSettled: () => {
-				submittingPorts = false;
-			},
-			onStart: () => {
-				submittingPorts = true;
-			},
-			success: "Saved. Redeploy for it to take effect.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Saving network settings",
+				onSettled: () => {
+					submittingPorts = false;
+				},
+				onStart: () => {
+					submittingPorts = true;
+				},
+				success: "Saved. Redeploy for it to take effect.",
+			}),
+		)}
 	>
 		<AdvancedDisclosure
 			collapsible={collapseNetworkMode}

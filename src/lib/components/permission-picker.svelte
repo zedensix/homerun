@@ -75,7 +75,7 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<span class="text-xs text-text-muted">Presets</span>
 		{#each presets as preset (preset.id)}
-			{@const active = samePermissions(value, preset.permissions)}
+			{const active = $derived(samePermissions(value, preset.permissions))}
 			<Button
 				aria-pressed={active}
 				{disabled}
@@ -105,7 +105,7 @@
 	</div>
 	<div class="divide-y divide-border rounded-md border border-border">
 		{#each areas as area (area.key)}
-			{@const current = value[area.key] ?? "none"}
+			{const current = $derived(value[area.key] ?? "none")}
 			<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
 				<div class="min-w-0 flex-1">
 					<p class="text-sm font-medium text-text">{area.label}</p>
