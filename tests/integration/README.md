@@ -227,7 +227,7 @@ its ownership and a symlink, printing how long each half took.
 | `HOMERUN_TEST_S3_SIZE_MB`           | no       | `96`                            |
 
 Each run writes one archive under `<prefix>/<run id>/` and leaves it there. CI
-needs no secrets for it: the Tests (TS) job starts a throwaway RustFS container
+needs no secrets for it: the Tests (TS) job runs RustFS as a service container
 publishing port 9000, creates the bucket with the AWS CLI and points the
 endpoint at the Docker bridge gateway (`http://172.17.0.1:9000` on a stock
 runner), an address both the test process and the backup's helper containers

@@ -16,6 +16,7 @@ const MAX_PAGES = 50;
 const REQUEST_TIMEOUT_MS = 30_000;
 const HELD_TAGS: Record<string, readonly string[]> = {
 	flowise: ["3.1.4"],
+	"jellyfin-mcp": ["2026.1219", "2026.1219.1"],
 };
 
 interface Row {

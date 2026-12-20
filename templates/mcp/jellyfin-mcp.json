@@ -3,7 +3,7 @@
 	"name": "Jellyfin MCP",
 	"description": "Browse, search and control a Jellyfin server from an MCP client. Set JELLYFIN_URL and a Jellyfin API key. MCP endpoint at /mcp; clients send the generated HTTP_TOKEN as a Bearer token.",
 	"image": "ghcr.io/jaredtrent/jellyfin-mcp",
-	"tag": "latest",
+	"tag": "2026.1217.1",
 	"containerPort": 8080,
 	"icon": "di:jellyfin",
 	"tags": ["mcp", "jellyfin", "media"],
