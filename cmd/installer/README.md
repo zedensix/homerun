@@ -285,7 +285,7 @@ pins every service here (`PinServicesHere`), and joins the target to this swarm
 as a worker. The pin labels this node `homerun.node=<its id>`, adds
 `homerun.node==<its id>` to every swarm service's `swarm_placement` in the
 database that no migration pinned yet (other rules kept, both roles, through
-psql in the stack's Postgres, so the next deploy keeps it), and
+`psql` in the stack's Postgres, so the next deploy keeps it), and
 `docker service update --detach --constraint-add`s it to each running one that
 lacks it, one restart in place each. Swarm would otherwise be free to schedule
 an unpinned service on the new, empty node. The join itself uses the join token
