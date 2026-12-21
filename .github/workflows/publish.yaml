@@ -102,9 +102,6 @@ jobs:
       needs.resolve.outputs.release == 'false' && needs.resolve.outputs.promote
       != 'true'
     uses: ./.github/workflows/code_quality.yaml
-    secrets:
-      HOMERUN_TEST_S3_ACCESS_KEY_ID: ${{ secrets.HOMERUN_TEST_S3_ACCESS_KEY_ID }}
-      HOMERUN_TEST_S3_SECRET_ACCESS_KEY: ${{ secrets.HOMERUN_TEST_S3_SECRET_ACCESS_KEY }}
 
   go:
     name: Go

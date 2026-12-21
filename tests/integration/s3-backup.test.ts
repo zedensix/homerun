@@ -3,8 +3,6 @@ import process from "node:process";
 
 import { SQL } from "bun";
 
-import { ObjectStoreClient } from "../../src/lib/services/s3/object-store-client";
-import { s3Fetch } from "../../src/lib/services/s3/signer";
 import {
 	backupRoundTrip,
 	insertDestination,
@@ -35,28 +33,9 @@ const configured = Boolean(
 
 let sql: SQL;
 
-async function ensureBucket(): Promise<void> {
-	const credentials = {
-		accessKeyId: env.accessKeyId,
-		endpoint: env.endpoint,
-		region: env.region,
-		secretAccessKey: env.secretAccessKey,
-	};
-	const head = await s3Fetch(credentials, {
-		method: "HEAD",
-		path: `/${env.bucket}`,
-	});
-	if (head.status !== 404) {
-		return;
-	}
-	console.log(`The bucket ${env.bucket} is gone, creating it again`);
-	await new ObjectStoreClient(credentials).createBucket(env.bucket);
-}
-
 describe.skipIf(!configured)("S3 volume backups against a real bucket", () => {
-	beforeAll(async () => {
+	beforeAll(() => {
 		sql = new SQL(integrationContext().databaseUrl);
-		await ensureBucket();
 	});
 
 	afterAll(async () => {
