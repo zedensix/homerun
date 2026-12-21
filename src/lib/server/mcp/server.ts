@@ -25,6 +25,7 @@ import { registerAdminTools } from "#lib/server/mcp/tools/admin.js";
 import { registerCronJobTools } from "#lib/server/mcp/tools/cron-job.js";
 import { registerEnvironmentTools } from "#lib/server/mcp/tools/environment.js";
 import { registerMailTools } from "#lib/server/mcp/tools/mail.js";
+import { registerMigrationTools } from "#lib/server/mcp/tools/migration.js";
 import { registerNotificationTools } from "#lib/server/mcp/tools/notification.js";
 import { registerObjectStorageTools } from "#lib/server/mcp/tools/object-storage.js";
 import { registerObservabilityTools } from "#lib/server/mcp/tools/observability.js";
@@ -58,7 +59,7 @@ Redirects send a hostname, or a path under it, to another URL through Traefik, w
 
 An image service can be pinned to a version and watched for updates: get_service_version shows its pin and the update its last check found (with that update's trial run), find_pin_tags the registry tags matching what it runs, pin_service and unpin_service change the pin, set_update_watch turns the watch on or off, check_service_updates checks now and apply_service_update moves it onto the update and deploys.
 
-get_monitoring and get_service_monitoring sum up traffic, availability and CPU and memory over a period, the latter with a service's latest uptime probe beats. With access to System: list_system_logs is Homerun's own warnings and errors, list_system_containers and system_container_logs its own containers (Traefik's logs included), preview_docker_cleanup and run_docker_cleanup reclaim disk space. DNS: list_domains, list_dns_records, create_dns_record, update_dns_record and delete_dns_record. The built-in image registry: list_registry_repositories lists the images it holds with their tags, digests and the services using them, list_registry_tags one repository's tags. get_registry_settings, list_registry_tokens, list_remote_hosts, list_users, list_git_providers and list_dns_connections read admin config; none of it is changed here, and no credential is ever returned.
+get_monitoring and get_service_monitoring sum up traffic, availability and CPU and memory over a period, the latter with a service's latest uptime probe beats. With access to System: list_system_logs is Homerun's own warnings and errors, list_system_containers and system_container_logs its own containers (Traefik's logs included), preview_docker_cleanup and run_docker_cleanup reclaim disk space, get_migration shows where each service runs across the swarm's nodes and migrate_services moves services to another node, data included. DNS: list_domains, list_dns_records, create_dns_record, update_dns_record and delete_dns_record. The built-in image registry: list_registry_repositories lists the images it holds with their tags, digests and the services using them, list_registry_tags one repository's tags. get_registry_settings, list_registry_tokens, list_remote_hosts, list_users, list_git_providers and list_dns_connections read admin config; none of it is changed here, and no credential is ever returned.
 
 Dev workstations are the caller's own browser IDE containers: list_workstations and get_workstation show them (env redacted, never the IDE password), create_workstation, update_workstation (its login wall included), start_workstation, stop_workstation, recreate_workstation (a fresh container from its current settings and image) and delete_workstation (deleteVolume also drops the home volume) change them; list_workstation_presets, get_workstation_preset, create_workstation_preset, update_workstation_preset and delete_workstation_preset manage the presets new ones start from, login wall included.
 
@@ -687,6 +688,7 @@ export function createHomerunMcpServer(api: ApiCall): McpServer {
 	registerWorkstationTools(server, api);
 	registerVersionTools(server, api);
 	registerSystemTools(server, api);
+	registerMigrationTools(server, api);
 	registerAdminTools(server, api);
 	return server;
 }

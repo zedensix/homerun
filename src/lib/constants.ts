@@ -3,6 +3,7 @@ export const UNGROUPED_LABEL = "Ungrouped";
 import {
 	Activity,
 	ArchiveRestore,
+	ArrowRightLeft,
 	Ban,
 	Bell,
 	BookOpen,
@@ -82,6 +83,7 @@ export const JOB_TYPE_ICONS: Record<JobType, typeof Database> = {
 	deploy: Rocket,
 	docker_cleanup: BrushCleaning,
 	image_scan: ScanSearch,
+	node_migration: ArrowRightLeft,
 	notification_delivery: Bell,
 	pipeline_sync: Workflow,
 };
@@ -95,6 +97,7 @@ export const JOB_TYPE_LABELS: Record<JobType, string> = {
 	deploy: "Deploy",
 	docker_cleanup: "Cleanup",
 	image_scan: "Image scan",
+	node_migration: "Node migration",
 	notification_delivery: "Notification",
 	pipeline_sync: "CI sync",
 };

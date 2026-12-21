@@ -14,6 +14,7 @@ import { errorRoutes } from "./errors";
 import { iacRoutes } from "./iac";
 import { logHistoryRoutes } from "./log-history";
 import { mailRoutes } from "./mail";
+import { migrationRoutes } from "./migration";
 import { pipelineRoutes } from "./pipelines";
 import { previewRoutes } from "./previews";
 import { redirectRoutes } from "./redirects";
@@ -591,6 +592,7 @@ export const routes: RouteDef[] = [
 	...traceRoutes,
 	...pipelineRoutes,
 	...backupRoutes,
+	...migrationRoutes,
 	...redirectRoutes,
 	...mailRoutes,
 	...iacRoutes,

@@ -599,6 +599,39 @@ set from Remote Hosts → Swarm nodes: `DockerService.setSwarmNodeLabels` → th
 worker's `PUT /v1/swarm/nodes/{id}/labels` → `dockerapi.SetSwarmNodeLabels`,
 which re-reads the node spec and version and replaces only `Labels`.
 
+**Moving services between nodes** (the Migration page, `/migration`,
+`GET`/`POST /api/v1/migration`, MCP `get_migration`/`migrate_services`, all in
+the `system` permission area). `NodeMigrationService`
+(`src/lib/services/node-migration.service.ts`) lists every deployed service with
+the nodes its running tasks are on (`swarmServicePlacement`), its mounts and
+`migrationReadiness` (`src/lib/node-migration/readiness.ts`, pure, tested in
+`tests/unit/app/node-migration.test.ts`): blocked when it isn't a swarm service,
+when it's a git build with no `buildCacheRegistryId` (its `homerun-build-*`
+image only exists on the manager), or when a volume has a `disk`; warned when a
+volume has backups on or a bind is a socket/device (`migrationMounts` drops
+those, the other node has its own). Moving one queues a `node_migration` job
+(lock `service:<id>`, so it serialises with deploys). Its `prepare`
+(`worker-jobs/node_migration.ts`) refuses a blocked service, picks the source
+node (a running task's node other than the target, else this manager), labels
+both nodes `homerun.node=<node id>` (keeping their other labels) and hands Go
+the mounts, the overlay, the replicas and a random rsync secret. The Go executor
+(`internal/jobs/nodemigrate`) copies each mount with two run-once swarm services
+on the overlay (`homerun.migration` label, removed after): an rsync daemon
+pinned (`node.id==`) to the target, writing into the named volume (created there
+by the mount) or into the host's `/` for a bind path, and an rsync client pinned
+to the source, reading it read-only, both `alpine:3` with rsync added at start,
+so both nodes need to pull it and reach Alpine's mirror. One pass while the
+service runs (exit 24, files vanished, counts as success), then
+`ScaleSwarmService(0)`, a wait for zero running tasks, and a final pass; a
+failure after the stop scales it back where it was. On success the service is
+left at zero and `finalize` sets `swarmPlacement` through `placementOnNode` (a
+`homerun.node==<target>` constraint replacing any earlier one, both roles
+allowed) and queues a deploy, which brings it back on the target with its
+replicas. Moving back is the same job towards the old node: rsync's `--delete`
+brings the old copy up to date. The installer's `--gradual` and `--promote` (see
+`cmd/installer/README.md`) join a new server as a worker and later hand it the
+manager role.
+
 **Per-replica stats.** `DockerSwarmMixin.listSwarmReplicas(swarmServiceId)`
 lists the service's tasks (slot, node hostname, state, container id) and samples
 each local task container with `sampleContainerStats`; a task on another node

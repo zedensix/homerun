@@ -27,6 +27,7 @@ export type JobType =
 	| "deploy"
 	| "docker_cleanup"
 	| "image_scan"
+	| "node_migration"
 	| "notification_delivery"
 	| "pipeline_sync";
 

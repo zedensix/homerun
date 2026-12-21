@@ -48,7 +48,9 @@ interface ResticSnapshot {
 /**
  * The rclone environment that configures remote `dest` for `row`: the same
  * one restores of legacy archives use for SFTP, SMB and WebDAV, and rclone's
- * S3 backend, path-style, for an S3 one.
+ * S3 backend, path-style, for an S3 one, which also names its bucket in
+ * `HOMERUN_BUCKET` so a first backup fails at once when the bucket is gone
+ * instead of retrying restic's writes for a quarter of an hour.
  */
 function rcloneEnv(
 	row: S3DestinationDTO,
@@ -66,6 +68,7 @@ function rcloneEnv(
 	}
 	return {
 		env: {
+			HOMERUN_BUCKET: row.bucket,
 			RCLONE_CONFIG_DEST_ACCESS_KEY_ID: row.accessKeyId,
 			RCLONE_CONFIG_DEST_ENDPOINT: row.endpoint,
 			RCLONE_CONFIG_DEST_FORCE_PATH_STYLE: "true",

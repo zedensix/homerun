@@ -563,6 +563,27 @@ export function DockerSwarmMixin<TBase extends Constructor<BaseDockerService>>(
 			return running?.Status?.ContainerStatus?.ContainerID ?? null;
 		}
 
+		/** The ids of the nodes the service's running tasks are on. */
+		async swarmServiceNodeIds(swarmServiceId: string): Promise<string[]> {
+			const tasks = await this.worker.get<SwarmTask[]>(
+				`/v1/swarm/services/${swarmServiceId}/tasks`,
+				{ running: "1" },
+			);
+			return [
+				...new Set(
+					tasks
+						.filter((task) => task.Status?.State === "running" && task.NodeID)
+						.map((task) => task.NodeID ?? ""),
+				),
+			];
+		}
+
+		/** The id of the swarm node this daemon is, null outside a swarm. */
+		async localSwarmNodeId(): Promise<string | null> {
+			const info = await this.worker.get<DaemonInfo>("/v1/info");
+			return info?.Swarm?.NodeID || null;
+		}
+
 		/** How many of the service's tasks are running right now, on any node of the swarm, as the daemon counts them: no task list crosses the wire. */
 		async countRunningSwarmTasks(swarmServiceId: string): Promise<number> {
 			const { count } = await this.worker.get<{ count: number }>(

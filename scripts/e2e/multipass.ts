@@ -305,6 +305,20 @@ export class AppClient {
 	}
 
 	/**
+	 * Fetches a path and returns the parsed JSON response.
+	 *
+	 * @throws When the response isn't 2xx.
+	 */
+	async getJson<T = unknown>(path: string): Promise<T> {
+		const res = await this.request(path);
+		const json = await res.json();
+		if (!res.ok) {
+			throw new Error(`GET ${path} -> ${res.status}: ${JSON.stringify(json)}`);
+		}
+		return json as T;
+	}
+
+	/**
 	 * Posts a JSON body and returns the parsed JSON response.
 	 *
 	 * @throws When the response isn't 2xx.

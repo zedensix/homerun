@@ -78,6 +78,12 @@ func Install(opts Options) error {
 	if opts.MigrateToRootful {
 		return MigrateToRootful(opts, run)
 	}
+	if opts.MoveTo != "" && opts.Gradual {
+		return JoinServer(opts, run)
+	}
+	if opts.MoveTo != "" && opts.Promote {
+		return PromoteServer(opts, run)
+	}
 	if opts.MoveTo != "" {
 		return MoveServer(opts, run)
 	}
@@ -329,23 +335,45 @@ func MoveServer(opts Options, run Runner) error {
 		Domain:   opts.Domain,
 		DryRun:   opts.DryRun,
 		Run:      run,
+		SyncOnly: opts.SyncOnly,
 		Target:   opts.MoveTo,
 		Username: opts.RootlessUser,
 	})
 	if err != nil {
 		return err
 	}
+	if report.SyncOnly {
+		fmt.Printf("\nMirrored to %s, Homerun still runs here.\n", report.Target)
+		fmt.Println("Run it again as often as you like. When you're ready, run the same command without --sync-only : it stops Homerun here, sends only what changed and starts it there.")
+		for _, volume := range report.ExternalVolumes {
+			fmt.Printf("  - Volume %s keeps its data outside Docker : it was created there, copy the data yourself.\n", volume)
+		}
+		return nil
+	}
 
 	fmt.Printf("\nDone. Homerun now runs on %s, reached at %s.\n", report.Target, report.Host)
 	fmt.Println("Every deployed service is queued for a redeploy there (git services rebuild) : follow them on the dashboard's Services page.")
+	if len(report.ForwardedPorts) > 0 {
+		ports := make([]string, len(report.ForwardedPorts))
+		for index, port := range report.ForwardedPorts {
+			ports[index] = port.Port + "/" + port.Protocol
+		}
+		fmt.Printf("Traffic reaching this server on %s is forwarded to %s (container %s), so nothing waits for DNS. Apps behind it see this server as the client address until DNS points at the new one.\n", strings.Join(ports, ", "), report.Target, ForwardContainer)
+	}
 	fmt.Println("\nStill to do by hand:")
 	fmt.Printf("  - Point your DNS records (%s, the base domain and its wildcard, every custom domain) at the new server.\n", report.Host)
 	fmt.Println("  - On DNS, Domains, change each domain's target to the new server's address, so DNS automation follows.")
 	if report.OtherNodes > 0 {
 		fmt.Printf("  - %d swarm node(s) are still joined to this server : on each, run `docker swarm leave --force`, then add it to the new server from Remote Hosts, Add a server (swarm node).\n", report.OtherNodes)
 	}
+	if len(report.SwarmPorts) > 0 {
+		fmt.Printf("  - Swarm services published %s through the routing mesh here, which can't be forwarded : point their clients at the new server.\n", strings.Join(report.SwarmPorts, ", "))
+	}
 	for _, volume := range report.ExternalVolumes {
 		fmt.Printf("  - Volume %s keeps its data outside Docker : it was recreated there, copy the data yourself.\n", volume)
+	}
+	if len(report.ForwardedPorts) > 0 {
+		fmt.Printf("  - Once DNS points at the new server, stop the forward : sudo docker rm -f %s\n", ForwardContainer)
 	}
 	files := "-f " + report.ComposePath
 	swarmPath := strings.TrimSuffix(report.ComposePath, "compose.yaml") + "compose.swarm.yaml"
@@ -354,9 +382,49 @@ func MoveServer(opts Options, run Runner) error {
 	}
 	fmt.Printf(`
 Nothing was deleted here: Homerun is stopped and stays stopped across reboots.
-To go back, start it again (it redeploys every service on its own):
+To go back, drop the forward and start it again (it redeploys every service on its own):
+  sudo docker rm -f %s
   sudo docker compose %s up -d
-`, files)
+`, ForwardContainer, files)
+	return nil
+}
+
+// JoinServer runs --move-to=... --gradual, then says where to go next.
+func JoinServer(opts Options, run Runner) error {
+	report, err := JoinAsNode(JoinParams{DryRun: opts.DryRun, Run: run, Target: opts.MoveTo, Username: opts.RootlessUser})
+	if err != nil {
+		return err
+	}
+	fmt.Printf("\nDone. %s is swarm node %s, Homerun still runs here.\n", report.Target, report.NodeID)
+	fmt.Println("Open the dashboard's Migration page, pick it as the target and move services there, one by one or in batches.")
+	fmt.Printf("Once they're there, hand the swarm over with the same command and --promote instead of --gradual.\n")
+	return nil
+}
+
+// PromoteServer runs --move-to=... --promote, then prints what's left for
+// the operator.
+func PromoteServer(opts Options, run Runner) error {
+	report, err := Promote(PromoteParams{Domain: opts.Domain, DryRun: opts.DryRun, Run: run, Target: opts.MoveTo, Username: opts.RootlessUser})
+	if err != nil {
+		return err
+	}
+	fmt.Printf("\nDone. %s is the swarm manager and runs Homerun, reached at %s. This host is a worker node now.\n", report.Target, report.Host)
+	if len(report.ForwardedPorts) > 0 {
+		ports := make([]string, len(report.ForwardedPorts))
+		for index, port := range report.ForwardedPorts {
+			ports[index] = port.Port + "/" + port.Protocol
+		}
+		fmt.Printf("Traffic reaching this server on %s is forwarded to %s (container %s).\n", strings.Join(ports, ", "), report.Target, ForwardContainer)
+	}
+	fmt.Println("\nStill to do by hand:")
+	fmt.Printf("  - Point your DNS records (%s, the base domain and its wildcard, every custom domain) at the new server, and each domain's target on DNS, Domains.\n", report.Host)
+	fmt.Println("  - Services still placed on this host keep running here as a worker's tasks : move them from the Migration page when you like.")
+	if len(report.LeftContainers) > 0 {
+		fmt.Printf("  - These services run as plain containers here, which the new manager can't reach : %s. Redeploy them from the new dashboard.\n", strings.Join(report.LeftContainers, ", "))
+	}
+	if len(report.ForwardedPorts) > 0 {
+		fmt.Printf("  - Once DNS points at the new server, stop the forward : sudo docker rm -f %s\n", ForwardContainer)
+	}
 	return nil
 }
 

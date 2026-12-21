@@ -566,9 +566,18 @@ own runtime).
   in a bind-mounted host path, gives root a key the second VM accepts, runs
   `--move-to` and checks users, the redeploy, both markers' ownership and
   routing on the new VM, and that nothing of Homerun's runs on the old one.
-  `--dokploy` installs Dokploy (driven through its own REST API: sign-up, API
-  key, an nginx app on a named volume with a domain, a Postgres), installs
-  Homerun next to it with
+  `--gradual` sets up the same service, joins the second VM with
+  `--move-to=... --gradual` (it must come up as a worker while the service keeps
+  serving), moves the service there through `POST /api/v1/migration` and back
+  again after changing its marker on the new VM, probing the marker through
+  Traefik every half second to report (and cap at two minutes) the longest
+  outage, checks ownership and that no `homerun.migration` helper service is
+  left, then runs `--promote` and checks the roles swapped, the service still
+  runs on the old VM and is served through both the new Traefik and the old VM's
+  forward, and finally signs in on the new dashboard and moves the service onto
+  the new manager. `--dokploy` installs Dokploy (driven through its own REST
+  API: sign-up, API key, an nginx app on a named volume with a domain, a
+  Postgres), installs Homerun next to it with
   `--dashboard-port=4500 --http-port=8080 --https-port=8443`, checks Dokploy
   still serves on 80, imports both through Settings → Migrate, stops each on
   Dokploy, deploys the Homerun copy and checks both markers survived on the

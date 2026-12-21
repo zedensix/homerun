@@ -218,3 +218,45 @@ func TestBackupAndRestoreRoundTripOnRealDocker(t *testing.T) {
 		t.Fatalf("restored files = %v, log %v", got, lines())
 	}
 }
+
+func TestFirstBackupToAMissingBucketFailsFastOnRealDocker(t *testing.T) {
+	socket := dockersocket.Resolve("")
+	docker := dockerapi.New(socket)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	if err := docker.Ping(ctx); err != nil {
+		t.Skipf("no Docker daemon: %v", err)
+	}
+	volume := fmt.Sprintf("homerun-backup-missing-%d", time.Now().UnixNano())
+	bucket := "/cache/" + volume + "-bucket"
+	spec := backup.Spec{
+		HelperImage: "alpine:3", MountPath: "/homerun-backup-source", Source: volume, VolumeName: volume,
+		Restic: &backup.Restic{
+			Env:   map[string]string{"HOMERUN_BUCKET": bucket, "RCLONE_CONFIG_DEST_TYPE": "local", "RCLONE_LOG_LEVEL": "ERROR"},
+			Image: "restic/restic:0.18.1", KeyPrefix: "restic:" + volume + ":", Label: "local " + bucket,
+			Password: "test", RcloneImage: "rclone/rclone:1.75.1", Repository: "rclone:dest:" + bucket + "/restic",
+		},
+	}
+	t.Cleanup(func() { _ = docker.RemoveVolume(context.Background(), volume) })
+	if err := docker.EnsureImage(ctx, spec.HelperImage); err != nil {
+		t.Fatal(err)
+	}
+	runStep(t, docker, spec, "echo hi > /homerun-backup-source/a.txt")
+
+	job, lines, _ := jobs.Recorder("backup", spec)
+	job.DockerSocket = socket
+	started := time.Now()
+	_, err := backup.Run(ctx, job)
+	if err != nil && strings.Contains(err.Error(), "does not support image mounts") {
+		t.Skipf("this Docker daemon can't mount an image into a container: %v", err)
+	}
+	if err == nil {
+		t.Fatalf("a backup to a missing bucket should fail, log %v", lines())
+	}
+	if !strings.Contains(strings.Join(lines(), "\n")+err.Error(), "can't be listed") {
+		t.Errorf("the failure should name the missing bucket: %v, log %v", err, lines())
+	}
+	if took := time.Since(started); took > 2*time.Minute {
+		t.Errorf("failing took %s", took)
+	}
+}

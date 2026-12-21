@@ -63,6 +63,15 @@ type Options struct {
 	// MoveTo is the ssh destination (root@<host>) an existing rootful
 	// --mode=full install is moved to, see move.go.
 	MoveTo string
+	// Gradual makes --move-to join the new server to this swarm instead of
+	// moving everything at once, see gradual.go.
+	Gradual bool
+	// Promote makes --move-to hand the swarm and Homerun itself over to a new
+	// server --gradual joined earlier.
+	Promote bool
+	// SyncOnly makes --move-to mirror the data while Homerun keeps running,
+	// and stop there.
+	SyncOnly bool
 	// RootlessUser is the rootless-Docker system user to create, or reuse if it
 	// already exists.
 	RootlessUser string
@@ -123,6 +132,15 @@ func ParseArgs(argv []string) (Options, bool, error) {
 			continue
 		case "--mode=full":
 			opts.Mode = ModeFull
+			continue
+		case "--gradual":
+			opts.Gradual = true
+			continue
+		case "--promote":
+			opts.Promote = true
+			continue
+		case "--sync-only":
+			opts.SyncOnly = true
 			continue
 		case "--yes", "-y":
 			opts.Yes = true
@@ -210,8 +228,14 @@ func Validate(opts Options) string {
 	if opts.MoveTo != "" && (opts.MigrateToRootful || opts.Docker == FlavourRootless) {
 		return "--move-to moves a rootful install to another rootful one : drop --migrate-to-rootful and --docker=rootless."
 	}
+	if (opts.SyncOnly || opts.Gradual || opts.Promote) && opts.MoveTo == "" {
+		return "--sync-only, --gradual and --promote only apply to --move-to."
+	}
+	if btoi(opts.SyncOnly)+btoi(opts.Gradual)+btoi(opts.Promote) > 1 {
+		return "Pick one of --sync-only, --gradual and --promote."
+	}
 	if opts.MoveTo != "" && (opts.DashboardPort != 0 || opts.HTTPPort != 0 || opts.HTTPSPort != 0 || opts.Image != "" || opts.AdvertiseAddress != "") {
-		return "--move-to keeps this install's ports, image and version : only --domain=, --user= and --yes apply."
+		return "--move-to keeps this install's ports, image and version : only --domain=, --user=, --sync-only, --gradual, --promote and --yes apply."
 	}
 	if (opts.DashboardPort != 0 || opts.HTTPPort != 0 || opts.HTTPSPort != 0) && opts.Mode != ModeFull {
 		return "--dashboard-port, --http-port and --https-port only apply to --mode=full."
@@ -257,13 +281,28 @@ Options:
                       re-run after a failure.
   --move-to=root@<host>
                       Move this rootful --mode=full install to another
-                      server over ssh : stops Homerun here, copies .env,
-                      homerun.yaml, every Docker volume and every host path
-                      a service bind-mounts, installs the same version there
-                      and redeploys every service. Root here needs a key
-                      root@<host> accepts. Nothing is deleted here. Pass
-                      --domain= when the address changes. Safe to re-run
-                      after a failure.
+                      server over ssh : mirrors .env, homerun.yaml, every
+                      Docker volume and every host path a service
+                      bind-mounts while Homerun keeps running, then stops it
+                      here, sends only what changed, installs the same
+                      version there, redeploys every service and forwards
+                      the ports Homerun published here to the new server.
+                      Root here needs a key root@<host> accepts. Nothing is
+                      deleted here. Pass --domain= when the address changes.
+                      Safe to re-run after a failure.
+  --sync-only         With --move-to : only mirror the data, Homerun keeps
+                      running here. Run it as often as you like, the move
+                      itself then only sends the difference.
+  --gradual           With --move-to : move services one at a time instead.
+                      Copies this instance's settings to the new server and
+                      joins it to this swarm as a worker; Homerun keeps
+                      running here and the Migration page moves services
+                      there, one by one or in batches.
+  --promote           With --move-to : once services moved with --gradual,
+                      hand the swarm over. Mirrors Homerun's own data, stops
+                      Homerun here (services keep running), promotes the new
+                      server to swarm manager, demotes this one to a worker,
+                      starts Homerun there and forwards this host's ports.
   --dashboard-port=<n>
                       Host port the dashboard is published on (--mode=full,
                       default: 3000)
@@ -283,3 +322,11 @@ Options:
   --dry-run           Print every command instead of running it
   --yes, -y            Skip the confirmation prompt (needed for curl | sh)
 `
+
+// btoi is 1 for true, 0 for false.
+func btoi(value bool) int {
+	if value {
+		return 1
+	}
+	return 0
+}

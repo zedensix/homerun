@@ -399,6 +399,12 @@ export const SEARCH_PAGES: SearchPage[] = [
 		label: "Docker Cleanup",
 		section: "Administration",
 	},
+	{
+		href: "/migration",
+		keywords: ["move", "server", "node", "swarm", "transfer"],
+		label: "Migration",
+		section: "Administration",
+	},
 ];
 
 /** Trims and lowercases a search query for case-insensitive matching. */

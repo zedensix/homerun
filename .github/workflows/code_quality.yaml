@@ -14,11 +14,6 @@ on:
         default: ""
         description: "Commit to test. Empty tests the event's own commit"
         type: string
-    secrets:
-      HOMERUN_TEST_S3_ACCESS_KEY_ID:
-        required: false
-      HOMERUN_TEST_S3_SECRET_ACCESS_KEY:
-        required: false
     outputs:
       lint:
         description: "Result of the lint/type-check/codegen job"
@@ -48,7 +43,6 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' }}
 
       - name: Setup bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -131,7 +125,6 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' }}
 
       - name: Run the Homerun action
         id: homerun
@@ -164,18 +157,23 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U homerun -d homerun_test" --health-interval
           5s --health-timeout 5s --health-retries 20
+      rustfs:
+        image: rustfs/rustfs:1.1.0
+        env:
+          RUSTFS_ACCESS_KEY: homerun-it
+          RUSTFS_SECRET_KEY: homerun-it-rustfs
+        ports:
+          - 9000:9000
     env:
       HOMERUN_TEST_POSTGRES_URL: postgres://homerun:homerun@127.0.0.1:5432/homerun_test
-      HOMERUN_TEST_S3_ENDPOINT: ${{ vars.HOMERUN_TEST_S3_ENDPOINT }}
-      HOMERUN_TEST_S3_BUCKET: ${{ vars.HOMERUN_TEST_S3_BUCKET }}
-      HOMERUN_TEST_S3_ACCESS_KEY_ID: ${{ secrets.HOMERUN_TEST_S3_ACCESS_KEY_ID }}
-      HOMERUN_TEST_S3_SECRET_ACCESS_KEY: ${{ secrets.HOMERUN_TEST_S3_SECRET_ACCESS_KEY }}
+      HOMERUN_TEST_S3_BUCKET: homerun-integration-tests
+      HOMERUN_TEST_S3_ACCESS_KEY_ID: homerun-it
+      HOMERUN_TEST_S3_SECRET_ACCESS_KEY: homerun-it-rustfs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' }}
 
       - name: Setup bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -206,6 +204,20 @@ jobs:
           done
           echo "::error::The Docker daemon never picked up the registry mirror."
           exit 1
+
+      - name: Create the RustFS bucket for the S3 backup test
+        run: |
+          gateway="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')"
+          endpoint="http://$gateway:9000"
+          export AWS_ACCESS_KEY_ID="$HOMERUN_TEST_S3_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$HOMERUN_TEST_S3_SECRET_ACCESS_KEY"
+          export AWS_DEFAULT_REGION=us-east-1
+          for _ in $(seq 60); do
+            aws --endpoint-url "$endpoint" s3 mb "s3://$HOMERUN_TEST_S3_BUCKET" 2>/dev/null && break
+            sleep 1
+          done
+          aws --endpoint-url "$endpoint" s3api head-bucket --bucket "$HOMERUN_TEST_S3_BUCKET"
+          echo "HOMERUN_TEST_S3_ENDPOINT=$endpoint" >> "$GITHUB_ENV"
 
       - name: Build app
         run: bun run build
