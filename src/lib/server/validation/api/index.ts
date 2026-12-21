@@ -710,3 +710,15 @@ export const watchRepositoryApiBody = z.object({
 			"The git provider it lives on, from /git-providers; the caller must be connected to it",
 	}),
 });
+
+export const migrateServicesApiBody = z.object({
+	serviceIds: z
+		.array(z.string())
+		.min(1)
+		.max(200)
+		.describe("The services to move, ids from GET /migration"),
+	targetNodeId: z
+		.string()
+		.min(1)
+		.describe("The node to move them to, an id from GET /migration"),
+});

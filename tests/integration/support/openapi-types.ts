@@ -951,6 +951,24 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	"/migration": {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Where each service runs, and whether it can move to another node */
+		get: operations["get_migration"];
+		put?: never;
+		/** Move services to another swarm node: their data is copied while they run, then they stop for the last changes and are redeployed there */
+		post: operations["post_migration"];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	"/monitoring": {
 		parameters: {
 			query?: never;
@@ -9861,6 +9879,178 @@ export interface operations {
 					"application/json": {
 						/** @example You don't have permission to change Services. */
 						error: string;
+					};
+				};
+			};
+		};
+	};
+	get_migration: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The swarm's nodes and every deployed service */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						/** @description The node Homerun itself runs on */
+						localNodeId: string | null;
+						nodes: {
+							address: string;
+							architecture: string;
+							availability: string;
+							cpus: number;
+							engineVersion: string;
+							hostname: string;
+							id: string;
+							labels: {
+								[key: string]: string;
+							};
+							leader: boolean;
+							memoryBytes: number;
+							role: string;
+							state: string;
+						}[];
+						services: {
+							/** @description Why it can't move, empty when it can */
+							blockers: string[];
+							id: string;
+							/** @description Its latest migration, GET /jobs/{jobId} has its log */
+							lastJob: {
+								error: string | null;
+								finishedAt: string | null;
+								id: string;
+								/** @enum {string} */
+								status:
+									"queued" | "running" | "succeeded" | "failed" | "cancelled";
+								targetNodeId: string | null;
+							} | null;
+							mounts: {
+								/** @enum {string} */
+								kind: "bind" | "volume";
+								source: string;
+							}[];
+							name: string;
+							/** @description The nodes its running tasks are on */
+							nodeIds: string[];
+							/** @description The node a migration pinned it to */
+							pinnedNodeId: string | null;
+							slug: string;
+							warnings: string[];
+						}[];
+					};
+				};
+			};
+			/** @description Unauthorized */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						error: string;
+						issues?: unknown;
+					};
+				};
+			};
+			/** @description The caller's permissions, narrowed by the API key's when one is used, don't cover this area: reads need read access, writes need write access. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						/** @example You don't have permission to change Services. */
+						error: string;
+					};
+				};
+			};
+		};
+	};
+	post_migration: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				"application/json": {
+					/** @description The services to move, ids from GET /migration */
+					serviceIds: string[];
+					/** @description The node to move them to, an id from GET /migration */
+					targetNodeId: string;
+				};
+			};
+		};
+		responses: {
+			/** @description One migration job queued per service */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						jobs: {
+							jobId: string;
+							serviceId: string;
+						}[];
+					};
+				};
+			};
+			/** @description Invalid request body */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						error: string;
+						issues?: unknown;
+					};
+				};
+			};
+			/** @description Unauthorized */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						error: string;
+						issues?: unknown;
+					};
+				};
+			};
+			/** @description The caller's permissions, narrowed by the API key's when one is used, don't cover this area: reads need read access, writes need write access. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						/** @example You don't have permission to change Services. */
+						error: string;
+					};
+				};
+			};
+			/** @description No such node or service */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					"application/json": {
+						error: string;
+						issues?: unknown;
 					};
 				};
 			};

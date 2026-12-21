@@ -82,8 +82,9 @@ two deploys of the same service racing each other, and what keeps a
   `worker.md`. **Every heavy job type is Go-executed now** : `deploy`
   (`worker-jobs/deploy.ts`, wrapping `DeploymentService`'s
   `prepareWorkerDeploy`/`finalizeWorkerDeploy`), `backup`/`backup_restore`,
-  `cron_job`, `docker_cleanup`, `image_scan`. Only `notification_delivery` still
-  runs fully in-process.
+  `cron_job`, `docker_cleanup`, `image_scan`, `node_migration` (see `docker.md`,
+  Moving services between nodes). Only `notification_delivery` still runs fully
+  in-process.
 - **`src/lib/services/queue/handlers.ts`** maps a `JobType` to an in-process
   handler for whatever's left : `notification_delivery` →
   `NotificationChannelService.retryDelivery`, and `core_service` (turning the

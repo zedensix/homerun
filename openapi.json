@@ -13943,6 +13943,400 @@
 				"tags": ["Manifests"]
 			}
 		},
+		"/migration": {
+			"get": {
+				"operationId": "get_migration",
+				"parameters": [],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"additionalProperties": false,
+									"properties": {
+										"localNodeId": {
+											"description": "The node Homerun itself runs on",
+											"type": ["string", "null"]
+										},
+										"nodes": {
+											"items": {
+												"additionalProperties": false,
+												"properties": {
+													"address": {
+														"type": "string"
+													},
+													"architecture": {
+														"type": "string"
+													},
+													"availability": {
+														"type": "string"
+													},
+													"cpus": {
+														"type": "number"
+													},
+													"engineVersion": {
+														"type": "string"
+													},
+													"hostname": {
+														"type": "string"
+													},
+													"id": {
+														"type": "string"
+													},
+													"labels": {
+														"additionalProperties": {
+															"type": "string"
+														},
+														"propertyNames": {
+															"type": "string"
+														},
+														"type": "object"
+													},
+													"leader": {
+														"type": "boolean"
+													},
+													"memoryBytes": {
+														"type": "number"
+													},
+													"role": {
+														"type": "string"
+													},
+													"state": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"address",
+													"architecture",
+													"availability",
+													"cpus",
+													"engineVersion",
+													"hostname",
+													"id",
+													"labels",
+													"leader",
+													"memoryBytes",
+													"role",
+													"state"
+												],
+												"type": "object"
+											},
+											"type": "array"
+										},
+										"services": {
+											"items": {
+												"additionalProperties": false,
+												"properties": {
+													"blockers": {
+														"description": "Why it can't move, empty when it can",
+														"items": {
+															"type": "string"
+														},
+														"type": "array"
+													},
+													"id": {
+														"type": "string"
+													},
+													"lastJob": {
+														"anyOf": [
+															{
+																"additionalProperties": false,
+																"properties": {
+																	"error": {
+																		"type": ["string", "null"]
+																	},
+																	"finishedAt": {
+																		"type": ["string", "null"]
+																	},
+																	"id": {
+																		"type": "string"
+																	},
+																	"status": {
+																		"enum": [
+																			"queued",
+																			"running",
+																			"succeeded",
+																			"failed",
+																			"cancelled"
+																		],
+																		"type": "string"
+																	},
+																	"targetNodeId": {
+																		"type": ["string", "null"]
+																	}
+																},
+																"required": [
+																	"error",
+																	"finishedAt",
+																	"id",
+																	"status",
+																	"targetNodeId"
+																],
+																"type": "object"
+															},
+															{
+																"type": "null"
+															}
+														],
+														"description": "Its latest migration, GET /jobs/{jobId} has its log"
+													},
+													"mounts": {
+														"items": {
+															"additionalProperties": false,
+															"properties": {
+																"kind": {
+																	"enum": ["bind", "volume"],
+																	"type": "string"
+																},
+																"source": {
+																	"type": "string"
+																}
+															},
+															"required": ["kind", "source"],
+															"type": "object"
+														},
+														"type": "array"
+													},
+													"name": {
+														"type": "string"
+													},
+													"nodeIds": {
+														"description": "The nodes its running tasks are on",
+														"items": {
+															"type": "string"
+														},
+														"type": "array"
+													},
+													"pinnedNodeId": {
+														"description": "The node a migration pinned it to",
+														"type": ["string", "null"]
+													},
+													"slug": {
+														"type": "string"
+													},
+													"warnings": {
+														"items": {
+															"type": "string"
+														},
+														"type": "array"
+													}
+												},
+												"required": [
+													"blockers",
+													"id",
+													"lastJob",
+													"mounts",
+													"name",
+													"nodeIds",
+													"pinnedNodeId",
+													"slug",
+													"warnings"
+												],
+												"type": "object"
+											},
+											"type": "array"
+										}
+									},
+									"required": ["localNodeId", "nodes", "services"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "The swarm's nodes and every deployed service"
+					},
+					"401": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"additionalProperties": false,
+									"properties": {
+										"error": {
+											"type": "string"
+										},
+										"issues": {}
+									},
+									"required": ["error"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"error": {
+											"example": "You don't have permission to change Services.",
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "The caller's permissions, narrowed by the API key's when one is used, don't cover this area: reads need read access, writes need write access."
+					}
+				},
+				"security": [
+					{
+						"apiKey": []
+					},
+					{
+						"bearerAuth": []
+					}
+				],
+				"summary": "Where each service runs, and whether it can move to another node",
+				"tags": ["Migration"]
+			},
+			"post": {
+				"operationId": "post_migration",
+				"parameters": [],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"additionalProperties": false,
+								"properties": {
+									"serviceIds": {
+										"description": "The services to move, ids from GET /migration",
+										"items": {
+											"type": "string"
+										},
+										"maxItems": 200,
+										"minItems": 1,
+										"type": "array"
+									},
+									"targetNodeId": {
+										"description": "The node to move them to, an id from GET /migration",
+										"minLength": 1,
+										"type": "string"
+									}
+								},
+								"required": ["serviceIds", "targetNodeId"],
+								"type": "object"
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"202": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"additionalProperties": false,
+									"properties": {
+										"jobs": {
+											"items": {
+												"additionalProperties": false,
+												"properties": {
+													"jobId": {
+														"type": "string"
+													},
+													"serviceId": {
+														"type": "string"
+													}
+												},
+												"required": ["jobId", "serviceId"],
+												"type": "object"
+											},
+											"type": "array"
+										}
+									},
+									"required": ["jobs"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "One migration job queued per service"
+					},
+					"400": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"additionalProperties": false,
+									"properties": {
+										"error": {
+											"type": "string"
+										},
+										"issues": {}
+									},
+									"required": ["error"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Invalid request body"
+					},
+					"401": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"additionalProperties": false,
+									"properties": {
+										"error": {
+											"type": "string"
+										},
+										"issues": {}
+									},
+									"required": ["error"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "Unauthorized"
+					},
+					"403": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"error": {
+											"example": "You don't have permission to change Services.",
+											"type": "string"
+										}
+									},
+									"required": ["error"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "The caller's permissions, narrowed by the API key's when one is used, don't cover this area: reads need read access, writes need write access."
+					},
+					"404": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"additionalProperties": false,
+									"properties": {
+										"error": {
+											"type": "string"
+										},
+										"issues": {}
+									},
+									"required": ["error"],
+									"type": "object"
+								}
+							}
+						},
+						"description": "No such node or service"
+					}
+				},
+				"security": [
+					{
+						"apiKey": []
+					},
+					{
+						"bearerAuth": []
+					}
+				],
+				"summary": "Move services to another swarm node: their data is copied while they run, then they stop for the last changes and are redeployed there",
+				"tags": ["Migration"]
+			}
+		},
 		"/monitoring": {
 			"get": {
 				"description": "The instance's traffic, availability and host CPU and memory over a range, with each service's share, busiest first.",

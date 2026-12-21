@@ -371,4 +371,13 @@ export const allNavItems: NavItem[] = [
 		label: "Docker Cleanup",
 		parent: "System",
 	},
+	{
+		category: "Administration",
+		description: "Move services to another server",
+		exact: false,
+		href: resolve("migration"),
+		icon: ArrowRightLeft,
+		label: "Migration",
+		parent: "System",
+	},
 ];

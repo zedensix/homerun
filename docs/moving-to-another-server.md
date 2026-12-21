@@ -45,49 +45,140 @@ The instance keeps the address in `.env`'s `HOMERUN_HOST`. Pass
 `--domain=<domain or IP>` when it changes, which is required when the old server
 was reached by its own IP address: that address stays behind.
 
-The move goes in six steps, printed as it runs:
+The data is copied twice: once while Homerun keeps serving, then only what
+changed once it's stopped, so your sites are down for the time it takes to send
+the difference, not everything. The move goes in eight steps, printed as it
+runs:
 
 1. **Check the new server**: it answers over SSH as root, on a supported
    architecture. Nothing has changed anywhere yet if this fails.
-2. **Docker on the new server**, installed with Docker's own script when it's
-   missing.
-3. **Stop Homerun here.** The database is asked to redeploy every service on the
-   next boot, then the stack, every deployed service and the core services
-   (registry mirror, mail server, tunnel, telemetry collector) are stopped.
-   Swarm services are scaled to zero and containers lose their restart policy,
-   so nothing comes back on the old server after a reboot. **Your sites are down
-   from here** until the new server has redeployed them.
-4. **Copy settings and data**: `.env` (with `AUTH_SECRET`, which every stored
-   secret is encrypted with) and `homerun.yaml`, then **every named Docker
-   volume** on the old server (Homerun's database, certificates and routing
-   files, and every service's volumes), recreated with the same labels and
-   options and streamed over SSH with file ownership kept, then every host path
-   a service bind-mounts, to the same path on the new server.
-5. **Install Homerun on the new server**: the same installer runs there with the
+2. **Docker and rsync on the new server**, installed when they're missing
+   (Docker with its own script, rsync with the system's package manager, on the
+   old server too).
+3. **Mirror settings and data, Homerun still running**: `.env` (with
+   `AUTH_SECRET`, which every stored secret is encrypted with) and
+   `homerun.yaml`, then **every named Docker volume** on the old server
+   (Homerun's database, certificates and routing files, and every service's
+   volumes), created there with the same labels and options and mirrored with
+   rsync over SSH, file ownership kept, then every host path a service
+   bind-mounts, to the same path on the new server. This is the long part, and
+   nothing is down yet.
+4. **Stop Homerun here.** The database is asked to redeploy every service on the
+   next boot, the ports Homerun publishes are noted, then the stack, every
+   deployed service and the core services (registry mirror, mail server, tunnel,
+   telemetry collector) are stopped. Swarm services are scaled to zero and
+   containers lose their restart policy, so nothing comes back on the old server
+   after a reboot. **Your sites are down from here.**
+5. **Send what changed**: the same copy again, now that nothing writes. rsync
+   only sends the files that changed since step 3 and deletes the ones that are
+   gone, so a database copied while it was running ends up exactly as it was
+   when it stopped.
+6. **Install Homerun on the new server**: the same installer runs there with the
    same user, version and image, finds `.env` and the volumes already in place
    and starts on them. It becomes a swarm manager like any fresh install.
-6. **Wait for Homerun** to answer on the new server. On its first boot it
+7. **Wait for Homerun** to answer on the new server. On its first boot it
    redeploys every service: images are pulled again and git services are rebuilt
    from their repositories, so a service built for a different CPU architecture
    is rebuilt for the new one.
+8. **Forward traffic to the new server.** A small `homerun-move-forward`
+   container takes over the ports Homerun published on the old server (80, 443,
+   the mail ports...) and passes every connection on to the same port on the new
+   server, TLS untouched. Whatever still reaches the old address, because DNS
+   hasn't caught up or a router still forwards to it, lands on the new server.
+   It restarts with the old server, until you remove it. Apps see the old server
+   as the client's address while traffic goes through it. Ports a swarm service
+   published through the routing mesh can't be taken over, and are listed at the
+   end.
 
-The copy runs with Homerun stopped, so the downtime grows with the data: about
-the volumes' total size divided by the old server's upload speed. Run
-[Docker Cleanup](docker-cleanup.md) and delete the volumes you don't need first.
+### Copying ahead of time
 
-**A failed move can be run again** with the same command. Each finished volume
-is recorded under `.move/<target>` next to the compose file, so a second run
-only copies what didn't finish. Delete that directory to start a move to the
-same server from scratch.
+To keep the downtime short when there's a lot of data, mirror it first without
+stopping anything:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/zedensix/homerun/main/cmd/installer/bootstrap.sh \
+  | sudo bash -s -- --move-to=root@203.0.113.7 --sync-only --yes
+```
+
+It runs steps 1 to 3 and stops there, Homerun still serving. Run it as often as
+you like, say overnight and again an hour before the move: each run only sends
+what changed. The move itself, the same command without `--sync-only`, then has
+little left to send.
+
+Run [Docker Cleanup](docker-cleanup.md) and delete the volumes you don't need
+first: they're copied too.
+
+**A failed move can be run again** with the same command. Once Homerun was
+stopped, each volume sent is recorded under `.move/<target>` next to the compose
+file, so a second run only sends what didn't finish. Delete that directory to
+start a move to the same server from scratch.
+
+## Moving gradually
+
+Instead of moving everything in one go, the new server can join this instance's
+swarm and take services over one at a time, from the dashboard, with the old
+server in charge until the end. Nothing is ever down for more than the last copy
+of one service's changes, and a service can go back the same way.
+
+1. **Join the new server**, on the old one:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/zedensix/homerun/main/cmd/installer/bootstrap.sh \
+     | sudo bash -s -- --move-to=root@203.0.113.7 --gradual --yes
+   ```
+
+   It checks the new server, installs Docker and rsync there, copies `.env` and
+   `homerun.yaml` (so it already holds this instance's settings and secrets) and
+   joins it to this swarm as a worker. Nothing stops. Both servers must reach
+   each other on 2377/tcp, 7946/tcp and udp, and 4789/udp: on two different
+   networks, link them with a VPN (WireGuard, Tailscale) first.
+
+2. **Move services on the Migration page** (System → Migration). It lists the
+   swarm's nodes and every deployed service: where it runs, the volumes and host
+   paths it keeps data in, and anything that stops it from moving. Pick the new
+   server under **Move to**, then **Move** one service or select several and
+   **Move selected**. For each one, Homerun copies its data to the new server
+   while it runs, stops it, copies what changed, pins it to the new server and
+   redeploys it there. Traffic keeps coming in through the old server, which
+   reaches it over the swarm's network, so no DNS changes yet. To move one back,
+   pick the old server under **Move to** and move it again.
+
+   What stops a service from moving:
+   - it doesn't run as a swarm service (Settings → Docker → Swarm);
+   - it's built from a git repository with no build cache registry on its Source
+     tab, so its image only exists on the old server;
+   - one of its volumes is kept on a dedicated disk of the old server.
+
+   And what changes once it runs on the new server, until the last step: volume
+   backups, the web terminal, per-replica stats and pre-backup commands only
+   reach the old server's containers. The page warns about each.
+
+3. **Hand the swarm over** once the services you want are there, on the old
+   server:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/zedensix/homerun/main/cmd/installer/bootstrap.sh \
+     | sudo bash -s -- --move-to=root@203.0.113.7 --promote --yes
+   ```
+
+   It copies Homerun's own data (its database, certificates, routing files, core
+   services' volumes) while it runs, stops Homerun on the old server, copies
+   what changed, makes the new server the swarm manager and the old one a
+   worker, starts Homerun on the new server and forwards the old server's ports
+   to it, like a full move. Deployed services aren't touched: the ones still on
+   the old server keep running there, now as a worker's tasks, and can move
+   later from the new dashboard's Migration page. Point DNS at the new server
+   afterwards, as below.
 
 ## After the move
 
 The installer ends with a list of what's left to do by hand:
 
-- **DNS**: point the dashboard's record, the base domain and its wildcard, and
-  every custom domain at the new server. On **DNS → Domains**, change each
-  domain's target to the new server's address, so
-  [DNS automation](dns-automation.md) updates the records it manages.
+- **DNS**: the forward keeps everything reachable meanwhile, but point the
+  dashboard's record, the base domain and its wildcard, and every custom domain
+  at the new server. On **DNS → Domains**, change each domain's target to the
+  new server's address, so [DNS automation](dns-automation.md) updates the
+  records it manages.
 - **Swarm nodes**: other machines in the old server's swarm stay joined to it.
   On each, run `docker swarm leave --force`, then add it to the new server from
   **Remote Hosts → Add a server**. A service pinned to one of them by a
@@ -98,14 +189,18 @@ The installer ends with a list of what's left to do by hand:
   with a `device` option) is recreated with the same options but not copied.
 - **A Pangolin tunnel** from the old server isn't needed on a VPS with a public
   address: turn it off on **DNS → Pangolin** once DNS points at the new server.
+- **The forward**: once DNS points at the new server and nothing reaches the old
+  one anymore, remove it with `sudo docker rm -f homerun-move-forward`.
 - Containers Homerun didn't start, and Docker images on the old server, aren't
   moved.
 
 ## Going back
 
-The old server still has everything, stopped. Start it again:
+The old server still has everything, stopped. Remove the forward, which holds
+its ports, and start it again:
 
 ```bash
+sudo docker rm -f homerun-move-forward
 sudo docker compose -f /home/homerun/homerun/compose.yaml -f /home/homerun/homerun/compose.swarm.yaml up -d
 ```
 

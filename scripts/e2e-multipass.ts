@@ -27,6 +27,8 @@ const FRESH_SWARM_VM = "homerun-e2e-fresh-swarm";
 const MIGRATE_VM = "homerun-e2e-migrate";
 const MOVE_FROM_VM = "homerun-e2e-move-from";
 const MOVE_TO_VM = "homerun-e2e-move-to";
+const GRADUAL_FROM_VM = "homerun-e2e-gradual-from";
+const GRADUAL_TO_VM = "homerun-e2e-gradual-to";
 const DOKPLOY_VM = "homerun-e2e-dokploy";
 const DOKPLOY_PORT = 3000;
 const SIDE_BY_SIDE_FLAGS = [
@@ -47,6 +49,7 @@ const swarm = args.has("--swarm");
 const freshSwarm = args.has("--fresh-swarm");
 const migrate = args.has("--migrate");
 const move = args.has("--move");
+const gradual = args.has("--gradual");
 const dokploy = args.has("--dokploy");
 const localImage = args.has("--local-image");
 const localImageArchive = `${tmpdir()}/homerun-e2e-image.tar.gz`;
@@ -753,20 +756,7 @@ async function testMove(fromVm: Vm, toVm: Vm): Promise<void> {
 	);
 
 	log("Giving root on the old VM a key the new VM accepts");
-	const publicKey = (
-		await fromVm.exec([
-			"sudo",
-			"sh",
-			"-c",
-			"test -f /root/.ssh/id_ed25519 || ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519; cat /root/.ssh/id_ed25519.pub",
-		])
-	).trim();
-	await toVm.exec([
-		"sudo",
-		"sh",
-		"-c",
-		`mkdir -p /root/.ssh && echo '${publicKey}' >> /root/.ssh/authorized_keys`,
-	]);
+	await trustRootKey(fromVm, toVm);
 
 	const toIp = await toVm.ip();
 	log(`Running --move-to=root@${toIp}`);
@@ -849,6 +839,428 @@ async function testMove(fromVm: Vm, toVm: Vm): Promise<void> {
 		"Homerun is still running on the old VM after the move.",
 	);
 	console.log("  Users, the service, both markers and routing all moved.");
+}
+
+interface MigrationOverview {
+	localNodeId: string | null;
+	nodes: { hostname: string; id: string; role: string }[];
+	services: {
+		blockers: string[];
+		id: string;
+		lastJob: { id: string; status: string } | null;
+		mounts: { kind: string; source: string }[];
+		nodeIds: string[];
+	}[];
+}
+
+/** Gives root on `fromVm` an ssh key that root on `toVm` accepts. */
+async function trustRootKey(fromVm: Vm, toVm: Vm): Promise<void> {
+	const publicKey = (
+		await fromVm.exec([
+			"sudo",
+			"sh",
+			"-c",
+			"test -f /root/.ssh/id_ed25519 || ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519; cat /root/.ssh/id_ed25519.pub",
+		])
+	).trim();
+	await toVm.exec([
+		"sudo",
+		"sh",
+		"-c",
+		`mkdir -p /root/.ssh && echo '${publicKey}' >> /root/.ssh/authorized_keys`,
+	]);
+}
+
+/** The node ids of the swarm service's running tasks, read from the manager on `vm`. */
+async function taskNodes(vm: Vm, serviceId: string): Promise<string[]> {
+	const swarmServiceId = await sql(
+		vm,
+		`select swarm_service_id from service where id = '${serviceId}'`,
+	);
+	const nodes = await vm.dockerRoot([
+		"service",
+		"ps",
+		swarmServiceId,
+		"--filter",
+		"desired-state=running",
+		"--format",
+		"{{.Node}}",
+	]);
+	return nodes.trim().split("\n").filter(Boolean);
+}
+
+/**
+ * Moves one service to `targetNodeId` through `POST /api/v1/migration` while
+ * probing `/marker.txt` through `probeVm`'s Traefik every half second, then
+ * waits for its job to succeed and its redeploy to run it on `targetHostname`.
+ *
+ * @returns The longest stretch, in milliseconds, the marker wasn't served.
+ * @throws When the job fails or the service doesn't land on the node in time.
+ */
+async function migrateAndMeasure(
+	client: AppClient,
+	managerVm: Vm,
+	probeVm: Vm,
+	host: string,
+	serviceId: string,
+	target: { hostname: string; id: string },
+	marker: string,
+): Promise<number> {
+	let probing = true;
+	let longestGap = 0;
+	const probe = (async () => {
+		let downSince: number | null = null;
+		while (probing) {
+			const up = (await throughTraefik(probeVm, host, "/marker.txt")).includes(
+				marker,
+			);
+			const now = Date.now();
+			if (up && downSince !== null) {
+				longestGap = Math.max(longestGap, now - downSince);
+				downSince = null;
+			} else if (!up && downSince === null) {
+				downSince = now;
+			}
+			await Bun.sleep(500);
+		}
+		if (downSince !== null) {
+			longestGap = Math.max(longestGap, Date.now() - downSince);
+		}
+	})();
+	try {
+		const { jobs } = (await client.postJson("/api/v1/migration", {
+			serviceIds: [serviceId],
+			targetNodeId: target.id,
+		})) as { jobs: { jobId: string }[] };
+		const jobId = jobs[0]?.jobId;
+		assert(jobId, "No migration job was queued.");
+		const job = await waitFor(
+			`migration job ${jobId} finished`,
+			async () => {
+				const row = await client.getJson<{
+					error: string | null;
+					log: string | null;
+					status: string;
+				}>(`/api/v1/jobs/${jobId}`);
+				return ["succeeded", "failed", "cancelled"].includes(row.status)
+					? row
+					: null;
+			},
+			{ intervalMs: 3000, timeoutMs: 900_000 },
+		);
+		assert(
+			job.status === "succeeded",
+			`The migration failed: ${job.error}\n${job.log ?? ""}`,
+		);
+		await waitFor(
+			`service running on ${target.hostname}`,
+			async () => {
+				const nodes = await taskNodes(managerVm, serviceId);
+				return nodes.length > 0 && nodes.every((n) => n === target.hostname);
+			},
+			{ intervalMs: 3000, timeoutMs: 600_000 },
+		);
+		await waitFor(
+			"marker served after the migration",
+			async () =>
+				(await throughTraefik(probeVm, host, "/marker.txt")).includes(marker),
+			{ intervalMs: 1000, timeoutMs: 180_000 },
+		);
+	} finally {
+		probing = false;
+		await probe;
+	}
+	const helpers = await managerVm.dockerRoot([
+		"service",
+		"ls",
+		"-q",
+		"--filter",
+		"label=homerun.migration",
+	]);
+	assert(
+		helpers.trim() === "",
+		"The migration left its rsync services behind.",
+	);
+	return longestGap;
+}
+
+/**
+ * Scenario (d), the gradual move: installs this checkout on one VM, deploys a
+ * swarm service with a named volume and a bind-mounted host path each holding
+ * a marker, joins a second VM with `--move-to=... --gradual`, moves the
+ * service there from the Migration API and back again with a change made on
+ * the new VM (each time measuring how long the marker stopped being served),
+ * hands the swarm over with `--promote`, then signs in on the new manager and
+ * moves the service, left running on the old VM, over for good.
+ *
+ * @throws When any check fails or times out.
+ */
+async function testGradualMove(fromVm: Vm, toVm: Vm): Promise<void> {
+	log(`Launching ${fromVm.name} and ${toVm.name}`);
+	await Promise.all([
+		fromVm.recreate(2, "3G", "20G"),
+		toVm.recreate(2, "3G", "20G"),
+	]);
+	const imageFlags = await loadLocalImage(fromVm);
+	await loadLocalImage(toVm);
+	const client = await installFull(fromVm, imageFlags);
+	await bootstrapAdmin(client);
+
+	log("Deploying a swarm service with a volume and a bind mount");
+	const bindPath = "/srv/e2e-gradual";
+	await fromVm.exec([
+		"sudo",
+		"sh",
+		"-c",
+		`mkdir -p ${bindPath} && echo ${MARKER}-bind > ${bindPath}/bind.txt && chown -R 101:101 ${bindPath}`,
+	]);
+	const slug = "e2e-gradual-nginx";
+	const service = (await client.postJson("/api/v1/services", {
+		containerPort: 80,
+		image: "nginx",
+		name: slug,
+		slug,
+		tag: "alpine",
+	})) as { id: string };
+	await client.postForm(`/services/${service.id}/volumes?/createVolume`, {
+		containerPath: "/usr/share/nginx/html",
+		kind: "volume",
+		name: "e2e-gradual-marker",
+		source: "e2e-gradual-marker",
+	});
+	await client.postForm(`/services/${service.id}/volumes?/createVolume`, {
+		containerPath: "/usr/share/nginx/html/bind",
+		kind: "bind",
+		name: "e2e-gradual-bind",
+		source: bindPath,
+	});
+	await client.postJson(`/api/v1/services/${service.id}/deploy`, {});
+	await fromVm.dockerRoot([
+		"run",
+		"--rm",
+		"-v",
+		"e2e-gradual-marker:/volume",
+		"alpine:3",
+		"sh",
+		"-c",
+		`echo ${MARKER} > /volume/marker.txt && chown 101:101 /volume/marker.txt`,
+	]);
+	const host = `${slug}.homerun-e2e.local`;
+	await waitFor(
+		"both markers served on the old VM",
+		async () =>
+			(await throughTraefik(fromVm, host, "/marker.txt")).includes(MARKER) &&
+			(await throughTraefik(fromVm, host, "/bind/bind.txt")).includes(
+				`${MARKER}-bind`,
+			),
+		{ intervalMs: 2000, timeoutMs: 300_000 },
+	);
+
+	await trustRootKey(fromVm, toVm);
+	const toIp = await toVm.ip();
+	log(`Running --move-to=root@${toIp} --gradual`);
+	await fromVm.exec([
+		"sudo",
+		"/tmp/homerun-installer",
+		`--move-to=root@${toIp}`,
+		"--gradual",
+		"--yes",
+	]);
+	const joined = await toVm.dockerRoot([
+		"info",
+		"--format",
+		"{{.Swarm.LocalNodeState}} {{.Swarm.ControlAvailable}}",
+	]);
+	assert(joined.trim() === "active false", `Not a worker node: ${joined}`);
+	assert(
+		(await sql(fromVm, 'select email from "user"')).includes(ADMIN_EMAIL),
+		"Homerun stopped on the old VM while joining.",
+	);
+	assert(
+		(await throughTraefik(fromVm, host, "/marker.txt")).includes(MARKER),
+		"The service stopped being served while joining.",
+	);
+
+	log("Reading the Migration overview");
+	const overview = await client.getJson<MigrationOverview>("/api/v1/migration");
+	assert(
+		overview.nodes.length === 2,
+		`Expected 2 nodes, got ${overview.nodes.length}`,
+	);
+	const source = overview.nodes.find((n) => n.id === overview.localNodeId);
+	const target = overview.nodes.find((n) => n.id !== overview.localNodeId);
+	assert(source && target, "Couldn't tell the two nodes apart.");
+	const row = overview.services.find((s) => s.id === service.id);
+	assert(row, "The service is missing from the Migration overview.");
+	assert(
+		row.blockers.length === 0,
+		`The service can't move: ${row.blockers.join("; ")}`,
+	);
+	assert(
+		row.mounts.length === 2,
+		`Expected a volume and a bind path, got ${JSON.stringify(row.mounts)}`,
+	);
+
+	log(`Moving the service to ${target.hostname}`);
+	const there = await migrateAndMeasure(
+		client,
+		fromVm,
+		fromVm,
+		host,
+		service.id,
+		target,
+		MARKER,
+	);
+	console.log(`  Longest outage moving there: ${(there / 1000).toFixed(1)}s`);
+	assert(
+		(await throughTraefik(fromVm, host, "/bind/bind.txt")).includes(
+			`${MARKER}-bind`,
+		),
+		"The bind path's marker didn't move.",
+	);
+	const owner = await toVm.dockerRoot([
+		"run",
+		"--rm",
+		"-v",
+		"e2e-gradual-marker:/volume",
+		"alpine:3",
+		"stat",
+		"-c",
+		"%u:%g",
+		"/volume/marker.txt",
+	]);
+	assert(owner.trim() === "101:101", `Marker ownership changed: ${owner}`);
+	const bindOwner = await toVm.exec([
+		"sudo",
+		"stat",
+		"-c",
+		"%u:%g",
+		`${bindPath}/bind.txt`,
+	]);
+	assert(
+		bindOwner.trim() === "101:101",
+		`Bind path ownership changed: ${bindOwner}`,
+	);
+
+	log(`Changing the marker on ${toVm.name}, then moving back`);
+	const changed = `${MARKER}-changed`;
+	await toVm.dockerRoot([
+		"run",
+		"--rm",
+		"-v",
+		"e2e-gradual-marker:/volume",
+		"alpine:3",
+		"sh",
+		"-c",
+		`echo ${changed} > /volume/marker.txt && chown 101:101 /volume/marker.txt`,
+	]);
+	await waitFor(
+		"changed marker served",
+		async () =>
+			(await throughTraefik(fromVm, host, "/marker.txt")).includes(changed),
+		{ intervalMs: 1000, timeoutMs: 60_000 },
+	);
+	const back = await migrateAndMeasure(
+		client,
+		fromVm,
+		fromVm,
+		host,
+		service.id,
+		source,
+		changed,
+	);
+	console.log(`  Longest outage moving back: ${(back / 1000).toFixed(1)}s`);
+	for (const gap of [there, back]) {
+		assert(gap < 120_000, `The service was down ${gap / 1000}s during a move.`);
+	}
+
+	log(`Running --move-to=root@${toIp} --promote`);
+	await fromVm.exec([
+		"sudo",
+		"/tmp/homerun-installer",
+		`--move-to=root@${toIp}`,
+		"--promote",
+		`--domain=${toIp}`,
+		"--yes",
+	]);
+	const managerState = await toVm.dockerRoot([
+		"info",
+		"--format",
+		"{{.Swarm.LocalNodeState}} {{.Swarm.ControlAvailable}}",
+	]);
+	assert(
+		managerState.trim() === "active true",
+		`The new VM isn't the manager: ${managerState}`,
+	);
+	const oldState = await fromVm.dockerRoot([
+		"info",
+		"--format",
+		"{{.Swarm.LocalNodeState}} {{.Swarm.ControlAvailable}}",
+	]);
+	assert(
+		oldState.trim() === "active false",
+		`The old VM isn't a worker: ${oldState}`,
+	);
+	assert(
+		(await sql(toVm, 'select email from "user"')).includes(ADMIN_EMAIL),
+		"The admin user didn't move.",
+	);
+	const controlLeft = await fromVm.dockerRoot([
+		"ps",
+		"-q",
+		"--filter",
+		"label=com.docker.compose.project=homerun",
+	]);
+	assert(controlLeft.trim() === "", "Homerun still runs on the old VM.");
+	assert(
+		(await taskNodes(toVm, service.id)).every((n) => n === source.hostname),
+		"The service should still run on the old VM after the promotion.",
+	);
+	await waitFor(
+		"marker served through the new manager's Traefik",
+		async () =>
+			(await throughTraefik(toVm, host, "/marker.txt")).includes(changed),
+		{ intervalMs: 2000, timeoutMs: 300_000 },
+	);
+	await waitFor(
+		"marker served through the old VM's forward",
+		async () =>
+			(await throughTraefik(fromVm, host, "/marker.txt")).includes(changed),
+		{ intervalMs: 2000, timeoutMs: 60_000 },
+	);
+
+	log("Signing in on the new manager and moving the service over for good");
+	const newClient = new AppClient(`http://${toIp}:${APP_PORT}`);
+	await waitFor("new dashboard answering", async () => {
+		const res = await fetch(newClient.baseUrl, { redirect: "manual" }).catch(
+			() => null,
+		);
+		return res !== null && res.status < 500;
+	});
+	await newClient.postJson("/api/v1/auth/sign-in/email", {
+		email: ADMIN_EMAIL,
+		password: ADMIN_PASSWORD,
+	});
+	const after = await newClient.getJson<MigrationOverview>("/api/v1/migration");
+	assert(
+		after.localNodeId === target.id,
+		"The new dashboard doesn't see itself on the new VM's node.",
+	);
+	const final = await migrateAndMeasure(
+		newClient,
+		toVm,
+		toVm,
+		host,
+		service.id,
+		target,
+		changed,
+	);
+	console.log(
+		`  Longest outage on the last move: ${(final / 1000).toFixed(1)}s`,
+	);
+	console.log(
+		"  Joined, moved there and back, promoted, and moved over from the new manager.",
+	);
 }
 
 /** A Dokploy instance's REST API, signed in by session cookie until an API key replaces it. */
@@ -1201,6 +1613,8 @@ async function cleanup(): Promise<void> {
 	await new Vm(MIGRATE_VM).delete();
 	await new Vm(MOVE_FROM_VM).delete();
 	await new Vm(MOVE_TO_VM).delete();
+	await new Vm(GRADUAL_FROM_VM).delete();
+	await new Vm(GRADUAL_TO_VM).delete();
 	await rm(localImageArchive, { force: true });
 	await exec(["docker", "rm", "-f", CLI_CONTAINER], { allowFailure: true });
 }
@@ -1226,6 +1640,15 @@ async function main(): Promise<void> {
 			await testMove(new Vm(MOVE_FROM_VM), new Vm(MOVE_TO_VM));
 			console.log(
 				`\n✔ Move checks passed (${Math.round((Date.now() - startedAt) / 1000)}s).`,
+			);
+			await cleanup();
+			return;
+		}
+
+		if (gradual) {
+			await testGradualMove(new Vm(GRADUAL_FROM_VM), new Vm(GRADUAL_TO_VM));
+			console.log(
+				`\n✔ Gradual move checks passed (${Math.round((Date.now() - startedAt) / 1000)}s).`,
 			);
 			await cleanup();
 			return;

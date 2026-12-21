@@ -7,6 +7,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/zedensix/homerun/internal/buildinfo"
@@ -20,6 +21,9 @@ type MoveParams struct {
 	Domain string
 	DryRun bool
 	Run    Runner
+	// SyncOnly replicates volumes and bind paths while everything keeps
+	// running, and stops there: a later run without it only sends what changed.
+	SyncOnly bool
 	// Target is the new server, as ssh takes it (root@203.0.113.7, a Host
 	// alias from root's ~/.ssh/config).
 	Target   string
@@ -32,10 +36,17 @@ type MoveReport struct {
 	// ExternalVolumes keep their data outside Docker (a device option): they
 	// were recreated on the new server with the same options, not copied.
 	ExternalVolumes []string
-	Host            string
+	// ForwardedPorts are the ports the old server now passes on to the new
+	// one, empty when nothing was published or the forward couldn't start.
+	ForwardedPorts []PublishedPort
+	Host           string
 	// OtherNodes is how many swarm nodes besides this one are left joined to
 	// the old manager.
 	OtherNodes int
+	// SwarmPorts are ports swarm services published through the routing
+	// mesh, which the forward can't take over.
+	SwarmPorts []string
+	SyncOnly   bool
 	Target     string
 }
 
@@ -65,11 +76,22 @@ var sshOptions = []string{
 // RemoteCommand is the argv that runs command on target over ssh, each
 // argument quoted for the remote shell.
 func RemoteCommand(target string, command ...string) []string {
+	return append(append([]string{"ssh"}, sshOptions...), target, shellJoin(command))
+}
+
+// RemoteShell is the argv that runs script, a command line of its own, on
+// target's shell over ssh.
+func RemoteShell(target, script string) []string {
+	return append(append([]string{"ssh"}, sshOptions...), target, script)
+}
+
+// shellJoin is command as one sh command line, each argument quoted.
+func shellJoin(command []string) string {
 	quoted := make([]string, len(command))
 	for index, argument := range command {
 		quoted[index] = shellQuote(argument)
 	}
-	return append(append([]string{"ssh"}, sshOptions...), target, strings.Join(quoted, " "))
+	return strings.Join(quoted, " ")
 }
 
 // sshPrefix is RemoteCommand's ssh invocation as shell text, for a pipeline
@@ -83,29 +105,122 @@ func shellQuote(value string) string {
 	return "'" + strings.ReplaceAll(value, "'", `'\''`) + "'"
 }
 
-// VolumeTransferScript is a bash script streaming one volume's files from this
-// host's system daemon into the same-named volume on target, through a
-// throwaway alpine container on each side, ownership carried numerically.
-func VolumeTransferScript(name, target string) string {
+// rsyncFlags mirror a tree exactly: ownership kept numerically, hard links
+// kept, files gone from the source deleted, arguments protected from the
+// remote shell, and modification times compared to the nanosecond, so a file
+// rewritten in the same second as a live pass is still seen as changed.
+var rsyncFlags = []string{"-aHs", "--numeric-ids", "--delete", "--modify-window=-1"}
+
+// EnsureRsyncScript installs rsync with whichever package manager the host
+// has, when it's missing.
+const EnsureRsyncScript = "command -v rsync >/dev/null 2>&1 && exit 0; " +
+	"if command -v apt-get >/dev/null 2>&1; then apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq rsync; " +
+	"elif command -v dnf >/dev/null 2>&1; then dnf install -y -q rsync; " +
+	"elif command -v yum >/dev/null 2>&1; then yum install -y -q rsync; " +
+	"elif command -v apk >/dev/null 2>&1; then apk add --no-cache rsync; " +
+	"elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm rsync; " +
+	"elif command -v zypper >/dev/null 2>&1; then zypper -n install rsync; " +
+	"else echo 'No package manager found to install rsync with.' >&2; exit 1; fi"
+
+// ForwardContainer is the container left on the old server once the move is
+// done, passing every port Homerun published there on to the new server.
+const ForwardContainer = "homerun-move-forward"
+
+// rsyncCommand is the rsync invocation as shell text, over the same ssh
+// options as every other call to target.
+func rsyncCommand() string {
+	return "rsync " + strings.Join(rsyncFlags, " ") + " -e " + shellQuote(strings.Join(append([]string{"ssh"}, sshOptions...), " "))
+}
+
+// VolumeSyncScript is a bash script mirroring one volume's directory on this
+// host into the same volume's directory on target.
+func VolumeSyncScript(source, destination, target string) string {
 	return fmt.Sprintf(
-		"set -euo pipefail\ndocker run --rm -v %s:/from:ro alpine:3 tar -C /from --numeric-owner -cf - . | %s %s",
-		name, sshPrefix(target),
-		shellQuote(fmt.Sprintf("docker run --rm -i -v %s:/to alpine:3 tar -C /to --numeric-owner -xf -", name)),
+		"set -euo pipefail\n%s %s %s",
+		rsyncCommand(), shellQuote(strings.TrimSuffix(source, "/")+"/"),
+		shellQuote(target+":"+strings.TrimSuffix(destination, "/")+"/"),
 	)
 }
 
-// PathTransferScript is a bash script copying files and directories from this
-// host to the same absolute paths on target, ownership and permissions kept.
-func PathTransferScript(paths []string, target string) string {
-	relative := make([]string, len(paths))
+// PathSyncScript is a bash script mirroring files and directories from this
+// host to the same absolute paths on target.
+func PathSyncScript(paths []string, target string) string {
+	quoted := make([]string, len(paths))
 	for index, path := range paths {
-		relative[index] = shellQuote(strings.TrimPrefix(path, "/"))
+		quoted[index] = shellQuote(path)
 	}
 	return fmt.Sprintf(
-		"set -euo pipefail\ntar -C / --numeric-owner -cf - %s | %s %s",
-		strings.Join(relative, " "), sshPrefix(target),
-		shellQuote("tar -C / --numeric-owner -xpf -"),
+		"set -euo pipefail\n%s --relative %s %s",
+		rsyncCommand(), strings.Join(quoted, " "), shellQuote(target+":/"),
 	)
+}
+
+// PublishedPort is one host port a Homerun container listens on.
+type PublishedPort struct {
+	Port     string `json:"port"`
+	Protocol string `json:"protocol"`
+}
+
+// PublishedPorts reads `docker inspect` lines of "<host ip>|<host port>|
+// <container port>/<protocol>" into the ports worth forwarding: de-duplicated,
+// sorted, without the ones bound to loopback only.
+func PublishedPorts(lines []string) []PublishedPort {
+	ports := []PublishedPort{}
+	for _, line := range lines {
+		fields := strings.Split(strings.TrimSpace(line), "|")
+		if len(fields) != 3 || fields[1] == "" || strings.HasPrefix(fields[0], "127.") || fields[0] == "::1" {
+			continue
+		}
+		protocol := "tcp"
+		if _, after, found := strings.Cut(fields[2], "/"); found && after != "" {
+			protocol = after
+		}
+		port := PublishedPort{Port: fields[1], Protocol: protocol}
+		if !slices.Contains(ports, port) {
+			ports = append(ports, port)
+		}
+	}
+	slices.SortFunc(ports, func(a, b PublishedPort) int {
+		if a.Protocol != b.Protocol {
+			return strings.Compare(a.Protocol, b.Protocol)
+		}
+		first, _ := strconv.Atoi(a.Port)
+		second, _ := strconv.Atoi(b.Port)
+		return first - second
+	})
+	return ports
+}
+
+// ForwardConfig is an nginx configuration passing every port, TCP and UDP
+// alike, through to the same port on address, TLS left untouched so the new
+// server's certificates answer.
+func ForwardConfig(address string, ports []PublishedPort) string {
+	upstream := address
+	if strings.Contains(address, ":") {
+		upstream = "[" + address + "]"
+	}
+	var config strings.Builder
+	config.WriteString("events {}\nstream {\n")
+	for _, port := range ports {
+		listen := port.Port
+		if port.Protocol == "udp" {
+			listen += " udp"
+		}
+		fmt.Fprintf(&config, "  server { listen %s; proxy_pass %s:%s; }\n", listen, upstream, port.Port)
+	}
+	config.WriteString("}\n")
+	return config.String()
+}
+
+// ForwardCommand is the docker run starting ForwardContainer with config, on
+// the host's network so it takes the ports Homerun let go of, restarted with
+// the host.
+func ForwardCommand(config string) []string {
+	return []string{
+		"docker", "run", "-d", "--name", ForwardContainer, "--restart", "unless-stopped", "--network", "host",
+		"-e", "NGINX_FORWARD_CONFIG=" + config,
+		"nginx:alpine", "sh", "-c", `printf '%s' "$NGINX_FORWARD_CONFIG" > /etc/nginx/nginx.conf && exec nginx -g 'daemon off;'`,
+	}
 }
 
 // MovableBindPaths is the host paths worth copying out of `docker inspect`'s
@@ -187,16 +302,23 @@ func RemoteInstallArgs(binary, host, username, envFile string) []string {
 	return args
 }
 
-// Move moves a rootful --mode=full install from this host to target over ssh:
-// it checks the new server and installs Docker there, queues a redeploy of
-// every service in this instance's database, stops the stack and every
-// Homerun container and swarm service here (they stay down across a reboot),
-// copies .env, homerun.yaml, every named volume and every host path a service
-// bind-mounts, then runs the installer on the new server against that data and
-// waits for the app to answer. Nothing is deleted here.
+// Move moves a rootful --mode=full install from this host to target over ssh
+// in two passes, so the downtime is the time it takes to send what changed,
+// not everything: it checks the new server and installs Docker and rsync
+// there, mirrors .env, homerun.yaml, every named volume and every host path a
+// service bind-mounts while the instance keeps serving, then queues a redeploy
+// of every service, stops the stack and every Homerun container and swarm
+// service here (they stay down across a reboot), mirrors the difference, runs
+// the installer on the new server against that data, waits for the app to
+// answer and leaves a forward here passing the ports Homerun published on to
+// the new server, so traffic follows before DNS does. Nothing is deleted here.
 //
-// Re-runnable: finished copies are recorded under <compose dir>/.move/<target>,
-// so a second run only redoes what didn't finish.
+// With SyncOnly it stops after the live pass, and can be run as often as
+// wanted before the real move.
+//
+// Re-runnable: once Homerun was stopped here, the finished final copies are
+// recorded under <compose dir>/.move/<target>, so a second run only redoes
+// what didn't finish.
 //
 // Fails when there's no rootful --mode=full install here, when target can't be
 // reached as root without a password prompt, or when any command fails.
@@ -205,7 +327,8 @@ func Move(params MoveParams) (MoveReport, error) {
 	composeDir := HomeOf(params.Username) + "/homerun"
 	composePath := composeDir + "/compose.yaml"
 	stateDir := composeDir + "/.move/" + unsafeStateName.ReplaceAllString(params.Target, "_")
-	report := MoveReport{ComposePath: composePath, Target: params.Target}
+	stoppedMarker := stateDir + "/stopped"
+	report := MoveReport{ComposePath: composePath, SyncOnly: params.SyncOnly, Target: params.Target}
 
 	if !params.DryRun && (!FileExists(composePath) || !FileExists(composeDir+"/.env")) {
 		return report, fmt.Errorf("No --mode=full install found at %s : nothing to move.", composeDir)
@@ -220,25 +343,64 @@ func Move(params MoveParams) (MoveReport, error) {
 		return report, err
 	}
 	report.Host = host
+	if params.SyncOnly && FileExists(stoppedMarker) {
+		return report, errors.New("Homerun is already stopped here for this move : re-run without --sync-only to finish it.")
+	}
 	if _, err := run.Run([]string{"mkdir", "-p", stateDir}, Opts{}); err != nil {
 		return report, err
 	}
+	steps := 8
+	if params.SyncOnly {
+		steps = 3
+	}
 
-	fmt.Printf("\n== 1/6 Check %s ==\n", params.Target)
+	fmt.Printf("\n== 1/%d Check %s ==\n", steps, params.Target)
 	remoteArch, err := checkTarget(run, params.Target, params.DryRun)
 	if err != nil {
 		return report, err
 	}
 
-	fmt.Printf("\n== 2/6 Docker on %s ==\n", params.Target)
+	fmt.Printf("\n== 2/%d Docker and rsync on %s ==\n", steps, params.Target)
 	if _, err := run.Run(RemoteCommand(
 		params.Target, "sh", "-c",
 		"command -v docker >/dev/null 2>&1 || curl -fsSL https://get.docker.com | sh; systemctl enable --now docker",
 	), Opts{}); err != nil {
 		return report, err
 	}
+	if _, err := run.Run(RemoteCommand(params.Target, "sh", "-c", EnsureRsyncScript), Opts{}); err != nil {
+		return report, err
+	}
+	if _, err := run.Run([]string{"sh", "-c", EnsureRsyncScript}, Opts{}); err != nil {
+		return report, err
+	}
 
-	fmt.Println("\n== 3/6 Stop Homerun here ==")
+	stopped := FileExists(stoppedMarker)
+	if !stopped {
+		fmt.Printf("\n== 3/%d Mirror settings and data to %s, Homerun still running ==\n", steps, params.Target)
+		if err := forgetLiveState(stateDir, params.DryRun); err != nil {
+			return report, err
+		}
+		if err := sendSettings(run, composeDir, params.Target); err != nil {
+			return report, err
+		}
+		bindPaths, err := recordBindPaths(run, stateDir+"/bind-paths.json")
+		if err != nil {
+			return report, err
+		}
+		external, err := syncVolumes(run, params.Target, stateDir, "")
+		if err != nil {
+			return report, err
+		}
+		report.ExternalVolumes = external
+		if err := syncPaths(run, params.Target, "", bindPaths); err != nil {
+			return report, err
+		}
+		if params.SyncOnly {
+			return report, nil
+		}
+	}
+
+	fmt.Printf("\n== 4/%d Stop Homerun here ==\n", steps)
 	if err := queueRedeploy(run, composeDir, stateDir); err != nil {
 		return report, err
 	}
@@ -246,29 +408,35 @@ func Move(params MoveParams) (MoveReport, error) {
 	if err != nil {
 		return report, err
 	}
-	if err := stopHomerun(run, composeDir); err != nil {
+	ports, swarmPorts, err := recordPublishedPorts(run, stateDir+"/ports.json")
+	if err != nil {
 		return report, err
+	}
+	report.SwarmPorts = swarmPorts
+	if !stopped {
+		if err := stopHomerun(run, composeDir); err != nil {
+			return report, err
+		}
+		if err := run.WriteFile(stoppedMarker, ""); err != nil {
+			return report, err
+		}
 	}
 	report.OtherNodes = otherSwarmNodes(run)
 
-	fmt.Printf("\n== 4/6 Copy settings and data to %s ==\n", params.Target)
-	if _, err := run.Run([]string{"bash", "-c", fmt.Sprintf(
-		"set -euo pipefail\ntar -C %s -cf - .env homerun.yaml | %s %s",
-		shellQuote(composeDir), sshPrefix(params.Target),
-		shellQuote(fmt.Sprintf("mkdir -p %s && tar -C %s -xpf -", shellQuote(composeDir), shellQuote(composeDir))),
-	)}, Opts{}); err != nil {
+	fmt.Printf("\n== 5/%d Send what changed to %s ==\n", steps, params.Target)
+	if err := sendSettings(run, composeDir, params.Target); err != nil {
 		return report, err
 	}
-	external, err := transferVolumes(run, params.Target, stateDir)
+	external, err := syncVolumes(run, params.Target, stateDir, stateDir)
 	if err != nil {
 		return report, err
 	}
 	report.ExternalVolumes = external
-	if err := transferPaths(run, params.Target, stateDir, bindPaths); err != nil {
+	if err := syncPaths(run, params.Target, stateDir+"/bind-paths.synced", bindPaths); err != nil {
 		return report, err
 	}
 
-	fmt.Printf("\n== 5/6 Install Homerun on %s ==\n", params.Target)
+	fmt.Printf("\n== 6/%d Install Homerun on %s ==\n", steps, params.Target)
 	binary, err := sendInstaller(run, params.Target, remoteArch)
 	if err != nil {
 		return report, err
@@ -280,14 +448,42 @@ func Move(params MoveParams) (MoveReport, error) {
 		return report, err
 	}
 
-	fmt.Printf("\n== 6/6 Wait for Homerun on %s ==\n", params.Target)
+	fmt.Printf("\n== 7/%d Wait for Homerun on %s ==\n", steps, params.Target)
 	if _, err := run.Run(
 		RemoteCommand(params.Target, "bash", "-c", WaitForAppScript(DashboardPort(composeDir))),
 		Opts{},
 	); err != nil {
 		return report, err
 	}
+
+	fmt.Printf("\n== 8/%d Forward traffic from here to %s ==\n", steps, params.Target)
+	report.ForwardedPorts = forwardTraffic(run, params.Target, ports)
 	return report, nil
+}
+
+// forgetLiveState drops what the previous live pass listed, so volumes, bind
+// mounts and ports added since are seen.
+func forgetLiveState(stateDir string, dryRun bool) error {
+	if dryRun {
+		return nil
+	}
+	for _, name := range []string{"volumes.json", "bind-paths.json", "ports.json"} {
+		if err := os.Remove(stateDir + "/" + name); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+	}
+	return nil
+}
+
+// sendSettings copies .env and homerun.yaml next to the compose file on
+// target.
+func sendSettings(run Runner, composeDir, target string) error {
+	_, err := run.Run([]string{"bash", "-c", fmt.Sprintf(
+		"set -euo pipefail\ntar -C %s -cf - .env homerun.yaml | %s %s",
+		shellQuote(composeDir), sshPrefix(target),
+		shellQuote(fmt.Sprintf("mkdir -p %s && tar -C %s -xpf -", shellQuote(composeDir), shellQuote(composeDir))),
+	)}, Opts{})
+	return err
 }
 
 // checkTarget makes sure target answers over ssh without a prompt, as root,
@@ -443,52 +639,175 @@ func otherSwarmNodes(run Runner) int {
 	return len(nodes) - 1
 }
 
-// transferVolumes recreates every named volume of this host's system daemon on
-// target, labels and driver options included so compose still owns its own,
-// and streams each one's files across. A volume whose data lives outside
-// Docker is recreated, not copied, and returned for the report.
-func transferVolumes(run Runner, target, stateDir string) ([]string, error) {
+// syncVolumes creates every named volume of this host's system daemon on
+// target when it isn't there yet, labels and driver options included so
+// compose still owns its own, and mirrors each one's files across. A volume
+// whose data lives outside Docker is created, not copied, and returned for
+// the report. With a markerDir, each finished volume is recorded there and
+// skipped on the next run.
+func syncVolumes(run Runner, target, stateDir, markerDir string) ([]string, error) {
 	volumes, err := RecordVolumes(run, true, systemDocker, stateDir+"/volumes.json")
 	if err != nil {
 		return nil, err
 	}
+	return syncVolumeList(run, target, volumes, markerDir)
+}
+
+// syncVolumeList is syncVolumes over volumes already listed.
+func syncVolumeList(run Runner, target string, volumes []VolumeDefinition, markerDir string) ([]string, error) {
 	external := []string{}
 	for _, volume := range volumes {
-		marker := stateDir + "/" + volume.Name + ".copied"
 		if HoldsDataElsewhere(volume) {
 			external = append(external, fmt.Sprintf("%s (%s)", volume.Name, volume.Options["device"]))
 		}
-		if FileExists(marker) {
-			fmt.Printf("%s already copied, skipping.\n", volume.Name)
-			continue
+		marker := ""
+		if markerDir != "" {
+			marker = markerDir + "/" + volume.Name + ".synced"
+			if FileExists(marker) {
+				fmt.Printf("%s already sent, skipping.\n", volume.Name)
+				continue
+			}
 		}
-		run.RunOK(RemoteCommand(target, "docker", "volume", "rm", "-f", volume.Name), Opts{})
-		if _, err := run.Run(RemoteCommand(target, VolumeCreateCommand(volume)...), Opts{}); err != nil {
+		if _, err := run.Run(RemoteShell(target,
+			fmt.Sprintf("docker volume inspect %s >/dev/null 2>&1 || %s", shellQuote(volume.Name), shellJoin(VolumeCreateCommand(volume))),
+		), Opts{}); err != nil {
 			return nil, err
 		}
 		if !HoldsDataElsewhere(volume) {
-			if _, err := run.Run([]string{"bash", "-c", VolumeTransferScript(volume.Name, target)}, Opts{}); err != nil {
+			source, err := volumeMountpoint(run, []string{"docker", "volume", "inspect", "--format", "{{.Mountpoint}}", volume.Name}, volume.Name)
+			if err != nil {
+				return nil, err
+			}
+			destination, err := volumeMountpoint(run, RemoteCommand(target, "docker", "volume", "inspect", "--format", "{{.Mountpoint}}", volume.Name), volume.Name)
+			if err != nil {
+				return nil, err
+			}
+			if _, err := run.Run([]string{"bash", "-c", VolumeSyncScript(source, destination, target)}, Opts{}); err != nil {
 				return nil, err
 			}
 		}
-		if err := run.WriteFile(marker, ""); err != nil {
-			return nil, err
+		if marker != "" {
+			if err := run.WriteFile(marker, ""); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return external, nil
 }
 
-// transferPaths copies the bind-mounted host paths to target in one stream,
-// once.
-func transferPaths(run Runner, target, stateDir string, paths []string) error {
-	marker := stateDir + "/bind-paths.copied"
-	if len(paths) == 0 || FileExists(marker) {
+// volumeMountpoint is the directory a volume's files live in, as inspect
+// prints it, or Docker's default location when it prints nothing (--dry-run).
+func volumeMountpoint(run Runner, inspect []string, name string) (string, error) {
+	result, err := run.Run(inspect, systemDocker)
+	if err != nil {
+		return "", err
+	}
+	if mountpoint := strings.TrimSpace(result.Stdout); mountpoint != "" {
+		return mountpoint, nil
+	}
+	return "/var/lib/docker/volumes/" + name + "/_data", nil
+}
+
+// syncPaths mirrors the bind-mounted host paths to target in one rsync, and
+// records it in marker when one is given.
+func syncPaths(run Runner, target, marker string, paths []string) error {
+	if len(paths) == 0 || (marker != "" && FileExists(marker)) {
 		return nil
 	}
-	if _, err := run.Run([]string{"bash", "-c", PathTransferScript(paths, target)}, Opts{}); err != nil {
+	if _, err := run.Run([]string{"bash", "-c", PathSyncScript(paths, target)}, Opts{}); err != nil {
 		return err
 	}
+	if marker == "" {
+		return nil
+	}
 	return run.WriteFile(marker, "")
+}
+
+// recordPublishedPorts is the host ports Homerun's running containers publish
+// and the ones its swarm services publish through the routing mesh, read from
+// the state directory once Homerun was stopped, or listed and written there.
+func recordPublishedPorts(run Runner, portsFile string) ([]PublishedPort, []string, error) {
+	var recorded struct {
+		Containers []PublishedPort `json:"containers"`
+		Swarm      []string        `json:"swarm"`
+	}
+	if body, err := os.ReadFile(portsFile); err == nil {
+		return recorded.Containers, recorded.Swarm, json.Unmarshal(body, &recorded)
+	}
+	lines := []string{}
+	swarm := []string{}
+	for _, label := range append([]string{"com.docker.compose.project=homerun"}, homerunLabels...) {
+		containers := homerunIDs(run, []string{"docker", "ps", "-q", "--filter", "label=" + label})
+		if len(containers) > 0 {
+			published, err := run.Run(append([]string{
+				"docker", "inspect", "--format",
+				`{{range $port, $bindings := .HostConfig.PortBindings}}{{range $bindings}}{{.HostIp}}|{{.HostPort}}|{{$port}}{{"\n"}}{{end}}{{end}}`,
+			}, containers...), systemDocker)
+			if err != nil {
+				return nil, nil, err
+			}
+			lines = append(lines, strings.Split(published.Stdout, "\n")...)
+		}
+		services := homerunIDs(run, []string{"docker", "service", "ls", "-q", "--filter", "label=" + label})
+		if len(services) > 0 {
+			published, err := run.Run(append([]string{
+				"docker", "service", "inspect", "--format",
+				`{{range .Endpoint.Ports}}{{if eq .PublishMode "ingress"}}{{.PublishedPort}}/{{.Protocol}}{{"\n"}}{{end}}{{end}}`,
+			}, services...), systemDocker)
+			if err != nil {
+				return nil, nil, err
+			}
+			for _, port := range strings.Fields(published.Stdout) {
+				if !slices.Contains(swarm, port) {
+					swarm = append(swarm, port)
+				}
+			}
+		}
+	}
+	slices.Sort(swarm)
+	recorded.Containers = PublishedPorts(lines)
+	recorded.Swarm = swarm
+	encoded, err := json.Marshal(recorded)
+	if err != nil {
+		return nil, nil, err
+	}
+	return recorded.Containers, recorded.Swarm, run.WriteFile(portsFile, string(encoded))
+}
+
+// forwardTraffic starts ForwardContainer here, passing ports on to target's
+// address, and returns the ports it forwards. A forward that can't start is
+// reported and skipped: the move itself is done.
+func forwardTraffic(run Runner, target string, ports []PublishedPort) []PublishedPort {
+	if len(ports) == 0 {
+		fmt.Println("Homerun published no port here, nothing to forward.")
+		return nil
+	}
+	address := targetAddress(run, target)
+	run.RunOK([]string{"docker", "rm", "-f", ForwardContainer}, systemDocker)
+	if !run.RunOK(ForwardCommand(ForwardConfig(address, ports)), systemDocker) {
+		fmt.Println("The forward didn't start : point DNS at the new server now.")
+		return nil
+	}
+	return ports
+}
+
+// targetAddress is the host ssh connects to for target, a Host alias resolved
+// through root's ssh config, or target without its user when ssh -G can't
+// say.
+func targetAddress(run Runner, target string) string {
+	result, err := run.Run(append(append([]string{"ssh", "-G"}, sshOptions...), target), Opts{})
+	if err == nil {
+		for line := range strings.SplitSeq(result.Stdout, "\n") {
+			if hostname, found := strings.CutPrefix(line, "hostname "); found && strings.TrimSpace(hostname) != "" {
+				return strings.TrimSpace(hostname)
+			}
+		}
+	}
+	_, address, found := strings.Cut(target, "@")
+	if !found {
+		return target
+	}
+	return address
 }
 
 // sendInstaller puts an installer binary on target and returns its path: this

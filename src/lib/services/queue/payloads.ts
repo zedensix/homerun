@@ -25,6 +25,12 @@ export const imageScanJobPayload = z.object({
 	userId: z.string(),
 });
 
+export const nodeMigrationJobPayload = z.object({
+	serviceId: z.string(),
+	targetNodeId: z.string(),
+	userId: z.string(),
+});
+
 export const backupJobPayload = z.object({
 	scheduled: z.boolean().default(false),
 	userId: z.string(),

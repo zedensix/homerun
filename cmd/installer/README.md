@@ -237,29 +237,72 @@ accepts; a new host key is accepted), which is the direction a home server
 behind NAT can reach a VPS in. `move.go`'s `Move`:
 
 1. Checks the target logs in as root and maps its `uname -m` to a release arch.
-2. Installs Docker there with `get.docker.com` when it's missing.
-3. Sets `pending_service_redeploy` in this instance's Postgres, records the host
-   paths Homerun's containers and swarm services (`homerun.managed`,
-   `homerun.core`, `homerun.infra`) bind-mount, then stops the compose stack,
-   scales those swarm services to 0 and stops those containers with
-   `--restart no`, so a reboot brings nothing back here.
-4. Streams `.env` and `homerun.yaml`, then every named volume (recreated there
-   with its labels and options, files through `tar --numeric-owner` in an
-   `alpine:3` container on each side, `ssh -o Compression=yes`), then the bind
-   paths to the same absolute paths.
-5. Sends this binary there (or downloads this release's build for the target's
+2. Installs Docker there with `get.docker.com` when it's missing, and rsync on
+   both hosts (`EnsureRsyncScript`, whichever package manager is there).
+3. While Homerun runs: sends `.env` and `homerun.yaml`, records the host paths
+   Homerun's containers and swarm services (`homerun.managed`, `homerun.core`,
+   `homerun.infra`) bind-mount, creates every named volume there when missing
+   (same labels and options) and mirrors each one between the two
+   `docker volume inspect` mountpoints, then the bind paths to the same absolute
+   paths. Every copy is `rsync -aHs --numeric-ids --delete --modify-window=-1`
+   over the same ssh options; nanosecond mtimes so a file rewritten in the same
+   second as this pass is still resent. `--sync-only` stops here, and re-lists
+   volumes and bind mounts on every run.
+4. Sets `pending_service_redeploy` in this instance's Postgres, records the host
+   ports Homerun's running containers publish (the compose project plus the
+   three labels, loopback-only bindings dropped) and the ingress ports its swarm
+   services publish, then stops the compose stack, scales those swarm services
+   to 0 and stops those containers with `--restart no`, so a reboot brings
+   nothing back here.
+5. Sends `.env` and `homerun.yaml` again and runs the same rsync over every
+   volume and the bind paths, which now only carries the difference.
+6. Sends this binary there (or downloads this release's build for the target's
    arch) and runs it with `--mode=full --yes` and the same `--user=`,
    `--version=` (`.env`'s `HOMERUN_VERSION`) and, for a non-default
    `HOMERUN_IMAGE`, `--image=`. It finds `AUTH_SECRET` and `homerun.yaml`
    already there and starts the stack on the copied volumes.
-6. Waits for the dashboard to answer there. Its boot consumes the redeploy flag:
+7. Waits for the dashboard to answer there. Its boot consumes the redeploy flag:
    every service is redeployed, git services rebuilt.
+8. Starts `homerun-move-forward` here: `nginx:alpine` on the host network,
+   `--restart unless-stopped`, with a `stream` block passing each recorded port
+   (TCP or UDP) to the same port on the target's address (`ssh -G`'s `hostname`,
+   so a `Host` alias works). Swarm ingress ports are only reported: the routing
+   mesh keeps them while the service exists.
 
-`--domain=` replaces `HOMERUN_HOST`, and is required when that's an IP. Finished
-steps are recorded under `<compose dir>/.move/<target>`, so a re-run only redoes
-what's missing. Nothing on the old host is deleted; starting its stack again
-redeploys everything there, since its database holds the same flag. See
+`--domain=` replaces `HOMERUN_HOST`, and is required when that's an IP. Once
+step 4 stopped Homerun, a `stopped` marker, the recorded lists and each volume
+sent by step 5 are kept under `<compose dir>/.move/<target>`, so a re-run skips
+the live pass and only redoes what's missing; `--sync-only` refuses to run past
+that point. Nothing on the old host is deleted; starting its stack again
+redeploys everything there, since its database holds the same flag, once
+`homerun-move-forward` is removed. See
 [`docs/moving-to-another-server.md`](../../docs/moving-to-another-server.md).
+
+**Gradual moves** (`gradual.go`). `--move-to=... --gradual` (`JoinAsNode`)
+checks the target, installs Docker and rsync, sends `.env` and `homerun.yaml`,
+and joins it to this swarm as a worker: the join token from
+`docker swarm join-token -q worker`, the manager's `NodeAddr`, and an advertise
+address read on the target with `ip -4 route get <manager>`. A target already in
+this swarm is a no-op, one in another swarm is refused. Services then move from
+the app's Migration page (`node_migration` jobs, see `.agents/notes/docker.md`).
+**Verified** on two disposable Multipass Ubuntu 24.04 VMs
+(`bun scripts/e2e-multipass.ts --gradual --local-image`, about 19 minutes): the
+join left Homerun and the service up, an nginx swarm service with a marker in a
+named volume and another in a bind-mounted host path moved to the new VM and
+back (with a change made there following it), ownership kept, each move cutting
+it off for about 20 seconds, then `--promote` swapped the roles, the service
+kept running on the old VM and was served through the new Traefik and the old
+VM's forward, and a last move from the new dashboard put it on the new manager.
+`--move-to=... --promote` (`Promote`) moves only the control plane: the volumes
+and bind paths of the containers labelled `com.docker.compose.project=homerun`,
+`homerun.core` or `homerun.infra`, mirrored live then again after
+`stopControlPlane` (the compose stack and those containers, `--restart no`;
+swarm services untouched), then `docker node promote <target>`, a wait until the
+target reports `ControlAvailable`, `docker node demote <this node>` run from the
+target, the installer there and the same port forward as a full move. No
+redeploy is queued: swarm services survive the manager change. Markers under
+`.move/<target>` (`control-plane-stopped` holding this node's id,
+`swarm-handed-over`, each volume sent) make it re-runnable.
 
 **Verified** on two disposable Multipass Ubuntu VMs
 (`bun scripts/e2e-multipass.ts --move`): a swarm install with a service holding
@@ -267,7 +310,9 @@ a marker owned by 101:101 in a named volume and another in a bind-mounted host
 path moved to a fresh VM over root's ssh key; the admin user came across, the
 service was redeployed there and served both markers through the new Traefik
 with their ownership kept, and nothing of Homerun's (stack, service, registry
-mirror, telemetry collector) was left running on the old VM.
+mirror, telemetry collector) was left running on the old VM. That run predates
+the rsync passes and the forward, which are only covered by the unit tests so
+far.
 
 ## Joining a host to a swarm (`swarm-join.sh`)
 

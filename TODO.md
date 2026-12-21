@@ -70,10 +70,16 @@ When done delete the entry, no bloat.
 
 ## Medium
 
-- [ ] The installer's `--move-to` copies every volume with Homerun stopped, so
-      the downtime grows with the data over a home upload; a first pass while it
-      runs and a final rsync of the difference once stopped would cut it to
-      minutes.
+- [ ] Volume backups, pre-backup commands, the web terminal and per-replica
+      stats only reach the manager's own daemon, so a service moved to another
+      swarm node from the Migration page loses them until that node becomes the
+      manager: run them through a run-once swarm task pinned to the node, as the
+      node migration's copies do.
+
+- [ ] The installer's `--move-to` (and `--migrate-to-rootful`) dry run lists no
+      volume, bind path or port, since the read-only docker listings aren't run
+      either: run those for real under `--dry-run` so it shows what would be
+      copied and forwarded.
 
 - [ ] Mail server: verify the relay's certificate; docker-mailserver sets
       `smtp_tls_security_level = encrypt` for a relay, which encrypts but

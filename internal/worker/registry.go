@@ -9,6 +9,7 @@ import (
 	"github.com/zedensix/homerun/internal/jobs/cronjob"
 	"github.com/zedensix/homerun/internal/jobs/deploy"
 	"github.com/zedensix/homerun/internal/jobs/imagescan"
+	"github.com/zedensix/homerun/internal/jobs/nodemigrate"
 )
 
 // Executor runs one job and returns its result, stored as the row's
@@ -23,4 +24,5 @@ var Executors = map[string]Executor{
 	"deploy":         deploy.Run,
 	"docker_cleanup": cleanup.Run,
 	"image_scan":     imagescan.Run,
+	"node_migration": nodemigrate.Run,
 }
