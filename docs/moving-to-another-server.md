@@ -128,8 +128,11 @@ of one service's changes, and a service can go back the same way.
    ```
 
    It checks the new server, installs Docker and rsync there, copies `.env` and
-   `homerun.yaml` (so it already holds this instance's settings and secrets) and
-   joins it to this swarm as a worker. Nothing stops. Both servers must reach
+   `homerun.yaml` (so it already holds this instance's settings and secrets),
+   pins every service to the old server, then joins the new one to this swarm as
+   a worker. Without the pin, swarm could restart any service on the new server,
+   on empty volumes. Pinning restarts each service that wasn't pinned yet once,
+   in place, a few seconds each; nothing else stops. Both servers must reach
    each other on TCP 2377, TCP and UDP 7946, and UDP 4789: on two different
    networks, link them with a VPN (WireGuard, Tailscale) first.
 

@@ -9,6 +9,10 @@ import (
 	"strings"
 )
 
+// MigrationNodeLabel is the node label the Migration page pins services with,
+// each node labelled with its own id.
+const MigrationNodeLabel = "homerun.node"
+
 // controlPlaneLabels mark the containers that make up Homerun itself on the
 // manager: its compose stack and the core and infra containers it starts,
 // never a deployed service.
@@ -80,22 +84,27 @@ func JoinAsNode(params JoinParams) (JoinReport, error) {
 		return report, err
 	}
 
-	fmt.Printf("\n== 1/4 Check %s ==\n", params.Target)
+	fmt.Printf("\n== 1/5 Check %s ==\n", params.Target)
 	if _, err := checkTarget(run, params.Target, params.DryRun); err != nil {
 		return report, err
 	}
 
-	fmt.Printf("\n== 2/4 Docker and rsync on %s ==\n", params.Target)
+	fmt.Printf("\n== 2/5 Docker and rsync on %s ==\n", params.Target)
 	if err := prepareTarget(run, params.Target); err != nil {
 		return report, err
 	}
 
-	fmt.Printf("\n== 3/4 Copy this instance's settings to %s ==\n", params.Target)
+	fmt.Printf("\n== 3/5 Copy this instance's settings to %s ==\n", params.Target)
 	if err := sendSettings(run, composeDir, params.Target); err != nil {
 		return report, err
 	}
 
-	fmt.Printf("\n== 4/4 Join %s to this swarm ==\n", params.Target)
+	fmt.Printf("\n== 4/5 Keep every service on this node ==\n")
+	if err := PinServicesHere(run, composeDir, local.NodeID); err != nil {
+		return report, err
+	}
+
+	fmt.Printf("\n== 5/5 Join %s to this swarm ==\n", params.Target)
 	remote, err := remoteSwarm(run, params.Target)
 	if err != nil {
 		return report, err
@@ -296,6 +305,57 @@ func Promote(params PromoteParams) (PromoteReport, error) {
 	fmt.Printf("\n== 8/8 Forward traffic from here to %s ==\n", params.Target)
 	report.ForwardedPorts = forwardTraffic(run, params.Target, ports)
 	return report, nil
+}
+
+// PinServicesSQL pins every swarm service no migration pinned yet to node
+// nodeID with the Migration page's homerun.node label, keeping its other
+// placement rules, and prints the swarm service id of every service pinned
+// there.
+func PinServicesSQL(nodeID string) string {
+	pin := strings.ReplaceAll(MigrationNodeLabel+"=="+nodeID, "'", "''")
+	return `WITH pinned AS (UPDATE service SET swarm_placement = jsonb_build_object(` +
+		`'constraints', COALESCE(swarm_placement->'constraints', '[]'::jsonb) || jsonb_build_array('` + pin + `'), ` +
+		`'preferences', COALESCE(swarm_placement->'preferences', '[]'::jsonb), ` +
+		`'roles', '["manager","worker"]'::jsonb) ` +
+		`WHERE swarm_service_id IS NOT NULL AND NOT EXISTS (` +
+		`SELECT 1 FROM jsonb_array_elements_text(COALESCE(swarm_placement->'constraints', '[]'::jsonb)) AS c(value) ` +
+		`WHERE regexp_replace(regexp_replace(c.value, '\s', '', 'g'), '^node\.labels\.', '') LIKE '` + MigrationNodeLabel + `==%') ` +
+		`RETURNING swarm_service_id) ` +
+		`SELECT swarm_service_id FROM pinned UNION ` +
+		`SELECT swarm_service_id FROM service WHERE swarm_service_id IS NOT NULL AND swarm_placement->'constraints' ? '` + pin + `'`
+}
+
+// PinServicesHere keeps every deployed swarm service on node nodeID, the one
+// its data is on, until the Migration page moves it: once a second node
+// joins, swarm would otherwise be free to restart a service there, on empty
+// volumes. Labels the node, pins the services in the database so their next
+// deploy keeps the pin, and adds the constraint to the running services that
+// lack it, which restarts each of those once, here.
+//
+// Fails when the label, the query or a service update does.
+func PinServicesHere(run Runner, composeDir, nodeID string) error {
+	if _, err := run.Run([]string{"docker", "node", "update", "--label-add", MigrationNodeLabel + "=" + nodeID, nodeID}, systemDocker); err != nil {
+		return err
+	}
+	ids, err := QuerySQL(run, composeDir, PinServicesSQL(nodeID))
+	if err != nil {
+		return err
+	}
+	constraint := "node.labels." + MigrationNodeLabel + "==" + nodeID
+	for _, id := range ids {
+		current, err := run.Run([]string{"docker", "service", "inspect", "--format", "{{json .Spec.TaskTemplate.Placement.Constraints}}", id}, systemDocker)
+		if err != nil {
+			fmt.Printf("Swarm service %s is gone, skipping.\n", id)
+			continue
+		}
+		if strings.Contains(current.Stdout, `"`+constraint+`"`) {
+			continue
+		}
+		if _, err := run.Run([]string{"docker", "service", "update", "--detach", "--constraint-add", constraint, id}, systemDocker); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // localSwarm is this host's swarm state, refused unless it's a manager.

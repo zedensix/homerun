@@ -7,6 +7,9 @@ When done delete the entry, no bloat.
 
 ## Small
 
+- [ ] The installer echoes every command's stdout, so `--move-to=... --gradual`
+      prints the swarm's worker join token in its output; keep it out of the
+      log.
 - [ ] The dashboard's Host card reports the root filesystem's disk, not the one
       holding Docker's data, when `/var/lib/docker` is a separate mount.
 - [ ] The template page's Repository/Readme panel calls the GitHub API

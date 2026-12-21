@@ -546,8 +546,40 @@ func WaitForAppScript(port string) string {
 //
 // Fails when the statement or the container does.
 func RunSQL(run Runner, composeDir, sql string) error {
+	_, err := run.Run(psqlCommand(composeDir, sql), systemDockerIn(composeDir))
+	return err
+}
+
+// QuerySQL runs one statement like RunSQL and returns the first column of
+// every row it prints, without headers or status lines.
+//
+// Fails when the statement or the container does.
+func QuerySQL(run Runner, composeDir, sql string) ([]string, error) {
+	result, err := run.Run(psqlCommand(composeDir, "-qAt", sql), systemDockerIn(composeDir))
+	if err != nil {
+		return nil, err
+	}
+	var values []string
+	for _, line := range strings.Split(result.Stdout, "\n") {
+		if value := strings.TrimSpace(line); value != "" {
+			values = append(values, value)
+		}
+	}
+	return values, nil
+}
+
+// systemDockerIn runs on the system daemon from composeDir.
+func systemDockerIn(composeDir string) Opts {
 	compose := systemDocker
 	compose.Cwd = composeDir
+	return compose
+}
+
+// psqlCommand is psql in the stack's Postgres container, as .env's
+// POSTGRES_USER on its POSTGRES_DB, with flags before -c sql.
+func psqlCommand(composeDir string, args ...string) []string {
+	sql := args[len(args)-1]
+	flags := args[:len(args)-1]
 	envFile, _ := os.ReadFile(composeDir + "/.env")
 	user := EnvValue(string(envFile), "POSTGRES_USER")
 	if user == "" {
@@ -557,11 +589,12 @@ func RunSQL(run Runner, composeDir, sql string) error {
 	if database == "" {
 		database = "homerun"
 	}
-	_, err := run.Run([]string{
+	command := []string{
 		"docker", "compose", "-f", composeDir + "/compose.yaml", "exec", "-T", "postgres",
-		"psql", "-v", "ON_ERROR_STOP=1", "-U", user, "-d", database, "-c", sql,
-	}, compose)
-	return err
+		"psql", "-v", "ON_ERROR_STOP=1", "-U", user, "-d", database,
+	}
+	command = append(command, flags...)
+	return append(command, "-c", sql)
 }
 
 // disableRootlessDaemon stops the rootless daemon and keeps it from starting at

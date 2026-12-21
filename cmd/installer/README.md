@@ -281,29 +281,37 @@ redeploys everything there, since its database holds the same flag, once
 
 **Gradual moves** (`gradual.go`). `--move-to=... --gradual` (`JoinAsNode`)
 checks the target, installs Docker and rsync, sends `.env` and `homerun.yaml`,
-and joins it to this swarm as a worker: the join token from
-`docker swarm join-token -q worker`, the manager's `NodeAddr`, and an advertise
-address read on the target with `ip -4 route get <manager>`. A target already in
-this swarm is a no-op, one in another swarm is refused. Services then move from
-the app's Migration page (`node_migration` jobs, see `.agents/notes/docker.md`).
-**Verified** on two disposable Multipass Ubuntu 24.04 VMs
-(`bun scripts/e2e-multipass.ts --gradual --local-image`, about 19 minutes): the
-join left Homerun and the service up, an nginx swarm service with a marker in a
-named volume and another in a bind-mounted host path moved to the new VM and
-back (with a change made there following it), ownership kept, each move cutting
-it off for about 20 seconds, then `--promote` swapped the roles, the service
-kept running on the old VM and was served through the new Traefik and the old
-VM's forward, and a last move from the new dashboard put it on the new manager.
-`--move-to=... --promote` (`Promote`) moves only the control plane: the volumes
-and bind paths of the containers labelled `com.docker.compose.project=homerun`,
-`homerun.core` or `homerun.infra`, mirrored live then again after
-`stopControlPlane` (the compose stack and those containers, `--restart no`;
-swarm services untouched), then `docker node promote <target>`, a wait until the
-target reports `ControlAvailable`, `docker node demote <this node>` run from the
-target, the installer there and the same port forward as a full move. No
-redeploy is queued: swarm services survive the manager change. Markers under
-`.move/<target>` (`control-plane-stopped` holding this node's id,
-`swarm-handed-over`, each volume sent) make it re-runnable.
+pins every service here (`PinServicesHere`), and joins the target to this swarm
+as a worker. The pin labels this node `homerun.node=<its id>`, adds
+`homerun.node==<its id>` to every swarm service's `swarm_placement` in the
+database that no migration pinned yet (other rules kept, both roles, through
+psql in the stack's Postgres, so the next deploy keeps it), and
+`docker service update --detach --constraint-add`s it to each running one that
+lacks it, one restart in place each. Swarm would otherwise be free to schedule
+an unpinned service on the new, empty node. The join itself uses the join token
+from `docker swarm join-token -q worker`, the manager's `NodeAddr`, and an
+advertise address read on the target with `ip -4 route get <manager>`. A target
+already in this swarm only gets the pin, one in another swarm is refused.
+Services then move from the app's Migration page (`node_migration` jobs, see
+`.agents/notes/docker.md`). **Verified** on two disposable Multipass Ubuntu
+24.04 VMs (`bun scripts/e2e-multipass.ts --gradual --local-image`, about 19
+minutes): the join left Homerun and the service up, an nginx swarm service with
+a marker in a named volume and another in a bind-mounted host path moved to the
+new VM and back (with a change made there following it), ownership kept, each
+move cutting it off for about 20 seconds, then `--promote` swapped the roles,
+the service kept running on the old VM and was served through the new Traefik
+and the old VM's forward, and a last move from the new dashboard put it on the
+new manager. `--move-to=... --promote` (`Promote`) moves only the control plane:
+the volumes and bind paths of the containers labelled
+`com.docker.compose.project=homerun`, `homerun.core` or `homerun.infra`,
+mirrored live then again after `stopControlPlane` (the compose stack and those
+containers, `--restart no`; swarm services untouched), then
+`docker node promote <target>`, a wait until the target reports
+`ControlAvailable`, `docker node demote <this node>` run from the target, the
+installer there and the same port forward as a full move. No redeploy is queued:
+swarm services survive the manager change. Markers under `.move/<target>`
+(`control-plane-stopped` holding this node's id, `swarm-handed-over`, each
+volume sent) make it re-runnable.
 
 **Verified** on two disposable Multipass Ubuntu VMs
 (`bun scripts/e2e-multipass.ts --move`): a swarm install with a service holding

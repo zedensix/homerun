@@ -630,7 +630,9 @@ allowed) and queues a deploy, which brings it back on the target with its
 replicas. Moving back is the same job towards the old node: rsync's `--delete`
 brings the old copy up to date. The installer's `--gradual` and `--promote` (see
 `cmd/installer/README.md`) join a new server as a worker and later hand it the
-manager role.
+manager role. `--gradual` pins every unpinned service to the manager before the
+join: a default placement lets swarm reschedule a service on any node, and a new
+node has none of its volumes or locally built images.
 
 **Per-replica stats.** `DockerSwarmMixin.listSwarmReplicas(swarmServiceId)`
 lists the service's tasks (slot, node hostname, state, container id) and samples

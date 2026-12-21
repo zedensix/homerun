@@ -2,6 +2,7 @@ package installer_test
 
 import (
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -37,9 +38,53 @@ func TestJoinAsNodeJoinsAsAWorkerWithoutStoppingAnything(t *testing.T) {
 	if !run.ran("-cf - .env homerun.yaml") {
 		t.Error("the settings should be copied ahead")
 	}
-	for _, forbidden := range []string{"compose", " stop", "service scale", "promote"} {
+	for _, forbidden := range []string{" down", " stop", "service scale", "promote"} {
 		if run.ran(forbidden) {
 			t.Errorf("joining must leave Homerun running, but ran %q", forbidden)
+		}
+	}
+}
+
+func TestJoinAsNodePinsEveryServiceHereBeforeJoining(t *testing.T) {
+	home := withHomeRoot(t, "homerun")
+	writeInstall(t, home+"/homerun", "HOMERUN_HOST=hr.example.com\n")
+	run := newFakeRunner().
+		answers("id -u; uname -m", "0\nx86_64\n").
+		answers("docker info --format", "active\nmanager1\ntrue\n10.0.0.2\n").
+		answers("'docker' 'info' '--format'", "inactive\n\nfalse\n\n").
+		answers("join-token -q worker", "SWMTKN-1-xyz\n").
+		answers("route get", "10.0.0.9\n").
+		answers("-qAt", "svc-floating\nsvc-pinned\n").
+		answers("Constraints}} svc-pinned", `["node.labels.homerun.node==manager1"]`+"\n")
+
+	if _, err := installer.JoinAsNode(installer.JoinParams{Run: run, Target: "root@vps", Username: "homerun"}); err != nil {
+		t.Fatal(err)
+	}
+	commands := run.commands()
+	index := func(substr string) int {
+		return slices.IndexFunc(commands, func(command string) bool { return strings.Contains(command, substr) })
+	}
+	label := index("docker node update --label-add homerun.node=manager1 manager1")
+	update := index("docker service update --detach --constraint-add node.labels.homerun.node==manager1 svc-floating")
+	join := index("'docker' 'swarm' 'join'")
+	if label == -1 || update == -1 || join == -1 || label > update || update > join {
+		t.Errorf("this node should be labelled, then its services pinned, then the target joined:\n%s", strings.Join(commands, "\n"))
+	}
+	if run.ran("constraint-add node.labels.homerun.node==manager1 svc-pinned") {
+		t.Error("a service already pinned here shouldn't restart")
+	}
+}
+
+func TestPinServicesSQLPinsOnlyUnpinnedSwarmServices(t *testing.T) {
+	sql := installer.PinServicesSQL("node'1")
+	for _, want := range []string{
+		"UPDATE service SET swarm_placement",
+		"'homerun.node==node''1'",
+		"WHERE swarm_service_id IS NOT NULL AND NOT EXISTS",
+		"? 'homerun.node==node''1'",
+	} {
+		if !strings.Contains(sql, want) {
+			t.Errorf("the query should contain %q:\n%s", want, sql)
 		}
 	}
 }
