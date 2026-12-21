@@ -217,3 +217,4 @@ Directus
 Joomla
 Continuwuity
 Shlink
+rsync

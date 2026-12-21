@@ -82,13 +82,13 @@ runs:
    is rebuilt for the new one.
 8. **Forward traffic to the new server.** A small `homerun-move-forward`
    container takes over the ports Homerun published on the old server (80, 443,
-   the mail ports...) and passes every connection on to the same port on the new
-   server, TLS untouched. Whatever still reaches the old address, because DNS
-   hasn't caught up or a router still forwards to it, lands on the new server.
-   It restarts with the old server, until you remove it. Apps see the old server
-   as the client's address while traffic goes through it. Ports a swarm service
-   published through the routing mesh can't be taken over, and are listed at the
-   end.
+   and the mail ports) and passes every connection on to the same port on the
+   new server, TLS untouched. Whatever still reaches the old address, because
+   DNS hasn't caught up or a router still forwards to it, lands on the new
+   server. It restarts with the old server, until you remove it. Apps see the
+   old server as the client's address while traffic goes through it. Ports a
+   swarm service published through the routing mesh can't be taken over, and are
+   listed at the end.
 
 ### Copying ahead of time
 
@@ -130,7 +130,7 @@ of one service's changes, and a service can go back the same way.
    It checks the new server, installs Docker and rsync there, copies `.env` and
    `homerun.yaml` (so it already holds this instance's settings and secrets) and
    joins it to this swarm as a worker. Nothing stops. Both servers must reach
-   each other on 2377/tcp, 7946/tcp and udp, and 4789/udp: on two different
+   each other on TCP 2377, TCP and UDP 7946, and UDP 4789: on two different
    networks, link them with a VPN (WireGuard, Tailscale) first.
 
 2. **Move services on the Migration page** (System → Migration). It lists the

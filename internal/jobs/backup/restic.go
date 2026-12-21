@@ -34,6 +34,11 @@ unset HOMERUN_PASS
 const resticBackupScript = resticPrelude + `status=0
 restic cat config >/dev/null 2>/tmp/cat-config || status=$?
 if [ "$status" -eq 10 ]; then
+  if [ -n "$HOMERUN_BUCKET" ] && ! rclone lsf --dirs-only "dest:$HOMERUN_BUCKET" >/dev/null 2>/tmp/bucket; then
+    cat /tmp/bucket >&2
+    echo "The bucket $HOMERUN_BUCKET can't be listed: create it on the store, or fix the destination's credentials, then back up again." >&2
+    exit 1
+  fi
   restic init
 elif [ "$status" -ne 0 ]; then
   cat /tmp/cat-config >&2

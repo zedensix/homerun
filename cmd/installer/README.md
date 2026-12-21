@@ -243,11 +243,12 @@ behind NAT can reach a VPS in. `move.go`'s `Move`:
    Homerun's containers and swarm services (`homerun.managed`, `homerun.core`,
    `homerun.infra`) bind-mount, creates every named volume there when missing
    (same labels and options) and mirrors each one between the two
-   `docker volume inspect` mountpoints, then the bind paths to the same absolute
-   paths. Every copy is `rsync -aHs --numeric-ids --delete --modify-window=-1`
-   over the same ssh options; nanosecond mtimes so a file rewritten in the same
-   second as this pass is still resent. `--sync-only` stops here, and re-lists
-   volumes and bind mounts on every run.
+   `docker volume inspect` mount points, then the bind paths to the same
+   absolute paths. Every copy is
+   `rsync -aHs --numeric-ids --delete --modify-window=-1` over the same ssh
+   options; nanosecond modification times so a file rewritten in the same second
+   as this pass is still resent. `--sync-only` stops here, and re-lists volumes
+   and bind mounts on every run.
 4. Sets `pending_service_redeploy` in this instance's Postgres, records the host
    ports Homerun's running containers publish (the compose project plus the
    three labels, loopback-only bindings dropped) and the ingress ports its swarm
