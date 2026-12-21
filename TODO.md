@@ -7,6 +7,11 @@ When done delete the entry, no bloat.
 
 ## Small
 
+- [ ] Some `service.swarm_placement` rows hold a JSON string rather than an
+      object (`jsonb_typeof` = `string`), written by the node migration's
+      `svc.update`. Drizzle reads both, but raw SQL on the column (the
+      installer's pin query) has to unwrap it; find the write that
+      double-encodes it and store objects only.
 - [ ] The installer echoes every command's stdout, so `--move-to=... --gradual`
       prints the swarm's worker join token in its output; keep it out of the
       log.

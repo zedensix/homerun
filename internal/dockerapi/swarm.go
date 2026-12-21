@@ -16,8 +16,13 @@ import (
 type SwarmService struct {
 	ID   string `json:"ID"`
 	Spec struct {
-		Labels       map[string]string `json:"Labels"`
-		Name         string            `json:"Name"`
+		Labels map[string]string `json:"Labels"`
+		Mode   struct {
+			Replicated *struct {
+				Replicas *uint64 `json:"Replicas"`
+			} `json:"Replicated"`
+		} `json:"Mode"`
+		Name         string `json:"Name"`
 		TaskTemplate struct {
 			ForceUpdate int `json:"ForceUpdate"`
 		} `json:"TaskTemplate"`

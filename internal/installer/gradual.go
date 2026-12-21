@@ -314,19 +314,21 @@ func Promote(params PromoteParams) (PromoteReport, error) {
 // PinServicesSQL pins every swarm service no migration pinned yet to node
 // nodeID with the Migration page's homerun.node label, keeping its other
 // placement rules, and prints the swarm service id of every service pinned
-// there.
+// there. A placement the app stored as a JSON string is read as the object it
+// holds.
 func PinServicesSQL(nodeID string) string {
 	pin := strings.ReplaceAll(MigrationNodeLabel+"=="+nodeID, "'", "''")
+	placement := `(CASE jsonb_typeof(swarm_placement) WHEN 'string' THEN (swarm_placement #>> '{}')::jsonb ELSE swarm_placement END)`
 	return `WITH pinned AS (UPDATE service SET swarm_placement = jsonb_build_object(` +
-		`'constraints', COALESCE(swarm_placement->'constraints', '[]'::jsonb) || jsonb_build_array('` + pin + `'), ` +
-		`'preferences', COALESCE(swarm_placement->'preferences', '[]'::jsonb), ` +
+		`'constraints', COALESCE(` + placement + `->'constraints', '[]'::jsonb) || jsonb_build_array('` + pin + `'), ` +
+		`'preferences', COALESCE(` + placement + `->'preferences', '[]'::jsonb), ` +
 		`'roles', '["manager","worker"]'::jsonb) ` +
 		`WHERE swarm_service_id IS NOT NULL AND NOT EXISTS (` +
-		`SELECT 1 FROM jsonb_array_elements_text(COALESCE(swarm_placement->'constraints', '[]'::jsonb)) AS c(value) ` +
+		`SELECT 1 FROM jsonb_array_elements_text(COALESCE(` + placement + `->'constraints', '[]'::jsonb)) AS c(value) ` +
 		`WHERE regexp_replace(regexp_replace(c.value, '\s', '', 'g'), '^node\.labels\.', '') LIKE '` + MigrationNodeLabel + `==%') ` +
 		`RETURNING swarm_service_id) ` +
 		`SELECT swarm_service_id FROM pinned UNION ` +
-		`SELECT swarm_service_id FROM service WHERE swarm_service_id IS NOT NULL AND swarm_placement->'constraints' ? '` + pin + `'`
+		`SELECT swarm_service_id FROM service WHERE swarm_service_id IS NOT NULL AND ` + placement + `->'constraints' ? '` + pin + `'`
 }
 
 // PinServicesHere keeps every deployed swarm service on node nodeID, the one

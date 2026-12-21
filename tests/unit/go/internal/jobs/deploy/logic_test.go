@@ -132,6 +132,49 @@ func TestRolloutStrategy(t *testing.T) {
 	}
 }
 
+func TestSwarmStartedWithoutUpdate(t *testing.T) {
+	since := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	task := func(created time.Time, state string) dockerapi.SwarmTask {
+		var task dockerapi.SwarmTask
+		task.CreatedAt = created.Format(time.RFC3339Nano)
+		task.DesiredState = "running"
+		task.Status.State = state
+		return task
+	}
+	service := func(replicas uint64) *dockerapi.SwarmService {
+		service := &dockerapi.SwarmService{}
+		service.Spec.Mode.Replicated = &struct {
+			Replicas *uint64 `json:"Replicas"`
+		}{Replicas: &replicas}
+		return service
+	}
+	fresh := []dockerapi.SwarmTask{task(since.Add(time.Second), "running")}
+	if !deploy.SwarmStartedWithoutUpdate(service(1), "", fresh, since) {
+		t.Error("a service started from zero replicas is done once its new task runs")
+	}
+	if deploy.SwarmStartedWithoutUpdate(service(2), "", fresh, since) {
+		t.Error("every replica has to run")
+	}
+	if deploy.SwarmStartedWithoutUpdate(service(1), "", []dockerapi.SwarmTask{task(since.Add(-time.Minute), "running")}, since) {
+		t.Error("a task from before the update doesn't count")
+	}
+	if deploy.SwarmStartedWithoutUpdate(service(1), "", []dockerapi.SwarmTask{task(since.Add(time.Second), "starting")}, since) {
+		t.Error("a task still starting doesn't count")
+	}
+	updating := service(1)
+	updating.UpdateStatus = &struct {
+		Message   string `json:"Message"`
+		StartedAt string `json:"StartedAt"`
+		State     string `json:"State"`
+	}{StartedAt: "t2", State: "updating"}
+	if deploy.SwarmStartedWithoutUpdate(updating, "t1", fresh, since) {
+		t.Error("an update swarm records is left to SwarmUpdateOutcome")
+	}
+	if deploy.SwarmStartedWithoutUpdate(service(0), "", fresh, since) {
+		t.Error("a service scaled to zero isn't started")
+	}
+}
+
 func TestSwarmUpdateOutcome(t *testing.T) {
 	status := func(state, started, message string) *dockerapi.SwarmService {
 		service := &dockerapi.SwarmService{}

@@ -227,7 +227,8 @@ func (r *run) awaitSwarmUpdate(ctx context.Context, id, previousStartedAt string
 		if err != nil {
 			return err
 		}
-		if tasks, err := r.docker.ListSwarmTasks(ctx, id, false); err == nil {
+		tasks, tasksErr := r.docker.ListSwarmTasks(ctx, id, false)
+		if tasksErr == nil {
 			r.reportTaskChanges(tasks, since, seen)
 		}
 		switch outcome := SwarmUpdateOutcome(inspected, previousStartedAt); outcome.State {
@@ -239,6 +240,9 @@ func (r *run) awaitSwarmUpdate(ctx context.Context, id, previousStartedAt string
 				message = inspected.UpdateStatus.Message
 			}
 			return &kindError{kind: FailureRolloutFailed, err: errors.New(r.explainRollout(ctx, id, outcome.Reason, message, since))}
+		}
+		if tasksErr == nil && SwarmStartedWithoutUpdate(inspected, previousStartedAt, tasks, since) {
+			return nil
 		}
 	}
 }

@@ -92,6 +92,7 @@ func TestPinServicesSQLPinsOnlyUnpinnedSwarmServices(t *testing.T) {
 		"'homerun.node==node''1'",
 		"WHERE swarm_service_id IS NOT NULL AND NOT EXISTS",
 		"? 'homerun.node==node''1'",
+		"CASE jsonb_typeof(swarm_placement) WHEN 'string' THEN (swarm_placement #>> '{}')::jsonb",
 	} {
 		if !strings.Contains(sql, want) {
 			t.Errorf("the query should contain %q:\n%s", want, sql)

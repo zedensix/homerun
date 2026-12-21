@@ -213,6 +213,31 @@ func SwarmUpdateOutcome(service *dockerapi.SwarmService, previousStartedAt strin
 	return Verdict{State: "pending"}
 }
 
+// SwarmStartedWithoutUpdate reports whether every replica of service runs on
+// a task created since the update began while swarm recorded no update for
+// it, which is what swarm does when the service had no task to update, like
+// one a node migration scaled to zero.
+func SwarmStartedWithoutUpdate(service *dockerapi.SwarmService, previousStartedAt string, tasks []dockerapi.SwarmTask, since time.Time) bool {
+	if service.UpdateStatus != nil && service.UpdateStatus.StartedAt != previousStartedAt {
+		return false
+	}
+	var replicas uint64 = 1
+	if replicated := service.Spec.Mode.Replicated; replicated != nil && replicated.Replicas != nil {
+		replicas = *replicated.Replicas
+	}
+	if replicas == 0 {
+		return false
+	}
+	var running uint64
+	for _, task := range tasks {
+		at, err := time.Parse(time.RFC3339Nano, task.CreatedAt)
+		if err == nil && !at.Before(since) && task.DesiredState == "running" && task.Status.State == "running" {
+			running++
+		}
+	}
+	return running >= replicas
+}
+
 // ReadyLine is the deploy log line for a new container that became ready.
 func ReadyLine(check Readiness, seconds int) string {
 	if check.Kind == "none" && check.Reason == "not-routed" {
