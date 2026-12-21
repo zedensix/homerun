@@ -75,6 +75,16 @@ func TestJoinAsNodePinsEveryServiceHereBeforeJoining(t *testing.T) {
 	}
 }
 
+func TestPinServicesHereRefusesAnEmptyNodeID(t *testing.T) {
+	run := newFakeRunner()
+	if err := installer.PinServicesHere(run, "/srv/homerun", ""); err == nil {
+		t.Fatal("pinning to an empty node id would leave every service unschedulable")
+	}
+	if len(run.commands()) != 0 {
+		t.Errorf("nothing should run:\n%s", strings.Join(run.commands(), "\n"))
+	}
+}
+
 func TestPinServicesSQLPinsOnlyUnpinnedSwarmServices(t *testing.T) {
 	sql := installer.PinServicesSQL("node'1")
 	for _, want := range []string{

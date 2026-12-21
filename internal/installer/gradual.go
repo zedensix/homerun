@@ -100,7 +100,11 @@ func JoinAsNode(params JoinParams) (JoinReport, error) {
 	}
 
 	fmt.Printf("\n== 4/5 Keep every service on this node ==\n")
-	if err := PinServicesHere(run, composeDir, local.NodeID); err != nil {
+	nodeID := local.NodeID
+	if params.DryRun && nodeID == "" {
+		nodeID = "<this node>"
+	}
+	if err := PinServicesHere(run, composeDir, nodeID); err != nil {
 		return report, err
 	}
 
@@ -332,8 +336,12 @@ func PinServicesSQL(nodeID string) string {
 // deploy keeps the pin, and adds the constraint to the running services that
 // lack it, which restarts each of those once, here.
 //
-// Fails when the label, the query or a service update does.
+// Fails when nodeID is empty, or when the label, the query or a service
+// update does.
 func PinServicesHere(run Runner, composeDir, nodeID string) error {
+	if nodeID == "" {
+		return errors.New("This node's swarm id is unknown, so nothing can be pinned to it.")
+	}
 	if _, err := run.Run([]string{"docker", "node", "update", "--label-add", MigrationNodeLabel + "=" + nodeID, nodeID}, systemDocker); err != nil {
 		return err
 	}
