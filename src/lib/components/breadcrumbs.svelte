@@ -107,7 +107,7 @@
 <nav aria-label="Breadcrumb" class="min-w-0 flex-1">
 	<ol class="flex min-w-0 items-center gap-1 text-sm">
 		{#each crumbs as crumb, i (crumb.href)}
-			{@const last = i === crumbs.length - 1}
+			{const last = $derived(i === crumbs.length - 1)}
 			<li
 				class="min-w-0 items-center gap-1 {last
 					? 'flex'

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Switch } from "@zedensix/ui/switch";
 
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -21,22 +21,24 @@
 	class="flex items-center gap-2"
 	method="POST"
 	bind:this={form}
-	use:enhance={enhanceToast({
-		error: `Couldn't change ${app.name}.`,
-		loading: app.disabled
-			? `Turning ${app.name} on`
-			: `Turning ${app.name} off`,
-		onSettled: () => {
-			pending = false;
-		},
-		onStart: () => {
-			pending = true;
-		},
-		success: (result) =>
-			(result as { disabled?: boolean } | undefined)?.disabled
-				? `${app.name} is off: it can't start new sign-ins.`
-				: `${app.name} is on.`,
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: `Couldn't change ${app.name}.`,
+			loading: app.disabled
+				? `Turning ${app.name} on`
+				: `Turning ${app.name} off`,
+			onSettled: () => {
+				pending = false;
+			},
+			onStart: () => {
+				pending = true;
+			},
+			success: (result) =>
+				(result as { disabled?: boolean } | undefined)?.disabled
+					? `${app.name} is off: it can't start new sign-ins.`
+					: `${app.name} is on.`,
+		}),
+	)}
 >
 	<Switch
 		aria-label={app.disabled ? `Turn ${app.name} on` : `Turn ${app.name} off`}

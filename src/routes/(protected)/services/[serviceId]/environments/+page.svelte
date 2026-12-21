@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ExternalLink, Layers, Pencil, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -17,6 +16,7 @@
 	import { deployEnvironment } from "#lib/deploy/release-channels.js";
 	import { primaryHostname } from "#lib/service/domains.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -203,24 +203,26 @@
 		action="?/createEnvironment"
 		class="space-y-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't create the environment.",
-			loading: "Creating the environment",
-			onSettled: () => {
-				creating = false;
-			},
-			onStart: () => {
-				creating = true;
-			},
-			onSuccess: () => {
-				createOpen = false;
-			},
-			success: (result) => {
-				const outcome = result as
-					{ created?: string; deployed?: boolean } | undefined;
-				return `${outcome?.created ?? "Environment"} created${outcome?.deployed ? ", first deploy queued" : ""}.`;
-			},
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't create the environment.",
+				loading: "Creating the environment",
+				onSettled: () => {
+					creating = false;
+				},
+				onStart: () => {
+					creating = true;
+				},
+				onSuccess: () => {
+					createOpen = false;
+				},
+				success: (result) => {
+					const outcome = result as
+						{ created?: string; deployed?: boolean } | undefined;
+					return `${outcome?.created ?? "Environment"} created${outcome?.deployed ? ", first deploy queued" : ""}.`;
+				},
+			}),
+		)}
 	>
 		{#if presets.length > 0}
 			<div class="flex flex-wrap gap-1.5">
@@ -310,20 +312,22 @@
 			action="?/updateEnvironment"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the environment.",
-				loading: "Saving the environment",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				onSuccess: () => {
-					editOpen = false;
-				},
-				success: "Environment saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the environment.",
+					loading: "Saving the environment",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					onSuccess: () => {
+						editOpen = false;
+					},
+					success: "Environment saved.",
+				}),
+			)}
 		>
 			<input name="environmentId" type="hidden" value={editing.id} />
 			<div>
@@ -370,11 +374,13 @@
 	action="?/deleteEnvironment"
 	class="hidden"
 	method="POST"
-	use:enhance={enhanceToast({
-		error: "Couldn't delete the environment.",
-		loading: `Deleting ${deleteTarget?.name ?? "the environment"}`,
-		success: "Environment deleted.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't delete the environment.",
+			loading: `Deleting ${deleteTarget?.name ?? "the environment"}`,
+			success: "Environment deleted.",
+		}),
+	)}
 >
 	<input name="environmentId" type="hidden" value={deleteTarget?.id ?? ""} />
 </form>

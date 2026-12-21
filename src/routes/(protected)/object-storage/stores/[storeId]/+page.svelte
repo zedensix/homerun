@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, Plug, Trash2 } from "@lucide/svelte";
@@ -11,6 +10,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -41,12 +41,14 @@
 				<form
 					action="?/test"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "The store didn't answer.",
-						loading: "Testing the store",
-						success: (result) =>
-							`It answers: ${String(result?.buckets ?? 0)} buckets visible.`,
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "The store didn't answer.",
+							loading: "Testing the store",
+							success: (result) =>
+								`It answers: ${String(result?.buckets ?? 0)} buckets visible.`,
+						}),
+					)}
 				>
 					<Button size="sm" type="submit" variant="outline">Test</Button>
 				</form>
@@ -58,17 +60,19 @@
 			class="px-5 py-4"
 			action="?/update"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the store.",
-				loading: "Checking the store",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Store saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the store.",
+					loading: "Checking the store",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: "Store saved.",
+				}),
+			)}
 		>
 			<ObjectStoreFields
 				accessKeyId={data.store.accessKeyId}
@@ -84,12 +88,14 @@
 		bind:this={deleteForm}
 		action="?/delete"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't remove the store.",
-			loading: "Removing the store",
-			onSuccess: () => goto(resolve("/(protected)/object-storage/stores")),
-			success: "Store removed.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't remove the store.",
+				loading: "Removing the store",
+				onSuccess: () => goto(resolve("/(protected)/object-storage/stores")),
+				success: "Store removed.",
+			}),
+		)}
 	>
 		<Button
 			onclick={() => {

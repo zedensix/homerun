@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { FolderOpen, HardDrive, Plus, X } from "@lucide/svelte";
@@ -17,6 +16,7 @@
 	import { getUnknownHostVolumes } from "#lib/remote/docker-infra.remote.js";
 	import { getVolumeSizes } from "#lib/remote/volume-sizes.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import EditMount from "./edit-mount.svelte";
@@ -67,7 +67,9 @@
 	{#if data.mounts.length > 0}
 		<div class="divide-border border-border divide-y border-b">
 			{#each data.mounts as mount (mount.id)}
-				{@const vol = data.volumes.find((v) => v.id === mount.volumeId)}
+				{const vol = $derived(
+					data.volumes.find((v) => v.id === mount.volumeId),
+				)}
 				<div class="flex items-center gap-3 px-5 py-3">
 					<div class="min-w-0 flex-1">
 						<p class="text-text truncate text-sm font-medium">
@@ -103,11 +105,13 @@
 					<form
 						action="?/detachVolume"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't remove the mount.",
-							loading: "Removing the mount",
-							success: "Mount removed.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't remove the mount.",
+								loading: "Removing the mount",
+								success: "Mount removed.",
+							}),
+						)}
 					>
 						<input name="mountId" type="hidden" value={mount.id} />
 						<Button size="icon-sm" title="Remove" type="submit" variant="ghost">
@@ -139,11 +143,13 @@
 				action="?/attachVolume"
 				class="flex flex-wrap items-end gap-3"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't mount the volume.",
-					loading: "Mounting the volume",
-					success: "Volume mounted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't mount the volume.",
+						loading: "Mounting the volume",
+						success: "Volume mounted.",
+					}),
+				)}
 			>
 				<div class="flex-1">
 					<div class="mb-1.5 flex items-center justify-between">
@@ -221,15 +227,18 @@
 			action="?/createVolume"
 			class="space-y-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create the volume.",
-				loading: "Creating the volume",
-				onSuccess: () => {
-					newVolumeOpen = false;
-					return refreshAll();
-				},
-				success: "Volume created and mounted. Redeploy for it to take effect.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create the volume.",
+					loading: "Creating the volume",
+					onSuccess: () => {
+						newVolumeOpen = false;
+						return refreshAll();
+					},
+					success:
+						"Volume created and mounted. Redeploy for it to take effect.",
+				}),
+			)}
 		>
 			{#if createError}
 				<Alert>

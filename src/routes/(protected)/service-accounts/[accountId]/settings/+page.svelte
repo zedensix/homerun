@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Ban, Bot, CircleCheck, Trash2, TriangleAlert } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
@@ -11,6 +10,7 @@
 	import PermissionPicker from "#lib/components/permission-picker.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -39,17 +39,19 @@
 			class="space-y-4 p-5"
 			action="?/update"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the service account.",
-				loading: "Saving the service account",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Service account saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the service account.",
+					loading: "Saving the service account",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: "Service account saved.",
+				}),
+			)}
 		>
 			<div class="max-w-md">
 				<label class="text-text mb-1.5 block text-sm font-medium" for="name"
@@ -101,16 +103,18 @@
 				action="?/setDisabled"
 				class="flex flex-wrap items-center justify-between gap-4 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't change the service account.",
-					loading: data.account.disabled
-						? "Enabling the service account"
-						: "Disabling the service account",
-					success: (result) =>
-						result?.disabled
-							? "Service account disabled."
-							: "Service account enabled.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't change the service account.",
+						loading: data.account.disabled
+							? "Enabling the service account"
+							: "Disabling the service account",
+						success: (result) =>
+							result?.disabled
+								? "Service account disabled."
+								: "Service account enabled.",
+					}),
+				)}
 			>
 				<input
 					name="disabled"
@@ -147,11 +151,13 @@
 				class="flex flex-wrap items-center justify-between gap-4 p-5"
 				method="POST"
 				bind:this={deleteForm}
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the service account.",
-					loading: "Deleting the service account",
-					success: "Service account deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the service account.",
+						loading: "Deleting the service account",
+						success: "Service account deleted.",
+					}),
+				)}
 			>
 				<div>
 					<p class="text-text text-sm font-medium">

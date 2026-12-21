@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { tick } from "svelte";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
@@ -10,6 +10,7 @@
 		SERVICE_ACTION_LABELS,
 		type ServiceAction,
 	} from "#lib/service/actions.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface MenuService {
@@ -92,7 +93,7 @@
 	class="hidden"
 	method="POST"
 	bind:this={opForm}
-	use:enhance={submitOp}
+	{@attach enhanced(submitOp)}
 >
 	<input name="serviceId" type="hidden" value={target?.id ?? ""} />
 
@@ -108,11 +109,13 @@
 	class="hidden"
 	method="POST"
 	bind:this={ungroupForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't ungroup the service.",
-		loading: "Ungrouping",
-		success: "Removed from its stack.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't ungroup the service.",
+			loading: "Ungrouping",
+			success: "Removed from its stack.",
+		}),
+	)}
 >
 	<input name="serviceId" type="hidden" value={target?.id ?? ""} />
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		Activity,
@@ -25,6 +24,7 @@
 	} from "#lib/error-tracking/display.js";
 	import type { StoredFrame } from "#lib/error-tracking/event.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -108,8 +108,8 @@
 </script>
 
 {#snippet frameRow(exceptionIndex: number, frame: StoredFrame, index: number)}
-	{@const link = data.links[`${exceptionIndex}:${index}`]}
-	{@const path = framePath(frame)}
+	{const link = $derived(data.links[`${exceptionIndex}:${index}`])}
+	{const path = $derived(framePath(frame))}
 	<li class="px-4 py-2.5">
 		<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
 			<span class="text-text font-mono text-sm font-semibold break-all"
@@ -219,11 +219,13 @@
 					<form
 						action="?/status"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't update the issue.",
-							loading: "Updating the issue",
-							success: `Issue ${action.status === "unresolved" ? "reopened" : action.status}.`,
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't update the issue.",
+								loading: "Updating the issue",
+								success: `Issue ${action.status === "unresolved" ? "reopened" : action.status}.`,
+							}),
+						)}
 					>
 						<input name="status" type="hidden" value={action.status} />
 						<Button size="sm" type="submit" variant="outline">

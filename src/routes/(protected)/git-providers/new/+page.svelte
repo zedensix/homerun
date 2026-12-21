@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { Button } from "@zedensix/ui/button";
@@ -16,6 +15,7 @@
 		labelClass as label,
 	} from "#lib/components/form-styles.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
@@ -69,32 +69,34 @@
 		action={isGithub ? "?/createGithubApp" : "?/addProvider"}
 		class="panel space-y-4 rounded-md p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: isGithub ? "Preparing the GitHub App" : "Adding the provider",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			onSuccess: async (result) => {
-				if (result?.githubApp) {
-					await openGithub(result.githubApp);
-					return;
-				}
-				if (result?.providerId) {
-					await goto(
-						resolve("/(protected)/git-providers/[providerId]", {
-							providerId: String(result.providerId),
-						}),
-						{ refreshAll: true },
-					);
-				}
-			},
-			success: (result) =>
-				result?.githubApp ? "Opening GitHub" : "Provider added.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: isGithub ? "Preparing the GitHub App" : "Adding the provider",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				onSuccess: async (result) => {
+					if (result?.githubApp) {
+						await openGithub(result.githubApp);
+						return;
+					}
+					if (result?.providerId) {
+						await goto(
+							resolve("/(protected)/git-providers/[providerId]", {
+								providerId: String(result.providerId),
+							}),
+							{ refreshAll: true },
+						);
+					}
+				},
+				success: (result) =>
+					result?.githubApp ? "Opening GitHub" : "Provider added.",
+			}),
+		)}
 	>
 		{#if form?.error}
 			<p class="text-sm text-red-500">{form.error}</p>

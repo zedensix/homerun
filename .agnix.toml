@@ -1,12 +1,5 @@
 exclude = [".claude/worktrees/**"]
-target = "ClaudeCode"
+tools = ["claude-code"]
 
 [rules]
-disabled_rules = [
-	"CC-MEM-006",
-	"CC-MEM-008",
-	"CC-MEM-009",
-	"PE-001",
-	"PE-006",
-	"XP-003",
-]
+disabled_rules = ["CC-MEM-014", "PE-006", "XP-003"]

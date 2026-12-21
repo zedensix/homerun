@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { ExternalLink, KeyRound, Plug, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import {
@@ -13,6 +12,7 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -65,17 +65,19 @@
 				action="?/saveConnection"
 				class="border-border space-y-4 border-b p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't connect the provider.",
-					loading: "Saving and testing the connection",
-					onSuccess: () => {
-						editing = null;
-					},
-					success: (result) =>
-						result && "saved" in result && typeof result.saved === "string"
-							? result.saved
-							: "Connected.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't connect the provider.",
+						loading: "Saving and testing the connection",
+						onSuccess: () => {
+							editing = null;
+						},
+						success: (result) =>
+							result && "saved" in result && typeof result.saved === "string"
+								? result.saved
+								: "Connected.",
+					}),
+				)}
 			>
 				<input
 					name="connectionId"
@@ -195,16 +197,18 @@
 						<form
 							action="?/testConnection"
 							method="POST"
-							use:enhance={enhanceToast({
-								error: "The provider refused the credentials.",
-								loading: "Testing the connection",
-								success: (result) =>
-									result &&
-									"tested" in result &&
-									typeof result.tested === "string"
-										? result.tested
-										: "Connected.",
-							})}
+							{@attach enhanced(
+								enhanceToast({
+									error: "The provider refused the credentials.",
+									loading: "Testing the connection",
+									success: (result) =>
+										result &&
+										"tested" in result &&
+										typeof result.tested === "string"
+											? result.tested
+											: "Connected.",
+								}),
+							)}
 						>
 							<input name="connectionId" type="hidden" value={connection.id} />
 							<Button size="sm" type="submit" variant="outline">Test</Button>
@@ -237,11 +241,13 @@
 	class="hidden"
 	method="POST"
 	bind:this={removeForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't remove the connection.",
-		loading: "Removing the connection",
-		success: "Connection removed.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't remove the connection.",
+			loading: "Removing the connection",
+			success: "Connection removed.",
+		}),
+	)}
 >
 	<input name="connectionId" type="hidden" value={removing?.id ?? ""} />
 </form>

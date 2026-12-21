@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ChevronRight, Globe, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -8,6 +7,7 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import DomainLinkFields from "./domain-link-fields.svelte";
@@ -55,11 +55,13 @@
 				action="?/addDomain"
 				class="border-border space-y-4 border-b p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't add the domain.",
-					loading: "Adding the domain",
-					success: "Domain added.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't add the domain.",
+						loading: "Adding the domain",
+						success: "Domain added.",
+					}),
+				)}
 			>
 				<div>
 					<label class={labelClass} for="domain-name">Domain</label>
@@ -163,11 +165,13 @@
 	class="hidden"
 	method="POST"
 	bind:this={removeForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't remove the domain.",
-		loading: "Removing the domain",
-		success: "Domain removed.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't remove the domain.",
+			loading: "Removing the domain",
+			success: "Domain removed.",
+		}),
+	)}
 >
 	<input name="domainId" type="hidden" value={removing?.id ?? ""} />
 </form>

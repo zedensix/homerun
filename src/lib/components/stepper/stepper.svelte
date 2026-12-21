@@ -17,7 +17,7 @@
 	interface Props {
 		/** Which step is currently shown : the page toggles its own step panels with this, same pattern services/new uses today. */
 		activeStep: number;
-		/** The step panels : the page renders every step's markup here and hides the inactive ones (e.g. class:hidden), so field state survives switching steps. */
+		/** The step panels : the page renders every step's markup here and hides the inactive ones (e.g. a `hidden` class), so field state survives switching steps. */
 		children: Snippet;
 		/** Rendered instead of the "Next" button on the last step : the page's own real submit button (label/spinner are page-specific). */
 		finish: Snippet;
@@ -84,7 +84,7 @@
        for the label. ═══ -->
 	<div class="hidden items-start sm:flex">
 		{#each steps as step, i (step.label)}
-			{@const StepIcon = step.icon}
+			{const StepIcon = $derived(step.icon)}
 			<button
 				class="group flex shrink-0 flex-col items-center gap-2 disabled:cursor-not-allowed"
 				aria-current={i === activeStep ? "step" : undefined}

@@ -156,7 +156,7 @@
 	}
 </script>
 
-<section class="rounded-md panel" class:hidden>
+<section class={["rounded-md panel", { hidden }]}>
 	<PanelHeader
 		description="Name it and point at an image."
 		icon={Server}

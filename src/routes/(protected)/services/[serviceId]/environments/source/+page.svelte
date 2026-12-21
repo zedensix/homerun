@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { Container, GitBranch } from "@lucide/svelte";
@@ -28,6 +27,7 @@
 	import { isDeployed } from "#lib/service/state.js";
 	import { settings } from "#lib/settings.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { visibleIn } from "#lib/ui/mode.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -144,29 +144,31 @@
 		action="?/updateSource"
 		class="space-y-5 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			action: isDeployed(svc)
-				? {
-						label: "Redeploy",
-						onClick: () =>
-							goto(
-								resolve("/(protected)/services/[serviceId]", {
-									serviceId: svc.id,
-								}),
-							),
-					}
-				: undefined,
-			description: "Changes take effect on the next deploy.",
-			error: "Check the form for errors.",
-			loading: "Saving the source",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				action: isDeployed(svc)
+					? {
+							label: "Redeploy",
+							onClick: () =>
+								goto(
+									resolve("/(protected)/services/[serviceId]", {
+										serviceId: svc.id,
+									}),
+								),
+						}
+					: undefined,
+				description: "Changes take effect on the next deploy.",
+				error: "Check the form for errors.",
+				loading: "Saving the source",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Saved.",
+			}),
+		)}
 	>
 		<div>
 			<div class={label}>Deploy from</div>

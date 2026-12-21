@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { CalendarClock, Eraser, Globe, Plug, Trash2 } from "@lucide/svelte";
@@ -17,6 +16,7 @@
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { objectCountLabel } from "#lib/storage/object-storage.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -71,12 +71,14 @@
 					bind:this={emptyForm}
 					action="?/emptyBucket"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't empty that bucket.",
-						loading: `Emptying ${data.bucket}`,
-						success: (result) =>
-							`Deleted ${objectCountLabel(Number(result?.emptied ?? 0), false)}.`,
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't empty that bucket.",
+							loading: `Emptying ${data.bucket}`,
+							success: (result) =>
+								`Deleted ${objectCountLabel(Number(result?.emptied ?? 0), false)}.`,
+						}),
+					)}
 				>
 					<Button
 						onclick={() => {
@@ -94,12 +96,14 @@
 					bind:this={deleteForm}
 					action="?/deleteBucket"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't delete that bucket.",
-						loading: `Deleting ${data.bucket}`,
-						onSuccess: () => goto(resolve("/(protected)/object-storage")),
-						success: "Bucket deleted.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't delete that bucket.",
+							loading: `Deleting ${data.bucket}`,
+							onSuccess: () => goto(resolve("/(protected)/object-storage")),
+							success: "Bucket deleted.",
+						}),
+					)}
 				>
 					<input name="empty" type="hidden" value={emptyFirst ? "on" : ""} />
 					<Button
@@ -138,17 +142,19 @@
 			class="px-5 py-4"
 			action="?/setExpiration"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the lifecycle.",
-				loading: "Saving the lifecycle",
-				onSettled: () => {
-					savingLifecycle = false;
-				},
-				onStart: () => {
-					savingLifecycle = true;
-				},
-				success: "Lifecycle saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the lifecycle.",
+					loading: "Saving the lifecycle",
+					onSettled: () => {
+						savingLifecycle = false;
+					},
+					onStart: () => {
+						savingLifecycle = true;
+					},
+					success: "Lifecycle saved.",
+				}),
+			)}
 		>
 			<label class={labelClass} for="expirationDays"
 				>Expire objects after (days)</label
@@ -185,17 +191,19 @@
 			class="space-y-3 px-5 py-4"
 			action="?/setPublic"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't change the bucket's access.",
-				loading: "Saving",
-				onSettled: () => {
-					savingPublic = false;
-				},
-				onStart: () => {
-					savingPublic = true;
-				},
-				success: "Saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't change the bucket's access.",
+					loading: "Saving",
+					onSettled: () => {
+						savingPublic = false;
+					},
+					onStart: () => {
+						savingPublic = true;
+					},
+					success: "Saved.",
+				}),
+			)}
 		>
 			<CheckBox
 				helperText="Off by default: objects need a signed request or an access key."
@@ -234,11 +242,13 @@
 				<form
 					action="?/useAsBackupDestination"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't add the backup destination.",
-						loading: "Adding the backup destination",
-						success: "Backup destination added.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't add the backup destination.",
+							loading: "Adding the backup destination",
+							success: "Backup destination added.",
+						}),
+					)}
 				>
 					<Button size="sm" type="submit" variant="outline">
 						Use for backups

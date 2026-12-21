@@ -52,11 +52,12 @@
 
 <div class="space-y-2">
 	{#each values as _, index (index)}
-		{@const problem = problemAt(index)}
-		{@const shown =
+		{const problem = $derived(problemAt(index))}
+		{const shown = $derived(
 			values[index]?.trim() && !validate(values[index].trim())
 				? preview?.(values[index].trim())
-				: null}
+				: null,
+		)}
 		<div>
 			<div class="flex items-center gap-2">
 				<input

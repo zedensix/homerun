@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		ArrowRight,
@@ -17,6 +16,7 @@
 	import PasswordField from "#lib/components/password/field.svelte";
 	import PasswordStrength from "#lib/components/password/strength.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -104,19 +104,21 @@
 			action={withCodes ? "?/acceptWithCodes" : "?/accept"}
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create your account.",
-				loading: "Creating your account",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: withCodes
-					? "Account created. We'll email you a code each time you sign in."
-					: "Account created. Sign in to continue.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create your account.",
+					loading: "Creating your account",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: withCodes
+						? "Account created. We'll email you a code each time you sign in."
+						: "Account created. Sign in to continue.",
+				}),
+			)}
 		>
 			<div>
 				<label class="text-text mb-1.5 block text-sm font-medium" for="name">

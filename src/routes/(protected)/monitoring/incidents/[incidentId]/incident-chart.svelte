@@ -122,7 +122,7 @@
 				/>
 			{/each}
 			{#if hover.index !== null}
-				{@const at = entryX(hover.index, samples.length, WIDTH, true)}
+				{const at = $derived(entryX(hover.index, samples.length, WIDTH, true))}
 				<line
 					stroke="currentColor"
 					stroke-dasharray="2 3"

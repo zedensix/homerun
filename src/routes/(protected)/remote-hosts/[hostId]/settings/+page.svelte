@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ChevronDown, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -14,6 +13,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { settings } from "#lib/settings.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -39,17 +39,19 @@
 			class="space-y-4 p-5"
 			action="?/update"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving the host",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Remote host updated.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving the host",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Remote host updated.",
+				}),
+			)}
 		>
 			{#if form?.error}
 				<p class="text-sm text-red-500">{form.error}</p>
@@ -177,17 +179,19 @@
 			class="space-y-4 p-5"
 			action="?/updateBuilds"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the build limits.",
-				loading: "Saving the build limits",
-				onSettled: () => {
-					savingBuilds = false;
-				},
-				onStart: () => {
-					savingBuilds = true;
-				},
-				success: "Build limits saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the build limits.",
+					loading: "Saving the build limits",
+					onSettled: () => {
+						savingBuilds = false;
+					},
+					onStart: () => {
+						savingBuilds = true;
+					},
+					success: "Build limits saved.",
+				}),
+			)}
 		>
 			<div>
 				<Label class="mb-1.5" for="maxConcurrentBuilds">Concurrent builds</Label
@@ -242,11 +246,13 @@
 			action="?/delete"
 			method="POST"
 			bind:this={deleteForm}
-			use:enhance={enhanceToast({
-				error: "Couldn't delete the host.",
-				loading: "Deleting the host",
-				success: "Remote host deleted.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't delete the host.",
+					loading: "Deleting the host",
+					success: "Remote host deleted.",
+				}),
+			)}
 		>
 			<Button
 				onclick={() => {

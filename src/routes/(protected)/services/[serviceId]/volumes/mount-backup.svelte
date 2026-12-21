@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Settings } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -17,6 +16,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ScheduleField from "#lib/components/schedule-field.svelte";
 	import { describeSchedule, scheduleFromCron } from "#lib/cron/schedule.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -59,19 +59,21 @@
 		action="?/toggleBackup"
 		method="POST"
 		bind:this={toggleForm}
-		use:enhance={enhanceToast({
-			error: "Couldn't change the backup.",
-			loading: "Updating backups",
-			onFailure: (data) => {
-				if (data?.needsSettings) {
-					settingsOpen = true;
-				}
-			},
-			success: (data) =>
-				data?.backupEnabled
-					? `Backups on for ${volume.name}.`
-					: `Backups off for ${volume.name}.`,
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't change the backup.",
+				loading: "Updating backups",
+				onFailure: (data) => {
+					if (data?.needsSettings) {
+						settingsOpen = true;
+					}
+				},
+				success: (data) =>
+					data?.backupEnabled
+						? `Backups on for ${volume.name}.`
+						: `Backups off for ${volume.name}.`,
+			}),
+		)}
 	>
 		<input name="volumeId" type="hidden" value={volume.id} />
 
@@ -123,14 +125,16 @@
 				action="?/configureBackup"
 				class="space-y-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't save the backup settings.",
-					loading: "Saving the backup settings",
-					onSuccess: () => {
-						settingsOpen = false;
-					},
-					success: `Backups on for ${volume.name}.`,
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't save the backup settings.",
+						loading: "Saving the backup settings",
+						onSuccess: () => {
+							settingsOpen = false;
+						},
+						success: `Backups on for ${volume.name}.`,
+					}),
+				)}
 			>
 				<input name="volumeId" type="hidden" value={volume.id} />
 				<ScheduleField

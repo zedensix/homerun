@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Forward, Pencil, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -7,6 +6,7 @@
 
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityList from "#lib/components/entity/list.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -60,12 +60,14 @@
 		id="toggle-{item.id}"
 		action="?/toggle"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't change the alias.",
-			loading: item.enabled ? "Disabling the alias" : "Enabling the alias",
-			success: (result) =>
-				result?.enabled ? "Alias enabled." : "Alias disabled.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't change the alias.",
+				loading: item.enabled ? "Disabling the alias" : "Enabling the alias",
+				success: (result) =>
+					result?.enabled ? "Alias enabled." : "Alias disabled.",
+			}),
+		)}
 	>
 		<input name="aliasId" type="hidden" value={item.id} />
 		<Switch

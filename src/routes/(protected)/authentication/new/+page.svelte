@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -11,6 +10,7 @@
 		type ProviderFieldValues,
 	} from "#lib/components/oauth/provider-fields.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -79,17 +79,19 @@
 			action="?/create"
 			class="space-y-5 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't add the provider.",
-				loading: "Adding the provider",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Provider added.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't add the provider.",
+					loading: "Adding the provider",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Provider added.",
+				}),
+			)}
 		>
 			{#if form?.error}
 				<p

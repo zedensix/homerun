@@ -234,7 +234,7 @@
 		</DrawerHeader>
 		<div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
 			{#each usableFilters as group (group.key)}
-				{@const GroupIcon = group.icon}
+				{const GroupIcon = $derived(group.icon)}
 				<section>
 					<h3 class="eyebrow mb-2.5 flex items-center gap-1.5">
 						{#if GroupIcon}<GroupIcon class="size-3.5" />{/if}
@@ -242,8 +242,10 @@
 					</h3>
 					<ul class="flex flex-col gap-1">
 						{#each group.options as option (option.value)}
-							{@const isOn = (pending[group.key] ?? []).includes(option.value)}
-							{@const OptionIcon = option.icon}
+							{const isOn = $derived(
+								(pending[group.key] ?? []).includes(option.value),
+							)}
+							{const OptionIcon = $derived(option.icon)}
 							<li>
 								<button
 									class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors {isOn

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import {
 		ArrowLeft,
@@ -24,6 +23,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { parentPath } from "#lib/storage/volume-files.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
 	import { languageFor } from "#lib/ui/highlight.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -93,7 +93,7 @@
 {/if}
 
 {#if data.file}
-	{@const file = data.file}
+	{const file = $derived(data.file)}
 	<div class="mb-3 flex flex-wrap items-center gap-3">
 		<Button href={dirHref(parentPath(file.path))} size="sm" variant="ghost">
 			<ArrowLeft class="size-4" />
@@ -115,17 +115,20 @@
 			action="?/save"
 			class="space-y-3"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the file.",
-				loading: "Saving the file",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Saved. Restart the services using this volume to pick it up.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the file.",
+					loading: "Saving the file",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success:
+						"Saved. Restart the services using this volume to pick it up.",
+				}),
+			)}
 		>
 			<input name="path" type="hidden" value={file.path} />
 			<CodeEditor
@@ -179,12 +182,13 @@
 	{:else}
 		<div class="panel divide-border divide-y overflow-hidden rounded-xl">
 			{#each data.listing.entries as entry (entry.path)}
-				{@const Icon =
+				{const Icon = $derived(
 					entry.kind === "directory"
 						? Folder
 						: entry.kind === "link"
 							? Link2
-							: File}
+							: File,
+				)}
 				<ContextMenu.Root>
 					<ContextMenu.Trigger class="block">
 						<a
@@ -247,21 +251,23 @@
 			action="?/create"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create it.",
-				loading:
-					createKind === "directory"
-						? "Creating the folder"
-						: "Creating the file",
-				onSuccess: async (result) => {
-					createOpen = false;
-					if (result?.kind === "file" && typeof result.path === "string") {
-						await goto(fileHref(result.path));
-					}
-				},
-				success: (result) =>
-					result?.kind === "directory" ? "Folder created." : "File created.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create it.",
+					loading:
+						createKind === "directory"
+							? "Creating the folder"
+							: "Creating the file",
+					onSuccess: async (result) => {
+						createOpen = false;
+						if (result?.kind === "file" && typeof result.path === "string") {
+							await goto(fileHref(result.path));
+						}
+					},
+					success: (result) =>
+						result?.kind === "directory" ? "Folder created." : "File created.",
+				}),
+			)}
 		>
 			<input name="dir" type="hidden" value={data.path} />
 			<input name="kind" type="hidden" value={createKind} />
@@ -300,15 +306,17 @@
 			action="?/chmod"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't change the permissions.",
-				loading: "Changing the permissions",
-				onSuccess: () => {
-					chmodOpen = false;
-				},
-				success: (result) =>
-					`Mode set to ${String(result?.mode ?? chmodMode)}.`,
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't change the permissions.",
+					loading: "Changing the permissions",
+					onSuccess: () => {
+						chmodOpen = false;
+					},
+					success: (result) =>
+						`Mode set to ${String(result?.mode ?? chmodMode)}.`,
+				}),
+			)}
 		>
 			<input name="path" type="hidden" value={target.path} />
 			<div>
@@ -344,11 +352,13 @@
 	action="?/delete"
 	hidden
 	method="POST"
-	use:enhance={enhanceToast({
-		error: "Couldn't delete it.",
-		loading: "Deleting",
-		success: "Deleted.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't delete it.",
+			loading: "Deleting",
+			success: "Deleted.",
+		}),
+	)}
 >
 	<input name="path" type="hidden" value={target.path} />
 </form>

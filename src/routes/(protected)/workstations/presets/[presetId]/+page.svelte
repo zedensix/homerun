@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { AlertTriangle, Check, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -11,6 +10,7 @@
 	import WorkstationFields from "#lib/components/workstation/fields.svelte";
 	import WorkstationPresetHead from "#lib/components/workstation/preset-head.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -53,17 +53,19 @@
 		action="?/save"
 		class="space-y-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the preset.",
-			loading: "Saving the preset",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: "Preset saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the preset.",
+				loading: "Saving the preset",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: "Preset saved.",
+			}),
+		)}
 	>
 		{#key preset.id}
 			<WorkstationFields
@@ -112,17 +114,19 @@
 				action="?/delete"
 				method="POST"
 				bind:this={deleteForm}
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the preset.",
-					loading: "Deleting the preset",
-					onSettled: () => {
-						deleting = false;
-					},
-					onStart: () => {
-						deleting = true;
-					},
-					success: "Preset deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the preset.",
+						loading: "Deleting the preset",
+						onSettled: () => {
+							deleting = false;
+						},
+						onStart: () => {
+							deleting = true;
+						},
+						success: "Preset deleted.",
+					}),
+				)}
 			>
 				<Button
 					class="text-red-500 hover:bg-red-500/10 hover:text-red-500"

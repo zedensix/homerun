@@ -40,7 +40,7 @@
 			title="Nothing to compare yet"
 		/>
 	{:else if data.report}
-		{@const report = data.report}
+		{const report = $derived(data.report)}
 		<p class="text-text-muted text-sm">
 			{#if data.stack}
 				Stack <span class="font-mono">{data.stack}</span> ·

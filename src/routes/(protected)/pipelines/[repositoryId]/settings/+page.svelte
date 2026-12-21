@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Checkbox } from "@zedensix/ui/checkbox";
@@ -12,6 +11,7 @@
 	import CopyBox from "#lib/components/copy/box.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -32,17 +32,19 @@
 		action="?/save"
 		class="space-y-6"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the settings.",
-			loading: "Saving the settings",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: "Settings saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the settings.",
+				loading: "Saving the settings",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: "Settings saved.",
+			}),
+		)}
 	>
 		<section class="panel space-y-4 rounded-md p-5">
 			<CheckBox

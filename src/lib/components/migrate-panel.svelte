@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, Container, Database, Layers } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -14,6 +13,7 @@
 		MigrationEntryKind,
 		MigrationFormState,
 	} from "#lib/migrate/common.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const {
@@ -112,7 +112,7 @@
 <form
 	action="?/preview"
 	method="POST"
-	use:enhance={(input) => {
+	{@attach enhanced((input) => {
 		const importing = input.action.search === "?/import";
 		return enhanceToast({
 			error: importing
@@ -136,7 +136,7 @@
 				? "Import finished."
 				: "Read it : review what would be imported below.",
 		})(input);
-	}}
+	})}
 >
 	<section class="panel mb-6 rounded-md">
 		<div class="border-border border-b px-5 py-4">
@@ -234,7 +234,7 @@
 			{/if}
 			<div class="divide-border divide-y">
 				{#each entries as entry (entry.id)}
-					{@const Icon = ICONS[entry.kind]}
+					{const Icon = $derived(ICONS[entry.kind])}
 					<div class="flex items-start gap-3 px-5 py-3">
 						<Checkbox
 							aria-label={`Import ${entry.name}`}

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { DoorOpen } from "@lucide/svelte";
 
 	import ExposedPortsFields from "#lib/components/exposed-ports-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import type { ExposedPort } from "#lib/service/published-ports.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -43,17 +43,19 @@
 			action="?/updateExposedPorts"
 			class="space-y-3 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the exposed ports.",
-				loading: "Saving exposed ports",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Saved. Redeploy for it to take effect.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the exposed ports.",
+					loading: "Saving exposed ports",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Saved. Redeploy for it to take effect.",
+				}),
+			)}
 		>
 			<ExposedPortsFields ports={svc.exposedPorts} />
 

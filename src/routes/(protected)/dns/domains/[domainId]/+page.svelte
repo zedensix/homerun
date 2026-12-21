@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Globe, Pencil, Plus, Server, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { untrack } from "svelte";
@@ -8,6 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import DomainLinkFields from "../../domain-link-fields.svelte";
@@ -82,17 +82,19 @@
 			action="?/updateDomain"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the domain.",
-				loading: "Saving the domain",
-				onSettled: () => {
-					savingDomain = false;
-				},
-				onStart: () => {
-					savingDomain = true;
-				},
-				success: "Domain saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the domain.",
+					loading: "Saving the domain",
+					onSettled: () => {
+						savingDomain = false;
+					},
+					onStart: () => {
+						savingDomain = true;
+					},
+					success: "Domain saved.",
+				}),
+			)}
 		>
 			<DomainLinkFields
 				baseDomain={data.baseDomain}
@@ -112,16 +114,18 @@
 					<form
 						action="?/pointAtServer"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't point the domain at the server.",
-							loading: "Creating the records",
-							success: (result) =>
-								result &&
-								"pointed" in result &&
-								typeof result.pointed === "string"
-									? result.pointed
-									: "Done.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't point the domain at the server.",
+								loading: "Creating the records",
+								success: (result) =>
+									result &&
+									"pointed" in result &&
+									typeof result.pointed === "string"
+										? result.pointed
+										: "Done.",
+							}),
+						)}
 					>
 						<Button size="sm" type="submit" variant="outline">
 							<Server class="size-4" />
@@ -245,11 +249,13 @@
 	class="hidden"
 	method="POST"
 	bind:this={removeForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't delete the record.",
-		loading: "Deleting the record",
-		success: "Record deleted.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't delete the record.",
+			loading: "Deleting the record",
+			success: "Record deleted.",
+		}),
+	)}
 >
 	<input name="recordId" type="hidden" value={removing?.id ?? ""} />
 </form>

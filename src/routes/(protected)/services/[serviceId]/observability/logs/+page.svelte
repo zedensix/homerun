@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Ghost, Loader2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -11,6 +10,7 @@
 	import LogVolumeStrip from "#lib/components/log/volume-strip.svelte";
 	import { workloadId } from "#lib/service/state.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -62,17 +62,19 @@
 		<form
 			action="?/resolveOrphan"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't resolve the orphaned container.",
-				loading: "Resolving the container",
-				onSettled: () => {
-					resolving = false;
-				},
-				onStart: () => {
-					resolving = true;
-				},
-				success: "Container reference cleared.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't resolve the orphaned container.",
+					loading: "Resolving the container",
+					onSettled: () => {
+						resolving = false;
+					},
+					onStart: () => {
+						resolving = true;
+					},
+					success: "Container reference cleared.",
+				}),
+			)}
 		>
 			<Button disabled={resolving} size="sm" type="submit" variant="outline">
 				{#if resolving}

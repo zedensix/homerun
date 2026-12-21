@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import {
 		Select as SelectRoot,
 		SelectContent,
@@ -15,6 +14,7 @@
 	import UiModePicker from "#lib/components/ui-mode-picker.svelte";
 	import { PER_PAGE_OPTIONS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { UI_MODE_LABELS } from "#lib/ui/mode.js";
 	import { PALETTES } from "#lib/ui/palettes.js";
 	import { DEFAULT_SURFACE, PRESETS } from "#lib/ui/surfaces.js";
@@ -102,7 +102,7 @@
 			action="?/updateUiMode"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Interface mode")}
+			{@attach enhanced(saveToast("Interface mode"))}
 		>
 			<UiModePicker
 				follow={{
@@ -131,7 +131,7 @@
 			action="?/updatePreset"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Preset")}
+			{@attach enhanced(saveToast("Preset"))}
 		>
 			<input name="preset" type="hidden" value={preset} />
 			<div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
@@ -180,7 +180,7 @@
 			action="?/updateTheme"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Theme")}
+			{@attach enhanced(saveToast("Theme"))}
 		>
 			<SelectRoot
 				name="theme"
@@ -218,7 +218,7 @@
 			action="?/updateColors"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Colors")}
+			{@attach enhanced(saveToast("Colors"))}
 		>
 			<input name="palette" type="hidden" value={palette} />
 			<input name="accentColor" type="hidden" value={accentColor} />
@@ -287,7 +287,7 @@
 			action="?/updateTabLayout"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Tab layout")}
+			{@attach enhanced(saveToast("Tab layout"))}
 		>
 			<SelectRoot name="tabLayout" type="single" bind:value={tabLayout}>
 				<SelectTrigger id="tabLayout"
@@ -316,7 +316,7 @@
 			action="?/updatePerPage"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Page size")}
+			{@attach enhanced(saveToast("Page size"))}
 		>
 			<SelectRoot name="perPage" type="single" bind:value={perPage}>
 				<SelectTrigger id="perPage">{perPage} per page</SelectTrigger>

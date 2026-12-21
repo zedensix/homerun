@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Ban, MailWarning, Radar, Undo2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
@@ -8,6 +7,7 @@
 	import Pagination from "#lib/components/pagination.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { intelSummary } from "#lib/ip/intel.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatDate, timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -90,18 +90,20 @@
 									<form
 										action="?/reportAbuse"
 										method="POST"
-										use:enhance={enhanceToast({
-											error: "Couldn't send the abuse report.",
-											loading: `Reporting ${ban.ip}`,
-											onSettled: () => {
-												reporting = null;
-											},
-											onStart: () => {
-												reporting = ban.ip;
-											},
-											success: (result) =>
-												`Reported to ${result?.to ?? "the abuse contact"}.`,
-										})}
+										{@attach enhanced(
+											enhanceToast({
+												error: "Couldn't send the abuse report.",
+												loading: `Reporting ${ban.ip}`,
+												onSettled: () => {
+													reporting = null;
+												},
+												onStart: () => {
+													reporting = ban.ip;
+												},
+												success: (result) =>
+													`Reported to ${result?.to ?? "the abuse contact"}.`,
+											}),
+										)}
 									>
 										<input name="ip" type="hidden" value={ban.ip} />
 										<Button
@@ -121,11 +123,13 @@
 								<form
 									action="?/unban"
 									method="POST"
-									use:enhance={enhanceToast({
-										error: "Couldn't lift that ban.",
-										loading: `Unbanning ${ban.ip}`,
-										success: `${ban.ip} unbanned.`,
-									})}
+									{@attach enhanced(
+										enhanceToast({
+											error: "Couldn't lift that ban.",
+											loading: `Unbanning ${ban.ip}`,
+											success: `${ban.ip} unbanned.`,
+										}),
+									)}
 								>
 									<input name="ip" type="hidden" value={ban.ip} />
 									<Button size="sm" type="submit" variant="outline">

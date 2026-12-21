@@ -140,7 +140,7 @@
 {/if}
 
 {#if progress.failedDeploymentId && progress.pendingAction !== "deploy"}
-	{@const failedId = progress.failedDeploymentId}
+	{const failedId = $derived(progress.failedDeploymentId)}
 	<Alert class="mb-4" title="The last deploy failed">
 		Its revision has the error and the full log.
 		{#snippet actions()}

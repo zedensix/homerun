@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus, TriangleAlert, X } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -13,6 +13,7 @@
 	import Pagination from "#lib/components/pagination.svelte";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import AddUserPanel from "./add-user-panel.svelte";
@@ -166,7 +167,9 @@
 						<form
 							action="?/cancelInvite"
 							method="POST"
-							use:enhance={submitToast("Canceling invite", "Invite canceled.")}
+							{@attach enhanced(
+								submitToast("Canceling invite", "Invite canceled."),
+							)}
 						>
 							<input name="id" type="hidden" value={inv.id} />
 							<Button

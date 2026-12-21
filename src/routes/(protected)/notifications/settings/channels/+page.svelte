@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		BellRing,
@@ -25,6 +24,7 @@
 	import { NOTIFICATION_EVENTS } from "#lib/notification/events.js";
 	import { title } from "#lib/store/title.js";
 	import type { NotificationChannelKind } from "#lib/types.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -141,11 +141,13 @@
 							<form
 								action="?/testChannel"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: "Couldn't send the test notification.",
-									loading: "Sending a test notification",
-									success: "Test notification sent.",
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: "Couldn't send the test notification.",
+										loading: "Sending a test notification",
+										success: "Test notification sent.",
+									}),
+								)}
 							>
 								<input name="channelId" type="hidden" value={channel.id} />
 								<Button size="sm" type="submit" variant="outline"
@@ -164,11 +166,13 @@
 							<form
 								action="?/deleteChannel"
 								method="POST"
-								use:enhance={enhanceToast({
-									error: "Couldn't remove the channel.",
-									loading: "Removing the channel",
-									success: "Channel removed.",
-								})}
+								{@attach enhanced(
+									enhanceToast({
+										error: "Couldn't remove the channel.",
+										loading: "Removing the channel",
+										success: "Channel removed.",
+									}),
+								)}
 							>
 								<input name="channelId" type="hidden" value={channel.id} />
 								<Button
@@ -200,14 +204,16 @@
 			action="?/updateChannel"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the channel.",
-				loading: "Saving the channel",
-				onSuccess: () => {
-					editOpen = false;
-				},
-				success: "Channel saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the channel.",
+					loading: "Saving the channel",
+					onSuccess: () => {
+						editOpen = false;
+					},
+					success: "Channel saved.",
+				}),
+			)}
 		>
 			<input name="channelId" type="hidden" value={editing.id} />
 			<div>

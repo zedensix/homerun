@@ -74,7 +74,7 @@
 				class="flex flex-col gap-1.5 px-3 pb-[calc(1rem+env(safe-area-inset-bottom))]"
 			>
 				{#each actions as action (action.href)}
-					{@const Icon = action.icon}
+					{const Icon = $derived(action.icon)}
 					<a
 						class="border-border bg-surface active:bg-surface-2 flex min-h-14 items-center gap-3 rounded-xl border px-2 py-1.5"
 						href={action.href}

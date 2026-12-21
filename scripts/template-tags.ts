@@ -58,11 +58,13 @@ export function sameShape(current: TagShape, candidate: TagShape): boolean {
  * The newest stable tag among `candidates` shaped like `current`, or null when
  * `current` isn't pinned or nothing newer exists. `18-alpine` only moves to
  * another `NN-alpine`, `1.2.3` to another full semver, `7` to another bare
- * major; it never moves backwards.
+ * major; it never moves backwards. A tag in `held` is never picked, so a
+ * known-broken release is skipped in favour of the newest one before it.
  */
 export function newestStableTag(
 	current: string,
 	candidates: readonly string[],
+	held: readonly string[] = [],
 ): string | null {
 	const shape = parseTag(current);
 	if (!shape || !isStableVersion(current)) {
@@ -71,7 +73,12 @@ export function newestStableTag(
 	let best: { numbers: number[]; tag: string } | null = null;
 	for (const tag of candidates) {
 		const candidate = parseTag(tag);
-		if (!candidate || !isStableVersion(tag) || !sameShape(shape, candidate)) {
+		if (
+			!candidate ||
+			held.includes(tag) ||
+			!isStableVersion(tag) ||
+			!sameShape(shape, candidate)
+		) {
 			continue;
 		}
 		if (compareNumbers(candidate.numbers, best?.numbers ?? shape.numbers) > 0) {

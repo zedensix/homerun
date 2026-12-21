@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { RefreshCw, ShieldCheck, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Textarea } from "@zedensix/ui/textarea";
@@ -7,6 +6,7 @@
 	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -71,12 +71,14 @@
 					action="?/remove"
 					bind:this={removeForm}
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't remove the certificate.",
-						loading: "Removing the certificate",
-						success:
-							"Certificate removed. Redeploy services to go back to Let's Encrypt.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't remove the certificate.",
+							loading: "Removing the certificate",
+							success:
+								"Certificate removed. Redeploy services to go back to Let's Encrypt.",
+						}),
+					)}
 				>
 					<Button
 						onclick={() => (removeOpen = true)}
@@ -94,12 +96,14 @@
 					action="?/redeployCovered"
 					class="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't queue the redeploys.",
-						loading: "Queueing redeploys",
-						success: (result) =>
-							`${(result as { redeployed?: number } | undefined)?.redeployed ?? 0} redeploy(s) queued.`,
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't queue the redeploys.",
+							loading: "Queueing redeploys",
+							success: (result) =>
+								`${(result as { redeployed?: number } | undefined)?.redeployed ?? 0} redeploy(s) queued.`,
+						}),
+					)}
 				>
 					<p class="text-text-muted text-sm">
 						{data.coveredServices.length} deployed service{data.coveredServices
@@ -121,13 +125,15 @@
 			action="?/install"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't install the certificate.",
-				loading: "Installing the certificate",
-				reset: true,
-				success: (result) =>
-					`Installed for ${(result as { installed?: string } | undefined)?.installed ?? "the instance"}.`,
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't install the certificate.",
+					loading: "Installing the certificate",
+					reset: true,
+					success: (result) =>
+						`Installed for ${(result as { installed?: string } | undefined)?.installed ?? "the instance"}.`,
+				}),
+			)}
 		>
 			<div class="grid gap-4 lg:grid-cols-2">
 				<div>

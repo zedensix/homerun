@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -28,6 +27,7 @@
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { STACK_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -112,7 +112,7 @@
 			</div>
 		{:else}
 			{#snippet wrapper(item: EntityRow, body: Snippet)}
-				{@const stack = data.stacks.find((p) => p.id === item.id)}
+				{const stack = $derived(data.stacks.find((p) => p.id === item.id))}
 				<ContextMenu.Root>
 					<ContextMenu.Trigger class="block h-full">
 						{@render body()}
@@ -159,7 +159,7 @@
 			{/snippet}
 
 			{#snippet meta(item: { id: string })}
-				{@const stack = data.stacks.find((p) => p.id === item.id)}
+				{const stack = $derived(data.stacks.find((p) => p.id === item.id))}
 				{#if stack}
 					<span
 						class="text-text-subtle flex shrink-0 items-center gap-1.5 text-xs"
@@ -209,18 +209,20 @@
 	class="hidden"
 	method="POST"
 	bind:this={deleteForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't delete the stack.",
-		loading: "Deleting the stack",
-		onFailure: (result) => {
-			if (result?.detachFailed && !forceDelete) {
-				detachError = String(result.error ?? "");
-				forceDeleteDialogOpen = true;
-			}
-			forceDelete = false;
-		},
-		success: "Stack deleted.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't delete the stack.",
+			loading: "Deleting the stack",
+			onFailure: (result) => {
+				if (result?.detachFailed && !forceDelete) {
+					detachError = String(result.error ?? "");
+					forceDeleteDialogOpen = true;
+				}
+				forceDelete = false;
+			},
+			success: "Stack deleted.",
+		}),
+	)}
 >
 	<input name="force" type="hidden" value={forceDelete ? "true" : "false"} />
 </form>

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { AtSign } from "@lucide/svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -45,20 +45,23 @@
 				action="?/password"
 				class="p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't change the password.",
-					loading: "Changing the password",
-					onSettled: () => {
-						saving[mailbox.id] = false;
-					},
-					onStart: () => {
-						saving[mailbox.id] = true;
-					},
-					onSuccess: () => {
-						passwords[mailbox.id] = "";
-					},
-					success: "Password changed. The mail server picks it up in a moment.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't change the password.",
+						loading: "Changing the password",
+						onSettled: () => {
+							saving[mailbox.id] = false;
+						},
+						onStart: () => {
+							saving[mailbox.id] = true;
+						},
+						onSuccess: () => {
+							passwords[mailbox.id] = "";
+						},
+						success:
+							"Password changed. The mail server picks it up in a moment.",
+					}),
+				)}
 			>
 				<input name="mailboxId" type="hidden" value={mailbox.id} />
 				<PasswordField

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Button } from "@zedensix/ui/button";
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -59,7 +59,7 @@
 				class="space-y-3 p-5"
 				action="?/emailSignIn"
 				method="POST"
-				use:enhance={saveToast("Emailed sign-in")}
+				{@attach enhanced(saveToast("Emailed sign-in"))}
 			>
 				<CheckBox
 					checked={data.emailSignIn.emailOtp}
@@ -106,7 +106,7 @@
 			class="space-y-3 p-5"
 			action="?/preferredSignIn"
 			method="POST"
-			use:enhance={saveToast("Preferred sign-in methods")}
+			{@attach enhanced(saveToast("Preferred sign-in methods"))}
 		>
 			{#each data.signInMethods as option (option.method)}
 				<CheckBox
@@ -137,7 +137,7 @@
 			class="space-y-3 p-5"
 			action="?/securityPolicy"
 			method="POST"
-			use:enhance={saveToast("Sign-in requirements")}
+			{@attach enhanced(saveToast("Sign-in requirements"))}
 		>
 			<CheckBox
 				checked={data.securityPolicy.requireTwoFactor}

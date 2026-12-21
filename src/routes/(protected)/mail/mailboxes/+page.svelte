@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { AtSign, Pencil, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -7,6 +6,7 @@
 
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityList from "#lib/components/entity/list.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -83,12 +83,16 @@
 		id="toggle-{item.id}"
 		action="?/toggle"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't change the mailbox.",
-			loading: item.enabled ? "Disabling the mailbox" : "Enabling the mailbox",
-			success: (result) =>
-				result?.enabled ? "Mailbox enabled." : "Mailbox disabled.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't change the mailbox.",
+				loading: item.enabled
+					? "Disabling the mailbox"
+					: "Enabling the mailbox",
+				success: (result) =>
+					result?.enabled ? "Mailbox enabled." : "Mailbox disabled.",
+			}),
+		)}
 	>
 		<input name="mailboxId" type="hidden" value={item.id} />
 		<Switch

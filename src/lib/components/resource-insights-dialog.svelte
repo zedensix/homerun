@@ -66,7 +66,7 @@
 	bind:open
 >
 	{#if open}
-		{@const insight = getResourceInsight(resource)}
+		{const insight = $derived(getResourceInsight(resource))}
 		{#if insight.error}
 			<p class="text-sm text-red-600 dark:text-red-400">
 				Couldn't read what's using it right now. The worker may be busy, try

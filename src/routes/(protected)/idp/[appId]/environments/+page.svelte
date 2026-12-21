@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
@@ -8,6 +7,7 @@
 	import OauthEnvironmentFields, {
 		type OauthEnvironmentFieldValues,
 	} from "#lib/components/oauth/environment-fields.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -59,17 +59,19 @@
 				action="?/createEnvironment"
 				class="space-y-5 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't add the environment.",
-					loading: "Adding the environment",
-					onSuccess: () => {
-						adding = false;
-					},
-					success: (result) =>
-						result && "secret" in result
-							? "Environment added. Copy its first secret from the top of the page."
-							: "Environment added.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't add the environment.",
+						loading: "Adding the environment",
+						onSuccess: () => {
+							adding = false;
+						},
+						success: (result) =>
+							result && "secret" in result
+								? "Environment added. Copy its first secret from the top of the page."
+								: "Environment added.",
+					}),
+				)}
 			>
 				<OauthEnvironmentFields idPrefix="new" values={draft} />
 				<div class="flex justify-end gap-2">

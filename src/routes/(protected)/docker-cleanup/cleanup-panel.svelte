@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { Loader2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import type { Component, Snippet } from "svelte";
 
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import type { CleanupItem } from "#lib/services/docker.service.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 
 	import CleanupItemList from "./cleanup-item-list.svelte";
 
@@ -37,7 +38,7 @@
 </script>
 
 <section class="panel rounded-md">
-	<form action="?/{action}" method="POST" use:enhance={submit}>
+	<form action="?/{action}" method="POST" {@attach enhanced(submit)}>
 		<PanelHeader {icon} {title}>
 			{#snippet trailing()}
 				<Button

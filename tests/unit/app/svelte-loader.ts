@@ -33,6 +33,11 @@ const svelteClientEntry = join(
 // tests/README.md's "Mocks are process-global"), works reliably instead.
 mock.module("svelte", async () => await import(svelteClientEntry));
 
+const svelteDomOperations = join(
+	dirname(require.resolve("svelte/package.json")),
+	"src/internal/client/dom/operations.js",
+);
+
 // `$app/paths` is generated into .svelte-kit/ by SvelteKit itself, so a
 // component that links anywhere (resolve(...)) can't even be imported under
 // `bun test` without this. Prefixing the slash a real pathname gets is enough:
@@ -57,6 +62,8 @@ mock.module("$app/server", () => ({
 
 beforeEach(async () => {
 	GlobalRegistrator.register();
+	const { init_operations } = await import(svelteDomOperations);
+	init_operations();
 });
 
 afterEach(async () => {

@@ -154,7 +154,7 @@
 			</div>
 
 			{#snippet wrapper(item: EntityRow, body: Snippet)}
-				{@const app = byId.get(item.id)}
+				{const app = $derived(byId.get(item.id))}
 				<ContextMenu.Root>
 					<ContextMenu.Trigger class="block h-full">
 						{@render body()}
@@ -197,7 +197,7 @@
 			{/snippet}
 
 			{#snippet media(item: { id: string })}
-				{@const app = byId.get(item.id)}
+				{const app = $derived(byId.get(item.id))}
 				<span
 					class="flex size-9 shrink-0 items-center justify-center rounded-lg {app?.disabled
 						? 'bg-surface-3 text-text-subtle'
@@ -208,7 +208,7 @@
 			{/snippet}
 
 			{#snippet badge(item: { id: string })}
-				{@const app = byId.get(item.id)}
+				{const app = $derived(byId.get(item.id))}
 				{#if app}
 					<span
 						class="shrink-0 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium {app.disabled
@@ -221,7 +221,7 @@
 			{/snippet}
 
 			{#snippet meta(item: { id: string })}
-				{@const app = byId.get(item.id)}
+				{const app = $derived(byId.get(item.id))}
 				{#if app}
 					<span class="text-text-subtle flex items-center gap-1.5 text-xs">
 						<Users class="size-3.5" />
@@ -234,7 +234,7 @@
 			{/snippet}
 
 			{#snippet actions(item: { id: string })}
-				{@const app = byId.get(item.id)}
+				{const app = $derived(byId.get(item.id))}
 				{#if app}
 					<span
 						class="text-text-subtle inline-flex items-center gap-1 font-mono text-xs"

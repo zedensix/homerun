@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, KeyRound } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
@@ -11,6 +10,7 @@
 	import PermissionPicker from "#lib/components/permission-picker.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { SECRET_MASK } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -47,17 +47,19 @@
 			class="space-y-4 p-5"
 			action="?/update"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't update the key.",
-				loading: "Saving the key",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Key saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't update the key.",
+					loading: "Saving the key",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: "Key saved.",
+				}),
+			)}
 		>
 			<div class="max-w-md">
 				<label class="mb-1.5 block text-sm font-medium text-text" for="name"

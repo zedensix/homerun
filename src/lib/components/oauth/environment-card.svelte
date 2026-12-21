@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { KeyRound, Laptop, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { untrack } from "svelte";
@@ -12,6 +11,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import type { OauthClientSecretSummary } from "#lib/dto/oauth/client-secret-dto.js";
 	import type { OauthClientEnvironment } from "#lib/server/db/schema.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatDate, SECRET_MASK, timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -82,17 +82,19 @@
 		action="?/updateEnvironment"
 		class="space-y-5 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the environment.",
-			loading: "Saving the environment",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: "Environment saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the environment.",
+				loading: "Saving the environment",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: "Environment saved.",
+			}),
+		)}
 	>
 		<input name="environmentId" type="hidden" value={environment.id} />
 		<OauthEnvironmentFields idPrefix={environment.id} {values} />
@@ -152,14 +154,16 @@
 				action="?/issueSecret"
 				class="flex flex-wrap items-center gap-2"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't create the secret.",
-					loading: "Creating a secret",
-					onSuccess: () => {
-						label = "";
-					},
-					success: "Secret created. Copy it from the top of the page.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't create the secret.",
+						loading: "Creating a secret",
+						onSuccess: () => {
+							label = "";
+						},
+						success: "Secret created. Copy it from the top of the page.",
+					}),
+				)}
 			>
 				<input name="environmentId" type="hidden" value={environment.id} />
 				<input
@@ -180,11 +184,13 @@
 	action="?/deleteEnvironment"
 	method="POST"
 	bind:this={deleteForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't delete the environment.",
-		loading: "Deleting the environment",
-		success: "Environment deleted.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't delete the environment.",
+			loading: "Deleting the environment",
+			success: "Environment deleted.",
+		}),
+	)}
 >
 	<input name="environmentId" type="hidden" value={environment.id} />
 </form>
@@ -193,11 +199,13 @@
 	action="?/revokeSecret"
 	method="POST"
 	bind:this={revokeForm}
-	use:enhance={enhanceToast({
-		error: "Couldn't revoke the secret.",
-		loading: "Revoking the secret",
-		success: "Secret revoked.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't revoke the secret.",
+			loading: "Revoking the secret",
+			success: "Secret revoked.",
+		}),
+	)}
 >
 	<input name="secretId" type="hidden" value={revoking?.id ?? ""} />
 </form>

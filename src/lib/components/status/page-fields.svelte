@@ -243,7 +243,7 @@
 					class="border-border divide-border mt-2 divide-y rounded-lg border"
 				>
 					{#each picks as pick (pick.serviceId)}
-						{@const svc = servicesById.get(pick.serviceId)}
+						{const svc = $derived(servicesById.get(pick.serviceId))}
 						<div
 							class="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 text-sm"
 						>

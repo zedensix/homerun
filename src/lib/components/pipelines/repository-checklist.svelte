@@ -116,7 +116,7 @@
 					class="grid max-h-112 gap-2 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3"
 				>
 					{#each matching(repos) as repo (repo.fullName)}
-						{@const already = watchedHere.has(repo.fullName)}
+						{const already = $derived(watchedHere.has(repo.fullName))}
 						<Label
 							class="has-aria-checked:border-accent has-aria-checked:bg-accent-light flex items-start gap-3 rounded-md border p-3 hover:bg-muted/50 {already
 								? 'opacity-60'

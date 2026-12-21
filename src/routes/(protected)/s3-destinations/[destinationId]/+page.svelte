@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Gauge, PlugZap, RefreshCw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -16,6 +15,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -50,24 +50,28 @@
 		<form
 			action="?/test"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "The destination test failed.",
-				loading: "Writing a test file to the destination",
-				onFailure: (failure) => {
-					testResult = { error: String(failure?.error ?? "The test failed.") };
-				},
-				onSettled: () => {
-					testing = false;
-				},
-				onStart: () => {
-					testing = true;
-					testResult = null;
-				},
-				onSuccess: () => {
-					testResult = { error: null };
-				},
-				success: "The destination works.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "The destination test failed.",
+					loading: "Writing a test file to the destination",
+					onFailure: (failure) => {
+						testResult = {
+							error: String(failure?.error ?? "The test failed."),
+						};
+					},
+					onSettled: () => {
+						testing = false;
+					},
+					onStart: () => {
+						testing = true;
+						testResult = null;
+					},
+					onSuccess: () => {
+						testResult = { error: null };
+					},
+					success: "The destination works.",
+				}),
+			)}
 		>
 			<Button disabled={testing} type="submit" variant="outline">
 				<PlugZap class="size-4" />
@@ -150,17 +154,19 @@
 					<form
 						action="?/checkCapacity"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't read the destination's size.",
-							loading: "Measuring the destination",
-							onSettled: () => {
-								checking = false;
-							},
-							onStart: () => {
-								checking = true;
-							},
-							success: "Measured.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't read the destination's size.",
+								loading: "Measuring the destination",
+								onSettled: () => {
+									checking = false;
+								},
+								onStart: () => {
+									checking = true;
+								},
+								success: "Measured.",
+							}),
+						)}
 					>
 						<Button
 							disabled={checking}
@@ -188,17 +194,19 @@
 					id="capacity-alert"
 					action="?/setCapacityAlert"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't save the threshold.",
-						loading: "Saving the threshold",
-						onSettled: () => {
-							savingThreshold = false;
-						},
-						onStart: () => {
-							savingThreshold = true;
-						},
-						success: "Threshold saved.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't save the threshold.",
+							loading: "Saving the threshold",
+							onSettled: () => {
+								savingThreshold = false;
+							},
+							onStart: () => {
+								savingThreshold = true;
+							},
+							success: "Threshold saved.",
+						}),
+					)}
 				>
 					<label class={labelClass} for="capacityAlertPercent"
 						>Alert past (% used)</label
@@ -254,17 +262,19 @@
 			action="?/update"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Check the form for errors.",
-				loading: "Saving the destination",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Destination saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Check the form for errors.",
+					loading: "Saving the destination",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Destination saved.",
+				}),
+			)}
 		>
 			{#if form?.error && !form.tested}
 				<p class="text-sm text-red-500">{form.error}</p>

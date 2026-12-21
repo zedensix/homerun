@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { FileText, SlidersHorizontal } from "@lucide/svelte";
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount } from "svelte";
@@ -8,6 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -38,17 +38,19 @@
 			action="?/update"
 			class="space-y-2.5 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save.",
-				loading: "Saving environment variables",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "Saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save.",
+					loading: "Saving environment variables",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "Saved.",
+				}),
+			)}
 		>
 			<EnvVarsEditor
 				buildEnvKeys={svc.buildSource === "git" ? svc.buildEnvKeys : undefined}
@@ -94,17 +96,19 @@
 				action="?/updateEnvFiles"
 				class="space-y-3 p-5"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't save the env files.",
-					loading: "Saving env files",
-					onSettled: () => {
-						savingEnvFiles = false;
-					},
-					onStart: () => {
-						savingEnvFiles = true;
-					},
-					success: "Saved.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't save the env files.",
+						loading: "Saving env files",
+						onSettled: () => {
+							savingEnvFiles = false;
+						},
+						onStart: () => {
+							savingEnvFiles = true;
+						},
+						success: "Saved.",
+					}),
+				)}
 			>
 				<Textarea
 					class="min-h-20 font-mono text-xs"

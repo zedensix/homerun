@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Activity, ExternalLink, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -15,6 +14,7 @@
 	import type { StatusPagePick } from "#lib/status/page-members.js";
 	import { title } from "#lib/store/title.js";
 	import type { StatusPageScope } from "#lib/types.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -143,17 +143,19 @@
 			action="?/update"
 			class="space-y-6 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the status page.",
-				loading: "Saving the status page",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Status page saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the status page.",
+					loading: "Saving the status page",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: "Status page saved.",
+				}),
+			)}
 		>
 			<StatusPageFields
 				bind:name
@@ -195,11 +197,13 @@
 				bind:this={deleteForm}
 				class="ml-auto"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the status page.",
-					loading: "Deleting the status page",
-					success: "Status page deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the status page.",
+						loading: "Deleting the status page",
+						success: "Status page deleted.",
+					}),
+				)}
 			>
 				<Button
 					onclick={() => {

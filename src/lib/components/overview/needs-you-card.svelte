@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -28,6 +27,7 @@
 		getSetupStatus,
 		reapplyTraefikConfig,
 	} from "#lib/remote/setup.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 
@@ -336,7 +336,7 @@
 	{:else}
 		<ul class="mb-4">
 			{#each shown as item (item.id)}
-				{@const ItemIcon = item.icon}
+				{const ItemIcon = $derived(item.icon)}
 				<li
 					class="border-border flex items-center gap-3 py-3 not-first:border-t"
 				>
@@ -378,13 +378,13 @@
 							<RotateCcw class="size-3.75" />
 						</Button>
 					{:else if item.action.kind === "retry" || item.action.kind === "apply"}
-						{@const { kind, update } = item.action}
+						{const { kind, update } = $derived(item.action)}
 						<form
 							action="{sourceHref(update)}?/{kind === 'retry'
 								? 'retryTrial'
 								: 'applyUpdate'}"
 							method="POST"
-							use:enhance={updateEnhance(kind, update)}
+							{@attach enhanced(updateEnhance(kind, update))}
 						>
 							{@render roundButton(
 								kind === "retry" ? RotateCcw : ArrowUp,

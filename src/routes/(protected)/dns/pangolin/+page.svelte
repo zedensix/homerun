@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Globe } from "@lucide/svelte";
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	import PangolinSection from "./pangolin-section.svelte";
@@ -18,14 +18,16 @@
 		action="?/setEnabled"
 		method="POST"
 		bind:this={form}
-		use:enhance={enhanceToast({
-			error: "Couldn't change Pangolin.",
-			loading: "Saving",
-			success: (result) =>
-				result && "enabled" in result && result.enabled
-					? "Pangolin is on."
-					: "Pangolin is off.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't change Pangolin.",
+				loading: "Saving",
+				success: (result) =>
+					result && "enabled" in result && result.enabled
+						? "Pangolin is on."
+						: "Pangolin is off.",
+			}),
+		)}
 	>
 		<CheckBox
 			checked={data.enabled}

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -24,6 +23,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { type MailCheck, overallState } from "#lib/mail/doveadm.js";
 	import { MAIL_PORTS } from "#lib/mail/index.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -58,22 +58,24 @@
 			<form
 				action="?/selfTest"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't run the self-test.",
-					loading: "Testing the mail server",
-					onSettled: () => {
-						testing = false;
-					},
-					onStart: () => {
-						testing = true;
-					},
-					onSuccess: (result) => {
-						checks = Array.isArray(result?.checks)
-							? (result.checks as MailCheck[])
-							: null;
-					},
-					success: "Self-test finished.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't run the self-test.",
+						loading: "Testing the mail server",
+						onSettled: () => {
+							testing = false;
+						},
+						onStart: () => {
+							testing = true;
+						},
+						onSuccess: (result) => {
+							checks = Array.isArray(result?.checks)
+								? (result.checks as MailCheck[])
+								: null;
+						},
+						success: "Self-test finished.",
+					}),
+				)}
 			>
 				<Button disabled={testing} size="sm" type="submit" variant="outline"
 					><Stethoscope class="size-4" />{testing
@@ -120,18 +122,20 @@
 					<form
 						action="?/restart"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't restart the mail server.",
-							loading: "Restarting the mail server",
-							onComplete: () => refreshAll(),
-							onSettled: () => {
-								restarting = false;
-							},
-							onStart: () => {
-								restarting = true;
-							},
-							success: "Mail server restarted.",
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't restart the mail server.",
+								loading: "Restarting the mail server",
+								onComplete: () => refreshAll(),
+								onSettled: () => {
+									restarting = false;
+								},
+								onStart: () => {
+									restarting = true;
+								},
+								success: "Mail server restarted.",
+							}),
+						)}
 					>
 						<Button
 							disabled={restarting}
@@ -187,17 +191,19 @@
 			id="mail-enabled"
 			action="?/setEnabled"
 			method="POST"
-			use:enhance={queuedJobToast({
-				error: "Couldn't change the mail server.",
-				loading: "Queueing the change",
-				onSettled: () => {
-					toggling = false;
-				},
-				onStart: () => {
-					toggling = true;
-				},
-				success: "The mail server is being reconfigured in the background.",
-			})}
+			{@attach enhanced(
+				queuedJobToast({
+					error: "Couldn't change the mail server.",
+					loading: "Queueing the change",
+					onSettled: () => {
+						toggling = false;
+					},
+					onStart: () => {
+						toggling = true;
+					},
+					success: "The mail server is being reconfigured in the background.",
+				}),
+			)}
 		>
 			<CheckBox
 				helperText="Publishes ports 25, 465, 587 and 993 on this host. Turning it off stops the container; mail stays in its volumes."
@@ -225,17 +231,19 @@
 		class="px-5 py-4"
 		action="?/setHostname"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't change the hostname.",
-			loading: "Saving the hostname",
-			onSettled: () => {
-				savingHost = false;
-			},
-			onStart: () => {
-				savingHost = true;
-			},
-			success: "Hostname saved, the container is being updated.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't change the hostname.",
+				loading: "Saving the hostname",
+				onSettled: () => {
+					savingHost = false;
+				},
+				onStart: () => {
+					savingHost = true;
+				},
+				success: "Hostname saved, the container is being updated.",
+			}),
+		)}
 	>
 		<label class={labelClass} for="mailHostname">Hostname</label>
 		<input
@@ -264,20 +272,22 @@
 		class="grid gap-4 px-5 py-4 sm:grid-cols-2 xl:grid-cols-4"
 		action="?/setRelay"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't save the relay.",
-			loading: "Saving the relay",
-			onSettled: () => {
-				savingRelay = false;
-			},
-			onStart: () => {
-				savingRelay = true;
-			},
-			onSuccess: () => {
-				relayPassword = "";
-			},
-			success: "Relay saved, the container is being updated.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't save the relay.",
+				loading: "Saving the relay",
+				onSettled: () => {
+					savingRelay = false;
+				},
+				onStart: () => {
+					savingRelay = true;
+				},
+				onSuccess: () => {
+					relayPassword = "";
+				},
+				success: "Relay saved, the container is being updated.",
+			}),
+		)}
 	>
 		<div>
 			<label class={labelClass} for="mailRelayHost">Host</label>
@@ -346,17 +356,19 @@
 				<form
 					action="?/addDataVolume"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't add the volume to Storage.",
-						loading: "Adding the mail volume to Storage",
-						onSettled: () => {
-							addingVolume = false;
-						},
-						onStart: () => {
-							addingVolume = true;
-						},
-						success: "Added. Set its schedule and destination here.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't add the volume to Storage.",
+							loading: "Adding the mail volume to Storage",
+							onSettled: () => {
+								addingVolume = false;
+							},
+							onStart: () => {
+								addingVolume = true;
+							},
+							success: "Added. Set its schedule and destination here.",
+						}),
+					)}
 				>
 					<Button
 						disabled={addingVolume}
@@ -416,17 +428,19 @@
 			<form
 				action="?/deployWebmail"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't deploy Roundcube.",
-					loading: "Creating the Roundcube service",
-					onSettled: () => {
-						deploying = false;
-					},
-					onStart: () => {
-						deploying = true;
-					},
-					success: "Roundcube is deploying.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't deploy Roundcube.",
+						loading: "Creating the Roundcube service",
+						onSettled: () => {
+							deploying = false;
+						},
+						onStart: () => {
+							deploying = true;
+						},
+						success: "Roundcube is deploying.",
+					}),
+				)}
 			>
 				<Button disabled={deploying || !status.hostname} size="sm" type="submit"
 					><Rocket class="size-4" />Deploy Roundcube</Button

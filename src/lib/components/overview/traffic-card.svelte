@@ -178,9 +178,10 @@
 				</div>
 				<div class="absolute inset-0 grid grid-cols-12 gap-1.5 sm:gap-2">
 					{#each slots as slot (slot.hour)}
-						{@const isPeak = slot.hour === peak?.hour}
-						{@const dimmed =
-							hoveredSlot !== null && hoveredSlot.hour !== slot.hour}
+						{const isPeak = $derived(slot.hour === peak?.hour)}
+						{const dimmed = $derived(
+							hoveredSlot !== null && hoveredSlot.hour !== slot.hour,
+						)}
 						<div
 							class="relative flex min-w-0 flex-col items-center transition-opacity {dimmed
 								? 'opacity-40'

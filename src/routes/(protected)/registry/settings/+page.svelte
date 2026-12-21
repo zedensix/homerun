@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
 	import { toast } from "svelte-sonner";
@@ -11,6 +10,7 @@
 	import SelfTestChecks from "#lib/components/self-test-checks.svelte";
 	import type { RegistryCheck } from "#lib/registry/self-test.js";
 	import { testRegistry } from "#lib/remote/registry.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { toastError } from "#lib/ui/toast.js";
@@ -121,17 +121,19 @@
 		class="mt-3"
 		action="?/setAuth"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't change the registry's auth.",
-			loading: "Queueing the change",
-			onSettled: () => {
-				savingAuth = false;
-			},
-			onStart: () => {
-				savingAuth = true;
-			},
-			success: "The registry's auth is being changed in the background.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't change the registry's auth.",
+				loading: "Queueing the change",
+				onSettled: () => {
+					savingAuth = false;
+				},
+				onStart: () => {
+					savingAuth = true;
+				},
+				success: "The registry's auth is being changed in the background.",
+			}),
+		)}
 	>
 		<CheckBox
 			helperText="Applies on save : the registry container is recreated with its auth file."
@@ -168,17 +170,20 @@
 		id="registry-public-host"
 		action="?/setPublicHost"
 		method="POST"
-		use:enhance={queuedJobToast({
-			error: "Couldn't publish the registry.",
-			loading: "Queueing the change",
-			onSettled: () => {
-				publishing = false;
-			},
-			onStart: () => {
-				publishing = true;
-			},
-			success: "The registry's route is being reconfigured in the background.",
-		})}
+		{@attach enhanced(
+			queuedJobToast({
+				error: "Couldn't publish the registry.",
+				loading: "Queueing the change",
+				onSettled: () => {
+					publishing = false;
+				},
+				onStart: () => {
+					publishing = true;
+				},
+				success:
+					"The registry's route is being reconfigured in the background.",
+			}),
+		)}
 	>
 		<Input
 			autocomplete="off"

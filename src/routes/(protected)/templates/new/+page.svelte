@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		Check,
@@ -25,6 +24,7 @@
 	import { mergeEnvRows, type ParsedEnvVar } from "#lib/service/env-parse.js";
 	import { title } from "#lib/store/title.js";
 	import { TEMPLATE_CATEGORIES } from "#lib/template/categories.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -97,17 +97,19 @@
 		action="?/create"
 		class="space-y-6"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Creating the template",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Template created.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Creating the template",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Template created.",
+			}),
+		)}
 	>
 		<section class="rounded-md panel">
 			<div class="flex items-center gap-3 border-b border-border px-5 py-4">
@@ -340,8 +342,10 @@
 				</div>
 				<div class="divide-y divide-border">
 					{#each data.linkableTemplates as linkable (linkable.id)}
-						{@const envEntries = Object.entries(linkable.envVars ?? {})}
-						{@const enabled = linkEnabled[linkable.id] ?? false}
+						{const envEntries = $derived(
+							Object.entries(linkable.envVars ?? {}),
+						)}
+						{const enabled = $derived(linkEnabled[linkable.id] ?? false)}
 						<div
 							class="flex flex-wrap items-start gap-3 px-5 py-3 sm:flex-nowrap"
 						>

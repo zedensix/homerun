@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		ChevronRight,
@@ -17,6 +16,7 @@
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { inputClass } from "#lib/components/form-styles.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -78,14 +78,16 @@
 			class="flex items-center gap-2"
 			action="?/newFolder"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create the folder.",
-				loading: "Creating the folder",
-				onSuccess: () => {
-					folderName = "";
-				},
-				success: "Folder created.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create the folder.",
+					loading: "Creating the folder",
+					onSuccess: () => {
+						folderName = "";
+					},
+					success: "Folder created.",
+				}),
+			)}
 		>
 			<input name="prefix" type="hidden" value={data.prefix} />
 			<input
@@ -106,22 +108,24 @@
 			action="?/upload"
 			enctype="multipart/form-data"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't upload.",
-				loading: "Uploading",
-				onSettled: () => {
-					uploading = false;
-				},
-				onStart: () => {
-					uploading = true;
-				},
-				onSuccess: () => {
-					picked = 0;
-				},
-				reset: true,
-				success: (result) =>
-					`Uploaded ${String(result?.uploaded ?? "")} file(s).`,
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't upload.",
+					loading: "Uploading",
+					onSettled: () => {
+						uploading = false;
+					},
+					onStart: () => {
+						uploading = true;
+					},
+					onSuccess: () => {
+						picked = 0;
+					},
+					reset: true,
+					success: (result) =>
+						`Uploaded ${String(result?.uploaded ?? "")} file(s).`,
+				}),
+			)}
 		>
 			<input name="prefix" type="hidden" value={data.prefix} />
 			<input
@@ -210,11 +214,13 @@
 									<form
 										action="?/delete"
 										method="POST"
-										use:enhance={enhanceToast({
-											error: "Couldn't delete the file.",
-											loading: "Deleting the file",
-											success: "File deleted.",
-										})}
+										{@attach enhanced(
+											enhanceToast({
+												error: "Couldn't delete the file.",
+												loading: "Deleting the file",
+												success: "File deleted.",
+											}),
+										)}
 									>
 										<input name="key" type="hidden" value={object.key} />
 										<Button

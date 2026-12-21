@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		Bug,
@@ -31,6 +31,7 @@
 	import { sdkSnippets } from "#lib/error-tracking/snippets.js";
 	import { ListSelection } from "#lib/list/selection.svelte.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
@@ -135,20 +136,22 @@
 	<form
 		action={enabled ? "?/disable" : "?/enable"}
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't change error tracking.",
-			loading: enabled
-				? "Turning error tracking off"
-				: "Turning error tracking on",
-			onSettled: () => {
-				toggling = false;
-			},
-			onStart: () => {
-				toggling = true;
-			},
-			success: (result) =>
-				result?.enabled ? "Error tracking is on." : "Error tracking is off.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't change error tracking.",
+				loading: enabled
+					? "Turning error tracking off"
+					: "Turning error tracking on",
+				onSettled: () => {
+					toggling = false;
+				},
+				onStart: () => {
+					toggling = true;
+				},
+				success: (result) =>
+					result?.enabled ? "Error tracking is on." : "Error tracking is off.",
+			}),
+		)}
 	>
 		<Button
 			disabled={toggling}
@@ -236,17 +239,19 @@
 					action="?/settings"
 					class="grid gap-3 md:grid-cols-2"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Check the form for errors.",
-						loading: "Saving error tracking settings",
-						onSettled: () => {
-							savingSettings = false;
-						},
-						onStart: () => {
-							savingSettings = true;
-						},
-						success: "Error tracking settings saved.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Check the form for errors.",
+							loading: "Saving error tracking settings",
+							onSettled: () => {
+								savingSettings = false;
+							},
+							onStart: () => {
+								savingSettings = true;
+							},
+							success: "Error tracking settings saved.",
+						}),
+					)}
 				>
 					<CheckBox
 						checked={data.project.injectEnv}
@@ -278,11 +283,13 @@
 					class="hidden"
 					method="POST"
 					bind:this={rotateForm}
-					use:enhance={enhanceToast({
-						error: "Couldn't rotate the key.",
-						loading: "Rotating the key",
-						success: "Key rotated. Redeploy services using the old DSN.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't rotate the key.",
+							loading: "Rotating the key",
+							success: "Key rotated. Redeploy services using the old DSN.",
+						}),
+					)}
 				></form>
 
 				<details class="group">
@@ -352,14 +359,18 @@
 				</div>
 			{:else}
 				{#snippet badge(item: { id: string })}
-					{@const issue = issues.find((candidate) => candidate.id === item.id)}
+					{const issue = $derived(
+						issues.find((candidate) => candidate.id === item.id),
+					)}
 					{#if issue}
 						<ErrorLevelBadge level={issue.level} />
 					{/if}
 				{/snippet}
 
 				{#snippet meta(item: { id: string })}
-					{@const issue = issues.find((candidate) => candidate.id === item.id)}
+					{const issue = $derived(
+						issues.find((candidate) => candidate.id === item.id),
+					)}
 					{#if issue}
 						<span
 							class="text-text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"

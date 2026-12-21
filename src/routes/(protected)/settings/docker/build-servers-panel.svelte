@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Input } from "@zedensix/ui/input";
 	import { Label } from "@zedensix/ui/label";
@@ -17,6 +16,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { settings } from "#lib/settings.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { saveToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -66,7 +66,7 @@
 		action="?/updateBuildServers"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={saveToast("Build server settings")}
+		{@attach enhanced(saveToast("Build server settings"))}
 	>
 		<div>
 			<Label class="mb-1.5" for="buildConcurrency">

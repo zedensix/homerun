@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Check } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -10,6 +9,7 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { stackScopedSlug } from "#lib/util/slug.js";
 
@@ -61,17 +61,19 @@
 		action="?/create"
 		class="space-y-5 rounded-md panel p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Creating the stack",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Stack created.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Creating the stack",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Stack created.",
+			}),
+		)}
 	>
 		<input name="parentId" type="hidden" value={data.parent?.id ?? ""} />
 

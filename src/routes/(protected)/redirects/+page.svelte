@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowRightLeft, Pencil, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -14,6 +13,7 @@
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -75,14 +75,16 @@
 		action="?/toggle"
 		id="toggle-{item.id}"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't change the redirect.",
-			loading: item.enabled
-				? "Disabling the redirect"
-				: "Enabling the redirect",
-			success: (data) =>
-				data?.enabled ? "Redirect enabled." : "Redirect disabled.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't change the redirect.",
+				loading: item.enabled
+					? "Disabling the redirect"
+					: "Enabling the redirect",
+				success: (data) =>
+					data?.enabled ? "Redirect enabled." : "Redirect disabled.",
+			}),
+		)}
 	>
 		<input name="redirectId" type="hidden" value={item.id} />
 		<Switch
@@ -102,11 +104,13 @@
 	<form
 		action="?/delete"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't delete the redirect.",
-			loading: "Deleting the redirect",
-			success: "Redirect deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete the redirect.",
+				loading: "Deleting the redirect",
+				success: "Redirect deleted.",
+			}),
+		)}
 	>
 		<input name="redirectId" type="hidden" value={item.id} />
 		<Button

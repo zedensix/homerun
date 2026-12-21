@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { CircleStop } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -36,11 +36,13 @@
 	class="hidden"
 	method="POST"
 	bind:this={form}
-	use:enhance={enhanceToast({
-		error: `Couldn't cancel the ${restore ? "restore" : "backup"}.`,
-		loading: `Cancelling the ${restore ? "restore" : "backup"}`,
-		success: `${restore ? "Restore" : "Backup"} cancelled.`,
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: `Couldn't cancel the ${restore ? "restore" : "backup"}.`,
+			loading: `Cancelling the ${restore ? "restore" : "backup"}`,
+			success: `${restore ? "Restore" : "Backup"} cancelled.`,
+		}),
+	)}
 >
 	<input name="runId" type="hidden" value={runId} />
 </form>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Ghost, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
@@ -8,6 +7,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getOrphanBackups } from "#lib/remote/backups.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { destinationId }: { destinationId: string } = $props();
@@ -45,8 +45,10 @@
 					<Skeleton class="h-10 w-full" />
 				{/snippet}
 				{#snippet children(repositories)}
-					{@const waiting = repositories.filter(
-						(repository) => !queued.includes(repository.path),
+					{const waiting = $derived(
+						repositories.filter(
+							(repository) => !queued.includes(repository.path),
+						),
 					)}
 					{#if repositories.length === 0}
 						<p class="text-text-muted text-sm">
@@ -99,23 +101,25 @@
 			class="hidden"
 			action="?/deleteOrphans"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't queue the deletion.",
-				loading: "Queueing the deletion",
-				onSettled: () => {
-					deleting = false;
-				},
-				onStart: () => {
-					deleting = true;
-				},
-				onSuccess: (result) => {
-					queued = [
-						...queued,
-						...((result as { queued?: string[] } | undefined)?.queued ?? []),
-					];
-				},
-				success: "Deletion queued: follow it in the job queue.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't queue the deletion.",
+					loading: "Queueing the deletion",
+					onSettled: () => {
+						deleting = false;
+					},
+					onStart: () => {
+						deleting = true;
+					},
+					onSuccess: (result) => {
+						queued = [
+							...queued,
+							...((result as { queued?: string[] } | undefined)?.queued ?? []),
+						];
+					},
+					success: "Deletion queued: follow it in the job queue.",
+				}),
+			)}
 			bind:this={form}
 		>
 			{#each pending as path (path)}

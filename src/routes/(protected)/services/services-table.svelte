@@ -183,13 +183,13 @@
 			</div>
 		{/if}
 		{#each group.rows as row, i (`${group.key}:${row.service.id}`)}
-			{@const svc = row.service}
-			{@const image = imageParts(svc.image)}
-			{@const lane = lanes?.[svc.id]}
-			{@const sample = usage.get(svc.id)}
-			{@const current = status(svc)}
-			{@const check = health(svc)}
-			{@const kids = previews.get(svc.id) ?? []}
+			{const svc = $derived(row.service)}
+			{const image = $derived(imageParts(svc.image))}
+			{const lane = $derived(lanes?.[svc.id])}
+			{const sample = $derived(usage.get(svc.id))}
+			{const current = $derived(status(svc))}
+			{const check = $derived(health(svc))}
+			{const kids = $derived(previews.get(svc.id) ?? [])}
 			{#snippet body()}
 				<div
 					class="{GRID} hover:bg-surface-2 relative h-13.5 text-sm transition-colors {i >
@@ -283,8 +283,8 @@
 								values={hourly(lane.requests)}
 							>
 								{#snippet tip(hour)}
-									{@const requests = hourly(lane.requests)[hour] ?? 0}
-									{@const errors = hourly(lane.errors)[hour] ?? 0}
+									{const requests = $derived(hourly(lane.requests)[hour] ?? 0)}
+									{const errors = $derived(hourly(lane.errors)[hour] ?? 0)}
 									<p class="opacity-75">
 										{clockLabel(
 											laneBucketRange(lane.start, hour * 2).from,

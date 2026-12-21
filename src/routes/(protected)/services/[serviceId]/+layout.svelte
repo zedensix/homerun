@@ -389,14 +389,16 @@
 					<span class="text-text-subtle">not publicly routed</span>
 				{/each}
 				{#if svc.containerId || svc.swarmServiceId}
-					{@const internal = internalUrl({
-						command: svc.command,
-						containerPort: svc.containerPort,
-						envVars: svc.envVars ?? {},
-						image: svc.image,
-						name: svc.name,
-						slug: svc.slug,
-					})}
+					{const internal = $derived(
+						internalUrl({
+							command: svc.command,
+							containerPort: svc.containerPort,
+							envVars: svc.envVars ?? {},
+							image: svc.image,
+							name: svc.name,
+							slug: svc.slug,
+						}),
+					)}
 					<span
 						class="inline-flex items-center gap-0.5"
 						title="Internal address, reachable from the service's networks"

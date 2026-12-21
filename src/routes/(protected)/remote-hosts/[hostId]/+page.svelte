@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowUpCircle, Power, PowerOff } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -7,6 +6,7 @@
 
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -54,18 +54,20 @@
 			class="flex flex-wrap items-center justify-between gap-4 p-5"
 			action="?/setEnabled"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't change the host.",
-				loading: host.enabled ? "Disabling the host" : "Enabling the host",
-				onSettled: () => {
-					toggling = false;
-				},
-				onStart: () => {
-					toggling = true;
-				},
-				success: (result) =>
-					result?.enabled ? "Host enabled." : "Host disabled.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't change the host.",
+					loading: host.enabled ? "Disabling the host" : "Enabling the host",
+					onSettled: () => {
+						toggling = false;
+					},
+					onStart: () => {
+						toggling = true;
+					},
+					success: (result) =>
+						result?.enabled ? "Host enabled." : "Host disabled.",
+				}),
+			)}
 		>
 			<input name="enabled" type="hidden" value={String(!host.enabled)} />
 			<p class="text-text-muted text-sm">
@@ -98,18 +100,20 @@
 				class="flex flex-wrap items-center justify-between gap-4 p-5"
 				action="?/upgrade"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't update the agent.",
-					loading: `Updating the agent to v${data.instanceVersion}`,
-					onSettled: () => {
-						updating = false;
-					},
-					onStart: () => {
-						updating = true;
-					},
-					success: (result) =>
-						`The agent is restarting on v${result?.version ?? data.instanceVersion}, once any build it runs finishes.`,
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't update the agent.",
+						loading: `Updating the agent to v${data.instanceVersion}`,
+						onSettled: () => {
+							updating = false;
+						},
+						onStart: () => {
+							updating = true;
+						},
+						success: (result) =>
+							`The agent is restarting on v${result?.version ?? data.instanceVersion}, once any build it runs finishes.`,
+					}),
+				)}
 			>
 				<p class="text-text-muted text-sm">
 					{#if !data.agentStatus?.reachable}

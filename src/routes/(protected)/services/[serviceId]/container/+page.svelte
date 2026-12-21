@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Cpu } from "@lucide/svelte";
 	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { Input } from "@zedensix/ui/input";
@@ -16,6 +15,7 @@
 	} from "#lib/deploy/swarm-placement.js";
 	import { scaleToZeroLabel } from "#lib/service/scale-to-zero.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { visibleIn } from "#lib/ui/mode.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -64,17 +64,19 @@
 		action="?/updateCompute"
 		class="space-y-5 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Saving compute settings",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Saving compute settings",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Saved.",
+			}),
+		)}
 	>
 		<div class="grid grid-cols-2 gap-3">
 			<div>

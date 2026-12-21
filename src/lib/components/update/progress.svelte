@@ -15,6 +15,7 @@
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { type Component, untrack } from "svelte";
+	import type { Attachment } from "svelte/attachments";
 
 	import AnsiLine from "#lib/components/ansi-line.svelte";
 	import UpdatePings from "#lib/components/update/pings.svelte";
@@ -199,15 +200,15 @@
 		}
 	}
 
-	/** Keeps a log scrolled to its newest line as lines arrive. */
-	function followTail(node: HTMLElement, _lines: number) {
+	/** Keeps a log scrolled to its newest line as lines arrive, by watching its children change. */
+	const followTail: Attachment<HTMLElement> = (node) => {
 		node.scrollTop = node.scrollHeight;
-		return {
-			update() {
-				node.scrollTop = node.scrollHeight;
-			},
-		};
-	}
+		const observer = new MutationObserver(() => {
+			node.scrollTop = node.scrollHeight;
+		});
+		observer.observe(node, { childList: true, subtree: true });
+		return () => observer.disconnect();
+	};
 </script>
 
 <div class="space-y-4">
@@ -255,9 +256,9 @@
 
 	<ol class="space-y-1">
 		{#each steps as step, index (step.id)}
-			{@const Icon = ICONS[step.id]}
-			{@const seconds = secondsIn(index)}
-			{@const open = shown?.id === step.id}
+			{const Icon = $derived(ICONS[step.id])}
+			{const seconds = $derived(secondsIn(index))}
+			{const open = $derived(shown?.id === step.id)}
 			<li>
 				<button
 					class="hover:bg-surface-2 flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left transition-colors disabled:cursor-default disabled:hover:bg-transparent"
@@ -313,7 +314,7 @@
 				{#if open && (step.lines.length > 0 || (step.id === "switch" && !reachable))}
 					<div
 						class="log-output mt-1 ml-12 max-h-48 overflow-y-auto rounded-md"
-						use:followTail={step.lines.length}
+						{@attach followTail}
 					>
 						{#each step.lines as line, lineIndex (lineIndex)}
 							<AnsiLine {line} />

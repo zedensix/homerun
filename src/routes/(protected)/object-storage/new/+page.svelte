@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, Plus } from "@lucide/svelte";
@@ -9,6 +8,7 @@
 	import ObjectStoreSelect from "#lib/components/object-store/select.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -55,33 +55,35 @@
 			class="grid gap-4 px-5 py-4 sm:grid-cols-2"
 			action="?/createBucket"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create that bucket.",
-				loading: "Creating the bucket",
-				onSettled: () => {
-					creating = false;
-				},
-				onStart: () => {
-					creating = true;
-				},
-				onSuccess: async (result) => {
-					if (
-						typeof result?.bucket === "string" &&
-						typeof result.storeId === "string"
-					) {
-						await goto(
-							resolve(
-								"/(protected)/object-storage/[storeId]/buckets/[bucket]",
-								{
-									bucket: result.bucket,
-									storeId: result.storeId,
-								},
-							),
-						);
-					}
-				},
-				success: "Bucket created.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create that bucket.",
+					loading: "Creating the bucket",
+					onSettled: () => {
+						creating = false;
+					},
+					onStart: () => {
+						creating = true;
+					},
+					onSuccess: async (result) => {
+						if (
+							typeof result?.bucket === "string" &&
+							typeof result.storeId === "string"
+						) {
+							await goto(
+								resolve(
+									"/(protected)/object-storage/[storeId]/buckets/[bucket]",
+									{
+										bucket: result.bucket,
+										storeId: result.storeId,
+									},
+								),
+							);
+						}
+					},
+					success: "Bucket created.",
+				}),
+			)}
 		>
 			<div>
 				<label class={labelClass} for="bucketStore">Store</label>

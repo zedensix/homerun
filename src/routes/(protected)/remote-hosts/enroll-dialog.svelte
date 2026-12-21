@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { Input } from "@zedensix/ui/input";
@@ -8,6 +7,7 @@
 	import CopyBox from "#lib/components/copy/box.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	let {
@@ -52,15 +52,17 @@
 			action="?/enroll"
 			class="space-y-4"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create the enrollment.",
-				loading: "Creating the enrollment",
-				onSuccess: (result) => {
-					command =
-						(result as { command?: string } | undefined)?.command ?? null;
-				},
-				success: "Enrollment command ready.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create the enrollment.",
+					loading: "Creating the enrollment",
+					onSuccess: (result) => {
+						command =
+							(result as { command?: string } | undefined)?.command ?? null;
+					},
+					success: "Enrollment command ready.",
+				}),
+			)}
 		>
 			<div>
 				<label class={label} for="enroll-name">Name</label>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, FileCode2 } from "@lucide/svelte";
@@ -13,6 +12,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import type { IacTool } from "#lib/iac/tools.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -73,26 +73,28 @@
 					class="space-y-5 px-5 py-4"
 					action="?/create"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't create the project.",
-						loading: "Creating the project",
-						onSettled: () => {
-							creating = false;
-						},
-						onStart: () => {
-							creating = true;
-						},
-						onSuccess: (result) => {
-							if (typeof result?.projectId === "string") {
-								void goto(
-									resolve("/(protected)/iac/[projectId]", {
-										projectId: result.projectId,
-									}),
-								);
-							}
-						},
-						success: "Project created.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't create the project.",
+							loading: "Creating the project",
+							onSettled: () => {
+								creating = false;
+							},
+							onStart: () => {
+								creating = true;
+							},
+							onSuccess: (result) => {
+								if (typeof result?.projectId === "string") {
+									void goto(
+										resolve("/(protected)/iac/[projectId]", {
+											projectId: result.projectId,
+										}),
+									);
+								}
+							},
+							success: "Project created.",
+						}),
+					)}
 				>
 					<div>
 						<p class={labelClass}>Tool</p>

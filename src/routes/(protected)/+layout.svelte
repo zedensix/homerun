@@ -182,8 +182,8 @@
 </script>
 
 {#snippet navLink(item: NavItem, onNavigate?: () => void)}
-	{@const active = isActive(item.href, item.exact)}
-	{@const NavIcon = item.icon}
+	{const active = $derived(isActive(item.href, item.exact))}
+	{const NavIcon = $derived(item.icon)}
 	<a
 		class="
       group/nav relative mb-0.5 flex items-center gap-2.5 rounded-lg border px-3 py-2 text-[0.8125rem] transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50
@@ -219,8 +219,8 @@
 			{#if entry.kind === "item"}
 				{@render navLink(entry.item, onNavigate)}
 			{:else}
-				{@const open = parentOpen(entry.label, entry.items)}
-				{@const ParentIcon = entry.icon}
+				{const open = $derived(parentOpen(entry.label, entry.items))}
+				{const ParentIcon = $derived(entry.icon)}
 				<button
 					class="
             mb-0.5 flex w-full items-center gap-2.5 rounded-lg border border-transparent px-3 py-2 text-left text-[0.8125rem] font-medium transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50
@@ -400,9 +400,11 @@
 		>
 			<nav class="flex-1 overflow-y-auto px-2 pt-3 pb-3">
 				{#each sectionTabs.tabs as tab (tab.id)}
-					{@const active = tab.id === sectionTabs.active}
-					{@const TabIcon = tab.icon}
-					{@const itemClass = `group/nav relative mb-0.5 flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left text-[0.8125rem] transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${active ? "border-sidebar-border bg-sidebar-accent text-accent font-semibold" : "text-text-muted hover:bg-surface-2 hover:text-text border-transparent font-medium"}`}
+					{const active = $derived(tab.id === sectionTabs.active)}
+					{const TabIcon = $derived(tab.icon)}
+					{const itemClass = $derived(
+						`group/nav relative mb-0.5 flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left text-[0.8125rem] transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${active ? "border-sidebar-border bg-sidebar-accent text-accent font-semibold" : "text-text-muted hover:bg-surface-2 hover:text-text border-transparent font-medium"}`,
+					)}
 					{#if tab.href}
 						<a
 							class={itemClass}

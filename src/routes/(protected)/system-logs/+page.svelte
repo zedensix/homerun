@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		AlertTriangle,
@@ -19,6 +18,7 @@
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getInfraStatus } from "#lib/remote/docker-infra.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -86,17 +86,19 @@
 				<form
 					action="?/clearAppLogs"
 					method="POST"
-					use:enhance={enhanceToast({
-						error: "Couldn't clear the application log.",
-						loading: "Clearing application log",
-						onSettled: () => {
-							clearingLogs = false;
-						},
-						onStart: () => {
-							clearingLogs = true;
-						},
-						success: "Application log cleared.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't clear the application log.",
+							loading: "Clearing application log",
+							onSettled: () => {
+								clearingLogs = false;
+							},
+							onStart: () => {
+								clearingLogs = true;
+							},
+							success: "Application log cleared.",
+						}),
+					)}
 				>
 					<Button
 						disabled={clearingLogs}
@@ -224,17 +226,19 @@
 									<form
 										action="?/restartTraefik"
 										method="POST"
-										use:enhance={enhanceToast({
-											error: "Couldn't restart Traefik.",
-											loading: "Restarting Traefik",
-											onSettled: () => {
-												restarting = false;
-											},
-											onStart: () => {
-												restarting = true;
-											},
-											success: "Traefik restarted.",
-										})}
+										{@attach enhanced(
+											enhanceToast({
+												error: "Couldn't restart Traefik.",
+												loading: "Restarting Traefik",
+												onSettled: () => {
+													restarting = false;
+												},
+												onStart: () => {
+													restarting = true;
+												},
+												success: "Traefik restarted.",
+											}),
+										)}
 									>
 										<Button
 											disabled={restarting || updating}
@@ -254,19 +258,21 @@
 									<form
 										action="?/updateTraefik"
 										method="POST"
-										use:enhance={enhanceToast({
-											error: "Couldn't update Traefik.",
-											loading: "Updating Traefik",
-											onSettled: () => {
-												updating = false;
-											},
-											onStart: () => {
-												updating = true;
-											},
-											success: (data) =>
-												(data as { message?: string } | undefined)?.message ??
-												"Traefik updated.",
-										})}
+										{@attach enhanced(
+											enhanceToast({
+												error: "Couldn't update Traefik.",
+												loading: "Updating Traefik",
+												onSettled: () => {
+													updating = false;
+												},
+												onStart: () => {
+													updating = true;
+												},
+												success: (data) =>
+													(data as { message?: string } | undefined)?.message ??
+													"Traefik updated.",
+											}),
+										)}
 									>
 										<Button
 											disabled={restarting || updating}

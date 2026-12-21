@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
 
@@ -10,6 +9,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getNewtContainer } from "#lib/remote/setup.remote.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -54,14 +54,16 @@
 		action="?/updatePangolin"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Saving Pangolin settings",
-			success: (data) =>
-				data?.pangolinTestOk
-					? `Pangolin reachable : ${data.pangolinTestDetail ?? "org access verified"}.`
-					: "Pangolin settings saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Saving Pangolin settings",
+				success: (data) =>
+					data?.pangolinTestOk
+						? `Pangolin reachable : ${data.pangolinTestDetail ?? "org access verified"}.`
+						: "Pangolin settings saved.",
+			}),
+		)}
 	>
 		<div>
 			<label class={label} for="pangolinApiBaseUrl">API base URL</label>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, Bot, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -11,6 +10,7 @@
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import PermissionPicker from "#lib/components/permission-picker.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -40,17 +40,19 @@
 			action="?/create"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create the service account.",
-				loading: "Creating the service account",
-				onSettled: () => {
-					creating = false;
-				},
-				onStart: () => {
-					creating = true;
-				},
-				success: "Service account created.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create the service account.",
+					loading: "Creating the service account",
+					onSettled: () => {
+						creating = false;
+					},
+					onStart: () => {
+						creating = true;
+					},
+					success: "Service account created.",
+				}),
+			)}
 		>
 			<div class="max-w-md">
 				<label class="text-text mb-1.5 block text-sm font-medium" for="name"

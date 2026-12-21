@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Activity } from "@lucide/svelte";
 	import { onMount } from "svelte";
@@ -10,6 +9,7 @@
 	import SaveButton from "#lib/components/save-button.svelte";
 	import TraceList from "#lib/components/tracing/list.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -61,24 +61,26 @@
 			action="?/settings"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the trace settings.",
-				loading: "Saving the trace settings",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: (result) => {
-					if (!result?.changed) {
-						return "Trace settings saved.";
-					}
-					return result.tracesEnabled
-						? "Traces are on. Redeploy the service to inject the OpenTelemetry variables."
-						: "Traces are off. Redeploy the service to stop injecting the OpenTelemetry variables.";
-				},
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the trace settings.",
+					loading: "Saving the trace settings",
+					onSettled: () => {
+						saving = false;
+					},
+					onStart: () => {
+						saving = true;
+					},
+					success: (result) => {
+						if (!result?.changed) {
+							return "Trace settings saved.";
+						}
+						return result.tracesEnabled
+							? "Traces are on. Redeploy the service to inject the OpenTelemetry variables."
+							: "Traces are off. Redeploy the service to stop injecting the OpenTelemetry variables.";
+					},
+				}),
+			)}
 		>
 			<CheckBox
 				checked={svc.tracesEnabled}

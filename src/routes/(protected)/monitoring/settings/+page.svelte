@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Activity, ScrollText } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
 	import { onMount } from "svelte";
@@ -13,6 +12,7 @@
 		OTEL_GRPC_PORT,
 		OTEL_HTTP_PORT,
 	} from "#lib/tracing/env.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -45,20 +45,22 @@
 		action="?/save"
 		class="space-y-5 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the tracing settings.",
-			loading: "Saving the tracing settings",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: (result) =>
-				result?.collectorEnabled
-					? "Tracing settings saved. The collector is running."
-					: "Tracing settings saved. The collector is off.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the tracing settings.",
+				loading: "Saving the tracing settings",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: (result) =>
+					result?.collectorEnabled
+						? "Tracing settings saved. The collector is running."
+						: "Tracing settings saved. The collector is off.",
+			}),
+		)}
 	>
 		<CheckBox
 			checked={data.status.enabled}
@@ -116,17 +118,19 @@
 		action="?/saveLogs"
 		class="p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the log retention.",
-			loading: "Saving the log retention",
-			onSettled: () => {
-				savingLogs = false;
-			},
-			onStart: () => {
-				savingLogs = true;
-			},
-			success: "Log retention saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the log retention.",
+				loading: "Saving the log retention",
+				onSettled: () => {
+					savingLogs = false;
+				},
+				onStart: () => {
+					savingLogs = true;
+				},
+				success: "Log retention saved.",
+			}),
+		)}
 	>
 		<div class="w-full sm:w-64">
 			<label

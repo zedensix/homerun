@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { LayoutGrid, Plus, Rocket, SettingsIcon, Tags } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -17,6 +16,7 @@
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
 	import { templateCategoryLabel } from "#lib/template/categories.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -83,7 +83,7 @@
 		action="?/quickDeploy"
 		class="flex-1"
 		method="POST"
-		use:enhance={quickDeployEnhance(tmpl)}
+		{@attach enhanced(quickDeployEnhance(tmpl))}
 	>
 		<input name="templateId" type="hidden" value={tmpl.id} />
 		{#if data.stack}
@@ -112,14 +112,14 @@
 {/snippet}
 
 {#snippet media(item: { id: string })}
-	{@const tmpl = byId(item.id)}
+	{const tmpl = $derived(byId(item.id))}
 	{#if tmpl}
 		<TemplateIcon category={tmpl.category} icon={tmpl.icon} />
 	{/if}
 {/snippet}
 
 {#snippet meta(item: { id: string })}
-	{@const tmpl = byId(item.id)}
+	{const tmpl = $derived(byId(item.id))}
 	{#if tmpl?.linkedNames && tmpl.linkedNames.length > 0}
 		<span class="text-accent truncate text-xs">
 			+ {tmpl.linkedNames.join(", ")}
@@ -133,7 +133,7 @@
 {/snippet}
 
 {#snippet actions(item: { id: string })}
-	{@const tmpl = byId(item.id)}
+	{const tmpl = $derived(byId(item.id))}
 	{#if tmpl}
 		{@render templateActions(tmpl)}
 	{/if}

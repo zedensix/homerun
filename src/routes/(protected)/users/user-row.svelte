@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { Pencil, ShieldCheck, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
@@ -13,6 +13,7 @@
 		roleLabel,
 	} from "#lib/auth/permissions.js";
 	import PermissionPicker from "#lib/components/permission-picker.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -53,13 +54,15 @@
 				action="?/setEmail"
 				class="mt-1.5 flex items-center gap-2"
 				method="POST"
-				use:enhance={enhanceToast({
-					loading: "Changing email",
-					onSuccess: () => {
-						editingEmail = false;
-					},
-					success: "Email changed.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						loading: "Changing email",
+						onSuccess: () => {
+							editingEmail = false;
+						},
+						success: "Email changed.",
+					}),
+				)}
 			>
 				<input name="userId" type="hidden" value={user.id} />
 				<Input
@@ -115,7 +118,7 @@
 				bind:this={roleForm}
 				action="?/setRole"
 				method="POST"
-				use:enhance={submitToast("Updating role", "Role updated.")}
+				{@attach enhanced(submitToast("Updating role", "Role updated."))}
 			>
 				<input name="userId" type="hidden" value={user.id} />
 				<Select.Root
@@ -155,7 +158,7 @@
 			<form
 				action="?/removeUser"
 				method="POST"
-				use:enhance={submitToast("Removing user", "User removed.")}
+				{@attach enhanced(submitToast("Removing user", "User removed."))}
 			>
 				<input name="userId" type="hidden" value={user.id} />
 				<Button
@@ -176,13 +179,15 @@
 			action="?/setPermissions"
 			class="w-full space-y-3 border-t border-border pt-3"
 			method="POST"
-			use:enhance={enhanceToast({
-				loading: "Saving permissions",
-				onSuccess: () => {
-					editingPermissions = false;
-				},
-				success: "Permissions saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					loading: "Saving permissions",
+					onSuccess: () => {
+						editingPermissions = false;
+					},
+					success: "Permissions saved.",
+				}),
+			)}
 		>
 			<input name="userId" type="hidden" value={user.id} />
 			<PermissionPicker bind:value={permissions} />

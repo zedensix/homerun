@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus, PlusIcon, Server, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -15,6 +14,7 @@
 	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 	import { ViewMode } from "#lib/view/mode.svelte.js";
 
@@ -112,11 +112,13 @@
 	<form
 		action="?/delete"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't delete the host.",
-			loading: "Deleting the host",
-			success: "Host deleted.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete the host.",
+				loading: "Deleting the host",
+				success: "Host deleted.",
+			}),
+		)}
 	>
 		<input name="hostId" type="hidden" value={host.id} />
 		<Button

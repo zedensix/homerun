@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { FolderKanban } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import {
@@ -9,6 +8,7 @@
 		SelectTrigger,
 	} from "@zedensix/ui/select";
 
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -45,11 +45,13 @@
 			action="?/moveStack"
 			class="flex w-full items-center gap-2 sm:w-75"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't move the service.",
-				loading: "Moving the service",
-				success: "Moved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't move the service.",
+					loading: "Moving the service",
+					success: "Moved.",
+				}),
+			)}
 		>
 			<SelectRoot name="stackId" type="single" bind:value={stackId}>
 				<SelectTrigger class="w-full">

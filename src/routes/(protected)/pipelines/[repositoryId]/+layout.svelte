@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import {
@@ -15,6 +14,7 @@
 	import TabNav from "#lib/components/tab-nav.svelte";
 	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git/provider-kinds.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
@@ -92,17 +92,19 @@
 		<form
 			action="{overviewHref}?/sync"
 			method="POST"
-			use:enhance={queuedJobToast({
-				error: "Couldn't queue the sync.",
-				loading: "Queueing the sync",
-				onSettled: () => {
-					syncing = false;
-				},
-				onStart: () => {
-					syncing = true;
-				},
-				success: "Sync queued: its log follows under Scheduling.",
-			})}
+			{@attach enhanced(
+				queuedJobToast({
+					error: "Couldn't queue the sync.",
+					loading: "Queueing the sync",
+					onSettled: () => {
+						syncing = false;
+					},
+					onStart: () => {
+						syncing = true;
+					},
+					success: "Sync queued: its log follows under Scheduling.",
+				}),
+			)}
 		>
 			<Button disabled={syncing} size="sm" type="submit" variant="outline">
 				{#if syncing}

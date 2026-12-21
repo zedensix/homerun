@@ -259,7 +259,9 @@
 						vector-effect="non-scaling-stroke"
 					/>
 					{#if hover.index !== null}
-						{@const lineX = entryX(hover.index, points.length, 100, true)}
+						{const lineX = $derived(
+							entryX(hover.index, points.length, 100, true),
+						)}
 						<line
 							stroke="var(--color-accent)"
 							stroke-dasharray="2 3"

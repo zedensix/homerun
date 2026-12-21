@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Palette, Server } from "@lucide/svelte";
 	import {
 		Select as SelectRoot,
@@ -17,6 +16,7 @@
 		TEMPLATE_CATEGORIES,
 		templateCategoryLabel,
 	} from "#lib/template/categories.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -47,17 +47,19 @@
 		action="?/updateIdentity"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the type and icon.",
-			loading: "Saving the type and icon",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: "Saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the type and icon.",
+				loading: "Saving the type and icon",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: "Saved.",
+			}),
+		)}
 	>
 		<input name="category" type="hidden" value={category} />
 		<input name="icon" type="hidden" value={icon} />

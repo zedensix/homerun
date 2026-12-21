@@ -122,7 +122,7 @@
 	);
 </script>
 
-<section class="panel rounded-md" class:hidden>
+<section class={["panel rounded-md", { hidden }]}>
 	<PanelHeader
 		description="How the container starts, restarts and what it may use."
 		icon={Cpu}

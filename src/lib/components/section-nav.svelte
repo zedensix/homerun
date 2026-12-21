@@ -57,8 +57,8 @@
 		: ''}"
 >
 	{#each sections as section (section.href)}
-		{@const active = section.href === activeHref}
-		{@const Icon = section.icon}
+		{const active = $derived(section.href === activeHref)}
+		{const Icon = $derived(section.icon)}
 		<a
 			aria-current={active ? "page" : undefined}
 			class="flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors {active
@@ -79,7 +79,7 @@
 		data-slot="section-hub"
 	>
 		{#each sections as section, index (section.href)}
-			{@const Icon = section.icon}
+			{const Icon = $derived(section.icon)}
 			<a
 				class="border-border bg-surface active:bg-surface-2 flex min-h-24 flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 {sections.length %
 					2 ===

@@ -105,8 +105,8 @@
 					]} 14%, transparent)"
 				></span>
 				{#each lane.clusters as cluster, index (index)}
-					{@const key = `${lane.id}:${index}`}
-					{@const count = cluster.events.length}
+					{const key = $derived(`${lane.id}:${index}`)}
+					{const count = $derived(cluster.events.length)}
 					<button
 						class="text-surface absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[0.625rem] font-bold tabular-nums ring-2 ring-surface transition-transform outline-none hover:scale-110 focus-visible:scale-110 focus-visible:ring-(--ring) {count >
 						1

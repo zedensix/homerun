@@ -315,7 +315,7 @@
 				Nothing recorded in this period yet.
 			</p>
 		{:else if shown}
-			{@const left = (x(shownIndex) / WIDTH) * 100}
+			{const left = $derived((x(shownIndex) / WIDTH) * 100)}
 			{#if shown.value !== null}
 				<span
 					class="bg-surface pointer-events-none absolute -mt-1.75 -ml-1.75 size-3.5 rounded-full shadow-[0_0_0_3.5px_var(--primary),0_4px_10px_-2px_var(--primary)]"

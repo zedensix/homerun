@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { ChevronDown } from "@lucide/svelte";
@@ -13,6 +12,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import { testAgentConnection } from "#lib/remote/remote-hosts.remote.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -63,18 +63,20 @@
 		action="?/create"
 		class="mb-6 space-y-4 rounded-md panel p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Check the form for errors.",
-			loading: "Adding the host",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			onSuccess: () => goto(resolve("remote-hosts"), { refreshAll: true }),
-			success: "Remote host added.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Adding the host",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				onSuccess: () => goto(resolve("remote-hosts"), { refreshAll: true }),
+				success: "Remote host added.",
+			}),
+		)}
 	>
 		{#if form?.error}
 			<p class="text-sm text-red-500">{form.error}</p>

@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ShieldCheck } from "@lucide/svelte";
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -40,17 +40,19 @@
 		action="?/updateImageScan"
 		class="space-y-3 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save image scanning.",
-			loading: "Saving image scanning",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save image scanning.",
+				loading: "Saving image scanning",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Saved.",
+			}),
+		)}
 	>
 		<CheckBox
 			checked={svc.imageScanEnabled}

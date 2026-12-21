@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Eraser, Loader2, Power } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
 	import UptimePanel from "#lib/components/uptime-panel.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -26,20 +26,22 @@
 			<form
 				action="?/setUptime"
 				method="POST"
-				use:enhance={enhanceToast({
-					error: "Couldn't change uptime probing.",
-					loading: "Saving uptime probing",
-					onSettled: () => {
-						togglingUptime = false;
-					},
-					onStart: () => {
-						togglingUptime = true;
-					},
-					success: (result) =>
-						result?.uptimeEnabled
-							? "Uptime probing is on."
-							: "Uptime probing is off.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't change uptime probing.",
+						loading: "Saving uptime probing",
+						onSettled: () => {
+							togglingUptime = false;
+						},
+						onStart: () => {
+							togglingUptime = true;
+						},
+						success: (result) =>
+							result?.uptimeEnabled
+								? "Uptime probing is on."
+								: "Uptime probing is off.",
+					}),
+				)}
 			>
 				<input
 					name="uptimeEnabled"
@@ -67,17 +69,19 @@
 			action="?/clearHeartbeats"
 			class="mt-2 flex justify-end"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't clear the heartbeats.",
-				loading: "Clearing heartbeats",
-				onSettled: () => {
-					clearing = false;
-				},
-				onStart: () => {
-					clearing = true;
-				},
-				success: "Heartbeats cleared.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't clear the heartbeats.",
+					loading: "Clearing heartbeats",
+					onSettled: () => {
+						clearing = false;
+					},
+					onStart: () => {
+						clearing = true;
+					},
+					success: "Heartbeats cleared.",
+				}),
+			)}
 		>
 			<Button disabled={clearing} size="sm" type="submit" variant="ghost">
 				<Eraser class="size-3.5" />

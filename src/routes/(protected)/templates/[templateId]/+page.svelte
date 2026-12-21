@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import {
 		ExternalLink,
@@ -20,6 +19,7 @@
 	import { getTemplateRepo } from "#lib/remote/template-repo.remote.js";
 	import { runtimeOptionsSummary } from "#lib/service/runtime.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -52,17 +52,19 @@
 		<div class="flex gap-2">
 			<form
 				action="?/quickDeploy"
-				use:enhance={enhanceToast({
-					error: "Couldn't prepare deployment.",
-					loading: `Preparing "${tmpl.name}" for deployment`,
-					onSettled: () => {
-						deploying = false;
-					},
-					onStart: () => {
-						deploying = true;
-					},
-					success: `"${tmpl.name}" deploying.`,
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't prepare deployment.",
+						loading: `Preparing "${tmpl.name}" for deployment`,
+						onSettled: () => {
+							deploying = false;
+						},
+						onStart: () => {
+							deploying = true;
+						},
+						success: `"${tmpl.name}" deploying.`,
+					}),
+				)}
 				method="POST"
 			>
 				{#if data.stack}

@@ -38,13 +38,14 @@
 </script>
 
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button, buttonVariants } from "@zedensix/ui/button";
 	import * as Dialog from "@zedensix/ui/dialog";
 	import * as Drawer from "@zedensix/ui/drawer";
 	import { cn } from "@zedensix/ui/utils";
 	import type { Snippet } from "svelte";
 	import { MediaQuery } from "svelte/reactivity";
+
+	import { enhanced } from "#lib/ui/enhance.js";
 
 	let {
 		open = $bindable(false),
@@ -117,7 +118,7 @@
 			enctype={form.enctype}
 			method={form.method ?? "POST"}
 			onsubmit={form.onsubmit}
-			use:enhance
+			{@attach enhanced()}
 		>
 			<fieldset class="flex min-w-0 flex-col gap-4" disabled={loading}>
 				<div class="max-h-[40vh] overflow-y-auto md:max-h-[50vh]">

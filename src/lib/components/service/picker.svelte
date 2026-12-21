@@ -63,7 +63,7 @@
 
 {#each groups as group (group.key)}
 	{#if group.list.length > 0}
-		{@const picked = group.list.find((svc) => svc.id === value)}
+		{const picked = $derived(group.list.find((svc) => svc.id === value))}
 		<div>
 			<label class={labelClass} for="{id}-{group.key}">{group.label}</label>
 			<Popover.Root

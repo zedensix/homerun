@@ -14,6 +14,10 @@ import {
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 50;
 const REQUEST_TIMEOUT_MS = 30_000;
+const HELD_TAGS: Record<string, readonly string[]> = {
+	flowise: ["3.1.4"],
+	"jellyfin-mcp": ["2026.1219", "2026.1219.1"],
+};
 
 interface Row {
 	from: string;
@@ -114,7 +118,7 @@ async function bumpFile(path: string, dryRun: boolean): Promise<Row> {
 		return row;
 	}
 	try {
-		row.to = newestStableTag(tag, await listTags(image));
+		row.to = newestStableTag(tag, await listTags(image), HELD_TAGS[slug]);
 	} catch (error) {
 		row.note = `registry error: ${error instanceof Error ? error.message : String(error)}`;
 		return row;

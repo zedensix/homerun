@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Check } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
@@ -7,6 +6,7 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import { labelClass as label } from "#lib/components/form-styles.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
@@ -35,17 +35,19 @@
 		action="?/create"
 		class="space-y-4"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't add that decision.",
-			loading: "Adding the decision",
-			onSettled: () => {
-				submitting = false;
-			},
-			onStart: () => {
-				submitting = true;
-			},
-			success: "Decision added.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't add that decision.",
+				loading: "Adding the decision",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Decision added.",
+			}),
+		)}
 	>
 		<div class="grid gap-4 sm:grid-cols-3">
 			<div>

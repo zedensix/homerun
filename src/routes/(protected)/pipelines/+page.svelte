@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { Plus, RefreshCw, Workflow } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -11,6 +10,7 @@
 	import PipelineRunList from "#lib/components/pipelines/run-list.svelte";
 	import PipelineStats from "#lib/components/pipelines/stats.svelte";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
@@ -41,18 +41,20 @@
 				<form
 					action="?/syncAll"
 					method="POST"
-					use:enhance={queuedJobToast({
-						error: "Couldn't queue the syncs.",
-						loading: "Queueing a sync of every repository",
-						onSettled: () => {
-							syncing = false;
-						},
-						onStart: () => {
-							syncing = true;
-						},
-						success: (result) =>
-							`Queued ${result?.queued ?? 0} ${result?.queued === 1 ? "sync" : "syncs"}.`,
-					})}
+					{@attach enhanced(
+						queuedJobToast({
+							error: "Couldn't queue the syncs.",
+							loading: "Queueing a sync of every repository",
+							onSettled: () => {
+								syncing = false;
+							},
+							onStart: () => {
+								syncing = true;
+							},
+							success: (result) =>
+								`Queued ${result?.queued ?? 0} ${result?.queued === 1 ? "sync" : "syncs"}.`,
+						}),
+					)}
 				>
 					<Button disabled={syncing} size="sm" type="submit" variant="outline">
 						{#if syncing}

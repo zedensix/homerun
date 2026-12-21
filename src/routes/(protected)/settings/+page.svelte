@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { TriangleAlert } from "@lucide/svelte";
@@ -24,6 +24,7 @@
 	import { getReleaseStatus } from "#lib/remote/self-update.remote.js";
 	import { getSetupStatus } from "#lib/remote/setup.remote.js";
 	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource/thresholds.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { DEFAULT_UI_MODE } from "#lib/ui/mode.js";
 	import { enhanceToast, saveToast } from "#lib/ui/toast.js";
 
@@ -108,7 +109,7 @@
 			action="?/updateCore"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={guardedSaveCore}
+			{@attach enhanced(guardedSaveCore)}
 		>
 			<div>
 				<label class={label} for="baseDomain">Base domain</label>
@@ -270,7 +271,7 @@
 			action="?/updateUiMode"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Interface mode")}
+			{@attach enhanced(saveToast("Interface mode"))}
 		>
 			<UiModePicker name="defaultUiMode" bind:value={defaultUiMode} />
 		</form>
@@ -296,7 +297,7 @@
 			action="?/updateResources"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={saveToast("Resource limits")}
+			{@attach enhanced(saveToast("Resource limits"))}
 		>
 			<div
 				class="grid grid-cols-[auto_1fr_1fr] items-center gap-x-3 gap-y-3 text-sm sm:gap-x-4"
@@ -371,15 +372,17 @@
 			action="?/updateChannel"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't change the release channel.",
-				loading: "Saving the release channel",
-				onComplete: () => getReleaseStatus().refresh(),
-				onFailure: () => {
-					updateChannel = data.settings.updateChannel ?? "stable";
-				},
-				success: "Release channel saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't change the release channel.",
+					loading: "Saving the release channel",
+					onComplete: () => getReleaseStatus().refresh(),
+					onFailure: () => {
+						updateChannel = data.settings.updateChannel ?? "stable";
+					},
+					success: "Release channel saved.",
+				}),
+			)}
 		>
 			<div>
 				<label class={label} for="updateChannel">Channel</label>

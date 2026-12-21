@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { resolve } from "$app/paths";
 	import { ArrowLeft, Plus, Ticket } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -8,6 +7,7 @@
 
 	import CodeBlock from "#lib/components/code/block.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -62,17 +62,19 @@
 			action="?/create"
 			class="space-y-4 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't create that token.",
-				loading: "Creating the token",
-				onSettled: () => {
-					creating = false;
-				},
-				onStart: () => {
-					creating = true;
-				},
-				success: "Token created.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create that token.",
+					loading: "Creating the token",
+					onSettled: () => {
+						creating = false;
+					},
+					onStart: () => {
+						creating = true;
+					},
+					success: "Token created.",
+				}),
+			)}
 		>
 			<div>
 				<label class="text-text mb-1.5 block text-sm font-medium" for="username"

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { AlertTriangle, SlidersHorizontal, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { untrack } from "svelte";
@@ -10,6 +9,7 @@
 	} from "#lib/components/oauth/app-fields.svelte";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -46,17 +46,19 @@
 			action="?/update"
 			class="space-y-5 p-5"
 			method="POST"
-			use:enhance={enhanceToast({
-				error: "Couldn't save the app.",
-				loading: "Saving the app",
-				onSettled: () => {
-					submitting = false;
-				},
-				onStart: () => {
-					submitting = true;
-				},
-				success: "App saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't save the app.",
+					loading: "Saving the app",
+					onSettled: () => {
+						submitting = false;
+					},
+					onStart: () => {
+						submitting = true;
+					},
+					success: "App saved.",
+				}),
+			)}
 		>
 			{#if form && "error" in form && form.error}
 				<p
@@ -109,11 +111,13 @@
 				action="?/delete"
 				method="POST"
 				bind:this={deleteForm}
-				use:enhance={enhanceToast({
-					error: "Couldn't delete the app.",
-					loading: "Deleting the app",
-					success: "App deleted.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the app.",
+						loading: "Deleting the app",
+						success: "App deleted.",
+					}),
+				)}
 			></form>
 		</div>
 	</section>

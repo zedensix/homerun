@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { Pin, PinOff, RefreshCw, RotateCcw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
@@ -31,6 +30,7 @@
 		type UpdateTrialStatus,
 	} from "#lib/image/versions.js";
 	import type { Service } from "#lib/server/db/schema.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -118,20 +118,22 @@
 			<form
 				action="?/checkUpdates"
 				method="POST"
-				use:enhance={enhanceToast({
-					loading: "Checking the registry",
-					onComplete: () => refreshAll(),
-					onSettled: () => {
-						checking = false;
-					},
-					onStart: () => {
-						checking = true;
-					},
-					success: (data) =>
-						data?.available
-							? `Found :${String(data.available)}.`
-							: "No update found.",
-				})}
+				{@attach enhanced(
+					enhanceToast({
+						loading: "Checking the registry",
+						onComplete: () => refreshAll(),
+						onSettled: () => {
+							checking = false;
+						},
+						onStart: () => {
+							checking = true;
+						},
+						success: (data) =>
+							data?.available
+								? `Found :${String(data.available)}.`
+								: "No update found.",
+					}),
+				)}
 			>
 				<Button loading={checking} size="sm" type="submit" variant="outline">
 					<RefreshCw class="size-4" />
@@ -142,11 +144,13 @@
 				<form
 					action="?/unpin"
 					method="POST"
-					use:enhance={enhanceToast({
-						loading: "Unpinning",
-						success: (data) =>
-							`Back on :${String(data?.tag ?? "")}. Redeploy to pull it.`,
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							loading: "Unpinning",
+							success: (data) =>
+								`Back on :${String(data?.tag ?? "")}. Redeploy to pull it.`,
+						}),
+					)}
 				>
 					<Button size="sm" type="submit" variant="outline">
 						<PinOff class="size-4" />
@@ -157,21 +161,23 @@
 				<form
 					action="?/findPin"
 					method="POST"
-					use:enhance={enhanceToast({
-						loading: "Looking up the running image's tags",
-						onSettled: () => {
-							pinning = false;
-						},
-						onStart: () => {
-							pinning = true;
-						},
-						onSuccess: (data) => {
-							if (data?.pin) {
-								openPinDialog(data.pin as PinCandidates);
-							}
-						},
-						success: "Looked up.",
-					})}
+					{@attach enhanced(
+						enhanceToast({
+							loading: "Looking up the running image's tags",
+							onSettled: () => {
+								pinning = false;
+							},
+							onStart: () => {
+								pinning = true;
+							},
+							onSuccess: (data) => {
+								if (data?.pin) {
+									openPinDialog(data.pin as PinCandidates);
+								}
+							},
+							success: "Looked up.",
+						}),
+					)}
 				>
 					<Button loading={pinning} size="sm" type="submit">
 						<Pin class="size-4" />
@@ -199,16 +205,18 @@
 			action="?/updateWatch"
 			class="space-y-3"
 			method="POST"
-			use:enhance={enhanceToast({
-				loading: "Saving update checks",
-				onSettled: () => {
-					watchSaving = false;
-				},
-				onStart: () => {
-					watchSaving = true;
-				},
-				success: "Update checks saved.",
-			})}
+			{@attach enhanced(
+				enhanceToast({
+					loading: "Saving update checks",
+					onSettled: () => {
+						watchSaving = false;
+					},
+					onStart: () => {
+						watchSaving = true;
+					},
+					success: "Update checks saved.",
+				}),
+			)}
 		>
 			<CheckBox
 				helperText="Checks the registry every 6 hours for a newer stable release on the same track (a nightly-based pin waits for its release), or a new image behind a floating tag, and sends an Update available notification."
@@ -277,17 +285,20 @@
 						<form
 							action="?/retryTrial"
 							method="POST"
-							use:enhance={enhanceToast({
-								loading: "Starting the trial again",
-								onComplete: () => refreshAll(),
-								onSettled: () => {
-									retrying = false;
-								},
-								onStart: () => {
-									retrying = true;
-								},
-								success: (data) => `Trying :${String(data?.tag ?? "")} again.`,
-							})}
+							{@attach enhanced(
+								enhanceToast({
+									loading: "Starting the trial again",
+									onComplete: () => refreshAll(),
+									onSettled: () => {
+										retrying = false;
+									},
+									onStart: () => {
+										retrying = true;
+									},
+									success: (data) =>
+										`Trying :${String(data?.tag ?? "")} again.`,
+								}),
+							)}
 						>
 							<Button
 								loading={retrying}
@@ -306,10 +317,12 @@
 						<form
 							action="?/applyUpdate"
 							method="POST"
-							use:enhance={enhanceToast({
-								loading: "Queuing the update",
-								success: (data) => `Deploying :${String(data?.tag ?? "")}.`,
-							})}
+							{@attach enhanced(
+								enhanceToast({
+									loading: "Queuing the update",
+									success: (data) => `Deploying :${String(data?.tag ?? "")}.`,
+								}),
+							)}
 						>
 							<Button
 								disabled={trial?.status === "running"}
@@ -383,13 +396,15 @@
 	action="?/pin"
 	class="hidden"
 	method="POST"
-	use:enhance={enhanceToast({
-		loading: "Pinning",
-		onSuccess: () => {
-			dialogOpen = false;
-		},
-		success: (data) => `Pinned to :${String(data?.tag ?? "")}.`,
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			loading: "Pinning",
+			onSuccess: () => {
+				dialogOpen = false;
+			},
+			success: (data) => `Pinned to :${String(data?.tag ?? "")}.`,
+		}),
+	)}
 ></form>
 
 <ResponsiveDialog

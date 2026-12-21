@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Route } from "@lucide/svelte";
 	import * as Select from "@zedensix/ui/select";
 	import { Textarea } from "@zedensix/ui/textarea";
@@ -8,6 +7,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import PanelHeader from "#lib/components/panel-header.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
@@ -64,20 +64,22 @@
 		action="?/updateAuthPaths"
 		class="space-y-4 p-5"
 		method="POST"
-		use:enhance={enhanceToast({
-			error: "Couldn't save the login wall paths.",
-			loading: "Saving login wall paths",
-			onSettled: () => {
-				saving = false;
-			},
-			onStart: () => {
-				saving = true;
-			},
-			success: (data) =>
-				(data as { redeploying?: boolean } | undefined)?.redeploying
-					? "Login wall paths saved. Redeploying so Traefik picks them up."
-					: "Login wall paths saved.",
-		})}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the login wall paths.",
+				loading: "Saving login wall paths",
+				onSettled: () => {
+					saving = false;
+				},
+				onStart: () => {
+					saving = true;
+				},
+				success: (data) =>
+					(data as { redeploying?: boolean } | undefined)?.redeploying
+						? "Login wall paths saved. Redeploying so Traefik picks them up."
+						: "Login wall paths saved.",
+			}),
+		)}
 	>
 		<div>
 			<div class={label}>Covers</div>

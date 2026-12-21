@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance, type SubmitFunction } from "$app/forms";
+	import type { SubmitFunction } from "$app/forms";
 	import { Mail, UserPlus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
@@ -7,6 +7,7 @@
 
 	import { CUSTOM_ROLE, ROLE_OPTIONS } from "#lib/auth/permissions.js";
 	import { labelClass as label } from "#lib/components/form-styles.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 
 	interface Props {
 		error?: string;
@@ -79,7 +80,7 @@
 				action="?/createDirect"
 				class="space-y-4"
 				method="POST"
-				use:enhance={submitToast("Creating user", "User created.")}
+				{@attach enhanced(submitToast("Creating user", "User created."))}
 			>
 				<div>
 					<label class={label} for="name">Name</label>
@@ -127,7 +128,7 @@
 				action="?/invite"
 				class="space-y-4"
 				method="POST"
-				use:enhance={submitToast("Sending invite", "Invite sent.")}
+				{@attach enhanced(submitToast("Sending invite", "Invite sent."))}
 			>
 				<div>
 					<label class={label} for="inviteName">Name</label>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { BellRing, Monitor, Plus } from "@lucide/svelte";
@@ -15,6 +14,7 @@
 	import { pushEndpointDigest } from "#lib/notification/channel-target.js";
 	import { NOTIFICATION_EVENTS } from "#lib/notification/events.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { saveToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -89,7 +89,7 @@
 				action="?/save"
 				class="overflow-x-auto"
 				method="POST"
-				use:enhance={saveToast("Notification settings")}
+				{@attach enhanced(saveToast("Notification settings"))}
 			>
 				{#each channels as channel (channel.id)}
 					<input name="channels" type="hidden" value={channel.id} />

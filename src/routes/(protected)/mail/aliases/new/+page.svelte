@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { Button } from "@zedensix/ui/button";
 
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import MailAliasFields from "#lib/components/mail/alias-fields.svelte";
 	import MailDomainSelect from "#lib/components/mail/domain-select.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
@@ -24,17 +24,19 @@
 	action="?/create"
 	class="panel space-y-4 rounded-md p-5"
 	method="POST"
-	use:enhance={enhanceToast({
-		error: "Couldn't add the alias.",
-		loading: "Adding the alias",
-		onSettled: () => {
-			submitting = false;
-		},
-		onStart: () => {
-			submitting = true;
-		},
-		success: "Alias added.",
-	})}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't add the alias.",
+			loading: "Adding the alias",
+			onSettled: () => {
+				submitting = false;
+			},
+			onStart: () => {
+				submitting = true;
+			},
+			success: "Alias added.",
+		}),
+	)}
 >
 	<div>
 		<h2 class="text-text text-sm font-semibold">Add an alias</h2>
