@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+	buildsOnlyOnManager,
 	MIGRATION_NODE_LABEL,
 	migrationMounts,
 	migrationReadiness,
@@ -46,15 +47,25 @@ describe("migrationReadiness", () => {
 		).toEqual({ blockers: [], warnings: [] });
 	});
 
-	test("a container, a local build without a registry and a dedicated disk can't", () => {
+	test("a container and a dedicated disk can't", () => {
 		const { blockers } = migrationReadiness({
 			...ready,
-			gitRepo: "https://example.com/app.git",
 			mounts: [{ disk: "/mnt/fast", source: "db" }],
 			swarmServiceId: null,
 		});
-		expect(blockers).toHaveLength(3);
-		expect(blockers[1]).toContain("build cache registry");
+		expect(blockers).toHaveLength(2);
+	});
+
+	test("a local build without a registry only goes where Homerun builds", () => {
+		const local = { ...ready, gitRepo: "https://example.com/app.git" };
+		const { blockers, warnings } = migrationReadiness(local);
+		expect(blockers).toEqual([]);
+		expect(warnings.join(" ")).toContain("build cache registry");
+		expect(buildsOnlyOnManager(local)).toBe(true);
+		expect(
+			buildsOnlyOnManager({ ...local, buildCacheRegistryId: "registry-1" }),
+		).toBe(false);
+		expect(buildsOnlyOnManager(ready)).toBe(false);
 	});
 
 	test("a git service publishing to a registry can", () => {

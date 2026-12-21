@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from "$app/forms";
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
@@ -19,6 +18,7 @@
 	import SelectAllRow from "#lib/components/select-all-row.svelte";
 	import { ListSelection } from "#lib/list/selection.svelte.js";
 	import { title } from "#lib/store/title.js";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -47,11 +47,23 @@
 		);
 	}
 
-	const movable = $derived(
-		overview.services.filter(
-			(service) => service.blockers.length === 0 && !onTarget(service),
-		),
-	);
+	function canMove(service: (typeof overview.services)[number]): boolean {
+		return (
+			service.blockers.length === 0 &&
+			!onTarget(service) &&
+			(!service.onlyToNodeId || service.onlyToNodeId === targetNodeId)
+		);
+	}
+
+	function startsStack(index: number): boolean {
+		return (
+			index === 0 ||
+			overview.services[index - 1]?.stackName !==
+				overview.services[index]?.stackName
+		);
+	}
+
+	const movable = $derived(overview.services.filter(canMove));
 	const selection = new ListSelection(() => movable.map((s) => s.id));
 
 	let moving = $state(false);
@@ -165,18 +177,20 @@
 					<form
 						action="?/migrate"
 						method="POST"
-						use:enhance={enhanceToast({
-							error: "Couldn't queue the migrations.",
-							loading: "Queueing the migrations",
-							onSettled: () => {
-								moving = false;
-							},
-							onStart: () => {
-								moving = true;
-							},
-							onSuccess: () => selection.clear(),
-							success: queuedMessage,
-						})}
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't queue the migrations.",
+								loading: "Queueing the migrations",
+								onSettled: () => {
+									moving = false;
+								},
+								onStart: () => {
+									moving = true;
+								},
+								onSuccess: () => selection.clear(),
+								success: queuedMessage,
+							}),
+						)}
 					>
 						<input name="targetNodeId" type="hidden" value={targetNodeId} />
 						{#each selection.ids as id (id)}
@@ -226,10 +240,16 @@
 							</tr>
 						</thead>
 						<tbody>
-							{#each overview.services as service (service.id)}
-								{@const blocked = service.blockers.length > 0}
-								{@const there = onTarget(service)}
-								{@const job = service.lastJob}
+							{#each overview.services as service, index (service.id)}
+								{const movableHere = $derived(canMove(service))}
+								{const job = $derived(service.lastJob)}
+								{#if startsStack(index)}
+									<tr class="border-border bg-surface-2/50 border-b">
+										<td class="eyebrow px-3 py-1.5" colspan="7">
+											{service.stackName ?? "Not in a stack"}
+										</td>
+									</tr>
+								{/if}
 								<tr
 									class="border-border/60 hover:bg-surface-2 border-b align-top"
 								>
@@ -237,7 +257,7 @@
 										<Checkbox
 											aria-label="Select {service.name}"
 											checked={selection.has(service.id)}
-											disabled={blocked || there}
+											disabled={!movableHere}
 											onCheckedChange={() => selection.toggle(service.id)}
 										/>
 									</td>
@@ -249,6 +269,32 @@
 											})}>{service.name}</a
 										>
 										<p class="text-text-subtle text-xs">{service.slug}</p>
+										{#if service.dependsOn.length > 0}
+											<p class="text-text-muted mt-0.5 text-xs">
+												uses
+												{#each service.dependsOn as link, i (link.id)}{i > 0
+														? ", "
+														: ""}<a
+														class="hover:text-accent underline-offset-2 hover:underline"
+														href={resolve("/(protected)/services/[serviceId]", {
+															serviceId: link.id,
+														})}>{link.name}</a
+													>{/each}
+											</p>
+										{/if}
+										{#if service.dependedOnBy.length > 0}
+											<p class="text-text-muted mt-0.5 text-xs">
+												used by
+												{#each service.dependedOnBy as link, i (link.id)}{i > 0
+														? ", "
+														: ""}<a
+														class="hover:text-accent underline-offset-2 hover:underline"
+														href={resolve("/(protected)/services/[serviceId]", {
+															serviceId: link.id,
+														})}>{link.name}</a
+													>{/each}
+											</p>
+										{/if}
 									</td>
 									<td class="text-text-muted px-3 py-2.5 text-xs">
 										{runsOn(service.nodeIds)}
@@ -309,6 +355,13 @@
 										{/if}
 									</td>
 									<td class="px-3 py-2.5 text-xs">
+										{#if service.onlyToNodeId && service.onlyToNodeId !== targetNodeId}
+											<p class="flex items-start gap-1.5 text-red-500">
+												<CircleAlert class="mt-0.5 size-3.5 shrink-0" />
+												Can only move to {hostnames.get(service.onlyToNodeId) ??
+													service.onlyToNodeId} for now.
+											</p>
+										{/if}
 										{#each service.blockers as blocker (blocker)}
 											<p class="flex items-start gap-1.5 text-red-500">
 												<CircleAlert class="mt-0.5 size-3.5 shrink-0" />
@@ -323,21 +376,23 @@
 										{/each}
 									</td>
 									<td class="px-3 py-2.5 text-right">
-										{#if !blocked && !there && target}
+										{#if movableHere && target}
 											<form
 												action="?/migrate"
 												method="POST"
-												use:enhance={enhanceToast({
-													error: `Couldn't queue moving ${service.name}.`,
-													loading: `Queueing ${service.name}`,
-													onSettled: () => {
-														movingId = null;
-													},
-													onStart: () => {
-														movingId = service.id;
-													},
-													success: queuedMessage,
-												})}
+												{@attach enhanced(
+													enhanceToast({
+														error: `Couldn't queue moving ${service.name}.`,
+														loading: `Queueing ${service.name}`,
+														onSettled: () => {
+															movingId = null;
+														},
+														onStart: () => {
+															movingId = service.id;
+														},
+														success: queuedMessage,
+													}),
+												)}
 											>
 												<input
 													name="targetNodeId"

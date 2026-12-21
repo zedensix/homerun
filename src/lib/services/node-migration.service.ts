@@ -1,8 +1,10 @@
 import { JobDTO } from "#lib/dto/job-dto.js";
+import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import {
+	buildsOnlyOnManager,
 	MIGRATION_NODE_LABEL,
 	type MigrationMount,
 	migrationMounts,
@@ -10,14 +12,23 @@ import {
 	migrationReadiness,
 	pinnedNode,
 } from "#lib/node-migration/readiness.js";
+import { dependencyEdges, dependencyMap } from "#lib/service/graph.js";
 import type { JobStatus, JobType } from "#lib/types.js";
 
 import { DockerService } from "./docker.service.ts";
 import type { SwarmNodeInfo } from "./docker/swarm/index.ts";
 import { QueueService } from "./queue.service.ts";
 
+/** Another service a migration candidate is linked to. */
+export interface MigrationLink {
+	id: string;
+	name: string;
+}
+
 /** One service as the Migration page lists it. */
 export interface MigrationServiceRow extends MigrationReadiness {
+	dependedOnBy: MigrationLink[];
+	dependsOn: MigrationLink[];
 	id: string;
 	lastJob: {
 		error: string | null;
@@ -29,8 +40,19 @@ export interface MigrationServiceRow extends MigrationReadiness {
 	mounts: MigrationMount[];
 	name: string;
 	nodeIds: string[];
+	onlyToNodeId: string | null;
 	pinnedNodeId: string | null;
 	slug: string;
+	stackName: string | null;
+}
+
+/** What every row of the overview shares. */
+interface OverviewContext {
+	backedUp: Set<string>;
+	env: Map<string, string[]>;
+	localNodeId: string | null;
+	names: Map<string, string>;
+	recorded: Map<string, string[]>;
 }
 
 /** Everything the Migration page and its API show. */
@@ -61,27 +83,42 @@ class NodeMigrationServiceClass {
 		const nodes = await DockerService.listSwarmNodes().catch(
 			(): SwarmNodeInfo[] => [],
 		);
-		const [services, volumes, jobs, localNodeId] = await Promise.all([
-			ServiceDTO.list(),
+		const [services, volumes, jobs, localNodeId, recorded] = await Promise.all([
+			ServiceDTO.listWithStackNames(),
 			StorageVolumeDTO.list(),
 			this.#latestJobs(),
 			DockerService.localSwarmNodeId().catch(() => null),
+			ServiceDependencyDTO.map(),
 		]);
-		const backedUp = new Set(
-			volumes.filter((v) => v.toJSON().backupEnabled).map((v) => v.id),
-		);
-		const deployed = services
-			.map((svc) => svc.toJSON())
-			.filter((row) => row.swarmServiceId || row.containerId);
-		const rows = await Promise.all(
-			deployed.map((row) => this.#row(row, backedUp, jobs.get(row.id))),
-		);
-		rows.sort((a, b) => a.name.localeCompare(b.name));
-		return {
+		const context: OverviewContext = {
+			backedUp: new Set(
+				volumes.filter((v) => v.toJSON().backupEnabled).map((v) => v.id),
+			),
+			env: dependencyMap(
+				services.map(({ service: svc }) => ({
+					envVars: svc.envVars,
+					id: svc.id,
+					slug: svc.slug,
+				})),
+			),
 			localNodeId: localNodeId ?? nodes.find((node) => node.leader)?.id ?? null,
-			nodes,
-			services: rows,
+			names: new Map(services.map(({ service: svc }) => [svc.id, svc.name])),
+			recorded,
 		};
+		const deployed = services.filter(
+			({ service: svc }) => svc.swarmServiceId || svc.containerId,
+		);
+		const rows = await Promise.all(
+			deployed.map(({ service: svc, stackName }) =>
+				this.#row(svc.toJSON(), stackName, context, jobs.get(svc.id)),
+			),
+		);
+		rows.sort(
+			(a, b) =>
+				(a.stackName ?? "~").localeCompare(b.stackName ?? "~") ||
+				a.name.localeCompare(b.name),
+		);
+		return { localNodeId: context.localNodeId, nodes, services: rows };
 	}
 
 	/** Each service's most recent migration job, the running ones first. */
@@ -104,9 +141,17 @@ class NodeMigrationServiceClass {
 	/** One service's row on the Migration page. */
 	async #row(
 		row: ReturnType<ServiceDTO["toJSON"]>,
-		backedUp: Set<string>,
+		stackName: string | null,
+		context: OverviewContext,
 		job: JobDTO | undefined,
 	): Promise<MigrationServiceRow> {
+		const { backedUp, env, localNodeId, names, recorded } = context;
+		const edges = dependencyEdges(row.id, env, recorded);
+		const links = (list: { id: string }[]): MigrationLink[] =>
+			list.flatMap(({ id }) => {
+				const name = names.get(id);
+				return name ? [{ id, name }] : [];
+			});
 		const mounts = await ServiceVolumeDTO.listForService(row.id);
 		const nodeIds = row.swarmServiceId
 			? await DockerService.swarmServiceNodeIds(row.swarmServiceId).catch(
@@ -127,6 +172,8 @@ class NodeMigrationServiceClass {
 				})),
 				swarmServiceId: row.swarmServiceId,
 			}),
+			dependedOnBy: links(edges.dependedOnBy),
+			dependsOn: links(edges.dependsOn),
 			id: row.id,
 			lastJob: jobRow
 				? {
@@ -142,8 +189,10 @@ class NodeMigrationServiceClass {
 			mounts: migrationMounts(mounts.map((m) => ({ source: m.volumeSource }))),
 			name: row.name,
 			nodeIds,
+			onlyToNodeId: buildsOnlyOnManager(row) ? localNodeId : null,
 			pinnedNodeId: pinnedNode(row.swarmPlacement),
 			slug: row.slug,
+			stackName,
 		};
 	}
 
@@ -222,8 +271,9 @@ class NodeMigrationServiceClass {
 	 * Resolves what moving `svc` to `targetNodeId` copies and from where, and
 	 * labels both nodes so a placement can pin a service to either.
 	 *
-	 * @throws When the service can't move (see `migrationReadiness`), when it
-	 * already runs only there, or when the node is gone. A stopped service's
+	 * @throws When the service can't move (see `migrationReadiness`), when
+	 * it's a local build and the target isn't this node, when it already runs
+	 * only there, or when the node is gone. A stopped service's
 	 * data is taken from the node a migration pinned it to, else this manager's.
 	 */
 	async plan(svc: ServiceDTO, targetNodeId: string): Promise<MigrationPlan> {
@@ -249,6 +299,11 @@ class NodeMigrationServiceClass {
 		});
 		if (blockers.length > 0) {
 			throw new Error(blockers.join(" "));
+		}
+		if (buildsOnlyOnManager(row) && targetNodeId !== localNodeId) {
+			throw new Error(
+				`${row.name}'s image is built by Homerun and never pushed, so it can only move to the node Homerun runs on. Set a build cache registry on its Source tab to move it to ${target.hostname}.`,
+			);
 		}
 		const sourceNodeId =
 			nodeIds.find((id) => id !== targetNodeId) ??

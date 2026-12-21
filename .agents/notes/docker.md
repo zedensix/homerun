@@ -632,7 +632,12 @@ brings the old copy up to date. The installer's `--gradual` and `--promote` (see
 `cmd/installer/README.md`) join a new server as a worker and later hand it the
 manager role. `--gradual` pins every unpinned service to the manager before the
 join: a default placement lets swarm reschedule a service on any node, and a new
-node has none of its volumes or locally built images.
+node has none of its volumes or locally built images. A git service with no
+build cache registry (`buildsOnlyOnManager`) can only move to the manager, whose
+redeploy builds it there: the row's `onlyToNodeId` and `plan()` enforce it, so
+such services move after `--promote`. The overview also carries each row's stack
+name and dependency links (`dependencyEdges`, recorded and env-inferred), sorted
+by stack.
 
 **Per-replica stats.** `DockerSwarmMixin.listSwarmReplicas(swarmServiceId)`
 lists the service's tasks (slot, node hostname, state, container id) and samples

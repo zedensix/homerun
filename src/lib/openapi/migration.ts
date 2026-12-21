@@ -20,9 +20,17 @@ const node = z.object({
 	state: z.string(),
 });
 
+const link = z.object({ id: z.string(), name: z.string() });
+
 const service = z.object({
 	blockers: z.array(z.string()).meta({
 		description: "Why it can't move, empty when it can",
+	}),
+	dependedOnBy: z.array(link).meta({
+		description: "The services depending on it, recorded or read off their env",
+	}),
+	dependsOn: z.array(link).meta({
+		description: "The services it depends on, recorded or read off its env",
 	}),
 	id: z.string(),
 	lastJob: z
@@ -44,10 +52,15 @@ const service = z.object({
 	nodeIds: z.array(z.string()).meta({
 		description: "The nodes its running tasks are on",
 	}),
+	onlyToNodeId: z.string().nullable().meta({
+		description:
+			"The only node it can move to, the one Homerun builds its image on, when it's a git build never pushed to a registry",
+	}),
 	pinnedNodeId: z.string().nullable().meta({
 		description: "The node a migration pinned it to",
 	}),
 	slug: z.string(),
+	stackName: z.string().nullable(),
 	warnings: z.array(z.string()),
 });
 

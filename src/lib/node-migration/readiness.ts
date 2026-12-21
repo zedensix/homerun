@@ -62,6 +62,14 @@ export function migrationMounts(
 	return result;
 }
 
+/** Whether the service's image is a git build only the node Homerun runs on has, since it's never pushed to a registry. */
+export function buildsOnlyOnManager(candidate: {
+	buildCacheRegistryId: string | null;
+	gitRepo: string | null;
+}): boolean {
+	return Boolean(candidate.gitRepo) && !candidate.buildCacheRegistryId;
+}
+
 /** What stops a service from moving to another node, and what changes once it's there. */
 export function migrationReadiness(
 	candidate: MigrationCandidate,
@@ -73,9 +81,9 @@ export function migrationReadiness(
 			"Not running as a swarm service : deploy it once in swarm mode first.",
 		);
 	}
-	if (candidate.gitRepo && !candidate.buildCacheRegistryId) {
-		blockers.push(
-			"Its image is built on this host and never pushed : set a build cache registry on the Source tab so the other node can pull it.",
+	if (buildsOnlyOnManager(candidate)) {
+		warnings.push(
+			"Its image is built by Homerun and never pushed, so it can only move to the node Homerun runs on, which builds it again there : the new server once --promote made it the manager. Set a build cache registry on the Source tab to move it anywhere.",
 		);
 	}
 	for (const mount of candidate.mounts) {

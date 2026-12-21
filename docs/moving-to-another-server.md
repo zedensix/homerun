@@ -134,7 +134,11 @@ of one service's changes, and a service can go back the same way.
    on empty volumes. Pinning restarts each service that wasn't pinned yet once,
    in place, a few seconds each; nothing else stops. Both servers must reach
    each other on TCP 2377, TCP and UDP 7946, and UDP 4789: on two different
-   networks, link them with a VPN (WireGuard, Tailscale) first.
+   networks, link them with a VPN (WireGuard, Tailscale) first. Each server must
+   send to the other from the address the swarm knows it by: when the new server
+   joins through a tunnel address but the old one advertises its public address,
+   route the old server's traffic to the new one from its public address, or the
+   overlay drops it and services on different servers can't reach each other.
 
 2. **Move services on the Migration page** (System → Migration). It lists the
    swarm's nodes and every deployed service: where it runs, the volumes and host
@@ -146,11 +150,20 @@ of one service's changes, and a service can go back the same way.
    reaches it over the swarm's network, so no DNS changes yet. To move one back,
    pick the old server under **Move to** and move it again.
 
+   The page groups services by stack and shows what each one uses and is used
+   by, so a database or a cache can move along with its app.
+
    What stops a service from moving:
    - it doesn't run as a swarm service (Settings → Docker → Swarm);
-   - it's built from a git repository with no build cache registry on its Source
-     tab, so its image only exists on the old server;
    - one of its volumes is kept on a dedicated disk of the old server.
+
+   A service built from a git repository with no build cache registry on its
+   Source tab only exists on the server Homerun runs on, which builds it. It
+   can't move to the new server yet: move it after the next step, from the new
+   dashboard, which builds it again there. Until then, keep in mind that a new
+   build of it after the next step happens on the new server while it still runs
+   on the old one, and fails there. With a build cache registry set, it moves
+   anywhere.
 
    And what changes once it runs on the new server, until the last step: volume
    backups, the web terminal, per-replica stats and pre-backup commands only
