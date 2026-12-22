@@ -81,6 +81,7 @@ export interface EnqueueDeployInput {
 	mountSwap?: { from: string; to: string };
 	noCache?: boolean;
 	note?: string;
+	priority?: number;
 	restoreConfig?: boolean;
 	rollbackOfDeploymentId?: string | null;
 	svc: ServiceDTO;
@@ -766,6 +767,7 @@ class DeploymentServiceClass {
 				trigger,
 				userId,
 			},
+			priority: input.priority,
 			serviceId: svc.id,
 			title: `${ENQUEUE_TITLES[kind]} ${svc.name}`,
 			type: "deploy",

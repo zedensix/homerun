@@ -7,6 +7,10 @@ When done delete the entry, no bloat.
 
 ## Small
 
+- [ ] A node migration of a git-built service with data stops it, copies its
+      data, then deploys it, which rebuilds its image on the target: it stays
+      stopped for the whole build. Build the image on the target before the stop
+      (a build-only deploy), so the stop only lasts the final copy.
 - [ ] Some `service.swarm_placement` rows hold a JSON string rather than an
       object (`jsonb_typeof` = `string`), written by the node migration's
       `svc.update`. Drizzle reads both, but raw SQL on the column (the

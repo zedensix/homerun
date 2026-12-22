@@ -630,19 +630,20 @@ need to pull it and reach Alpine's mirror. One pass while the service runs (exit
 zero running tasks, and a final pass; a failure after the stop scales it back
 where it was. On success the service is left at zero and `finalize` sets
 `swarmPlacement` through `placementOnNode` (a `homerun.node==<target>`
-constraint replacing any earlier one, both roles allowed) and queues a deploy,
-which brings it back on the target with its replicas. Moving back is the same
-job towards the old node: rsync's `--delete` brings the old copy up to date. The
-installer's `--gradual` and `--promote` (see `cmd/installer/README.md`) join a
-new server as a worker and later hand it the manager role. `--gradual` pins
-every unpinned service to the manager before the join: a default placement lets
-swarm reschedule a service on any node, and a new node has none of its volumes
-or locally built images. A git service with no build cache registry
-(`buildsOnlyOnManager`) can only move to the manager, whose redeploy builds it
-there: the row's `onlyToNodeId` and `plan()` enforce it, so such services move
-after `--promote`. The overview also carries each row's stack name and
-dependency links (`dependencyEdges`, recorded and env-inferred), sorted by
-stack.
+constraint replacing any earlier one, both roles allowed) and queues a deploy at
+`MOVED_DEPLOY_PRIORITY`, ahead of every ordinary job, since the service stays
+stopped until it runs; it brings it back on the target with its replicas. Moving
+back is the same job towards the old node: rsync's `--delete` brings the old
+copy up to date. The installer's `--gradual` and `--promote` (see
+`cmd/installer/README.md`) join a new server as a worker and later hand it the
+manager role. `--gradual` pins every unpinned service to the manager before the
+join: a default placement lets swarm reschedule a service on any node, and a new
+node has none of its volumes or locally built images. A git service with no
+build cache registry (`buildsOnlyOnManager`) can only move to the manager, whose
+redeploy builds it there: the row's `onlyToNodeId` and `plan()` enforce it, so
+such services move after `--promote`. The overview also carries each row's stack
+name and dependency links (`dependencyEdges`, recorded and env-inferred), sorted
+by stack.
 
 **Per-replica stats.** `DockerSwarmMixin.listSwarmReplicas(swarmServiceId)`
 lists the service's tasks (slot, node hostname, state, container id) and samples

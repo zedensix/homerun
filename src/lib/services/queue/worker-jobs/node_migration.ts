@@ -12,6 +12,9 @@ import type { WorkerJob } from "./types.ts";
 
 const COPY_IMAGE = "alpine:3";
 
+/** Above every ordinary job's 0: the moved service stays stopped until this deploy runs, so it goes ahead of the queue. */
+export const MOVED_DEPLOY_PRIORITY = 1;
+
 /** The job's service, re-read at each stage. @throws When it was deleted since the job was queued. */
 async function serviceOf(job: JobDTO): Promise<ServiceDTO> {
 	const { serviceId } = nodeMigrationJobPayload.parse(job.payload);
@@ -37,6 +40,7 @@ export const nodeMigrationWorkerJob: WorkerJob | null = {
 		});
 		const { deploymentId, jobId } = await DeploymentService.enqueueDeploy({
 			note: "Moved to another swarm node",
+			priority: MOVED_DEPLOY_PRIORITY,
 			svc,
 			userId,
 		});
