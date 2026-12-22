@@ -148,8 +148,8 @@ CrowdSec with a Traefik bouncer** under **Settings → IP bans** and save:
 
 - A `homerun-crowdsec` container starts on the shared network, its Local API not
   published. It reads Traefik's access log off the Docker socket and runs
-  CrowdSec's Traefik scenarios on it (probing, crawling, known CVEs, brute
-  force), and pulls the community blocklist.
+  CrowdSec's Traefik scenarios on it (probing, crawling, known vulnerabilities,
+  brute force), and pulls the community blocklist.
 - Traefik is recreated with CrowdSec's bouncer plugin, its access log turned on
   (with Docker's log rotation, five files of 20 MB), and the bouncer in front of
   every router on the `web` and TLS entrypoints. A banned address gets a 403
