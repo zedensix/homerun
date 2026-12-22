@@ -608,36 +608,41 @@ the nodes its running tasks are on (`swarmServicePlacement`), its mounts and
 `tests/unit/app/node-migration.test.ts`): blocked when it isn't a swarm service,
 when it's a git build with no `buildCacheRegistryId` (its `homerun-build-*`
 image only exists on the manager), or when a volume has a `disk`; warned when a
-volume has backups on or a bind is a socket/device (`migrationMounts` drops
-those, the other node has its own). Moving one queues a `node_migration` job
-(lock `service:<id>`, so it serialises with deploys). Its `prepare`
-(`worker-jobs/node_migration.ts`) refuses a blocked service, picks the source
-node (a running task's node other than the target, else this manager), labels
-both nodes `homerun.node=<node id>` (keeping their other labels) and hands Go
-the mounts, the overlay, the replicas and a random rsync secret. The Go executor
-(`internal/jobs/nodemigrate`) copies each mount with two run-once swarm services
-on the overlay (`homerun.migration` label, removed after): an rsync daemon
-pinned (`node.id==`) to the target, writing into the named volume (created there
-by the mount) or into the host's `/` for a bind path, and an rsync client pinned
-to the source, reading it read-only, both `alpine:3` with rsync added at start,
-so both nodes need to pull it and reach Alpine's mirror. One pass while the
-service runs (exit 24, files vanished, counts as success), then
-`ScaleSwarmService(0)`, a wait for zero running tasks, and a final pass; a
-failure after the stop scales it back where it was. On success the service is
-left at zero and `finalize` sets `swarmPlacement` through `placementOnNode` (a
-`homerun.node==<target>` constraint replacing any earlier one, both roles
-allowed) and queues a deploy, which brings it back on the target with its
-replicas. Moving back is the same job towards the old node: rsync's `--delete`
-brings the old copy up to date. The installer's `--gradual` and `--promote` (see
-`cmd/installer/README.md`) join a new server as a worker and later hand it the
-manager role. `--gradual` pins every unpinned service to the manager before the
-join: a default placement lets swarm reschedule a service on any node, and a new
-node has none of its volumes or locally built images. A git service with no
-build cache registry (`buildsOnlyOnManager`) can only move to the manager, whose
-redeploy builds it there: the row's `onlyToNodeId` and `plan()` enforce it, so
-such services move after `--promote`. The overview also carries each row's stack
-name and dependency links (`dependencyEdges`, recorded and env-inferred), sorted
-by stack.
+volume has backups on or a bind is a system path: a socket, device or kernel
+interface, or the host's own `/etc/localtime`, `/etc/timezone`, `/etc/hosts`,
+`/etc/hostname`, `/etc/resolv.conf`, `/etc/machine-id` or zoneinfo
+(`migrationMounts` drops those, the other node has its own; copying
+`/etc/localtime` once replaced the target host's own). Moving one queues a
+`node_migration` job (lock `service:<id>`, so it serialises with deploys). Its
+`prepare` (`worker-jobs/node_migration.ts`) refuses a blocked service, picks the
+source node (a running task's node other than the target, else this manager),
+labels both nodes `homerun.node=<node id>` (keeping their other labels) and
+hands Go the mounts, the overlay, the replicas and a random rsync secret. The Go
+executor (`internal/jobs/nodemigrate`) copies each mount with two run-once swarm
+services on the overlay (`homerun.migration` label, removed after): an rsync
+daemon pinned (`node.id==`) to the target, writing into the named volume
+(created there by the mount) or into the host's `/` for a bind path, with
+`munge symlinks = no` (without a chroot rsync otherwise rewrites every symlink
+it receives under `/rsyncd-munged/`), and an rsync client pinned to the source,
+reading it read-only, both `alpine:3` with rsync added at start, so both nodes
+need to pull it and reach Alpine's mirror. One pass while the service runs (exit
+24, files vanished, counts as success), then `ScaleSwarmService(0)`, a wait for
+zero running tasks, and a final pass; a failure after the stop scales it back
+where it was. On success the service is left at zero and `finalize` sets
+`swarmPlacement` through `placementOnNode` (a `homerun.node==<target>`
+constraint replacing any earlier one, both roles allowed) and queues a deploy,
+which brings it back on the target with its replicas. Moving back is the same
+job towards the old node: rsync's `--delete` brings the old copy up to date. The
+installer's `--gradual` and `--promote` (see `cmd/installer/README.md`) join a
+new server as a worker and later hand it the manager role. `--gradual` pins
+every unpinned service to the manager before the join: a default placement lets
+swarm reschedule a service on any node, and a new node has none of its volumes
+or locally built images. A git service with no build cache registry
+(`buildsOnlyOnManager`) can only move to the manager, whose redeploy builds it
+there: the row's `onlyToNodeId` and `plan()` enforce it, so such services move
+after `--promote`. The overview also carries each row's stack name and
+dependency links (`dependencyEdges`, recorded and env-inferred), sorted by
+stack.
 
 **Per-replica stats.** `DockerSwarmMixin.listSwarmReplicas(swarmServiceId)`
 lists the service's tasks (slot, node hostname, state, container id) and samples

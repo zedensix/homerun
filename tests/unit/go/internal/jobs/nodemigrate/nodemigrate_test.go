@@ -169,6 +169,9 @@ func TestReceiverAndSenderSpecs(t *testing.T) {
 	if !slices.Contains(container.Env, "RSYNC_PASSWORD=s3cret") || !strings.Contains(container.Command[2], "auth users = homerun") {
 		t.Error("only a client with the secret may write")
 	}
+	if !strings.Contains(container.Command[2], "munge symlinks = no") {
+		t.Error("symlinks must land as they are, not rewritten under /rsyncd-munged/")
+	}
 	if receiver.TaskTemplate.RestartPolicy.Condition != swarm.RestartPolicyConditionNone || receiver.Labels[nodemigrate.MigrationLabel] != "true" {
 		t.Error("a copy runs once and is labelled")
 	}

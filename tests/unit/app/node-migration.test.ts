@@ -27,12 +27,16 @@ describe("migrationMounts", () => {
 				{ source: "/var/run/docker.sock" },
 				{ source: "/run/dbus:" },
 				{ source: "/dev/dri" },
+				{ source: "/etc/localtime" },
+				{ source: "/etc/timezone" },
+				{ source: "/etc/myapp" },
 				{ source: "/" },
 				{ source: " " },
 			]),
 		).toEqual([
 			{ kind: "volume", source: "app-data" },
 			{ kind: "bind", source: "/srv/files" },
+			{ kind: "bind", source: "/etc/myapp" },
 		]);
 	});
 });

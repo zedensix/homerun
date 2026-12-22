@@ -6,7 +6,20 @@ import {
 
 export const MIGRATION_NODE_LABEL = "homerun.node";
 
-const SYSTEM_PATHS = ["/var/run/", "/run/", "/proc/", "/sys/", "/dev/"];
+const SYSTEM_PATHS = [
+	"/var/run/",
+	"/run/",
+	"/proc/",
+	"/sys/",
+	"/dev/",
+	"/etc/localtime/",
+	"/etc/timezone/",
+	"/etc/hosts/",
+	"/etc/hostname/",
+	"/etc/resolv.conf/",
+	"/etc/machine-id/",
+	"/usr/share/zoneinfo/",
+];
 
 /** One volume or host path a service keeps data in, as a node migration copies it. */
 export interface MigrationMount {
@@ -29,7 +42,7 @@ export interface MigrationReadiness {
 	warnings: string[];
 }
 
-/** Whether `path` is a socket, device or kernel interface, which holds no data to move. */
+/** Whether `path` is a socket, device, kernel interface or one of the host's own time zone, name and network files, which hold no data to move and belong to each node. */
 export function isSystemPath(path: string): boolean {
 	return SYSTEM_PATHS.some(
 		(prefix) => `${path}/` === prefix || path.startsWith(prefix),
@@ -38,7 +51,7 @@ export function isSystemPath(path: string): boolean {
 
 /**
  * The mounts a migration copies: every named volume and every host path
- * that isn't a socket, device or kernel interface, once each.
+ * that isn't a system path (`isSystemPath`), once each.
  */
 export function migrationMounts(
 	mounts: { source: string }[],

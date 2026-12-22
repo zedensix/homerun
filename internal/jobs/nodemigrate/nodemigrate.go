@@ -244,7 +244,7 @@ func ReceiverSpec(spec Spec, item Mount, name string) swarm.ServiceSpec {
 	}
 	script := strings.Join([]string{
 		"apk add --no-cache rsync >/dev/null",
-		`printf '%s\n' 'uid = root' 'gid = root' 'use chroot = no' 'numeric ids = yes' '[data]' "path = $MODULE_PATH" 'read only = no' 'auth users = homerun' 'secrets file = /etc/rsyncd.secrets' > /etc/rsyncd.conf`,
+		`printf '%s\n' 'uid = root' 'gid = root' 'use chroot = no' 'munge symlinks = no' 'numeric ids = yes' '[data]' "path = $MODULE_PATH" 'read only = no' 'auth users = homerun' 'secrets file = /etc/rsyncd.secrets' > /etc/rsyncd.conf`,
 		`printf 'homerun:%s\n' "$RSYNC_PASSWORD" > /etc/rsyncd.secrets`,
 		"chmod 600 /etc/rsyncd.secrets",
 		"exec rsync --daemon --no-detach --config=/etc/rsyncd.conf --port=873",

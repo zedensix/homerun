@@ -148,7 +148,9 @@ of one service's changes, and a service can go back the same way.
    while it runs, stops it, copies what changed, pins it to the new server and
    redeploys it there. Traffic keeps coming in through the old server, which
    reaches it over the swarm's network, so no DNS changes yet. To move one back,
-   pick the old server under **Move to** and move it again.
+   pick the old server under **Move to** and move it again. Host files a service
+   mounts that belong to each server, like `/etc/localtime`, `/etc/hosts` or the
+   Docker socket, aren't copied: it uses the new server's own.
 
    The page groups services by stack and shows what each one uses and is used
    by, so a database or a cache can move along with its app.
