@@ -144,7 +144,8 @@ func TestPromoteHandsTheSwarmOverWithoutTouchingServices(t *testing.T) {
 		answers("docker ps -q --filter label=com.docker.compose.project=homerun", "traefik\n").
 		answers("PortBindings", "0.0.0.0|443|443/tcp\n").
 		answers("docker ps --filter label=homerun.managed=true --format", "legacy-app \nhomerun-app.1.abc abc\n").
-		answers("ssh -G", "hostname 10.0.0.9\n")
+		answers("ssh -G", "hostname 10.0.0.9\n").
+		answers("docker service ls --filter label=homerun.core --format {{.Image}}", "fosrl/newt:latest\n")
 
 	report, err := installer.Promote(installer.PromoteParams{Run: run, Target: "root@vps", Username: "homerun"})
 	if err != nil {
@@ -181,6 +182,9 @@ func TestPromoteHandsTheSwarmOverWithoutTouchingServices(t *testing.T) {
 	}
 	if !run.ran("volumes/homerun-newt-data/_data/") {
 		t.Error("a core container's volume belongs to Homerun and moves with it")
+	}
+	if !report.Tunneled {
+		t.Error("a newt core service means Homerun is reached through Pangolin, so DNS stays as it is")
 	}
 	if strings.Join(report.LeftContainers, ",") != "legacy-app" || len(report.ForwardedPorts) != 1 {
 		t.Errorf("unexpected report %+v", report)

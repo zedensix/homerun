@@ -416,13 +416,21 @@ func PromoteServer(opts Options, run Runner) error {
 		}
 		fmt.Printf("Traffic reaching this server on %s is forwarded to %s (container %s).\n", strings.Join(ports, ", "), report.Target, ForwardContainer)
 	}
+	if report.Tunneled {
+		fmt.Println("Homerun is reached through its Pangolin tunnel, which the new manager starts again : DNS stays as it is.")
+	}
 	fmt.Println("\nStill to do by hand:")
-	fmt.Printf("  - Point your DNS records (%s, the base domain and its wildcard, every custom domain) at the new server, and each domain's target on DNS, Domains.\n", report.Host)
+	if !report.Tunneled {
+		fmt.Printf("  - Point your DNS records (%s, the base domain and its wildcard, every custom domain) at the new server, and each domain's target on DNS, Domains.\n", report.Host)
+	}
 	fmt.Println("  - Services still placed on this host keep running here as a worker's tasks : move them from the Migration page when you like.")
 	if len(report.LeftContainers) > 0 {
 		fmt.Printf("  - These services run as plain containers here, which the new manager can't reach : %s. Redeploy them from the new dashboard.\n", strings.Join(report.LeftContainers, ", "))
 	}
-	if len(report.ForwardedPorts) > 0 {
+	switch {
+	case len(report.ForwardedPorts) > 0 && report.Tunneled:
+		fmt.Printf("  - The forward only serves what reaches this server's own address, not the tunnel : once nothing does, stop it : sudo docker rm -f %s\n", ForwardContainer)
+	case len(report.ForwardedPorts) > 0:
 		fmt.Printf("  - Once DNS points at the new server, stop the forward : sudo docker rm -f %s\n", ForwardContainer)
 	}
 	return nil

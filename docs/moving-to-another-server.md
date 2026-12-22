@@ -186,17 +186,20 @@ of one service's changes, and a service can go back the same way.
    to it, like a full move. Deployed services aren't touched: the ones still on
    the old server keep running there, now as a worker's tasks, and can move
    later from the new dashboard's Migration page. Point DNS at the new server
-   afterwards, as below.
+   afterwards, as below, unless Homerun is reached through a Pangolin tunnel.
 
 ## After the move
 
 The installer ends with a list of what's left to do by hand:
 
-- **DNS**: the forward keeps everything reachable meanwhile, but point the
-  dashboard's record, the base domain and its wildcard, and every custom domain
-  at the new server. On **DNS → Domains**, change each domain's target to the
-  new server's address, so [DNS automation](dns-automation.md) updates the
-  records it manages.
+- **DNS**: behind a Pangolin tunnel, nothing changes: your records point at the
+  Pangolin server, and the new server starts the tunnel again, so traffic
+  follows on its own and the installer leaves this step out. Otherwise the
+  forward keeps everything reachable meanwhile, but point the dashboard's
+  record, the base domain and its wildcard, and every custom domain at the new
+  server. On **DNS → Domains**, change each domain's target to the new server's
+  address, so [DNS automation](dns-automation.md) updates the records it
+  manages.
 - **Swarm nodes**: other machines in the old server's swarm stay joined to it.
   On each, run `docker swarm leave --force`, then add it to the new server from
   **Remote Hosts → Add a server**. A service pinned to one of them by a
@@ -206,9 +209,11 @@ The installer ends with a list of what's left to do by hand:
 - **A volume whose data lives outside Docker** (an NFS mount, a local volume
   with a `device` option) is recreated with the same options but not copied.
 - **A Pangolin tunnel** from the old server isn't needed on a VPS with a public
-  address: turn it off on **DNS → Pangolin** once DNS points at the new server.
-- **The forward**: once DNS points at the new server and nothing reaches the old
-  one anymore, remove it with `sudo docker rm -f homerun-move-forward`.
+  address: turn it off on **DNS → Pangolin** once DNS points at the new server
+  if you'd rather not go through it.
+- **The forward**: once nothing reaches the old server anymore (at once behind a
+  Pangolin tunnel, else once DNS points at the new server), remove it with
+  `sudo docker rm -f homerun-move-forward`.
 - Containers Homerun didn't start, and Docker images on the old server, aren't
   moved.
 

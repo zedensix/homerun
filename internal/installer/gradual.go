@@ -165,6 +165,9 @@ type PromoteReport struct {
 	// containers here, which the new manager can't reach.
 	LeftContainers []string
 	Target         string
+	// Tunneled is whether Homerun is reached through its Pangolin tunnel,
+	// which the new manager starts again, so DNS stays as it is.
+	Tunneled bool
 }
 
 // Promote hands the swarm over to target once services were moved there from
@@ -258,6 +261,7 @@ func Promote(params PromoteParams) (PromoteReport, error) {
 		return report, err
 	}
 	report.LeftContainers = leftContainers(run)
+	report.Tunneled = behindTunnel(run, stateDir+"/tunneled")
 	if !stopped {
 		if err := stopControlPlane(run, composeDir); err != nil {
 			return report, err
@@ -505,6 +509,28 @@ func leftContainers(run Runner) []string {
 		}
 	}
 	return names
+}
+
+// behindTunnel is whether a Pangolin tunnel (newt) runs here as a core
+// container or swarm service, recorded in marker before the stop so a re-run
+// after it still knows.
+func behindTunnel(run Runner, marker string) bool {
+	if FileExists(marker) {
+		return true
+	}
+	for _, list := range [][]string{
+		{"docker", "ps", "-a", "--filter", "label=homerun.core", "--format", "{{.Image}}"},
+		{"docker", "service", "ls", "--filter", "label=homerun.core", "--format", "{{.Image}}"},
+	} {
+		result, err := run.Run(list, systemDocker)
+		if err == nil && strings.Contains(result.Stdout, "fosrl/newt") {
+			if err := run.WriteFile(marker, ""); err != nil {
+				fmt.Printf("Couldn't record the tunnel in %s: %v\n", marker, err)
+			}
+			return true
+		}
+	}
+	return false
 }
 
 // stopControlPlane stops Homerun's compose stack and the core and infra
