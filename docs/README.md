@@ -79,7 +79,7 @@ sync by hand.
 - **[Redirects](redirects.md)**: send a hostname or path to another URL, served
   by Traefik with no container.
 - **[Sites](sites.md)**: connect another network with Newt and publish its apps
-  through proxied redirects.
+  through proxy redirects.
 - **[Error pages](error-pages.md)**: the branded pages shown while an app is
   still deploying, down, or on an address nothing uses, and how to brand them as
   your own.

@@ -1,11 +1,12 @@
 # Sites
 
 A site is another network connected to Homerun, like a home server at another
-address, so a [proxied redirect](redirects.md) can publish an app running there:
-`ha.example.com` on this server, answered by `http://192.168.1.50:8123` on the
-site's network. The site runs [Newt](https://github.com/fosrl/newt), Pangolin's
-site agent, which dials out to Homerun: nothing is opened on the site's network,
-and Homerun replaces the Pangolin server Newt usually connects to.
+address, so a [redirect in proxy mode](redirects.md) can publish an app running
+there: `ha.example.com` on this server, answered by `http://192.168.1.50:8123`
+on the site's network. The site runs [Newt](https://github.com/fosrl/newt),
+Pangolin's site agent, which dials out to Homerun: nothing is opened on the
+site's network, and Homerun replaces the Pangolin server Newt usually connects
+to.
 
 ## Adding a site
 
@@ -35,13 +36,14 @@ While at least one site exists, Homerun runs a `homerun-tunnel` container (the
 `homerun-worker` image of the same release, started with `tunnel`) on its shared
 network:
 
-- Newt's control plane, the token request and the websocket Pangolin would
+- Newt's control plane, the token request and the live connection Pangolin would
   serve, is routed by Traefik on the dashboard's host.
-- WireGuard runs inside the container, in userspace, on the published UDP port.
+- WireGuard runs inside the container itself, no kernel module needed, on the
+  published UDP port.
 - Every ten seconds the app hands it the sites, their secrets' hashes and the
-  addresses their proxied redirects reach, and reads back which sites are
+  addresses their proxy redirects reach, and reads back which sites are
   connected. A change to a redirect or a site is handed over at once.
-- A proxied redirect through a site goes from Traefik to the container, which
+- A proxy redirect through a site goes from Traefik to the container, which
   relays the request through the site's tunnel; Newt forwards it to the address
   on its network.
 
