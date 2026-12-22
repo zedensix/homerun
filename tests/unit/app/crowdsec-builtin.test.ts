@@ -16,6 +16,7 @@ const {
 	crowdsecMiddlewareConfig,
 	crowdsecSecrets,
 	crowdsecTraefikFlags,
+	crowdsecWhitelist,
 } = await import("../../../src/lib/services/docker/crowdsec/container");
 const { applyFlags, withLogOptions } =
 	await import("../../../src/lib/services/docker/core-services");
@@ -23,6 +24,7 @@ const { applyFlags, withLogOptions } =
 const state = {
 	bouncerKey: "bouncer-key",
 	machinePassword: "machine-password",
+	ownAddress: "203.0.113.7",
 	traefikContainer: "homerun-traefik-1",
 };
 
@@ -45,8 +47,28 @@ describe("built-in CrowdSec container", () => {
 			"source: docker\ncontainer_name:\n  - homerun-traefik-1\nlabels:\n  type: traefik\n",
 		);
 		expect(crowdsecEntrypoint()[2]).toContain(
-			"printf '%s' \"$HOMERUN_CROWDSEC_ACQUISITION\" > /etc/crowdsec/acquis.d/homerun-traefik.yaml && exec /bin/bash /docker_start.sh",
+			"printf '%s' \"$HOMERUN_CROWDSEC_ACQUISITION\" > /etc/crowdsec/acquis.d/homerun-traefik.yaml && ",
 		);
+		expect(crowdsecEntrypoint()[2]).toEndWith(
+			"else rm -f /etc/crowdsec/parsers/s02-enrich/homerun-whitelist.yaml; fi && exec /bin/bash /docker_start.sh",
+		);
+	});
+
+	test("whitelists the server's own public address, and recreates the container when it moves", () => {
+		expect(crowdsecWhitelist("203.0.113.7")).toBe(
+			"name: homerun/own-address\ndescription: This server's own public address\nwhitelist:\n  reason: this server's own public address\n  ip:\n    - \"203.0.113.7\"\n",
+		);
+		expect(crowdsecWhitelist(null)).toBe("");
+		expect(crowdsecEnv({ ...state, ownAddress: null })).toContain(
+			"HOMERUN_CROWDSEC_WHITELIST=",
+		);
+		const image = `${CROWDSEC_IMAGE}:${CROWDSEC_IMAGE_TAG}`;
+		expect(
+			crowdsecMatches(image, crowdsecEnv(state), {
+				...state,
+				ownAddress: "203.0.113.8",
+			}),
+		).toBe(false);
 	});
 
 	test("a container matches only with the pinned image and the same environment", () => {

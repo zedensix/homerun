@@ -27,6 +27,7 @@ import {
 	mailPasswordProblem,
 	type MailRecordState,
 	mailRecordState,
+	mergedSpf,
 	postfixAccounts,
 	postfixReceiveAccess,
 	postfixVirtual,
@@ -708,10 +709,12 @@ class MailServiceClass {
 				purpose: "The mail server's own address, created with the hostname",
 				type: "A",
 			},
-			...requiredMailRecords(domain.name, hostname, {
-				publicKey: row.dkimPublicKey,
-				selector: row.dkimSelector,
-			}),
+			...requiredMailRecords(
+				domain.name,
+				hostname,
+				{ publicKey: row.dkimPublicKey, selector: row.dkimSelector },
+				(await MailRelayService.relay())?.host ?? null,
+			),
 		];
 	}
 
@@ -789,9 +792,15 @@ class MailServiceClass {
 			const replaceable = sameName.find((candidate) =>
 				record.type === "MX"
 					? normalizeName(candidate.content) === normalizeName(record.content)
-					: candidate.content.toLowerCase().startsWith(kind),
+					: candidate.content
+							.replaceAll('"', "")
+							.toLowerCase()
+							.startsWith(kind),
 			);
 			if (replaceable) {
+				if (kind === "v=spf1") {
+					input.content = mergedSpf(replaceable.content, record.content);
+				}
 				// oxlint-disable-next-line no-await-in-loop -- one provider call at a time, some rate-limit hard
 				await DomainDnsService.updateRecord(managed, replaceable.id, input);
 				lines.push(`${record.type} ${record.name}: updated`);

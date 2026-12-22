@@ -13,6 +13,7 @@ import {
 	crowdsecTraefikFlags,
 	TRAEFIK_LOG_OPTIONS,
 } from "./docker/crowdsec/container.ts";
+import { DomainDnsService } from "./domain/dns.service.ts";
 
 const logger = new Logger("CrowdSec");
 
@@ -56,6 +57,7 @@ class CrowdsecBuiltinServiceClass {
 		await DockerService.reconcileCrowdsec({
 			bouncerKey,
 			machinePassword,
+			ownAddress: await DomainDnsService.publicIp(),
 			traefikContainer: traefik.name,
 		});
 		await writeFile(path, crowdsecMiddlewareConfig(bouncerKey));
@@ -106,7 +108,7 @@ class CrowdsecBuiltinServiceClass {
 		);
 	}
 
-	/** Puts the built-in CrowdSec back in place when it's on, after a worker restart or Traefik being recreated from its compose file. */
+	/** Puts the built-in CrowdSec back in place when it's on, after a worker restart, Traefik being recreated from its compose file, or the public address changing. */
 	async reassert(): Promise<void> {
 		if ((await InstanceSettingsDTO.get()).crowdsec.builtin) {
 			await this.#start();

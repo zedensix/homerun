@@ -194,5 +194,6 @@ export const porkbun: DnsProviderDefinition = {
 		},
 	],
 	id: "porkbun",
+	minTtl: 600,
 	name: "Porkbun",
 };

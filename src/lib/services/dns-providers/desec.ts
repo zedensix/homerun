@@ -159,5 +159,6 @@ export const desec: DnsProviderDefinition = {
 		},
 	],
 	id: "desec",
+	minTtl: 3600,
 	name: "deSEC",
 };

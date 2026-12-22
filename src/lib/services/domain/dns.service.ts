@@ -5,6 +5,7 @@ import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
 
 import { bareTarget, inZone, normalizeName } from "../dns-providers/http.ts";
+import { dnsProviderById } from "../dns-providers/index.ts";
 import type {
 	DnsProviderClient,
 	DnsRecord,
@@ -22,6 +23,8 @@ const ADDRESS_TYPES = new Set(["A", "AAAA", "CNAME"]);
 const PUBLIC_IP_URL = "https://api.ipify.org";
 
 const PUBLIC_IP_TTL_MS = 5 * 60_000;
+
+const FOLLOW_TTL = 60;
 
 /**
  * The record a hostname needs to reach `target`: an A record for an IPv4
@@ -49,13 +52,31 @@ export function recordFor(
 	return { content: host, name, type: "CNAME" };
 }
 
-/** Whether a provider's record already holds what `input` asks for. */
+/** Whether a provider's record already holds what `input` asks for, its TTL included when `input` sets one. */
 function sameRecord(record: DnsRecord, input: DnsRecordInput): boolean {
 	return (
 		record.type === input.type &&
 		bareTarget(normalizeName(record.content)) ===
-			bareTarget(normalizeName(input.content))
+			bareTarget(normalizeName(input.content)) &&
+		(input.ttl == null || record.ttl === input.ttl)
 	);
+}
+
+/** The TTL of the records Homerun writes under a domain: a minute (or the provider's floor) when it follows the public IP, so a new address reaches resolvers fast, else the provider's default. */
+function ttlFor({ connection, domain }: Managed): number | null {
+	if (!domain.toJSON().followPublicIp) {
+		return null;
+	}
+	const floor = dnsProviderById(connection.toJSON().provider)?.minTtl ?? 0;
+	return Math.max(FOLLOW_TTL, floor);
+}
+
+/** `input` with the TTL Homerun gives records under the managed domain. */
+function withTtl(
+	managed: Managed,
+	input: DnsRecordInput | null,
+): DnsRecordInput | null {
+	return input && { ...input, ttl: ttlFor(managed) };
 }
 
 interface Managed {
@@ -138,9 +159,9 @@ class DomainDnsServiceClass {
 
 	/**
 	 * Moves every record Homerun created under the domains that follow the
-	 * public IP onto the current one: the service records and the apex and
-	 * wildcard **Point at this server** made. Only records whose address
-	 * changed reach the provider.
+	 * public IP onto the current one with a one-minute TTL: the service
+	 * records and the apex and wildcard **Point at this server** made. Only
+	 * records whose address or TTL is off reach the provider.
 	 */
 	async followPublicIp(): Promise<void> {
 		const domains = (await DomainDTO.list()).filter(
@@ -161,26 +182,53 @@ class DomainDnsServiceClass {
 		}
 	}
 
-	/** Points the domain's stale managed records at `ip`, replacing any that aren't an A record. */
-	async #repoint(domain: DomainDTO, ip: string): Promise<void> {
-		const stale = (await DnsManagedRecordDTO.listForDomain(domain.id))
-			.map((tracked) => tracked.asRecord())
-			.filter((record) => record.type !== "A" || record.content !== ip);
-		if (stale.length === 0) {
-			return;
+	/**
+	 * Points the domain's stale managed records at `ip`, replacing any that
+	 * aren't an A record. A record whose only fault is its TTL is fixed only
+	 * with `fixTtl`, so a provider that rounds TTLs isn't written to forever.
+	 *
+	 * @returns The names it moved.
+	 */
+	async #repoint(
+		domain: DomainDTO,
+		ip: string,
+		fixTtl = false,
+	): Promise<string[]> {
+		const tracked = (await DnsManagedRecordDTO.listForDomain(domain.id)).map(
+			(record) => record.asRecord(),
+		);
+		if (tracked.length === 0) {
+			return [];
 		}
-		const { client, zone } = await this.#editable(domain);
+		const managed = await this.#editable(domain);
+		const { client, zone } = managed;
 		const listed = await client.listRecords(zone);
+		const ttl = ttlFor(managed);
+		const wanted = (name: string): DnsRecordInput => ({
+			content: ip,
+			name,
+			ttl,
+			type: "A",
+		});
+		const stale = tracked.filter((record) => {
+			const current = listed.find((candidate) => candidate.id === record.id);
+			return (
+				!current ||
+				!sameRecord(current, {
+					...wanted(record.name),
+					ttl: fixTtl ? ttl : null,
+				})
+			);
+		});
 		for (const record of stale) {
-			const wanted: DnsRecordInput = {
-				content: ip,
-				name: record.name,
-				type: "A",
-			};
 			const current = listed.find((candidate) => candidate.id === record.id);
 			if (current?.type === "A") {
 				// oxlint-disable-next-line no-await-in-loop -- one record at a time, providers rate-limit
-				const updated = await client.updateRecord(zone, current, wanted);
+				const updated = await client.updateRecord(
+					zone,
+					current,
+					wanted(record.name),
+				);
 				// oxlint-disable-next-line no-await-in-loop -- see above
 				await DnsManagedRecordDTO.track(domain.id, updated);
 				continue;
@@ -190,13 +238,17 @@ class DomainDnsServiceClass {
 				await client.deleteRecord(zone, current);
 			}
 			// oxlint-disable-next-line no-await-in-loop -- see above
-			const created = await client.createRecord(zone, wanted);
+			const created = await client.createRecord(zone, wanted(record.name));
 			// oxlint-disable-next-line no-await-in-loop -- see above
 			await DnsManagedRecordDTO.track(domain.id, created);
 		}
-		logger.info(
-			`Domain moved to the public IP: ${domain.name} → ${ip} (${stale.map((record) => record.name).join(", ")})`,
-		);
+		const names = stale.map((record) => record.name);
+		if (names.length > 0) {
+			logger.info(
+				`Domain moved to the public IP: ${domain.name} → ${ip} (${names.join(", ")})`,
+			);
+		}
+		return names;
 	}
 
 	/**
@@ -219,7 +271,7 @@ class DomainDnsServiceClass {
 				provider,
 			};
 		}
-		const wanted = recordFor(hostname, target, zone.name);
+		const wanted = withTtl(managed, recordFor(hostname, target, zone.name));
 		if (!wanted) {
 			return {
 				detail: `left alone (it's the target, or the zone apex with a hostname target)`,
@@ -257,7 +309,7 @@ class DomainDnsServiceClass {
 		}
 		const foreign = existing.find((record) => record.id !== current?.id);
 		if (foreign) {
-			return sameRecord(foreign, wanted)
+			return sameRecord(foreign, { ...wanted, ttl: null })
 				? {
 						detail: `already ${foreign.type} ${foreign.content} (a record you manage)`,
 						ok: true,
@@ -399,7 +451,10 @@ class DomainDnsServiceClass {
 	/**
 	 * Points a domain itself at the server: its apex (only when the target
 	 * is an IP, a CNAME can't sit there) and a wildcard, so every name under
-	 * it reaches the server without a record each.
+	 * it reaches the server without a record each. Whatever address records
+	 * already sit on those two names are replaced and kept in step from then
+	 * on, hand-made ones included. When the domain follows the public IP, the
+	 * service records move with them in the same pass.
 	 *
 	 * @returns One line per record.
 	 * @throws When the domain isn't linked to a zone, or has no target.
@@ -414,10 +469,13 @@ class DomainDnsServiceClass {
 		}
 		const lines: string[] = [];
 		for (const hostname of [domain.name, `*.${domain.name}`]) {
-			const wanted = recordFor(
-				hostname,
-				target,
-				hostname.startsWith("*.") ? "" : domain.name,
+			const wanted = withTtl(
+				managed,
+				recordFor(
+					hostname,
+					target,
+					hostname.startsWith("*.") ? "" : domain.name,
+				),
 			);
 			if (!wanted) {
 				lines.push(
@@ -426,32 +484,55 @@ class DomainDnsServiceClass {
 				continue;
 			}
 			// oxlint-disable-next-line no-await-in-loop -- two records, in order
-			const existing = (await managed.client.listRecords(managed.zone)).filter(
-				(record) =>
-					normalizeName(record.name) === normalizeName(hostname) &&
-					ADDRESS_TYPES.has(record.type),
-			);
-			const same = existing.find((record) => sameRecord(record, wanted));
-			if (same) {
-				lines.push(`${hostname}: already ${wanted.type} ${wanted.content}`);
-				continue;
+			lines.push(`${hostname}: ${await this.#claim(managed, wanted)}`);
+		}
+		if (domain.toJSON().followPublicIp) {
+			const moved = await this.#repoint(domain, target, true);
+			if (moved.length > 0) {
+				lines.push(`${moved.length} service records moved to ${target}`);
 			}
-			if (existing.length > 0) {
-				lines.push(
-					`${hostname}: has a ${existing[0]?.type} record already, left alone`,
-				);
-				continue;
-			}
-			// oxlint-disable-next-line no-await-in-loop -- see above
-			const created = await managed.client.createRecord(managed.zone, wanted);
-			// oxlint-disable-next-line no-await-in-loop -- see above
-			await DnsManagedRecordDTO.track(managed.domain.id, created);
-			lines.push(`${hostname}: created ${wanted.type} → ${wanted.content}`);
 		}
 		logger.info(
 			`Domain pointed at the server: ${domain.name} ${lines.join("; ")}`,
 		);
 		return lines;
+	}
+
+	/**
+	 * Makes `wanted` the only address record on its name and tracks it:
+	 * one of the same type is updated in place, the others deleted.
+	 *
+	 * @returns What changed, for the user.
+	 */
+	async #claim(managed: Managed, wanted: DnsRecordInput): Promise<string> {
+		const { client, domain, zone } = managed;
+		const existing = (await client.listRecords(zone)).filter(
+			(record) =>
+				normalizeName(record.name) === normalizeName(wanted.name) &&
+				ADDRESS_TYPES.has(record.type),
+		);
+		const reusable = existing.find((record) => record.type === wanted.type);
+		const others = existing.filter((record) => record !== reusable);
+		for (const record of others) {
+			// oxlint-disable-next-line no-await-in-loop -- one provider call at a time, some rate-limit hard
+			await client.deleteRecord(zone, record);
+		}
+		let record: DnsRecord;
+		let line: string;
+		if (reusable && sameRecord(reusable, wanted)) {
+			record = reusable;
+			line = `already ${wanted.type} ${wanted.content}`;
+		} else if (reusable) {
+			line = `${wanted.type} ${reusable.content} → ${wanted.content}`;
+			record = await client.updateRecord(zone, reusable, wanted);
+		} else {
+			record = await client.createRecord(zone, wanted);
+			line = `created ${wanted.type} → ${wanted.content}`;
+		}
+		await DnsManagedRecordDTO.track(domain.id, record);
+		return others.length > 0
+			? `${line}, removed ${others.map((other) => `${other.type} ${other.content}`).join(", ")}`
+			: line;
 	}
 }
 

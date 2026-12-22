@@ -42,6 +42,8 @@ const ADDRESS_RE =
 	/^[a-z0-9._+-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
 const WHITESPACE_RE = /\s+/g;
 const TRAILING_DOT_RE = /\.$/;
+const QUOTES_RE = /"/g;
+const PLUS_RE = /^\+/;
 const LIST_SEPARATOR_RE = /[\s,;]+/;
 
 export interface MailboxEntry {
@@ -190,12 +192,54 @@ export function dkimRecordValue(publicKey: string): string {
 	return `v=DKIM1; k=rsa; p=${publicKey}`;
 }
 
-/** The records a domain needs for mail to reach and leave this server: MX, SPF, DKIM, DMARC, plus the mail host's own address record. */
+const RELAY_SPF_INCLUDES: [string, string][] = [
+	["brevo.com", "spf.brevo.com"],
+	["sendinblue.com", "spf.brevo.com"],
+	["sendgrid.net", "sendgrid.net"],
+	["mailgun.org", "mailgun.org"],
+	["amazonaws.com", "amazonses.com"],
+	["postmarkapp.com", "spf.mtasv.net"],
+	["mailjet.com", "spf.mailjet.com"],
+];
+
+/** The SPF `include:` domain of a known relay provider, from its SMTP host; null for any other relay. */
+export function relaySpfInclude(relayHost: string | null): string | null {
+	const host = relayHost?.trim().toLowerCase() ?? "";
+	const match = RELAY_SPF_INCLUDES.find(
+		([suffix]) => host === suffix || host.endsWith(`.${suffix}`),
+	);
+	return match?.[1] ?? null;
+}
+
+/** The mechanisms of an SPF value, without its version, its `all` and any `+` qualifier, lowercased. */
+function spfMechanisms(value: string): string[] {
+	return value
+		.replace(QUOTES_RE, "")
+		.toLowerCase()
+		.split(WHITESPACE_RE)
+		.filter((token) => token && token !== "v=spf1" && !token.endsWith("all"))
+		.map((token) => token.replace(PLUS_RE, ""));
+}
+
+/** `current` SPF with the mechanisms of `wanted` it lacks added before its `all`, everything it already allows kept. */
+export function mergedSpf(current: string, wanted: string): string {
+	const tokens = current.replace(QUOTES_RE, "").trim().split(WHITESPACE_RE);
+	const have = new Set(spfMechanisms(current));
+	const missing = spfMechanisms(wanted).filter((token) => !have.has(token));
+	const all = tokens.findIndex((token) => token.toLowerCase().endsWith("all"));
+	return all < 0
+		? [...tokens, ...missing].join(" ")
+		: [...tokens.slice(0, all), ...missing, ...tokens.slice(all)].join(" ");
+}
+
+/** The records a domain needs for mail to reach and leave this server: MX, SPF (naming the relay when it's a known provider), DKIM, DMARC, plus the mail host's own address record. */
 export function requiredMailRecords(
 	domain: string,
 	mailHost: string,
 	dkim: { publicKey: string; selector: string },
+	relayHost: string | null = null,
 ): MailDnsRecord[] {
+	const include = relaySpfInclude(relayHost);
 	return [
 		{
 			content: mailHost,
@@ -205,10 +249,12 @@ export function requiredMailRecords(
 			type: "MX",
 		},
 		{
-			content: "v=spf1 mx ~all",
+			content: include ? `v=spf1 mx include:${include} ~all` : "v=spf1 mx ~all",
 			name: domain,
 			priority: null,
-			purpose: "SPF: lets the MX hosts send for the domain",
+			purpose: include
+				? "SPF: lets the MX hosts and the relay send for the domain"
+				: "SPF: lets the MX hosts send for the domain",
 			type: "TXT",
 		},
 		{
@@ -285,9 +331,14 @@ export function mailRecordState(
 	}
 	const kind = recordKind(record);
 	if (kind === "v=spf1") {
-		const spf = found.find((value) => value.toLowerCase().startsWith("v=spf1"));
-		const tokens = spf?.toLowerCase().split(WHITESPACE_RE) ?? [];
-		if (tokens.includes("mx") || tokens.includes("+mx")) {
+		const spf = found.find((value) =>
+			value.replace(QUOTES_RE, "").toLowerCase().startsWith("v=spf1"),
+		);
+		const have = new Set(spf ? spfMechanisms(spf) : []);
+		if (
+			spf &&
+			spfMechanisms(record.content).every((token) => have.has(token))
+		) {
 			return "ok";
 		}
 	}

@@ -278,5 +278,6 @@ export const godaddy: DnsProviderDefinition = {
 		},
 	],
 	id: "godaddy",
+	minTtl: 600,
 	name: "GoDaddy",
 };

@@ -11,11 +11,13 @@ const {
 	mailAddress,
 	mailPasswordProblem,
 	mailRecordState,
+	mergedSpf,
 	mailRelayProblem,
 	parseDestinations,
 	postfixAccounts,
 	postfixReceiveAccess,
 	postfixVirtual,
+	relaySpfInclude,
 	requiredMailRecords,
 } = await import("../../../src/lib/mail");
 
@@ -150,6 +152,23 @@ describe("mailRecordState", () => {
 		);
 	});
 
+	test("SPF: a known relay must be included too, quotes and + don't matter", () => {
+		const [, relayed] = requiredMailRecords(
+			"example.com",
+			"mail.example.com",
+			{ publicKey: "MIIBIjAN", selector: "mail" },
+			"smtp-relay.brevo.com",
+		);
+		if (!relayed) {
+			throw new Error("no SPF");
+		}
+		expect(relayed.content).toBe("v=spf1 mx include:spf.brevo.com ~all");
+		expect(mailRecordState(relayed, ["v=spf1 mx ~all"])).toBe("different");
+		expect(
+			mailRecordState(relayed, ['"v=spf1 +mx include:spf.brevo.com -all"']),
+		).toBe("ok");
+	});
+
 	test("DKIM: whitespace in a split TXT value doesn't matter", () => {
 		if (!dkim) {
 			throw new Error("no DKIM");
@@ -158,6 +177,28 @@ describe("mailRecordState", () => {
 		expect(mailRecordState(dkim, ["v=DKIM1; k=rsa; p=OTHER"])).toBe(
 			"different",
 		);
+	});
+});
+
+describe("relaySpfInclude and mergedSpf", () => {
+	test("knows the common relays by their SMTP host, nothing else", () => {
+		expect(relaySpfInclude("smtp-relay.brevo.com")).toBe("spf.brevo.com");
+		expect(relaySpfInclude("email-smtp.eu-west-1.amazonaws.com")).toBe(
+			"amazonses.com",
+		);
+		expect(relaySpfInclude("smtp.example.net")).toBeNull();
+		expect(relaySpfInclude("notbrevo.com")).toBeNull();
+		expect(relaySpfInclude(null)).toBeNull();
+	});
+
+	test("adds what's missing before the all, keeping what the SPF already allows", () => {
+		expect(
+			mergedSpf('"v=spf1 a mx ~all"', "v=spf1 mx include:spf.brevo.com ~all"),
+		).toBe("v=spf1 a mx include:spf.brevo.com ~all");
+		expect(mergedSpf("v=spf1 a", "v=spf1 mx ~all")).toBe("v=spf1 a mx");
+		expect(
+			mergedSpf("v=spf1 mx include:spf.brevo.com -all", "v=spf1 mx ~all"),
+		).toBe("v=spf1 mx include:spf.brevo.com -all");
 	});
 });
 

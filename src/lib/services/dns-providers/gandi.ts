@@ -130,5 +130,6 @@ export const gandi: DnsProviderDefinition = {
 		},
 	],
 	id: "gandi",
+	minTtl: 300,
 	name: "Gandi LiveDNS",
 };

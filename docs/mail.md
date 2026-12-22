@@ -85,9 +85,13 @@ when left empty) and, when it asks for one, a **Username** and **Password**;
 encrypted and never shown again: leave the field empty to keep it. Clear the
 host to deliver directly again.
 
-Receivers check SPF against the relay's servers, not this host: add the relay's
-`include:` to each domain's SPF record (`v=spf1 mx include:... ~all`), as the
-relay's own documentation says. The DKIM signature stays this server's.
+Receivers check SPF against the relay's servers, not this host, so each domain's
+SPF record must include the relay. For the well-known relay services (Amazon
+SES, SendGrid, Mailgun, Postmark and a few others), Homerun knows the `include:`
+from the relay's host: the domain's required SPF names it, and **Publish** on
+its page adds it to the SPF already there, keeping what that one allows. For any
+other relay, add its `include:` by hand, as its own documentation says. The DKIM
+signature stays this server's.
 
 ## Backing up the mail
 

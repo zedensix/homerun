@@ -57,21 +57,28 @@ zone it lives in, and:
   which IPv4 the server reaches the internet from, points the records there, and
   checks again every five minutes. When it changes, every record Homerun created
   under the domain moves to the new one, apex and wildcard included. Records you
-  made by hand don't. The router must forward ports 80 and 443 (and the mail
-  ports, if the server hosts mail) to the server.
+  made by hand don't. The records it writes get a one-minute TTL (or the
+  provider's lowest, when it has a higher floor), so a new address reaches
+  resolvers fast. The router must forward ports 80 and 443 (and the mail ports,
+  if the server hosts mail) to the server.
 - **Its page lists every record under it** at the provider, live, with the ones
   Homerun created marked **managed**. Add, edit and delete records there, any
   type among A, AAAA, CNAME, TXT, MX and CAA.
 - **Point at this server** creates the domain's apex and a wildcard
   (`*.example.com`) record in one go, so every name under it reaches the server
   without a record each. The apex needs an IP target, since DNS doesn't allow a
-  CNAME there.
+  CNAME there. Address records already on those two names, made by hand or
+  elsewhere, are replaced and kept in step from then on. On a domain that
+  follows the public IP, the same click also moves every service record and sets
+  their TTL, which makes moving a domain onto a home connection one checkbox and
+  one button.
 
 ![A domain's page, where it's linked to a connection and zone and told where records point](images/dns-automation-domain.webp)
 
-Homerun only ever changes or deletes the records it created itself. A record you
-made by hand on a service's hostname is left alone and the deploy log says so;
-removing a domain from Homerun deletes nothing at the provider.
+Homerun only ever changes or deletes the records it created itself, and the apex
+and wildcard you ask **Point at this server** to take over. A record you made by
+hand on a service's hostname is left alone and the deploy log says so; removing
+a domain from Homerun deletes nothing at the provider.
 
 Domains and their hand-made records can also be managed over the REST API
 (`/api/v1/domains` and `/api/v1/domains/:id/records`) and with the Terraform

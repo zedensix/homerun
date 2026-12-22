@@ -38,7 +38,7 @@ function fakeProvider(records: DnsRecord[]): DnsProviderClient {
 				id: `r${next++}`,
 				name: input.name,
 				priority: null,
-				ttl: null,
+				ttl: input.ttl ?? null,
 				type: input.type,
 			};
 			records.push(record);
@@ -62,8 +62,9 @@ function fakeProvider(records: DnsRecord[]): DnsProviderClient {
 			const stored = records.find((candidate) => candidate.id === record.id);
 			if (stored) {
 				stored.content = input.content;
+				stored.ttl = input.ttl ?? null;
 			}
-			return { ...record, content: input.content };
+			return { ...record, content: input.content, ttl: input.ttl ?? null };
 		},
 	};
 }
@@ -100,6 +101,7 @@ function setup(
 		spyOn(DnsConnectionDTO, "get").mockResolvedValue({
 			client: () => fakeProvider(records),
 			name: "Cloudflare",
+			toJSON: () => ({ provider: "cloudflare" }),
 		} as never),
 		spyOn(DnsManagedRecordDTO, "find").mockImplementation(
 			async (_domainId: string, name: string) => {
@@ -250,6 +252,50 @@ describe("DomainDnsService.deleteHostname and pointAtServer", () => {
 		expect(await DomainDnsService.pointAtServer(domain)).toEqual([
 			"example.com: already A 203.0.113.10",
 			"*.example.com: already A 203.0.113.10",
+		]);
+	});
+
+	test("takes over the address records already on the apex and wildcard", async () => {
+		const records: DnsRecord[] = [
+			{
+				content: "198.51.100.9",
+				id: "apex",
+				name: "example.com",
+				priority: null,
+				ttl: 3600,
+				type: "A",
+			},
+			{
+				content: "2001:db8::9",
+				id: "apex6",
+				name: "example.com",
+				priority: null,
+				ttl: 3600,
+				type: "AAAA",
+			},
+			{
+				content: "old.example.net",
+				id: "star",
+				name: "*.example.com",
+				priority: null,
+				ttl: 3600,
+				type: "CNAME",
+			},
+		];
+		const { domain, tracked } = setup(records);
+		expect(await DomainDnsService.pointAtServer(domain)).toEqual([
+			"example.com: A 198.51.100.9 → 203.0.113.10, removed AAAA 2001:db8::9",
+			"*.example.com: created A → 203.0.113.10, removed CNAME old.example.net",
+		]);
+		expect(
+			records.map((record) => [record.name, record.type, record.content]),
+		).toEqual([
+			["example.com", "A", "203.0.113.10"],
+			["*.example.com", "A", "203.0.113.10"],
+		]);
+		expect([...tracked.keys()].sort()).toEqual([
+			"*.example.com",
+			"example.com",
 		]);
 	});
 
@@ -440,6 +486,59 @@ describe("DomainDnsService following the public IP", () => {
 			content: "home.example.net",
 			type: "CNAME",
 		});
+	});
+
+	test("one click moves the apex, wildcard and service records with a one-minute TTL", async () => {
+		const records: DnsRecord[] = [];
+		const { tracked } = setup(records, "198.51.100.1");
+		await DomainDnsService.syncHostname("app.example.com");
+		expect(records[0]).toMatchObject({ content: "198.51.100.1", ttl: null });
+		records.push({
+			content: "198.51.100.1",
+			id: "hand",
+			name: "*.example.com",
+			priority: null,
+			ttl: 3600,
+			type: "A",
+		});
+		restorers.splice(0).forEach((spy) => spy.mockRestore());
+
+		const again = setup(records, "198.51.100.1", true, true);
+		for (const [name, record] of tracked) {
+			again.tracked.set(name, record);
+		}
+		publicIpAnswers("203.0.113.7");
+		await DomainDnsService.publicIp(true);
+		expect(await DomainDnsService.pointAtServer(again.domain)).toEqual([
+			"example.com: created A → 203.0.113.7",
+			"*.example.com: A 198.51.100.1 → 203.0.113.7",
+			"1 service records moved to 203.0.113.7",
+		]);
+		expect(
+			records.map((record) => [record.name, record.content, record.ttl]),
+		).toEqual([
+			["app.example.com", "203.0.113.7", 60],
+			["*.example.com", "203.0.113.7", 60],
+			["example.com", "203.0.113.7", 60],
+		]);
+	});
+
+	test("the five-minute pass leaves a record whose only difference is its TTL", async () => {
+		const records: DnsRecord[] = [
+			{
+				content: "203.0.113.7",
+				id: "app",
+				name: "app.example.com",
+				priority: null,
+				ttl: 300,
+				type: "A",
+			},
+		];
+		const { tracked } = setup(records, "198.51.100.1", true, true);
+		tracked.set("app.example.com", records[0] as DnsRecord);
+		publicIpAnswers("203.0.113.7");
+		await DomainDnsService.followPublicIp();
+		expect(records[0]?.ttl).toBe(300);
 	});
 
 	test("keeps the last address when the lookup fails, and calls nothing when no domain follows it", async () => {

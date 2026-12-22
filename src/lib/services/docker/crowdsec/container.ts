@@ -21,6 +21,9 @@ export const TRAEFIK_LOG_OPTIONS = { "max-file": "5", "max-size": "20m" };
 const BOUNCER_NAME = "traefik";
 const ACQUISITION_FILE = "/etc/crowdsec/acquis.d/homerun-traefik.yaml";
 const ACQUISITION_ENV = "HOMERUN_CROWDSEC_ACQUISITION";
+const WHITELIST_FILE =
+	"/etc/crowdsec/parsers/s02-enrich/homerun-whitelist.yaml";
+const WHITELIST_ENV = "HOMERUN_CROWDSEC_WHITELIST";
 
 /** Never blocked, and trusted to forward a client's address (a tunnel like Newt reaches Traefik from one of them). */
 const PRIVATE_RANGES = [
@@ -38,6 +41,8 @@ export interface CrowdsecDesiredState {
 	bouncerKey: string;
 	/** The password of the machine Homerun pushes its own bans as. */
 	machinePassword: string;
+	/** This server's public address, never banned: its own requests to its hostnames come back from it. */
+	ownAddress: string | null;
 	/** The Traefik container whose access log CrowdSec reads. */
 	traefikContainer: string;
 }
@@ -67,6 +72,22 @@ export function crowdsecAcquisition(traefikContainer: string): string {
 	].join("\n");
 }
 
+/** A whitelist parser keeping `address` out of every scenario, empty when there's none. */
+export function crowdsecWhitelist(address: string | null): string {
+	if (!address) {
+		return "";
+	}
+	return [
+		"name: homerun/own-address",
+		"description: This server's own public address",
+		"whitelist:",
+		"  reason: this server's own public address",
+		"  ip:",
+		`    - "${address}"`,
+		"",
+	].join("\n");
+}
+
 /**
  * The container's environment: the Traefik collection, the bouncer and the
  * machine registered at start, and the acquisition file the entrypoint
@@ -79,15 +100,22 @@ export function crowdsecEnv(state: CrowdsecDesiredState): string[] {
 		`AGENT_USERNAME=${CROWDSEC_MACHINE_ID}`,
 		`AGENT_PASSWORD=${state.machinePassword}`,
 		`${ACQUISITION_ENV}=${crowdsecAcquisition(state.traefikContainer)}`,
+		`${WHITELIST_ENV}=${crowdsecWhitelist(state.ownAddress)}`,
 	];
 }
 
-/** Writes the acquisition file, then runs the image's own entrypoint. */
+/** Writes the acquisition file and the whitelist (or takes it away when there's no address), then runs the image's own entrypoint. */
 export function crowdsecEntrypoint(): string[] {
+	const dir = (file: string) => file.slice(0, file.lastIndexOf("/"));
 	return [
 		"/bin/sh",
 		"-c",
-		`mkdir -p ${ACQUISITION_FILE.slice(0, ACQUISITION_FILE.lastIndexOf("/"))} && printf '%s' "$${ACQUISITION_ENV}" > ${ACQUISITION_FILE} && exec /bin/bash /docker_start.sh`,
+		[
+			`mkdir -p ${dir(ACQUISITION_FILE)} ${dir(WHITELIST_FILE)}`,
+			`printf '%s' "$${ACQUISITION_ENV}" > ${ACQUISITION_FILE}`,
+			`if [ -n "$${WHITELIST_ENV}" ]; then printf '%s' "$${WHITELIST_ENV}" > ${WHITELIST_FILE}; else rm -f ${WHITELIST_FILE}; fi`,
+			"exec /bin/bash /docker_start.sh",
+		].join(" && "),
 	];
 }
 

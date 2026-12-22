@@ -59,5 +59,7 @@ export interface DnsProviderDefinition {
 	docsUrl: string;
 	fields: DnsProviderField[];
 	id: string;
+	/** The lowest TTL the provider accepts, when it refuses or rounds up anything under a minute. */
+	minTtl?: number;
 	name: string;
 }

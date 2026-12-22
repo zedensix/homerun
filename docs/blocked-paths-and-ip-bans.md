@@ -159,9 +159,13 @@ CrowdSec with a Traefik bouncer** under **Settings → IP bans** and save:
 
 Private addresses (LAN, Docker networks, loopback) are never blocked, and may
 forward a client's real address in `X-Forwarded-For`, as a tunnel like Newt
-does. The bouncer asks CrowdSec for the banned addresses once a minute and lets
-traffic through while CrowdSec is down. Traefik downloads the plugin when it
-starts, from Traefik's plugin catalog.
+does. Neither is the server's own public address: requests from its own network
+to its hostnames (a CI runner, your browser at home) come back from it, and
+CrowdSec would otherwise read them as an attack and ban the whole network. When
+that address changes, CrowdSec restarts with the new one. The bouncer asks
+CrowdSec for the banned addresses once a minute and lets traffic through while
+CrowdSec is down. Traefik downloads the plugin when it starts, from Traefik's
+plugin catalog.
 
 Turning it off takes the bouncer off Traefik and removes the container. Its
 volumes, `homerun-crowdsec-data` and `homerun-crowdsec-config`, keep the

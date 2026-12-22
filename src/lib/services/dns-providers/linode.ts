@@ -180,5 +180,6 @@ export const linode: DnsProviderDefinition = {
 		},
 	],
 	id: "linode",
+	minTtl: 300,
 	name: "Linode (Akamai)",
 };
