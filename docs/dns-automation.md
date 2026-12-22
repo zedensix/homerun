@@ -199,11 +199,11 @@ under **Domains**, and certificates over DNS (DNS-01) for that domain.
 
 1. **Remap without wildcard**, once per domain. A wildcard record sends every
    name under the domain to Pangolin, so no single name could move. The remap
-   gives every hostname Pangolin serves under the domain, and every host its MX
-   and CNAME records name, an address record of its own at the domain's current
-   target, then deletes the wildcard's address records and turns the domain's
-   service records on. Any other name under the domain stops resolving, so check
-   the list the tab shows first.
+   gives every hostname Pangolin serves under the domain, Pangolin's own API and
+   Newt endpoint hosts, and every host its MX and CNAME records name, an address
+   record of its own at the domain's current target, then deletes the wildcard's
+   address records and turns the domain's service records on. Any other name
+   under the domain stops resolving, so check the list the tab shows first.
 2. **Move** the hostnames you pick. Each one needs a route in Homerun (a
    service, a redirect or one of Homerun's own hosts): a hostname only Pangolin
    serves has to be recreated in Homerun first. Traefik gets its certificate

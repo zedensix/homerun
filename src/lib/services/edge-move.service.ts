@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { config } from "#lib/config.js";
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { EdgeMoveDTO } from "#lib/dto/edge-move-dto.js";
+import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
 import { coreHosts, hostnameOwner } from "#lib/server/hostname-owner.js";
 import {
@@ -26,6 +27,13 @@ const EDGE_HEADER = "X-Homerun-Edge";
 const GIVE_UP_MS = 15 * 60_000;
 
 const PROBE_TIMEOUT_MS = 10_000;
+
+const CERT_PENDING_CODES = new Set([
+	"DEPTH_ZERO_SELF_SIGNED_CERT",
+	"ERR_TLS_CERT_ALTNAME_INVALID",
+	"SELF_SIGNED_CERT_IN_CHAIN",
+	"UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+]);
 
 export type EdgePhase = "direct" | "pangolin" | "preparing";
 
@@ -106,8 +114,12 @@ export function probeThrough(
 		req.on("timeout", () => {
 			req.destroy(new Error(`no answer through ${ip}`));
 		});
-		req.on("error", (err) => {
-			resolve(err.message);
+		req.on("error", (err: NodeJS.ErrnoException) => {
+			resolve(
+				CERT_PENDING_CODES.has(err.code ?? "")
+					? "Waiting for Traefik to get its certificate, a minute or two"
+					: err.message,
+			);
 		});
 		req.end();
 	});
@@ -303,13 +315,18 @@ class EdgeMoveServiceClass {
 		}
 	}
 
-	/** Every hostname Pangolin serves plus Homerun's own hosts, lowercased. */
+	/** Every hostname Pangolin serves, Pangolin's own API and Newt endpoint, plus Homerun's own hosts, lowercased. */
 	async #servedHosts(): Promise<string[]> {
-		const [pangolin, core] = await Promise.all([
+		const [pangolin, core, settings] = await Promise.all([
 			PangolinService.resourceHosts().catch(() => null),
 			coreHosts(),
+			InstanceSettingsDTO.get(),
 		]);
-		return [...new Set([...(pangolin ?? []), ...core.keys()])].sort();
+		const row = settings.toJSON();
+		const own = [row.pangolinApiBaseUrl, row.pangolinNewtEndpoint].flatMap(
+			(url) => (url && URL.canParse(url) ? [new URL(url).hostname] : []),
+		);
+		return [...new Set([...(pangolin ?? []), ...core.keys(), ...own])].sort();
 	}
 
 	/** Writes the certificate routers of every hostname on its way, or removes the file when none is. */
