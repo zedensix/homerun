@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { APP_VERSION } from "#lib/server/app-version.js";
 import { releaseTagFor } from "#lib/server/node-install-script.js";
 
+import { DASHBOARD_ROUTER_PRIORITY } from "../dashboard.ts";
 import { MIRROR_LABEL } from "../image-scan/refs.ts";
 
 export const SITE_TUNNEL_CONTAINER_NAME = "homerun-tunnel";
@@ -63,7 +64,7 @@ export function siteTunnelRouteConfig(options: {
 				routers: {
 					"homerun-site-tunnel": {
 						entryPoints: [options.entrypoint],
-						priority: 10_000,
+						priority: DASHBOARD_ROUTER_PRIORITY + 1,
 						rule: `Host(\`${options.host}\`) && (Path(\`/api/v1/ws\`) || Path(\`/api/v1/auth/newt/get-token\`))`,
 						service: "homerun-site-tunnel",
 						tls: options.certResolver
