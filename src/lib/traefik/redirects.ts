@@ -103,7 +103,8 @@ export function redirectRouterRule(host: string, pathPrefix: string): string {
  * `noop@internal` service for a redirect, a load-balancer service on the
  * destination's origin for a proxy, or on the site tunnel for a proxy
  * through a site, with a middleware naming the site and the origin for the
- * tunnel. Null when there's nothing to write. Each
+ * tunnel. An empty section is left out, since Traefik rejects the whole
+ * directory over one. Null when there's nothing to write. Each
  * router sits above a service's own routers, blocked paths and login-wall
  * splits included, so a redirect configured on a service's host still wins.
  */
@@ -167,5 +168,10 @@ export function redirectsConfig(
 	if (Object.keys(routers).length === 0) {
 		return null;
 	}
-	return JSON.stringify({ http: { middlewares, routers, services } }, null, 2);
+	const http = Object.fromEntries(
+		Object.entries({ middlewares, routers, services }).filter(
+			([, section]) => Object.keys(section).length > 0,
+		),
+	);
+	return JSON.stringify({ http }, null, 2);
 }

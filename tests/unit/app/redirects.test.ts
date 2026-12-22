@@ -162,7 +162,7 @@ describe("redirectsConfig", () => {
 			tls: { certResolver: "le" },
 		});
 		expect(router.middlewares).toBeUndefined();
-		expect(parsed.http.middlewares).toEqual({});
+		expect(parsed.http.middlewares).toBeUndefined();
 		expect(parsed.http.services["homerun-redirect-abc"]).toEqual({
 			loadBalancer: {
 				passHostHeader: true,
@@ -201,6 +201,14 @@ describe("redirectsConfig", () => {
 				servers: [{ url: "http://homerun-tunnel:8082" }],
 			},
 		});
+	});
+
+	test("leaves out an empty section, which Traefik rejects with the whole directory", () => {
+		const parsed = JSON.parse(redirectsConfig([rule()], options) ?? "");
+		expect(Object.keys(parsed.http).toSorted()).toEqual([
+			"middlewares",
+			"routers",
+		]);
 	});
 
 	test("nothing enabled means no file", () => {
