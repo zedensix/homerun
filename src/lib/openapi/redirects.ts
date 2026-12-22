@@ -24,6 +24,7 @@ export const redirectResponse = z.object({
 	id: z.string(),
 	keepPath: z.boolean(),
 	permanent: z.boolean(),
+	proxy: z.boolean(),
 	source: z.string().meta({
 		description: "Lowercase hostname plus an optional path prefix",
 	}),
@@ -58,7 +59,7 @@ export const redirectRoutes: RouteDef[] = [
 	},
 	{
 		description:
-			"Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true, like the dashboard form.",
+			"Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy to false, like the dashboard form.",
 		method: "post",
 		path: "/redirects",
 		requestBody: redirectApiBody,

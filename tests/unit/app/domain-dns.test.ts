@@ -27,9 +27,10 @@ afterEach(() => {
 	}
 });
 
+let next = 100;
+
 /** An in-memory provider holding `records`. */
 function fakeProvider(records: DnsRecord[]): DnsProviderClient {
-	let next = 100;
 	return {
 		async createRecord(_zone, input) {
 			const record = {
@@ -72,6 +73,7 @@ function setup(
 	records: DnsRecord[],
 	target: string | null = "203.0.113.10",
 	autoRecords = true,
+	followPublicIp = false,
 ) {
 	const tracked = new Map<string, DnsRecord>();
 	const domain = {
@@ -81,6 +83,7 @@ function setup(
 		toJSON: () => ({
 			autoRecords,
 			connectionId: "c1",
+			followPublicIp,
 			id: "d1",
 			name: "example.com",
 			target,
@@ -90,6 +93,7 @@ function setup(
 		zone: () => ({ id: "z1", name: "example.com" }),
 	} as never;
 	restorers.push(
+		spyOn(DomainDTO, "list").mockResolvedValue([domain]),
 		spyOn(DomainDTO, "forHostname").mockImplementation(async (host: string) =>
 			host === "example.com" || host.endsWith(".example.com") ? domain : null,
 		),
@@ -361,5 +365,94 @@ describe("DomainDnsService manual record edits", () => {
 		expect(await DomainDnsService.syncHostname("example.com")).toMatchObject({
 			detail: expect.stringContaining("left alone"),
 		});
+	});
+});
+
+describe("DomainDnsService following the public IP", () => {
+	/** Answers the public IP lookup with `answers`, one per call, the last one repeating. */
+	function publicIpAnswers(...answers: (string | Error)[]) {
+		const calls: string[] = [];
+		restorers.push(
+			spyOn(globalThis, "fetch").mockImplementation((async (url: string) => {
+				calls.push(String(url));
+				const answer = answers[Math.min(calls.length, answers.length) - 1];
+				if (answer instanceof Error) {
+					throw answer;
+				}
+				return new Response(answer);
+			}) as never),
+		);
+		return calls;
+	}
+
+	test("new records point at the public IP, and every record moves when it changes", async () => {
+		const records: DnsRecord[] = [];
+		const { domain, tracked } = setup(records, "198.51.100.1", true, true);
+		publicIpAnswers("203.0.113.7", "203.0.113.8");
+		await DomainDnsService.publicIp(true);
+		expect(
+			await DomainDnsService.syncHostname("app.example.com"),
+		).toMatchObject({ detail: "created A → 203.0.113.7", ok: true });
+		await DomainDnsService.pointAtServer(domain);
+		expect(records.map((record) => record.content)).toEqual([
+			"203.0.113.7",
+			"203.0.113.7",
+			"203.0.113.7",
+		]);
+
+		await DomainDnsService.followPublicIp();
+		expect(records.map((record) => record.content)).toEqual([
+			"203.0.113.8",
+			"203.0.113.8",
+			"203.0.113.8",
+		]);
+		expect(
+			[...tracked.values()].every((record) => record.content === "203.0.113.8"),
+		).toBe(true);
+	});
+
+	test("replaces a CNAME it created with an A record, and leaves hand-made records alone", async () => {
+		const records: DnsRecord[] = [
+			{
+				content: "home.example.net",
+				id: "hand",
+				name: "nas.example.com",
+				priority: null,
+				ttl: null,
+				type: "CNAME",
+			},
+		];
+		const { tracked } = setup(records, "home.example.net");
+		await DomainDnsService.syncHostname("app.example.com");
+		expect(tracked.get("app.example.com")?.type).toBe("CNAME");
+		restorers.splice(0).forEach((spy) => spy.mockRestore());
+
+		const again = setup(records, "home.example.net", true, true);
+		for (const [name, record] of tracked) {
+			again.tracked.set(name, record);
+		}
+		publicIpAnswers("203.0.113.7");
+		await DomainDnsService.followPublicIp();
+		expect(
+			records.find((record) => record.name === "app.example.com"),
+		).toMatchObject({ content: "203.0.113.7", type: "A" });
+		expect(records.find((record) => record.id === "hand")).toMatchObject({
+			content: "home.example.net",
+			type: "CNAME",
+		});
+	});
+
+	test("keeps the last address when the lookup fails, and calls nothing when no domain follows it", async () => {
+		setup([], "198.51.100.1", true, true);
+		publicIpAnswers("203.0.113.9", new Error("offline"), "not an ip");
+		expect(await DomainDnsService.publicIp(true)).toBe("203.0.113.9");
+		expect(await DomainDnsService.publicIp(true)).toBe("203.0.113.9");
+		expect(await DomainDnsService.publicIp(true)).toBe("203.0.113.9");
+		restorers.splice(0).forEach((spy) => spy.mockRestore());
+
+		setup([], "198.51.100.1");
+		const calls = publicIpAnswers("203.0.113.10");
+		await DomainDnsService.followPublicIp();
+		expect(calls).toEqual([]);
 	});
 });

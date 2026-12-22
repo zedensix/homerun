@@ -12,6 +12,7 @@ export type DomainInput = Pick<
 	| "autoRecords"
 	| "connectionId"
 	| "dnsChallenge"
+	| "followPublicIp"
 	| "name"
 	| "target"
 	| "zoneId"
@@ -22,7 +23,9 @@ export type DomainInput = Pick<
  * Wraps `domain`: a domain the instance manages, optionally linked to a DNS
  * connection's zone so the records of services' hostnames under it are
  * created and removed automatically. `target` is what those records point
- * at: an IP (A/AAAA) or a hostname (CNAME), the base domain when unset.
+ * at: an IP (A/AAAA) or a hostname (CNAME), the base domain when unset;
+ * `followPublicIp` points them at this server's public IPv4 instead, kept
+ * current as it changes.
  */
 export class DomainDTO extends BaseDTO<Domain> {
 	/** Every domain, alphabetically. */

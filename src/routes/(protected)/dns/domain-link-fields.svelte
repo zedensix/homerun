@@ -19,6 +19,7 @@
 			autoRecords: boolean;
 			connectionId: string;
 			dnsChallenge: boolean;
+			followPublicIp: boolean;
 			target: string;
 			zone: string;
 		};
@@ -93,7 +94,17 @@
 		</div>
 	{/if}
 
-	<div>
+	{#if values.connectionId}
+		<CheckBox
+			helperText="Point records at the IPv4 the internet sees this server at, looked up every five minutes, and move them when it changes. For a server on a home connection whose IP isn't fixed."
+			id="followPublicIp"
+			label="Follow this server's public IP"
+			name="followPublicIp"
+			bind:checked={values.followPublicIp}
+		/>
+	{/if}
+
+	<div class={{ hidden: values.connectionId && values.followPublicIp }}>
 		<label class={labelClass} for="domain-target">Records point at</label>
 		<input
 			class={inputClass}

@@ -52,6 +52,13 @@ zone it lives in, and:
 - **Records point where you say.** **Records point at** takes this server's IP
   (an A or AAAA record) or a hostname that already reaches it (a CNAME). Blank
   uses the base domain, the way Homerun always did.
+- **Or they follow the server's public IP.** On a home connection whose IP
+  changes, tick **Follow this server's public IP**: Homerun asks `api.ipify.org`
+  which IPv4 the server reaches the internet from, points the records there, and
+  checks again every five minutes. When it changes, every record Homerun created
+  under the domain moves to the new one, apex and wildcard included. Records you
+  made by hand don't. The router must forward ports 80 and 443 (and the mail
+  ports, if the server hosts mail) to the server.
 - **Its page lists every record under it** at the provider, live, with the ones
   Homerun created marked **managed**. Add, edit and delete records there, any
   type among A, AAAA, CNAME, TXT, MX and CAA.

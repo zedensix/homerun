@@ -1,10 +1,39 @@
+import { config } from "#lib/config.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { Logger } from "#lib/logger.js";
+
+import {
+	CROWDSEC_LAPI_URL,
+	CROWDSEC_MACHINE_ID,
+	crowdsecSecrets,
+} from "./docker/crowdsec/container.ts";
 
 export interface CrowdsecCredentials {
 	machineId: string;
 	password: string;
 	url: string;
+}
+
+/** The CrowdSec settings as the settings page shows them: never the password, only whether one is stored. */
+export interface CrowdsecSettings {
+	builtin: boolean;
+	machineId: string | null;
+	passwordSet: boolean;
+	url: string | null;
+}
+
+/** The LAPI Homerun talks to: the built-in CrowdSec when it runs, else the stored one, null when neither is set up. */
+export function crowdsecCredentialsOf(
+	settings: InstanceSettingsDTO,
+): CrowdsecCredentials | null {
+	if (settings.crowdsec.builtin) {
+		return {
+			machineId: CROWDSEC_MACHINE_ID,
+			password: crowdsecSecrets(config.auth.secret).machinePassword,
+			url: CROWDSEC_LAPI_URL,
+		};
+	}
+	return settings.crowdsecCredentials();
 }
 
 export interface CrowdsecDecision {
@@ -348,7 +377,7 @@ class CrowdsecServiceClass {
 
 	/** Runs `call` when CrowdSec is configured, logging a failure instead of throwing it. */
 	async #push(what: string, call: () => Promise<unknown>): Promise<void> {
-		if (!(await InstanceSettingsDTO.get()).crowdsecCredentials()) {
+		if (!crowdsecCredentialsOf(await InstanceSettingsDTO.get())) {
 			return;
 		}
 		try {
@@ -365,7 +394,7 @@ class CrowdsecServiceClass {
 	 * @throws When CrowdSec isn't configured, unreachable, or answers an error.
 	 */
 	async #request(path: string, init: RequestInit = {}): Promise<unknown> {
-		const credentials = (await InstanceSettingsDTO.get()).crowdsecCredentials();
+		const credentials = crowdsecCredentialsOf(await InstanceSettingsDTO.get());
 		if (!credentials) {
 			throw new Error("CrowdSec isn't set up under Settings → IP bans.");
 		}

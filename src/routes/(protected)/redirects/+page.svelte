@@ -33,8 +33,12 @@
 			name: item.source,
 			subtitle: [
 				`→ ${item.destination}`,
-				item.permanent ? "permanent" : "temporary",
-				item.keepPath ? "keeps path" : "fixed destination",
+				...(item.proxy
+					? ["proxied"]
+					: [
+							item.permanent ? "permanent" : "temporary",
+							item.keepPath ? "keeps path" : "fixed destination",
+						]),
 			].join(" · "),
 			title: item.source,
 		})),

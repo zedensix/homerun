@@ -116,6 +116,29 @@ export function applyFlags(
 	return next;
 }
 
+/**
+ * `hostConfig` with Docker log `options` added to its json-file log driver,
+ * unchanged without options or under another driver (which rotates its own
+ * way, or not at all by the admin's choice).
+ */
+export function withLogOptions(
+	hostConfig: Record<string, unknown>,
+	options: Record<string, string> | undefined,
+): Record<string, unknown> {
+	const logConfig = hostConfig.LogConfig as
+		{ Config?: Record<string, string>; Type?: string } | undefined;
+	if (!options || (logConfig?.Type ?? "json-file") !== "json-file") {
+		return hostConfig;
+	}
+	return {
+		...hostConfig,
+		LogConfig: {
+			Config: { ...logConfig?.Config, ...options },
+			Type: "json-file",
+		},
+	};
+}
+
 export interface TraefikExpectation {
 	acmeEmail: string | null;
 	certResolver: string;
@@ -475,8 +498,9 @@ export function DockerCoreServicesMixin<
 		/**
 		 * Recreates the Traefik container with `flags` merged into its own
 		 * command line and `env` into its environment (a null removing the
-		 * flag or variable), everything else (image, mounts, networks, ports)
-		 * read back off the running container unchanged.
+		 * flag or variable), and `logOptions` into its json-file log driver's,
+		 * everything else (image, mounts, networks, ports) read back off the
+		 * running container unchanged.
 		 *
 		 * The narrow "Traefik is core infrastructure this app doesn't own"
 		 * exception findTraefikContainer documents, extended one step
@@ -492,6 +516,7 @@ export function DockerCoreServicesMixin<
 		async applyTraefikFlags(
 			flags: Record<string, string | null>,
 			env: Record<string, string | null> = {},
+			logOptions?: Record<string, string>,
 		): Promise<TraefikUpdateResult> {
 			const traefik = await this.findTraefikContainer();
 			if (!traefik) {
@@ -505,9 +530,15 @@ export function DockerCoreServicesMixin<
 			const next = applyFlags(cmd, flags);
 			const currentEnv = info.Config.Env ?? [];
 			const nextEnv = applyEnv(currentEnv, env);
+			const hostConfig = withLogOptions(info.HostConfig, logOptions);
 			const same = (a: string[], b: string[]) =>
 				a.length === b.length && a.every((value, i) => value === b[i]);
-			if (same(next, cmd) && same(nextEnv, currentEnv)) {
+			if (
+				same(next, cmd) &&
+				same(nextEnv, currentEnv) &&
+				JSON.stringify(hostConfig.LogConfig) ===
+					JSON.stringify(info.HostConfig.LogConfig)
+			) {
 				return {
 					message: "Traefik already runs with that configuration.",
 					updated: false,
@@ -517,7 +548,7 @@ export function DockerCoreServicesMixin<
 			const wasRunning = info.State.Running;
 			await this.#recreate(
 				traefik,
-				info,
+				{ ...info, HostConfig: hostConfig },
 				{ Cmd: next, Env: nextEnv },
 				wasRunning,
 			);

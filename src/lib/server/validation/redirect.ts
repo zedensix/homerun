@@ -16,6 +16,7 @@ export const redirectSchema = z
 		enabled: checkbox,
 		keepPath: checkbox,
 		permanent: checkbox,
+		proxy: checkbox,
 		source: z.string().trim().min(1, "Source is required."),
 	})
 	.transform((input, ctx) => {

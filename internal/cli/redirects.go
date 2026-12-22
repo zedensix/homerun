@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-var redirectColumns = []string{"id", "source", "destination", "enabled", "permanent", "keepPath"}
+var redirectColumns = []string{"id", "source", "destination", "enabled", "permanent", "keepPath", "proxy"}
 
 // Redirect is one redirect as the API returns it.
 type Redirect struct {
@@ -16,6 +16,7 @@ type Redirect struct {
 	ID          string `json:"id"`
 	KeepPath    bool   `json:"keepPath"`
 	Permanent   bool   `json:"permanent"`
+	Proxy       bool   `json:"proxy"`
 	Source      string `json:"source"`
 }
 
@@ -42,6 +43,7 @@ func RedirectsList(client *Client, args ListArgs) {
 			"id":          redirect.ID,
 			"keepPath":    strconv.FormatBool(redirect.KeepPath),
 			"permanent":   strconv.FormatBool(redirect.Permanent),
+			"proxy":       strconv.FormatBool(redirect.Proxy),
 			"source":      redirect.Source,
 		})
 	}
@@ -78,11 +80,12 @@ func RedirectDelete(client *Client, id string) {
 // redirectFlags registers the redirect field flags and returns the fields the
 // caller actually passed, keyed by their API name.
 func redirectFlags(set *flag.FlagSet, withRoute bool) func() map[string]any {
-	names := map[string]string{"keep-path": "keepPath", "permanent": "permanent", "enabled": "enabled"}
+	names := map[string]string{"keep-path": "keepPath", "permanent": "permanent", "proxy": "proxy", "enabled": "enabled"}
 	values := map[string]any{
 		"enabled":   set.Bool("enabled", true, "whether Traefik serves it"),
 		"keepPath":  set.Bool("keep-path", true, "append the rest of the path and the query string to the destination"),
 		"permanent": set.Bool("permanent", true, "a permanent (308) rather than temporary (307) redirect"),
+		"proxy":     set.Bool("proxy", false, "relay requests to the destination instead of redirecting to it"),
 	}
 	if withRoute {
 		names["source"], names["destination"] = "source", "destination"

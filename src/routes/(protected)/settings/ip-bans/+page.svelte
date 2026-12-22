@@ -14,6 +14,7 @@
 
 	let saving = $state(false);
 	let savingCrowdsec = $state(false);
+	let savingBuiltin = $state(false);
 	let enabled = $derived(data.ipBans.enabled);
 </script>
 
@@ -135,72 +136,122 @@
 
 	<section class="panel rounded-md">
 		<PanelHeader
-			description="Also hands every ban to a CrowdSec Local API as a decision, so its bouncers (the firewall on a Pangolin server) drop the address before it reaches this host. Unbanning here deletes the address's decisions there too."
+			description="Runs CrowdSec on this server: it reads Traefik's access log, bans what its scenarios catch along with the community blocklist, and a bouncer in Traefik turns those addresses away from every service. Homerun's own bans go to it too. Private addresses are never blocked."
 			icon={ShieldCheck}
-			title="CrowdSec"
+			title="Built-in CrowdSec"
 		>
 			{#snippet trailing()}
-				<SaveButton form="crowdsec-settings" pending={savingCrowdsec} />
+				<SaveButton form="crowdsec-builtin" pending={savingBuiltin} />
 			{/snippet}
 		</PanelHeader>
 		<form
-			id="crowdsec-settings"
-			action="?/updateCrowdsec"
+			id="crowdsec-builtin"
+			action="?/updateCrowdsecBuiltin"
 			class="space-y-4 p-5"
 			method="POST"
 			{@attach enhanced(
 				enhanceToast({
-					error: "Couldn't save the CrowdSec settings.",
-					loading: "Checking the CrowdSec login",
+					error: "Couldn't change the built-in CrowdSec.",
+					loading: "Applying CrowdSec, Traefik restarts",
 					onSettled: () => {
-						savingCrowdsec = false;
+						savingBuiltin = false;
 					},
 					onStart: () => {
-						savingCrowdsec = true;
+						savingBuiltin = true;
 					},
-					success: "CrowdSec settings saved.",
+					success: "Built-in CrowdSec saved.",
 				}),
 			)}
 		>
-			<div class="grid gap-4 sm:grid-cols-3">
-				<div>
-					<label class={label} for="crowdsecUrl">LAPI URL</label>
-					<Input
-						id="crowdsecUrl"
-						name="crowdsecUrl"
-						placeholder="https://crowdsec.example.com"
-						type="url"
-						value={data.crowdsec.url ?? ""}
-					/>
-				</div>
-				<div>
-					<label class={label} for="crowdsecMachineId">Machine id</label>
-					<Input
-						id="crowdsecMachineId"
-						name="crowdsecMachineId"
-						placeholder="homerun"
-						value={data.crowdsec.machineId ?? ""}
-					/>
-				</div>
-				<div>
-					<label class={label} for="crowdsecPassword">Machine password</label>
-					<Input
-						id="crowdsecPassword"
-						autocomplete="new-password"
-						name="crowdsecPassword"
-						placeholder={data.crowdsec.passwordSet ? "Unchanged" : ""}
-						type="password"
-					/>
-				</div>
-			</div>
-			<p class="text-text-subtle text-xs">
-				Register a machine on the CrowdSec host with
-				<code>cscli machines add homerun --password &lt;password&gt;</code>; a
-				bouncer key can't add decisions. Saving logs in first and refuses
-				credentials that don't work. Clear the URL to stop pushing.
-			</p>
+			<CheckBox
+				checked={data.crowdsec.builtin}
+				helperText="Saving restarts Traefik, a few seconds without routing. Its bouncer plugin downloads when Traefik starts."
+				id="crowdsecBuiltin"
+				label="Run CrowdSec with a Traefik bouncer"
+				name="crowdsecBuiltin"
+			/>
+			{#if data.crowdsec.builtin}
+				{#await data.crowdsecRunning then running}
+					<p class="text-xs {running ? 'text-text-subtle' : 'text-amber-600'}">
+						{running
+							? "Its container runs."
+							: "Its container isn't running: check it under System Logs."}
+					</p>
+				{/await}
+			{/if}
 		</form>
 	</section>
+
+	{#if !data.crowdsec.builtin}
+		<section class="panel rounded-md">
+			<PanelHeader
+				description="Also hands every ban to a CrowdSec Local API as a decision, so its bouncers (the firewall on a Pangolin server) drop the address before it reaches this host. Unbanning here deletes the address's decisions there too."
+				icon={ShieldCheck}
+				title="CrowdSec"
+			>
+				{#snippet trailing()}
+					<SaveButton form="crowdsec-settings" pending={savingCrowdsec} />
+				{/snippet}
+			</PanelHeader>
+			<form
+				id="crowdsec-settings"
+				action="?/updateCrowdsec"
+				class="space-y-4 p-5"
+				method="POST"
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't save the CrowdSec settings.",
+						loading: "Checking the CrowdSec login",
+						onSettled: () => {
+							savingCrowdsec = false;
+						},
+						onStart: () => {
+							savingCrowdsec = true;
+						},
+						success: "CrowdSec settings saved.",
+					}),
+				)}
+			>
+				<div class="grid gap-4 sm:grid-cols-3">
+					<div>
+						<label class={label} for="crowdsecUrl">LAPI URL</label>
+						<Input
+							id="crowdsecUrl"
+							name="crowdsecUrl"
+							placeholder="https://crowdsec.example.com"
+							type="url"
+							value={data.crowdsec.url ?? ""}
+						/>
+					</div>
+					<div>
+						<label class={label} for="crowdsecMachineId">Machine id</label>
+						<Input
+							id="crowdsecMachineId"
+							name="crowdsecMachineId"
+							placeholder="homerun"
+							value={data.crowdsec.machineId ?? ""}
+						/>
+					</div>
+					<div>
+						<label class={label} for="crowdsecPassword">Machine password</label>
+						<Input
+							id="crowdsecPassword"
+							autocomplete="new-password"
+							name="crowdsecPassword"
+							placeholder={data.crowdsec.passwordSet ? "Unchanged" : ""}
+							type="password"
+						/>
+					</div>
+				</div>
+				<p class="text-text-subtle text-xs">
+					Register a machine on the CrowdSec host with
+					<code>cscli machines add homerun --password &lt;password&gt;</code>; a
+					bouncer key can't add decisions. Saving logs in first and refuses
+					credentials that don't work. Clear the URL to stop pushing.
+				</p>
+			</form>
+		</section>
+	{/if}
 
 	<p class="text-text-muted text-sm">
 		The banned addresses, with an Unban button each, and the ones being counted

@@ -94,6 +94,12 @@ export const domainApiBody = z.object({
 		.describe(
 			"Issue its certificates through an ACME DNS-01 challenge solved with its connection, one wildcard for the domain, instead of HTTP-01. Needs connectionId.",
 		),
+	followPublicIp: z
+		.boolean()
+		.default(false)
+		.describe(
+			"Point its records at this server's public IPv4, looked up every five minutes, and move them when it changes. Overrides target. Needs connectionId.",
+		),
 	name: text
 		.toLowerCase()
 		.refine(isDomainName, "Enter a domain name, like example.com."),
@@ -114,7 +120,11 @@ export const domainApiBody = z.object({
 
 export const updateDomainApiBody = domainApiBody
 	.omit({ name: true })
-	.extend({ autoRecords: z.boolean(), dnsChallenge: z.boolean() })
+	.extend({
+		autoRecords: z.boolean(),
+		dnsChallenge: z.boolean(),
+		followPublicIp: z.boolean(),
+	})
 	.partial();
 
 export const dnsRecordApiBody = z.object({

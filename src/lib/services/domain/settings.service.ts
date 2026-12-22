@@ -3,6 +3,7 @@ import { DomainDTO, type DomainInput } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
 import { AcmeDnsService } from "#lib/services/acme-dns.service.js";
 import { normalizeName } from "#lib/services/dns-providers/http.js";
+import { DomainDnsService } from "#lib/services/domain/dns.service.js";
 
 const logger = new Logger("DNS");
 
@@ -71,6 +72,9 @@ class DomainSettingsServiceClass {
 			...(input.dnsChallenge === undefined
 				? {}
 				: { dnsChallenge: input.dnsChallenge }),
+			...(input.followPublicIp === undefined
+				? {}
+				: { followPublicIp: input.followPublicIp }),
 			...(input.target === undefined
 				? {}
 				: { target: input.target?.trim() || null }),
@@ -78,6 +82,9 @@ class DomainSettingsServiceClass {
 		});
 		logger.info(`Domain saved: ${domain.name}`);
 		void AcmeDnsService.sync();
+		if (input.followPublicIp) {
+			void DomainDnsService.followPublicIp();
+		}
 	}
 
 	/** Removes a domain from Homerun, its records at the provider staying, and stops issuing its certificates through DNS. */

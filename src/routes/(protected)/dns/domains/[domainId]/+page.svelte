@@ -19,6 +19,7 @@
 		untrack(() => ({
 			autoRecords: data.domain.autoRecords,
 			dnsChallenge: data.domain.dnsChallenge,
+			followPublicIp: data.domain.followPublicIp,
 			connectionId: data.domain.connectionId ?? "",
 			target: data.domain.target ?? "",
 			zone: data.domain.zoneId
@@ -63,7 +64,10 @@
 		<div>
 			<h2 class="text-text text-lg font-semibold">{data.domain.name}</h2>
 			<p class="text-text-muted text-xs">
-				Service records point at {data.target ?? "nothing yet"}.
+				Service records point at {data.target ?? "nothing yet"}{data.domain
+					.followPublicIp
+					? ", this server's public IP"
+					: ""}.
 			</p>
 		</div>
 	</div>

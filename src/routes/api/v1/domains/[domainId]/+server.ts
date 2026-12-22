@@ -38,6 +38,7 @@ export const PATCH = async ({ locals, params, request }) => {
 			autoRecords: body.data.autoRecords,
 			connectionId: blankToNull(body.data.connectionId),
 			dnsChallenge: body.data.dnsChallenge,
+			followPublicIp: body.data.followPublicIp,
 			target: blankToNull(body.data.target),
 			zoneId: blankToNull(body.data.zoneId),
 			zoneName: blankToNull(body.data.zoneName),

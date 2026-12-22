@@ -26,6 +26,11 @@ export function registerRedirectTools(server: McpServer, api: ApiCall): void {
 		permanent: z
 			.boolean()
 			.describe("A permanent (308) rather than temporary (307) redirect"),
+		proxy: z
+			.boolean()
+			.describe(
+				"Relay requests to the destination (a reverse proxy to, say, an app on another machine) instead of redirecting to it",
+			),
 		source: z
 			.string()
 			.describe(
@@ -39,7 +44,7 @@ export function registerRedirectTools(server: McpServer, api: ApiCall): void {
 		{
 			annotations: read,
 			description:
-				"List redirects: source, destination, whether they're on, permanent and keep the path.",
+				"List redirects: source, destination, whether they're on, permanent, keep the path or proxy to the destination.",
 		},
 		async () => asResult(await api("GET", "/redirects?perPage=100")),
 	);
@@ -49,12 +54,13 @@ export function registerRedirectTools(server: McpServer, api: ApiCall): void {
 		{
 			annotations: change,
 			description:
-				"Add a redirect. enabled, keepPath and permanent default to true.",
+				"Add a redirect, or with proxy a reverse proxy to the destination. enabled, keepPath and permanent default to true, proxy to false.",
 			inputSchema: z.object({
 				destination: fields.destination,
 				enabled: fields.enabled.optional(),
 				keepPath: fields.keepPath.optional(),
 				permanent: fields.permanent.optional(),
+				proxy: fields.proxy.optional(),
 				source: fields.source,
 			}),
 		},
@@ -72,6 +78,7 @@ export function registerRedirectTools(server: McpServer, api: ApiCall): void {
 				enabled: fields.enabled.optional(),
 				keepPath: fields.keepPath.optional(),
 				permanent: fields.permanent.optional(),
+				proxy: fields.proxy.optional(),
 				redirectId,
 				source: fields.source.optional(),
 			}),

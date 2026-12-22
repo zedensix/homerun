@@ -329,6 +329,7 @@ export const init = async () => {
 	CronService.startTraceRetention();
 	CronService.startLogRetention();
 	CronService.startIpBanScheduler();
+	CronService.startPublicIpScheduler();
 	CronService.startBackupCapacityScheduler();
 	CronService.startMailWatch();
 	CronService.startCoreServicesWatch();

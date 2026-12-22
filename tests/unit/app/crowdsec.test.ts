@@ -6,8 +6,14 @@ mock.module("$app/env", () => ({
 	dev: false,
 }));
 
-const { alertFrom, banAlert, CrowdsecService, decisionsFrom, goDurationMs } =
-	await import("../../../src/lib/services/crowdsec.service");
+const {
+	alertFrom,
+	banAlert,
+	crowdsecCredentialsOf,
+	CrowdsecService,
+	decisionsFrom,
+	goDurationMs,
+} = await import("../../../src/lib/services/crowdsec.service");
 const { InstanceSettingsDTO } =
 	await import("../../../src/lib/dto/instance-settings/dto");
 
@@ -19,6 +25,7 @@ const credentials = {
 
 function settingsWith(value: typeof credentials | null) {
 	return spyOn(InstanceSettingsDTO, "get").mockResolvedValue({
+		crowdsec: { builtin: false },
 		crowdsecCredentials: () => value,
 	} as unknown as Awaited<ReturnType<typeof InstanceSettingsDTO.get>>);
 }
@@ -166,6 +173,25 @@ describe("CrowdSec LAPI calls", () => {
 		await CrowdsecService.ban("203.0.113.9", 24, "x");
 		await CrowdsecService.unban("203.0.113.9");
 		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+});
+
+describe("crowdsecCredentialsOf", () => {
+	test("the built-in CrowdSec wins over the stored LAPI, with derived credentials", () => {
+		const stored = {
+			crowdsec: { builtin: false },
+			crowdsecCredentials: () => credentials,
+		} as never;
+		expect(crowdsecCredentialsOf(stored)).toEqual(credentials);
+		const builtin = crowdsecCredentialsOf({
+			crowdsec: { builtin: true },
+			crowdsecCredentials: () => credentials,
+		} as never);
+		expect(builtin).toMatchObject({
+			machineId: "homerun",
+			url: "http://homerun-crowdsec:8080",
+		});
+		expect(builtin?.password).toHaveLength(48);
 	});
 });
 

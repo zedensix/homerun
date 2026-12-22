@@ -39,6 +39,7 @@ function rule(overrides: Record<string, unknown> = {}) {
 		id: "r1",
 		keepPath: true,
 		permanent: true,
+		proxy: false,
 		source: "old.example.com",
 		...overrides,
 	};
@@ -254,6 +255,7 @@ describe("redirectSchema", () => {
 			enabled: true,
 			keepPath: true,
 			permanent: false,
+			proxy: false,
 			source: "old.example.com/blog",
 		});
 	});

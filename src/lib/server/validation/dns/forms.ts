@@ -112,6 +112,8 @@ export function parseDomainForm(
 			connectionId,
 			dnsChallenge:
 				Boolean(connectionId) && formData.get("dnsChallenge") === "on",
+			followPublicIp:
+				Boolean(connectionId) && formData.get("followPublicIp") === "on",
 			name,
 			target,
 			zoneId: connectionId ? (zoneId ?? null) : null,

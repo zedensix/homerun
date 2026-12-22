@@ -649,6 +649,10 @@ export const redirectApiBody = z.object({
 	permanent: z.boolean().optional().meta({
 		description: "308 when true, 307 otherwise",
 	}),
+	proxy: z.boolean().optional().meta({
+		description:
+			"Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then.",
+	}),
 	source: z.string().optional().meta({
 		description:
 			'A hostname with an optional path prefix, e.g. "old.example.com" or "example.com/blog"',

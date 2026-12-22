@@ -1,0 +1,1 @@
+ALTER TABLE "domain" ADD COLUMN "follow_public_ip" boolean DEFAULT false NOT NULL;

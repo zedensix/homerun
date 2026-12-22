@@ -17,6 +17,7 @@ import type {
 import { DEFAULT_UI_MODE } from "#lib/ui/mode.js";
 
 import { enqueueCoreServiceJob } from "./core-service-queue.ts";
+import { CrowdsecBuiltinService } from "./crowdsec-builtin.service.ts";
 import {
 	InstanceSettingsError,
 	InstanceSettingsService,
@@ -550,6 +551,7 @@ class SettingsApiServiceClass {
 		const settings = await InstanceSettingsDTO.get();
 		return {
 			...settings.ipBans,
+			crowdsecBuiltin: settings.crowdsec.builtin,
 			crowdsecMachineId: settings.crowdsec.machineId,
 			crowdsecPasswordSet: settings.crowdsec.passwordSet,
 			crowdsecUrl: settings.crowdsec.url,
@@ -605,6 +607,12 @@ class SettingsApiServiceClass {
 					: null,
 				userId,
 			);
+		}
+		if (
+			body.crowdsecBuiltin !== undefined &&
+			body.crowdsecBuiltin !== settings.crowdsec.builtin
+		) {
+			await CrowdsecBuiltinService.save(body.crowdsecBuiltin, userId);
 		}
 	}
 

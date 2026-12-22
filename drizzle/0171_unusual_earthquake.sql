@@ -1,0 +1,1 @@
+ALTER TABLE "redirect" ADD COLUMN "proxy" boolean DEFAULT false NOT NULL;

@@ -28,6 +28,7 @@ export function blankInstanceSettings(id: string, now: Date): InstanceSettings {
 		crowdsecUrl: null,
 		crowdsecMachineId: null,
 		crowdsecPasswordEnc: null,
+		crowdsecBuiltin: false,
 		defaultUiMode: null,
 		otelCollectorEnabled: null,
 		traceRetentionDays: null,

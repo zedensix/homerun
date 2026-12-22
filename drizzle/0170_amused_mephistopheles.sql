@@ -1,0 +1,1 @@
+ALTER TABLE "instance_settings" ADD COLUMN "crowdsec_builtin" boolean DEFAULT false NOT NULL;

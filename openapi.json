@@ -4854,6 +4854,9 @@
 											"dnsChallenge": {
 												"type": "boolean"
 											},
+											"followPublicIp": {
+												"type": "boolean"
+											},
 											"id": {
 												"type": "string"
 											},
@@ -4878,6 +4881,7 @@
 											"connectionId",
 											"createdAt",
 											"dnsChallenge",
+											"followPublicIp",
 											"id",
 											"name",
 											"target",
@@ -4963,6 +4967,11 @@
 										"description": "Issue its certificates through an ACME DNS-01 challenge solved with its connection, one wildcard for the domain, instead of HTTP-01. Needs connectionId.",
 										"type": "boolean"
 									},
+									"followPublicIp": {
+										"default": false,
+										"description": "Point its records at this server's public IPv4, looked up every five minutes, and move them when it changes. Overrides target. Needs connectionId.",
+										"type": "boolean"
+									},
 									"name": {
 										"type": "string"
 									},
@@ -4979,7 +4988,12 @@
 										"type": ["string", "null"]
 									}
 								},
-								"required": ["autoRecords", "dnsChallenge", "name"],
+								"required": [
+									"autoRecords",
+									"dnsChallenge",
+									"followPublicIp",
+									"name"
+								],
 								"type": "object"
 							}
 						}
@@ -5006,6 +5020,9 @@
 										"dnsChallenge": {
 											"type": "boolean"
 										},
+										"followPublicIp": {
+											"type": "boolean"
+										},
 										"id": {
 											"type": "string"
 										},
@@ -5030,6 +5047,7 @@
 										"connectionId",
 										"createdAt",
 										"dnsChallenge",
+										"followPublicIp",
 										"id",
 										"name",
 										"target",
@@ -5226,6 +5244,9 @@
 										"dnsChallenge": {
 											"type": "boolean"
 										},
+										"followPublicIp": {
+											"type": "boolean"
+										},
 										"id": {
 											"type": "string"
 										},
@@ -5250,6 +5271,7 @@
 										"connectionId",
 										"createdAt",
 										"dnsChallenge",
+										"followPublicIp",
 										"id",
 										"name",
 										"target",
@@ -5358,6 +5380,9 @@
 									"dnsChallenge": {
 										"type": "boolean"
 									},
+									"followPublicIp": {
+										"type": "boolean"
+									},
 									"target": {
 										"description": "What its services' records point at: an IP or a hostname. Unset points them at the base domain.",
 										"type": ["string", "null"]
@@ -5397,6 +5422,9 @@
 										"dnsChallenge": {
 											"type": "boolean"
 										},
+										"followPublicIp": {
+											"type": "boolean"
+										},
 										"id": {
 											"type": "string"
 										},
@@ -5421,6 +5449,7 @@
 										"connectionId",
 										"createdAt",
 										"dnsChallenge",
+										"followPublicIp",
 										"id",
 										"name",
 										"target",
@@ -8676,6 +8705,9 @@
 										"autoReportAbuse": {
 											"type": "boolean"
 										},
+										"crowdsecBuiltin": {
+											"type": "boolean"
+										},
 										"crowdsecMachineId": {
 											"type": ["string", "null"]
 										},
@@ -8712,6 +8744,7 @@
 									},
 									"required": [
 										"autoReportAbuse",
+										"crowdsecBuiltin",
 										"crowdsecMachineId",
 										"crowdsecPasswordSet",
 										"crowdsecUrl",
@@ -8789,6 +8822,10 @@
 										"description": "Email the banned network's abuse contact once its lookup finds one.",
 										"type": "boolean"
 									},
+									"crowdsecBuiltin": {
+										"description": "Run CrowdSec on this server, its Traefik bouncer in front of every router. Its own Local API then takes every ban, in place of crowdsecUrl.",
+										"type": "boolean"
+									},
 									"crowdsecMachineId": {
 										"type": ["string", "null"]
 									},
@@ -8845,6 +8882,9 @@
 										"autoReportAbuse": {
 											"type": "boolean"
 										},
+										"crowdsecBuiltin": {
+											"type": "boolean"
+										},
 										"crowdsecMachineId": {
 											"type": ["string", "null"]
 										},
@@ -8881,6 +8921,7 @@
 									},
 									"required": [
 										"autoReportAbuse",
+										"crowdsecBuiltin",
 										"crowdsecMachineId",
 										"crowdsecPasswordSet",
 										"crowdsecUrl",
@@ -14034,6 +14075,40 @@
 														},
 														"type": "array"
 													},
+													"dependedOnBy": {
+														"description": "The services depending on it, recorded or read off their env",
+														"items": {
+															"additionalProperties": false,
+															"properties": {
+																"id": {
+																	"type": "string"
+																},
+																"name": {
+																	"type": "string"
+																}
+															},
+															"required": ["id", "name"],
+															"type": "object"
+														},
+														"type": "array"
+													},
+													"dependsOn": {
+														"description": "The services it depends on, recorded or read off its env",
+														"items": {
+															"additionalProperties": false,
+															"properties": {
+																"id": {
+																	"type": "string"
+																},
+																"name": {
+																	"type": "string"
+																}
+															},
+															"required": ["id", "name"],
+															"type": "object"
+														},
+														"type": "array"
+													},
 													"id": {
 														"type": "string"
 													},
@@ -14107,12 +14182,19 @@
 														},
 														"type": "array"
 													},
+													"onlyToNodeId": {
+														"description": "The only node it can move to, the one Homerun builds its image on, when it's a git build never pushed to a registry",
+														"type": ["string", "null"]
+													},
 													"pinnedNodeId": {
 														"description": "The node a migration pinned it to",
 														"type": ["string", "null"]
 													},
 													"slug": {
 														"type": "string"
+													},
+													"stackName": {
+														"type": ["string", "null"]
 													},
 													"warnings": {
 														"items": {
@@ -14123,13 +14205,17 @@
 												},
 												"required": [
 													"blockers",
+													"dependedOnBy",
+													"dependsOn",
 													"id",
 													"lastJob",
 													"mounts",
 													"name",
 													"nodeIds",
+													"onlyToNodeId",
 													"pinnedNodeId",
 													"slug",
+													"stackName",
 													"warnings"
 												],
 												"type": "object"
@@ -22913,6 +22999,9 @@
 											"permanent": {
 												"type": "boolean"
 											},
+											"proxy": {
+												"type": "boolean"
+											},
 											"source": {
 												"description": "Lowercase hostname plus an optional path prefix",
 												"type": "string"
@@ -22932,6 +23021,7 @@
 											"id",
 											"keepPath",
 											"permanent",
+											"proxy",
 											"source",
 											"updatedAt",
 											"userId"
@@ -22992,7 +23082,7 @@
 				"tags": ["Redirects"]
 			},
 			"post": {
-				"description": "Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true, like the dashboard form.",
+				"description": "Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy to false, like the dashboard form.",
 				"operationId": "post_redirects",
 				"parameters": [],
 				"requestBody": {
@@ -23014,6 +23104,10 @@
 									},
 									"permanent": {
 										"description": "308 when true, 307 otherwise",
+										"type": "boolean"
+									},
+									"proxy": {
+										"description": "Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then.",
 										"type": "boolean"
 									},
 									"source": {
@@ -23053,6 +23147,9 @@
 										"permanent": {
 											"type": "boolean"
 										},
+										"proxy": {
+											"type": "boolean"
+										},
 										"source": {
 											"description": "Lowercase hostname plus an optional path prefix",
 											"type": "string"
@@ -23072,6 +23169,7 @@
 										"id",
 										"keepPath",
 										"permanent",
+										"proxy",
 										"source",
 										"updatedAt",
 										"userId"
@@ -23284,6 +23382,9 @@
 										"permanent": {
 											"type": "boolean"
 										},
+										"proxy": {
+											"type": "boolean"
+										},
 										"source": {
 											"description": "Lowercase hostname plus an optional path prefix",
 											"type": "string"
@@ -23303,6 +23404,7 @@
 										"id",
 										"keepPath",
 										"permanent",
+										"proxy",
 										"source",
 										"updatedAt",
 										"userId"
@@ -23413,6 +23515,10 @@
 										"description": "308 when true, 307 otherwise",
 										"type": "boolean"
 									},
+									"proxy": {
+										"description": "Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then.",
+										"type": "boolean"
+									},
 									"source": {
 										"description": "A hostname with an optional path prefix, e.g. \"old.example.com\" or \"example.com/blog\"",
 										"type": "string"
@@ -23450,6 +23556,9 @@
 										"permanent": {
 											"type": "boolean"
 										},
+										"proxy": {
+											"type": "boolean"
+										},
 										"source": {
 											"description": "Lowercase hostname plus an optional path prefix",
 											"type": "string"
@@ -23469,6 +23578,7 @@
 										"id",
 										"keepPath",
 										"permanent",
+										"proxy",
 										"source",
 										"updatedAt",
 										"userId"

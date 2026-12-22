@@ -24,7 +24,7 @@ import {
 	instanceSettings,
 	type OauthTokenAuthMethod,
 } from "#lib/server/db/schema.js";
-import type { CrowdsecCredentials } from "#lib/services/crowdsec.service.js";
+import type * as Crowdsec from "#lib/services/crowdsec.service.js";
 import type { NewtCredentials } from "#lib/services/docker/newt/index.js";
 import { decryptSecret, encryptSecret } from "#lib/services/secrets.js";
 import type { TracingColumns } from "#lib/tracing/settings.js";
@@ -296,20 +296,17 @@ export class InstanceSettingsDTO extends BaseDTO<InstanceSettings> {
 	}
 
 	/** The CrowdSec LAPI bans are pushed to, as the settings page shows it: never the password, only whether one is stored. */
-	get crowdsec(): {
-		machineId: string | null;
-		passwordSet: boolean;
-		url: string | null;
-	} {
+	get crowdsec(): Crowdsec.CrowdsecSettings {
 		return {
+			builtin: this.row.crowdsecBuiltin,
 			machineId: this.row.crowdsecMachineId,
 			passwordSet: Boolean(this.row.crowdsecPasswordEnc),
 			url: this.row.crowdsecUrl,
 		};
 	}
 
-	/** The CrowdSec LAPI URL, machine id and decrypted password, or null unless all three are stored. */
-	crowdsecCredentials(): CrowdsecCredentials | null {
+	/** The stored CrowdSec LAPI URL, machine id and decrypted password, or null unless all three are stored. The built-in CrowdSec's are `crowdsecCredentialsOf`'s. */
+	crowdsecCredentials(): Crowdsec.CrowdsecCredentials | null {
 		const password = this.row.crowdsecPasswordEnc
 			? decryptSecret(this.row.crowdsecPasswordEnc)
 			: null;
@@ -345,6 +342,11 @@ export class InstanceSettingsDTO extends BaseDTO<InstanceSettings> {
 						crowdsecUrl: null,
 					},
 		);
+	}
+
+	/** Persists whether the built-in CrowdSec and its Traefik bouncer run. */
+	async updateCrowdsecBuiltin(enabled: boolean): Promise<void> {
+		await this.persist({ crowdsecBuiltin: enabled });
 	}
 
 	/** Persists the base domain and auth origin/cookie overrides. */

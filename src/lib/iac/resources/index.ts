@@ -432,9 +432,11 @@ export const IAC_RESOURCES: IacResource[] = [
 			attr("enabled", "bool", on),
 			attr("keepPath", "bool", on),
 			attr("permanent", "bool", on),
+			attr("proxy", "bool", off),
 		],
 		collectionPath: "/redirects",
-		description: "A hostname, or a path under it, redirected to another URL.",
+		description:
+			"A hostname, or a path under it, redirected or proxied to a URL.",
 		importId: ["id"],
 		itemPath: "/redirects/{id}",
 		label: "source",

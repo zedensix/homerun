@@ -58,6 +58,7 @@ export const domainResponse = z.object({
 	connectionId: z.string().nullable(),
 	createdAt: timestamp,
 	dnsChallenge: z.boolean(),
+	followPublicIp: z.boolean(),
 	id: z.string(),
 	name: z.string(),
 	target: z.string().nullable(),

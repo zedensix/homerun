@@ -54,6 +54,7 @@
 				enabled: true,
 				keepPath: true,
 				permanent: true,
+				proxy: false,
 				source: "",
 			}}
 		/>

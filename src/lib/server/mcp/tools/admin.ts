@@ -45,7 +45,7 @@ function registerDnsTools(server: McpServer, api: ApiCall): void {
 		{
 			annotations: read,
 			description:
-				"The domains Homerun manages DNS for: name, connection and zone, what their services' records point at (target) and whether those records are made automatically (autoRecords).",
+				"The domains Homerun manages DNS for: name, connection and zone, what their services' records point at (target, or the server's public IPv4 when followPublicIp), and whether those records are made automatically (autoRecords).",
 		},
 		async () => asResult(await api("GET", "/domains")),
 	);

@@ -52,7 +52,7 @@ export const load = async ({ params, parent }) => {
 					(err: unknown) => ({ error: message(err), records: [] }),
 				)
 			: Promise.resolve({ error: null, records: [] }),
-		target: DomainDnsService.targetOf(domain),
+		target: await DomainDnsService.targetOf(domain),
 	};
 };
 

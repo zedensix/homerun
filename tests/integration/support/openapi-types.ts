@@ -1570,7 +1570,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Create a redirect
-		 * @description Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true, like the dashboard form.
+		 * @description Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy to false, like the dashboard form.
 		 */
 		post: operations["post_redirects"];
 		delete?: never;
@@ -5466,6 +5466,7 @@ export interface operations {
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dnsChallenge: boolean;
+						followPublicIp: boolean;
 						id: string;
 						name: string;
 						target: string | null;
@@ -5523,6 +5524,11 @@ export interface operations {
 					 * @default false
 					 */
 					dnsChallenge: boolean;
+					/**
+					 * @description Point its records at this server's public IPv4, looked up every five minutes, and move them when it changes. Overrides target. Needs connectionId.
+					 * @default false
+					 */
+					followPublicIp: boolean;
 					name: string;
 					/** @description What its services' records point at: an IP or a hostname. Unset points them at the base domain. */
 					target?: string | null;
@@ -5546,6 +5552,7 @@ export interface operations {
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dnsChallenge: boolean;
+						followPublicIp: boolean;
 						id: string;
 						name: string;
 						target: string | null;
@@ -5617,6 +5624,7 @@ export interface operations {
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dnsChallenge: boolean;
+						followPublicIp: boolean;
 						id: string;
 						name: string;
 						target: string | null;
@@ -5738,6 +5746,7 @@ export interface operations {
 					/** @description The DNS connection the domain's zone lives in. */
 					connectionId?: string | null;
 					dnsChallenge?: boolean;
+					followPublicIp?: boolean;
 					/** @description What its services' records point at: an IP or a hostname. Unset points them at the base domain. */
 					target?: string | null;
 					/** @description The provider zone the domain lives in. Required with connectionId. */
@@ -5760,6 +5769,7 @@ export interface operations {
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						dnsChallenge: boolean;
+						followPublicIp: boolean;
 						id: string;
 						name: string;
 						target: string | null;
@@ -7456,6 +7466,7 @@ export interface operations {
 				content: {
 					"application/json": {
 						autoReportAbuse: boolean;
+						crowdsecBuiltin: boolean;
 						crowdsecMachineId: string | null;
 						crowdsecPasswordSet: boolean;
 						crowdsecUrl: string | null;
@@ -7506,6 +7517,8 @@ export interface operations {
 				"application/json": {
 					/** @description Email the banned network's abuse contact once its lookup finds one. */
 					autoReportAbuse?: boolean;
+					/** @description Run CrowdSec on this server, its Traefik bouncer in front of every router. Its own Local API then takes every ban, in place of crowdsecUrl. */
+					crowdsecBuiltin?: boolean;
 					crowdsecMachineId?: string | null;
 					/** @description The CrowdSec machine password. Left out, the stored one stays. Write-only. */
 					crowdsecPassword?: string;
@@ -7532,6 +7545,7 @@ export interface operations {
 				content: {
 					"application/json": {
 						autoReportAbuse: boolean;
+						crowdsecBuiltin: boolean;
 						crowdsecMachineId: string | null;
 						crowdsecPasswordSet: boolean;
 						crowdsecUrl: string | null;
@@ -9921,6 +9935,16 @@ export interface operations {
 						services: {
 							/** @description Why it can't move, empty when it can */
 							blockers: string[];
+							/** @description The services depending on it, recorded or read off their env */
+							dependedOnBy: {
+								id: string;
+								name: string;
+							}[];
+							/** @description The services it depends on, recorded or read off its env */
+							dependsOn: {
+								id: string;
+								name: string;
+							}[];
 							id: string;
 							/** @description Its latest migration, GET /jobs/{jobId} has its log */
 							lastJob: {
@@ -9940,9 +9964,12 @@ export interface operations {
 							name: string;
 							/** @description The nodes its running tasks are on */
 							nodeIds: string[];
+							/** @description The only node it can move to, the one Homerun builds its image on, when it's a git build never pushed to a registry */
+							onlyToNodeId: string | null;
 							/** @description The node a migration pinned it to */
 							pinnedNodeId: string | null;
 							slug: string;
+							stackName: string | null;
 							warnings: string[];
 						}[];
 					};
@@ -14116,6 +14143,7 @@ export interface operations {
 						id: string;
 						keepPath: boolean;
 						permanent: boolean;
+						proxy: boolean;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */
@@ -14167,6 +14195,8 @@ export interface operations {
 					keepPath?: boolean;
 					/** @description 308 when true, 307 otherwise */
 					permanent?: boolean;
+					/** @description Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then. */
+					proxy?: boolean;
 					/** @description A hostname with an optional path prefix, e.g. "old.example.com" or "example.com/blog" */
 					source?: string;
 				};
@@ -14187,6 +14217,7 @@ export interface operations {
 						id: string;
 						keepPath: boolean;
 						permanent: boolean;
+						proxy: boolean;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */
@@ -14259,6 +14290,7 @@ export interface operations {
 						id: string;
 						keepPath: boolean;
 						permanent: boolean;
+						proxy: boolean;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */
@@ -14386,6 +14418,8 @@ export interface operations {
 					keepPath?: boolean;
 					/** @description 308 when true, 307 otherwise */
 					permanent?: boolean;
+					/** @description Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then. */
+					proxy?: boolean;
 					/** @description A hostname with an optional path prefix, e.g. "old.example.com" or "example.com/blog" */
 					source?: string;
 				};
@@ -14406,6 +14440,7 @@ export interface operations {
 						id: string;
 						keepPath: boolean;
 						permanent: boolean;
+						proxy: boolean;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */

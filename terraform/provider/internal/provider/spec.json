@@ -1343,10 +1343,16 @@
 					"name": "permanent",
 					"tf": "permanent",
 					"default": true
+				},
+				{
+					"kind": "bool",
+					"name": "proxy",
+					"tf": "proxy",
+					"default": false
 				}
 			],
 			"collectionPath": "/redirects",
-			"description": "A hostname, or a path under it, redirected to another URL.",
+			"description": "A hostname, or a path under it, redirected or proxied to a URL.",
 			"importId": ["id"],
 			"itemPath": "/redirects/{id}",
 			"label": "source",
@@ -2252,6 +2258,12 @@
 					"description": "Email the banned network's abuse contact once its lookup finds one."
 				},
 				{
+					"kind": "bool",
+					"name": "crowdsecBuiltin",
+					"tf": "crowdsec_builtin",
+					"description": "Run CrowdSec on this server with its bouncer in front of every Traefik router. Its own LAPI then takes every ban, and the external one is ignored."
+				},
+				{
 					"kind": "string",
 					"name": "crowdsecUrl",
 					"tf": "crowdsec_url"
@@ -2476,6 +2488,13 @@
 					"name": "target",
 					"tf": "target",
 					"description": "What its services' records point at, an IP or a hostname. Unset points them at the base domain."
+				},
+				{
+					"kind": "bool",
+					"name": "followPublicIp",
+					"tf": "follow_public_ip",
+					"default": false,
+					"description": "Point its records at this server's public IPv4 and move them when it changes. Overrides target."
 				},
 				{
 					"kind": "bool",

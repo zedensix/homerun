@@ -19,6 +19,10 @@ const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 
 const ADDRESS_TYPES = new Set(["A", "AAAA", "CNAME"]);
 
+const PUBLIC_IP_URL = "https://api.ipify.org";
+
+const PUBLIC_IP_TTL_MS = 5 * 60_000;
+
 /**
  * The record a hostname needs to reach `target`: an A record for an IPv4
  * address, AAAA for an IPv6 one, a CNAME for a hostname. Null when the
@@ -70,6 +74,44 @@ interface Managed {
  * made by hand on the same name is reported and left alone.
  */
 class DomainDnsServiceClass {
+	#publicIp: { at: number; value: string } | null = null;
+
+	/**
+	 * This server's public IPv4 as the internet sees it, looked up again once
+	 * the last answer is five minutes old (or always, with `fresh`).
+	 *
+	 * @returns The address, the last one known when the lookup fails, null
+	 *   when none ever succeeded.
+	 */
+	async publicIp(fresh = false): Promise<string | null> {
+		if (
+			!fresh &&
+			this.#publicIp &&
+			Date.now() - this.#publicIp.at < PUBLIC_IP_TTL_MS
+		) {
+			return this.#publicIp.value;
+		}
+		try {
+			const response = await fetch(PUBLIC_IP_URL, {
+				signal: AbortSignal.timeout(10_000),
+			});
+			const value = (await response.text()).trim();
+			if (!response.ok || !IPV4.test(value)) {
+				throw new Error(`answered ${response.status} ${value.slice(0, 64)}`);
+			}
+			if (this.#publicIp && this.#publicIp.value !== value) {
+				logger.info(`Public IP changed: ${this.#publicIp.value} → ${value}`);
+			}
+			this.#publicIp = { at: Date.now(), value };
+		} catch (error) {
+			logger.warn(
+				`Couldn't look up the public IP at ${PUBLIC_IP_URL}, keeping ${this.#publicIp?.value ?? "none"}`,
+				error,
+			);
+		}
+		return this.#publicIp?.value ?? null;
+	}
+
 	/** The domain, connection, client and zone that manage `hostname`, null when none does or automation is off there. */
 	async #managing(hostname: string, automatic = true): Promise<Managed | null> {
 		const domain = await DomainDTO.forHostname(hostname);
@@ -85,9 +127,76 @@ class DomainDnsServiceClass {
 		return { client: connection.client(), connection, domain, zone };
 	}
 
-	/** Where a domain's service records point: its own target, else the base domain. */
-	targetOf(domain: DomainDTO): string | null {
-		return domain.toJSON().target ?? config.baseDomain ?? null;
+	/** Where a domain's service records point: the public IP when it follows it, its own target, else the base domain. */
+	async targetOf(domain: DomainDTO): Promise<string | null> {
+		const row = domain.toJSON();
+		if (row.followPublicIp) {
+			return await this.publicIp();
+		}
+		return row.target ?? config.baseDomain ?? null;
+	}
+
+	/**
+	 * Moves every record Homerun created under the domains that follow the
+	 * public IP onto the current one: the service records and the apex and
+	 * wildcard **Point at this server** made. Only records whose address
+	 * changed reach the provider.
+	 */
+	async followPublicIp(): Promise<void> {
+		const domains = (await DomainDTO.list()).filter(
+			(domain) => domain.toJSON().followPublicIp && domain.connectionId,
+		);
+		if (domains.length === 0) {
+			return;
+		}
+		const ip = await this.publicIp(true);
+		if (!ip) {
+			return;
+		}
+		for (const domain of domains) {
+			// oxlint-disable-next-line no-await-in-loop -- one domain at a time, few of them
+			await this.#repoint(domain, ip).catch((error: unknown) => {
+				logger.warn(`Couldn't move ${domain.name}'s records to ${ip}`, error);
+			});
+		}
+	}
+
+	/** Points the domain's stale managed records at `ip`, replacing any that aren't an A record. */
+	async #repoint(domain: DomainDTO, ip: string): Promise<void> {
+		const stale = (await DnsManagedRecordDTO.listForDomain(domain.id))
+			.map((tracked) => tracked.asRecord())
+			.filter((record) => record.type !== "A" || record.content !== ip);
+		if (stale.length === 0) {
+			return;
+		}
+		const { client, zone } = await this.#editable(domain);
+		const listed = await client.listRecords(zone);
+		for (const record of stale) {
+			const wanted: DnsRecordInput = {
+				content: ip,
+				name: record.name,
+				type: "A",
+			};
+			const current = listed.find((candidate) => candidate.id === record.id);
+			if (current?.type === "A") {
+				// oxlint-disable-next-line no-await-in-loop -- one record at a time, providers rate-limit
+				const updated = await client.updateRecord(zone, current, wanted);
+				// oxlint-disable-next-line no-await-in-loop -- see above
+				await DnsManagedRecordDTO.track(domain.id, updated);
+				continue;
+			}
+			if (current) {
+				// oxlint-disable-next-line no-await-in-loop -- see above
+				await client.deleteRecord(zone, current);
+			}
+			// oxlint-disable-next-line no-await-in-loop -- see above
+			const created = await client.createRecord(zone, wanted);
+			// oxlint-disable-next-line no-await-in-loop -- see above
+			await DnsManagedRecordDTO.track(domain.id, created);
+		}
+		logger.info(
+			`Domain moved to the public IP: ${domain.name} → ${ip} (${stale.map((record) => record.name).join(", ")})`,
+		);
 	}
 
 	/**
@@ -102,7 +211,7 @@ class DomainDnsServiceClass {
 		}
 		const { client, connection, domain, zone } = managed;
 		const provider = connection.name;
-		const target = this.targetOf(domain);
+		const target = await this.targetOf(domain);
 		if (!target) {
 			return {
 				detail: "set where the domain's records point first",
@@ -297,7 +406,7 @@ class DomainDnsServiceClass {
 	 */
 	async pointAtServer(domain: DomainDTO): Promise<string[]> {
 		const managed = await this.#managing(domain.name, false);
-		const target = this.targetOf(domain);
+		const target = await this.targetOf(domain);
 		if (!managed || !target) {
 			throw new Error(
 				"Link the domain to a DNS provider zone and set its target first.",

@@ -32,6 +32,9 @@ resource "homerun_ip_ban_settings" "example" {
 
 - `auto_report_abuse` (Boolean) Email the banned network's abuse contact once
   its lookup finds one.
+- `crowdsec_builtin` (Boolean) Run CrowdSec on this server with its bouncer in
+  front of every Traefik router. Its own LAPI then takes every ban, and the
+  external one is ignored.
 - `crowdsec_machine_id` (String)
 - `crowdsec_password` (String, Sensitive) Left unset, the stored password stays.
   Write-only: the API never returns it, so Terraform can't detect a change made

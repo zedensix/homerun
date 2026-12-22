@@ -736,6 +736,7 @@ export const redirect = pgTable(
 		id: text("id").primaryKey(),
 		keepPath: boolean("keep_path").notNull().default(true),
 		permanent: boolean("permanent").notNull().default(true),
+		proxy: boolean("proxy").notNull().default(false),
 		source: text("source").notNull(),
 		updatedAt: timestamp("updated_at", { mode: "date" })
 			.$onUpdate(() => new Date())
@@ -1053,6 +1054,7 @@ export const instanceSettings = pgTable("instance_settings", {
 	crowdsecUrl: text("crowdsec_url"),
 	crowdsecMachineId: text("crowdsec_machine_id"),
 	crowdsecPasswordEnc: text("crowdsec_password_enc"),
+	crowdsecBuiltin: boolean("crowdsec_builtin").default(false).notNull(),
 	defaultUiMode: text("default_ui_mode").$type<UiMode>(),
 	otelCollectorEnabled: boolean("otel_collector_enabled"),
 	traceRetentionDays: integer("trace_retention_days"),
@@ -2562,6 +2564,7 @@ export const domain = pgTable("domain", {
 	}),
 	createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 	dnsChallenge: boolean("dns_challenge").default(false).notNull(),
+	followPublicIp: boolean("follow_public_ip").default(false).notNull(),
 	id: text("id").primaryKey(),
 	name: text("name").notNull().unique(),
 	target: text("target"),

@@ -140,6 +140,34 @@ still work; bans just don't happen. Only requests that really went through a
 blocked-paths router count: requesting the Blocked path page directly never
 does.
 
+## Built-in CrowdSec
+
+Homerun can run [CrowdSec](https://www.crowdsec.net) itself, for a server that
+takes traffic straight from the internet with nothing in front of it. Tick **Run
+CrowdSec with a Traefik bouncer** under **Settings → IP bans** and save:
+
+- A `homerun-crowdsec` container starts on the shared network, its Local API not
+  published. It reads Traefik's access log off the Docker socket and runs
+  CrowdSec's Traefik scenarios on it (probing, crawling, known CVEs, brute
+  force), and pulls the community blocklist.
+- Traefik is recreated with CrowdSec's bouncer plugin, its access log turned on
+  (with Docker's log rotation, five files of 20 MB), and the bouncer in front of
+  every router on the `web` and TLS entrypoints. A banned address gets a 403
+  from every service, the dashboard included.
+- Homerun's own bans go to that Local API, in place of the external one below,
+  and **Monitoring → CrowdSec** reads it.
+
+Private addresses (LAN, Docker networks, loopback) are never blocked, and may
+forward a client's real address in `X-Forwarded-For`, as a tunnel like Newt
+does. The bouncer asks CrowdSec for the banned addresses once a minute and lets
+traffic through while CrowdSec is down. Traefik downloads the plugin when it
+starts, from Traefik's plugin catalog.
+
+Turning it off takes the bouncer off Traefik and removes the container. Its
+volumes, `homerun-crowdsec-data` and `homerun-crowdsec-config`, keep the
+decisions and the hub for next time. To lift a ban from the host:
+`docker exec homerun-crowdsec cscli decisions delete --ip <address>`.
+
 ## CrowdSec
 
 If a [CrowdSec](https://www.crowdsec.net) agent guards the server in front of

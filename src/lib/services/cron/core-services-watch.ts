@@ -9,6 +9,7 @@ import { WorkerClient } from "#lib/server/worker-client.js";
 import { dnsChallengeSetup } from "#lib/traefik/acme-dns.js";
 
 import { AcmeDnsService } from "../acme-dns.service.ts";
+import { CrowdsecBuiltinService } from "../crowdsec-builtin.service.ts";
 import { DeploymentService } from "../deploy.service.ts";
 import { syncCoreHostDns, syncDashboardDns } from "../dns.service.ts";
 import { DockerService } from "../docker.service.ts";
@@ -83,7 +84,8 @@ export class CoreServicesWatch extends BaseScheduler {
 	 * Traefik router and DNS record, the Newt tunnel, the published
 	 * registry's Traefik labels, the package registries, swarm mode when
 	 * that's the orchestration mode, and the Traefik flags Settings →
-	 * Networking adds (the HTTP cache plugin, the ACME email), which a
+	 * Networking adds (the HTTP cache plugin, the ACME email) and the
+	 * built-in CrowdSec with its bouncer, which a
 	 * `docker compose up --force-recreate` or a self-update wipes by
 	 * recreating Traefik from the compose file. So a
 	 * worker restarted alone, or one that wasn't up yet when the app booted,
@@ -159,5 +161,8 @@ export class CoreServicesWatch extends BaseScheduler {
 				`Couldn't re-assert the Traefik configuration: ${failure}`,
 			);
 		}
+		await CrowdsecBuiltinService.reassert().catch((err) => {
+			this.logger.warn("Couldn't re-assert the built-in CrowdSec", err);
+		});
 	}
 }

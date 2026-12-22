@@ -220,6 +220,10 @@ export const IAC_SETTINGS_RESOURCES: IacResource[] = [
 				description:
 					"Email the banned network's abuse contact once its lookup finds one.",
 			}),
+			setting("crowdsecBuiltin", "bool", {
+				description:
+					"Run CrowdSec on this server with its bouncer in front of every Traefik router. Its own LAPI then takes every ban, and the external one is ignored.",
+			}),
 			setting("crowdsecUrl", "string"),
 			setting("crowdsecMachineId", "string"),
 			setting("crowdsecPassword", "string", {

@@ -52,6 +52,7 @@ describe("parseDomainForm", () => {
 			autoRecords: true,
 			connectionId: "c1",
 			dnsChallenge: true,
+			followPublicIp: false,
 			name: "example.com",
 			target: "203.0.113.10",
 			zoneId: "z1",

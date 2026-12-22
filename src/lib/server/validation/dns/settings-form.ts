@@ -162,6 +162,7 @@ export async function saveCloudflareFromForm(
 	await DomainDTO.create({
 		...link,
 		dnsChallenge: false,
+		followPublicIp: false,
 		name: baseDomain,
 		userId,
 	});

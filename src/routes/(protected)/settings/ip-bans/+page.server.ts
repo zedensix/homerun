@@ -7,6 +7,7 @@ import {
 	MAX_BAN_WINDOW_MINUTES,
 } from "#lib/ip/bans.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
+import { CrowdsecBuiltinService } from "#lib/services/crowdsec-builtin.service.js";
 import {
 	InstanceSettingsError,
 	InstanceSettingsService,
@@ -16,6 +17,9 @@ export const load = async () => {
 	const settings = await InstanceSettingsDTO.get();
 	return {
 		crowdsec: settings.crowdsec,
+		crowdsecRunning: settings.crowdsec.builtin
+			? CrowdsecBuiltinService.running()
+			: Promise.resolve(false),
 		defaults: DEFAULT_IP_BAN_SETTINGS,
 		ipBans: settings.ipBans,
 		maxWindowMinutes: MAX_BAN_WINDOW_MINUTES,
@@ -49,6 +53,23 @@ export const actions = {
 				return fail(400, { error: err.message });
 			}
 			throw err;
+		}
+		return { success: true };
+	},
+	updateCrowdsecBuiltin: async ({ request, locals }) => {
+		if (!locals.user) {
+			redirectToSignIn();
+		}
+		const formData = await request.formData();
+		try {
+			await CrowdsecBuiltinService.save(
+				formData.get("crowdsecBuiltin") === "on",
+				locals.user.id,
+			);
+		} catch (err) {
+			return fail(400, {
+				error: `Couldn't change the built-in CrowdSec: ${err instanceof Error ? err.message : String(err)}`,
+			});
 		}
 		return { success: true };
 	},

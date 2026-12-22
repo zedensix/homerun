@@ -44,6 +44,7 @@ export const PATCH = async ({ params, request, locals }) => {
 			enabled: current.enabled,
 			keepPath: current.keepPath,
 			permanent: current.permanent,
+			proxy: current.proxy,
 			source: current.source,
 			...body.data,
 		},

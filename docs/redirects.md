@@ -1,7 +1,8 @@
 # Redirects
 
 **Redirects** (sidebar, Infrastructure) sends a hostname, or a path under one,
-to another URL. Traefik answers the request itself, no container is involved.
+to another URL, or proxies it there. Traefik answers the request itself, no
+container is involved.
 
 ![The Redirects list, with a switch on each row to turn it on or off](images/redirects-list.webp)
 
@@ -17,7 +18,18 @@ Each redirect has:
   destination exactly as written.
 - **Permanent redirect**: on sends a 308, off a 307. Browsers cache permanent
   redirects, so start temporary while testing.
+- **Proxy instead of redirecting**: Traefik relays every request to the
+  destination and hands back its answer, so the visitor stays on the source. The
+  request's path, query string and `Host` header go through as they came; the
+  destination's own path is ignored. **Keep the path** and **Permanent** don't
+  apply.
 - **Enabled**: off keeps the redirect around without serving it.
+
+A proxy is how an app on a machine outside this server gets a hostname, a
+certificate and Homerun's IP bans and CrowdSec bouncer: point it at an address
+this server reaches, such as `http://192.168.1.50:8123` on a network linked over
+WireGuard. It has no login wall, so leave that to the app. An `https://`
+destination must present a certificate Traefik trusts.
 
 Each source can only have one redirect. The dashboard's own hostname, the
 registry and object storage's public hosts and status page domains can't be

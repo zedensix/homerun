@@ -154,8 +154,8 @@ homerun iac unlock <project> --force [--yes]
 homerun system stats [--json]
 homerun redirects list [--json] [--page <n>] [--per-page <n>] [--search <term>]
 homerun redirects get <id>
-homerun redirects create <source> <destination> [--enabled=false] [--keep-path=false] [--permanent=false]
-homerun redirects update <id> [--source <host[/path]>] [--destination <url>] [--enabled=<bool>] [--keep-path=<bool>] [--permanent=<bool>]
+homerun redirects create <source> <destination> [--enabled=false] [--keep-path=false] [--permanent=false] [--proxy]
+homerun redirects update <id> [--source <host[/path]>] [--destination <url>] [--enabled=<bool>] [--keep-path=<bool>] [--permanent=<bool>] [--proxy=<bool>]
 homerun redirects enable|disable <id>
 homerun redirects delete <id>
 homerun mail domains list|get|create|delete

@@ -111,6 +111,7 @@ describe("domains and DNS records", () => {
 			body: {
 				autoRecords: false,
 				dnsChallenge: false,
+				followPublicIp: false,
 				name: "Infra-API.example.com",
 			},
 		});
@@ -124,6 +125,7 @@ describe("domains and DNS records", () => {
 			body: {
 				autoRecords: true,
 				dnsChallenge: false,
+				followPublicIp: false,
 				name: "infra-api.example.com",
 			},
 		});
@@ -169,7 +171,12 @@ describe("domains and DNS records", () => {
 
 	test("refuses a name that isn't a domain", async () => {
 		const created = await client.POST("/domains", {
-			body: { autoRecords: true, dnsChallenge: false, name: "not a domain" },
+			body: {
+				autoRecords: true,
+				dnsChallenge: false,
+				followPublicIp: false,
+				name: "not a domain",
+			},
 		});
 		expect(created.response.status).toBe(400);
 	});

@@ -42,6 +42,7 @@ import { BaseDockerService } from "./docker/base.ts";
 import { DockerCleanupMixin } from "./docker/cleanup.ts";
 import { DockerContainerMixin } from "./docker/containers.ts";
 import { DockerCoreServicesMixin } from "./docker/core-services.ts";
+import { DockerCrowdsecMixin } from "./docker/crowdsec/index.ts";
 import { DockerCustomSslMixin } from "./docker/custom-ssl.ts";
 import { DockerGarageMixin } from "./docker/garage/index.ts";
 import { DockerImageScanMixin } from "./docker/image-scan/index.ts";
@@ -63,21 +64,23 @@ import { DockerTerminalMixin } from "./docker/terminal.ts";
 // rest have no cross-concern dependency, so their position is arbitrary.
 class DockerServiceClass extends DockerPackageRegistryMixin(
 	DockerMailMixin(
-		DockerOtelMixin(
-			DockerGarageMixin(
-				DockerRevisionMixin(
-					DockerImageScanMixin(
-						DockerCleanupMixin(
-							DockerOneOffMixin(
-								DockerTerminalMixin(
-									DockerNewtMixin(
-										DockerCoreServicesMixin(
-											DockerCustomSslMixin(
-												DockerReconcileMixin(
-													DockerSwarmReplicasMixin(
-														DockerSwarmMixin(
-															DockerContainerMixin(
-																DockerNetworkMixin(BaseDockerService),
+		DockerCrowdsecMixin(
+			DockerOtelMixin(
+				DockerGarageMixin(
+					DockerRevisionMixin(
+						DockerImageScanMixin(
+							DockerCleanupMixin(
+								DockerOneOffMixin(
+									DockerTerminalMixin(
+										DockerNewtMixin(
+											DockerCoreServicesMixin(
+												DockerCustomSslMixin(
+													DockerReconcileMixin(
+														DockerSwarmReplicasMixin(
+															DockerSwarmMixin(
+																DockerContainerMixin(
+																	DockerNetworkMixin(BaseDockerService),
+																),
 															),
 														),
 													),

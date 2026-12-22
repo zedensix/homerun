@@ -195,6 +195,12 @@ export const ipBanSettingsApiBody = z.object({
 		.describe(
 			"Email the banned network's abuse contact once its lookup finds one.",
 		),
+	crowdsecBuiltin: z
+		.boolean()
+		.optional()
+		.describe(
+			"Run CrowdSec on this server, its Traefik bouncer in front of every router. Its own Local API then takes every ban, in place of crowdsecUrl.",
+		),
 	crowdsecMachineId: nullableText,
 	crowdsecPassword: secret(
 		"The CrowdSec machine password. Left out, the stored one stays.",

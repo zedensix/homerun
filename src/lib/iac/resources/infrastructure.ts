@@ -94,6 +94,11 @@ function dnsResources(attr: AttributeFactory): IacResource[] {
 					description:
 						"What its services' records point at, an IP or a hostname. Unset points them at the base domain.",
 				}),
+				attr("followPublicIp", "bool", {
+					default: false,
+					description:
+						"Point its records at this server's public IPv4 and move them when it changes. Overrides target.",
+				}),
 				attr("autoRecords", "bool", {
 					default: true,
 					description:

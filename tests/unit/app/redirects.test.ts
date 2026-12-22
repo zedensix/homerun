@@ -16,6 +16,7 @@ const rule = (over: Partial<Parameters<typeof redirectRegexFor>[0]> = {}) => ({
 	id: "abc",
 	keepPath: true,
 	permanent: true,
+	proxy: false,
 	source: "old.example.com",
 	...over,
 });
@@ -138,6 +139,35 @@ describe("redirectsConfig", () => {
 			"Host(`example.com`) && (Path(`/blog`) || PathPrefix(`/blog/`))",
 		);
 		expect(router.tls).toEqual({});
+	});
+
+	test("a proxy relays to the destination's origin, with no redirect middleware", () => {
+		const out = redirectsConfig(
+			[
+				rule({
+					destination: "http://192.168.1.50:8123/ignored",
+					proxy: true,
+					source: "ha.example.com",
+				}),
+			],
+			options,
+		);
+		const parsed = JSON.parse(out ?? "");
+		const router = parsed.http.routers["homerun-redirect-abc"];
+		expect(router).toMatchObject({
+			priority: REDIRECT_ROUTER_PRIORITY,
+			rule: "Host(`ha.example.com`)",
+			service: "homerun-redirect-abc",
+			tls: { certResolver: "le" },
+		});
+		expect(router.middlewares).toBeUndefined();
+		expect(parsed.http.middlewares).toEqual({});
+		expect(parsed.http.services["homerun-redirect-abc"]).toEqual({
+			loadBalancer: {
+				passHostHeader: true,
+				servers: [{ url: "http://192.168.1.50:8123" }],
+			},
+		});
 	});
 
 	test("nothing enabled means no file", () => {

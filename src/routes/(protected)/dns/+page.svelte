@@ -19,6 +19,7 @@
 	const link = $state({
 		autoRecords: true,
 		dnsChallenge: false,
+		followPublicIp: false,
 		connectionId: "",
 		target: "",
 		zone: "",
@@ -129,9 +130,9 @@
 									{domain.connection
 										? `${domain.connection.providerName} · ${domain.connection.name}${domain.zoneName ? ` · zone ${domain.zoneName}` : ""}`
 										: "Not managed by Homerun"}
-									· records point at {domain.target ??
-										data.baseDomain ??
-										"nothing yet"}
+									· records point at {domain.followPublicIp
+										? "the public IP"
+										: (domain.target ?? data.baseDomain ?? "nothing yet")}
 									{domain.connection && domain.autoRecords
 										? ` · ${domain.managedRecords} managed`
 										: ""}

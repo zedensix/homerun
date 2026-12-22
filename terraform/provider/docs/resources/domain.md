@@ -33,6 +33,8 @@ resource "homerun_domain" "example" {
 - `dns_challenge` (Boolean) Issue its certificates through an ACME DNS-01
   challenge, one wildcard for the domain, instead of HTTP-01. Defaults to
   `false`.
+- `follow_public_ip` (Boolean) Point its records at this server's public IPv4
+  and move them when it changes. Overrides target. Defaults to `false`.
 - `target` (String) What its services' records point at, an IP or a hostname.
   Unset points them at the base domain.
 - `zone_id` (String) The provider's zone id. Required with connection_id.

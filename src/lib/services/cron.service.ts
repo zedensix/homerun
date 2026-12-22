@@ -30,6 +30,7 @@ import { LogRetentionScheduler } from "./cron/log-retention-scheduler.ts";
 import { MailWatchScheduler } from "./cron/mail-watch-scheduler.ts";
 import { MirrorGcScheduler } from "./cron/mirror-gc-scheduler.ts";
 import { PipelineSyncScheduler } from "./cron/pipeline-sync-scheduler.ts";
+import { PublicIpScheduler } from "./cron/public-ip-scheduler.ts";
 import { SwarmDnsWatch } from "./cron/swarm-dns-watch.ts";
 import { TraceRetentionScheduler } from "./cron/trace-retention-scheduler.ts";
 import { UpdateCheckScheduler } from "./cron/update-check-scheduler.ts";
@@ -94,6 +95,7 @@ class CronServiceClass {
 	private readonly errorRetentionScheduler = new ErrorRetentionScheduler();
 
 	private readonly ipBanScheduler = new IpBanScheduler();
+	private readonly publicIpScheduler = new PublicIpScheduler();
 	private readonly backupCapacityScheduler = new BackupCapacityScheduler();
 
 	private readonly mailWatchScheduler = new MailWatchScheduler();
@@ -180,6 +182,11 @@ class CronServiceClass {
 	/** Starts the per-minute pass that lifts expired IP bans. */
 	startIpBanScheduler(): void {
 		this.ipBanScheduler.start();
+	}
+
+	/** Starts the five-minute pass moving the records of domains that follow the public IP onto the current one. */
+	startPublicIpScheduler(): void {
+		this.publicIpScheduler.start();
 	}
 
 	/** Starts the five-minute watch over the mail server's container and deliveries. */
