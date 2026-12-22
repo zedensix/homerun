@@ -143,7 +143,7 @@ func TestPromoteHandsTheSwarmOverWithoutTouchingServices(t *testing.T) {
 		answers("docker volume inspect homerun-newt-data homerun_postgres-data", `[{"Driver":"local","Name":"homerun_postgres-data"},{"Driver":"local","Name":"homerun-newt-data"}]`).
 		answers("docker ps -q --filter label=com.docker.compose.project=homerun", "traefik\n").
 		answers("PortBindings", "0.0.0.0|443|443/tcp\n").
-		answers("docker ps --filter label=homerun.managed=true --format", "legacy-app\n").
+		answers("docker ps --filter label=homerun.managed=true --format", "legacy-app \nhomerun-app.1.abc abc\n").
 		answers("ssh -G", "hostname 10.0.0.9\n")
 
 	report, err := installer.Promote(installer.PromoteParams{Run: run, Target: "root@vps", Username: "homerun"})

@@ -133,25 +133,35 @@ func rsyncCommand() string {
 }
 
 // VolumeSyncScript is a bash script mirroring one volume's directory on this
-// host into the same volume's directory on target.
-func VolumeSyncScript(source, destination, target string) string {
+// host into the same volume's directory on target. With live, the copy runs
+// while the volume is in use, so files vanishing mid-copy (rsync exit 24)
+// count as success: the final pass, once everything is stopped, sends the rest.
+func VolumeSyncScript(source, destination, target string, live bool) string {
 	return fmt.Sprintf(
-		"set -euo pipefail\n%s %s %s",
+		"set -euo pipefail\n%s %s %s%s",
 		rsyncCommand(), shellQuote(strings.TrimSuffix(source, "/")+"/"),
-		shellQuote(target+":"+strings.TrimSuffix(destination, "/")+"/"),
+		shellQuote(target+":"+strings.TrimSuffix(destination, "/")+"/"), vanishedIsFine(live),
 	)
 }
 
+// vanishedIsFine is the shell suffix that lets a live copy's rsync exit 24.
+func vanishedIsFine(live bool) string {
+	if live {
+		return " || [ $? -eq 24 ]"
+	}
+	return ""
+}
+
 // PathSyncScript is a bash script mirroring files and directories from this
-// host to the same absolute paths on target.
-func PathSyncScript(paths []string, target string) string {
+// host to the same absolute paths on target, live as in VolumeSyncScript.
+func PathSyncScript(paths []string, target string, live bool) string {
 	quoted := make([]string, len(paths))
 	for index, path := range paths {
 		quoted[index] = shellQuote(path)
 	}
 	return fmt.Sprintf(
-		"set -euo pipefail\n%s --relative %s %s",
-		rsyncCommand(), strings.Join(quoted, " "), shellQuote(target+":/"),
+		"set -euo pipefail\n%s --relative %s %s%s",
+		rsyncCommand(), strings.Join(quoted, " "), shellQuote(target+":/"), vanishedIsFine(live),
 	)
 }
 
@@ -644,7 +654,8 @@ func otherSwarmNodes(run Runner) int {
 // compose still owns its own, and mirrors each one's files across. A volume
 // whose data lives outside Docker is created, not copied, and returned for
 // the report. With a markerDir, each finished volume is recorded there and
-// skipped on the next run.
+// skipped on the next run; with none, it's the live pass, made while
+// everything still runs.
 func syncVolumes(run Runner, target, stateDir, markerDir string) ([]string, error) {
 	volumes, err := RecordVolumes(run, true, systemDocker, stateDir+"/volumes.json")
 	if err != nil {
@@ -682,7 +693,7 @@ func syncVolumeList(run Runner, target string, volumes []VolumeDefinition, marke
 			if err != nil {
 				return nil, err
 			}
-			if _, err := run.Run([]string{"bash", "-c", VolumeSyncScript(source, destination, target)}, Opts{}); err != nil {
+			if _, err := run.Run([]string{"bash", "-c", VolumeSyncScript(source, destination, target, markerDir == "")}, Opts{}); err != nil {
 				return nil, err
 			}
 		}
@@ -709,12 +720,12 @@ func volumeMountpoint(run Runner, inspect []string, name string) (string, error)
 }
 
 // syncPaths mirrors the bind-mounted host paths to target in one rsync, and
-// records it in marker when one is given.
+// records it in marker when one is given; with none, it's the live pass.
 func syncPaths(run Runner, target, marker string, paths []string) error {
 	if len(paths) == 0 || (marker != "" && FileExists(marker)) {
 		return nil
 	}
-	if _, err := run.Run([]string{"bash", "-c", PathSyncScript(paths, target)}, Opts{}); err != nil {
+	if _, err := run.Run([]string{"bash", "-c", PathSyncScript(paths, target, marker == "")}, Opts{}); err != nil {
 		return err
 	}
 	if marker == "" {

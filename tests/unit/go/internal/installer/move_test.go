@@ -21,9 +21,12 @@ func TestRemoteCommandQuotesEveryArgument(t *testing.T) {
 }
 
 func TestVolumeSyncScriptMirrorsOverSSH(t *testing.T) {
-	script := installer.VolumeSyncScript("/var/lib/docker/volumes/pg/_data", "/srv/docker/volumes/pg/_data/", "root@vps")
-	if !strings.HasPrefix(script, "set -euo pipefail\n") {
+	script := installer.VolumeSyncScript("/var/lib/docker/volumes/pg/_data", "/srv/docker/volumes/pg/_data/", "root@vps", false)
+	if !strings.HasPrefix(script, "set -euo pipefail\n") || strings.Contains(script, "24") {
 		t.Error("a half-failed copy must not look like success")
+	}
+	if live := installer.VolumeSyncScript("/a", "/b", "root@vps", true); !strings.HasSuffix(live, "'root@vps:/b/' || [ $? -eq 24 ]") {
+		t.Errorf("files vanishing while the volume is in use are fine on the live pass:\n%s", live)
 	}
 	for _, want := range []string{"rsync -aHs --numeric-ids --delete --modify-window=-1", "BatchMode=yes", "'/var/lib/docker/volumes/pg/_data/' 'root@vps:/srv/docker/volumes/pg/_data/'"} {
 		if !strings.Contains(script, want) {
@@ -33,9 +36,12 @@ func TestVolumeSyncScriptMirrorsOverSSH(t *testing.T) {
 }
 
 func TestPathSyncScriptKeepsAbsolutePaths(t *testing.T) {
-	script := installer.PathSyncScript([]string{"/srv/app data", "/opt/config.yml"}, "root@vps")
+	script := installer.PathSyncScript([]string{"/srv/app data", "/opt/config.yml"}, "root@vps", false)
 	if !strings.Contains(script, "--delete --modify-window=-1 -e ") || !strings.Contains(script, "--relative '/srv/app data' '/opt/config.yml' 'root@vps:/'") {
 		t.Errorf("the paths should land at the same absolute place:\n%s", script)
+	}
+	if live := installer.PathSyncScript([]string{"/srv"}, "root@vps", true); !strings.HasSuffix(live, " || [ $? -eq 24 ]") {
+		t.Errorf("files vanishing while in use are fine on the live pass:\n%s", live)
 	}
 }
 

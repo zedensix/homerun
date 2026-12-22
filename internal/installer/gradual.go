@@ -491,13 +491,20 @@ func recordControlPlane(run Runner, stateDir string) ([]VolumeDefinition, []stri
 }
 
 // leftContainers is the deployed services still running here as plain
-// containers rather than swarm services.
+// containers rather than swarm services: a swarm task's container carries a
+// task id, a plain container none.
 func leftContainers(run Runner) []string {
-	result, err := run.Run([]string{"docker", "ps", "--filter", "label=homerun.managed=true", "--format", "{{.Names}}"}, systemDocker)
+	result, err := run.Run([]string{"docker", "ps", "--filter", "label=homerun.managed=true", "--format", `{{.Names}} {{.Label "com.docker.swarm.task.id"}}`}, systemDocker)
 	if err != nil {
 		return nil
 	}
-	return strings.Fields(result.Stdout)
+	names := []string{}
+	for _, line := range strings.Split(result.Stdout, "\n") {
+		if fields := strings.Fields(line); len(fields) == 1 {
+			names = append(names, fields[0])
+		}
+	}
+	return names
 }
 
 // stopControlPlane stops Homerun's compose stack and the core and infra
