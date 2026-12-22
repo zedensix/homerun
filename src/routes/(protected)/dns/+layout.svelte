@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { Globe, KeyRound, Waypoints } from "@lucide/svelte";
+	import { ArrowRightLeft, Globe, KeyRound, Waypoints } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
 	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
@@ -34,6 +34,13 @@
 			id: "pangolin",
 			label: "Pangolin",
 		},
+		{
+			href: resolve("dns/edge"),
+			icon: ArrowRightLeft,
+			description: "Hostnames moved from Pangolin to this server, one by one",
+			id: "edge",
+			label: "Move off Pangolin",
+		},
 	]);
 
 	const activeTabId = $derived(
@@ -41,7 +48,9 @@
 			? "providers"
 			: page.url.pathname.startsWith(resolve("dns/pangolin"))
 				? "pangolin"
-				: "domains",
+				: page.url.pathname.startsWith(resolve("dns/edge"))
+					? "edge"
+					: "domains",
 	);
 </script>
 

@@ -190,6 +190,37 @@ second one being added behind Pangolin's load balancer. A Resource you disabled
 in Pangolin stays disabled, and the deploy log says so. Deleting a service
 deletes its Resource, and one already removed by hand counts as done.
 
+### Moving off Pangolin
+
+The **Move off Pangolin** tab moves hostnames from Pangolin to this server's
+public address a few at a time, so one that doesn't work only breaks itself. It
+needs ports 80 and 443 forwarded to this server, the domain linked to a zone
+under **Domains**, and certificates over DNS (DNS-01) for that domain.
+
+1. **Remap without wildcard**, once per domain. A wildcard record sends every
+   name under the domain to Pangolin, so no single name could move. The remap
+   gives every hostname Pangolin serves under the domain, and every host its MX
+   and CNAME records name, an address record of its own at the domain's current
+   target, then deletes the wildcard's address records and turns the domain's
+   service records on. Any other name under the domain stops resolving, so check
+   the list the tab shows first.
+2. **Move** the hostnames you pick. Each one needs a route in Homerun (a
+   service, a redirect or one of Homerun's own hosts): a hostname only Pangolin
+   serves has to be recreated in Homerun first. Traefik gets its certificate
+   over DNS while Pangolin still serves it. Every twenty seconds Homerun then
+   requests the hostname through the public address, checking the certificate
+   and that the answer isn't a server error. Once that passes, the hostname's
+   record moves to the public address, with a one-minute TTL. A hostname that
+   still fails after fifteen minutes stays where it was, with the last error
+   shown, until you move it again.
+3. **Back to Pangolin** points a hostname's record at the domain's target again.
+   Its Pangolin resource never went away, so it works again as soon as resolvers
+   drop the old answer, a minute or so.
+
+A moved hostname follows the public address when it changes, and syncing a
+service never points it back at Pangolin. Once every hostname is direct, set the
+domains to follow the public IP and turn Pangolin off.
+
 > Pangolin's side has been run against a real account and site, and passed.
 > Cloudflare hasn't been exercised against a real account by the maintainer yet.
 > Verify your own first real sync by reading the deploy log it writes to. See

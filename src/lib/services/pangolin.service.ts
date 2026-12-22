@@ -130,6 +130,21 @@ class PangolinServiceClass {
 		return domains.map((domain) => domain.baseDomain).sort();
 	}
 
+	/** Every hostname a Pangolin HTTP resource serves, Homerun's or not; null when Pangolin isn't configured. */
+	async resourceHosts(): Promise<string[] | null> {
+		const connection = await this.settingsOrNull();
+		if (!connection) {
+			return null;
+		}
+		const { baseUrl, orgId, token } = connection;
+		return (await this.listResources(baseUrl, token, orgId))
+			.filter(
+				(resource) => resource.fullDomain && resource.mode !== "inference",
+			)
+			.map((resource) => (resource.fullDomain ?? "").toLowerCase())
+			.sort();
+	}
+
 	/** Lists every resource in the org, following pagination. */
 	listResources(
 		baseUrl: string,

@@ -742,6 +742,16 @@ export const site = pgTable(
 	(table) => [index("site_userId_idx").on(table.userId)],
 );
 
+export const edgeMove = pgTable("edge_move", {
+	error: text("error"),
+	hostname: text("hostname").primaryKey(),
+	phase: text("phase", { enum: ["preparing", "direct"] }).notNull(),
+	startedAt: timestamp("started_at", { mode: "date" }).notNull(),
+	updatedAt: timestamp("updated_at", { mode: "date" })
+		.$onUpdate(() => new Date())
+		.notNull(),
+});
+
 export const redirect = pgTable(
 	"redirect",
 	{
@@ -2959,6 +2969,7 @@ export type Workstation = typeof workstation.$inferSelect;
 export type WorkstationPreset = typeof workstationPreset.$inferSelect;
 export type Redirect = typeof redirect.$inferSelect;
 export type Site = typeof site.$inferSelect;
+export type EdgeMove = typeof edgeMove.$inferSelect;
 export type MailDomain = typeof mailDomain.$inferSelect;
 export type MailMailbox = typeof mailMailbox.$inferSelect;
 export type MailAlias = typeof mailAlias.$inferSelect;

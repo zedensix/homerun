@@ -2,6 +2,7 @@ import { config } from "#lib/config.js";
 import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
 import { DnsManagedRecordDTO } from "#lib/dto/dns/managed-record-dto.js";
 import { DomainDTO } from "#lib/dto/domain-dto.js";
+import { EdgeMoveDTO } from "#lib/dto/edge-move-dto.js";
 import { Logger } from "#lib/logger.js";
 
 import { bareTarget, inZone, normalizeName } from "../dns-providers/http.ts";
@@ -13,6 +14,7 @@ import type {
 	DnsZone,
 } from "../dns-providers/types.ts";
 import type { DnsSyncResult } from "../dns/result.ts";
+import { remapHosts } from "./remap.ts";
 
 const logger = new Logger("DNS");
 
@@ -62,9 +64,12 @@ function sameRecord(record: DnsRecord, input: DnsRecordInput): boolean {
 	);
 }
 
-/** The TTL of the records Homerun writes under a domain: a minute (or the provider's floor) when it follows the public IP, so a new address reaches resolvers fast, else the provider's default. */
-function ttlFor({ connection, domain }: Managed): number | null {
-	if (!domain.toJSON().followPublicIp) {
+/** The TTL of the records Homerun writes under a domain: a minute (or the provider's floor) when it follows the public IP or `short` asks for it, so a new address reaches resolvers fast, else the provider's default. */
+function ttlFor(
+	{ connection, domain }: Managed,
+	short = domain.toJSON().followPublicIp,
+): number | null {
+	if (!short) {
 		return null;
 	}
 	const floor = dnsProviderById(connection.toJSON().provider)?.minTtl ?? 0;
@@ -257,6 +262,16 @@ class DomainDnsServiceClass {
 	 * @returns What happened, or null when no managed domain covers the hostname.
 	 */
 	async syncHostname(hostname: string): Promise<DnsSyncResult | null> {
+		if (await EdgeMoveDTO.isDirect(hostname)) {
+			const linked = await this.#managing(hostname, false);
+			return linked
+				? {
+						detail: await this.pointHost(hostname, true),
+						ok: true,
+						provider: linked.connection.name,
+					}
+				: null;
+		}
 		const managed = await this.#managing(hostname);
 		if (!managed) {
 			return null;
@@ -494,6 +509,99 @@ class DomainDnsServiceClass {
 		}
 		logger.info(
 			`Domain pointed at the server: ${domain.name} ${lines.join("; ")}`,
+		);
+		return lines;
+	}
+
+	/**
+	 * Points one hostname at this server's public address (`direct`) or back
+	 * at its domain's target, replacing the address records on that name and
+	 * tracking the result, with a one-minute TTL either way so the next move
+	 * is quick too. How a hostname moves off Pangolin, and back.
+	 *
+	 * @returns What changed, for the user.
+	 * @throws When no domain linked to a zone covers it, or there's no address to point at.
+	 */
+	async pointHost(hostname: string, direct: boolean): Promise<string> {
+		const managed = await this.#managing(hostname, false);
+		if (!managed) {
+			throw new Error(
+				`${hostname} isn't under a domain linked to a DNS provider zone.`,
+			);
+		}
+		const target = direct
+			? await this.publicIp()
+			: await this.targetOf(managed.domain);
+		if (!target) {
+			throw new Error(
+				direct
+					? "This server's public address isn't known yet."
+					: "Set where the domain's records point first.",
+			);
+		}
+		const wanted = recordFor(hostname, target, managed.zone.name);
+		if (!wanted) {
+			throw new Error(`${hostname} can't point at ${target}.`);
+		}
+		return await this.#claim(managed, {
+			...wanted,
+			ttl: ttlFor(managed, true),
+		});
+	}
+
+	/**
+	 * Gives each of `hostnames` under the domain its own address record at the
+	 * domain's target where it has none, plus every in-domain host an MX or
+	 * CNAME record names, then deletes the wildcard's address records, so
+	 * each name can later move on its own. Turns the domain's service records
+	 * on, so a new hostname still gets one once the wildcard is gone.
+	 *
+	 * @returns One line per change.
+	 * @throws When the domain isn't linked to a zone, has no target, or the provider refuses.
+	 */
+	async remapWithoutWildcard(
+		domain: DomainDTO,
+		hostnames: string[],
+	): Promise<string[]> {
+		const managed = await this.#editable(domain);
+		const target = await this.targetOf(domain);
+		if (!target) {
+			throw new Error("Set where the domain's records point first.");
+		}
+		const { client, zone } = managed;
+		const listed = await client.listRecords(zone);
+		const addresses = (name: string) =>
+			listed.filter(
+				(record) =>
+					normalizeName(record.name) === normalizeName(name) &&
+					ADDRESS_TYPES.has(record.type),
+			);
+		const lines: string[] = [];
+		for (const hostname of remapHosts(domain.name, hostnames, listed)) {
+			const wanted = recordFor(hostname, target, zone.name);
+			if (addresses(hostname).length > 0 || !wanted) {
+				continue;
+			}
+			// oxlint-disable-next-line no-await-in-loop -- one provider call at a time, some rate-limit hard
+			const created = await client.createRecord(zone, {
+				...wanted,
+				ttl: ttlFor(managed, true),
+			});
+			// oxlint-disable-next-line no-await-in-loop -- see above
+			await DnsManagedRecordDTO.track(domain.id, created);
+			lines.push(`${hostname}: created ${wanted.type} → ${wanted.content}`);
+		}
+		for (const record of addresses(`*.${domain.name}`)) {
+			// oxlint-disable-next-line no-await-in-loop -- see above
+			await client.deleteRecord(zone, record);
+			lines.push(`*.${domain.name}: removed ${record.type} ${record.content}`);
+		}
+		if (!domain.toJSON().autoRecords) {
+			await domain.update({ autoRecords: true });
+			lines.push("service records turned on");
+		}
+		logger.info(
+			`Domain remapped without its wildcard: ${domain.name} ${lines.join("; ")}`,
 		);
 		return lines;
 	}

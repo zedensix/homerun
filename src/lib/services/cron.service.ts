@@ -20,6 +20,7 @@ import { enqueueVolumeBackup } from "./backup/queue.ts";
 import { BackupCapacityScheduler } from "./cron/backup-capacity-scheduler.ts";
 import { CoreServicesWatch } from "./cron/core-services-watch.ts";
 import { DueScheduler } from "./cron/due-scheduler.ts";
+import { EdgeMoveScheduler } from "./cron/edge-move-scheduler.ts";
 import { ErrorRetentionScheduler } from "./cron/error-retention-scheduler.ts";
 import { parseCronSchedule, type ParsedCron } from "./cron/expression.ts";
 import { GitPollScheduler } from "./cron/git/poll-scheduler.ts";
@@ -98,6 +99,7 @@ class CronServiceClass {
 	private readonly ipBanScheduler = new IpBanScheduler();
 	private readonly publicIpScheduler = new PublicIpScheduler();
 	private readonly siteTunnelScheduler = new SiteTunnelScheduler();
+	private readonly edgeMoveScheduler = new EdgeMoveScheduler();
 	private readonly backupCapacityScheduler = new BackupCapacityScheduler();
 
 	private readonly mailWatchScheduler = new MailWatchScheduler();
@@ -189,6 +191,11 @@ class CronServiceClass {
 	/** Starts the five-minute pass moving the records of domains that follow the public IP onto the current one. */
 	startPublicIpScheduler(): void {
 		this.publicIpScheduler.start();
+	}
+
+	/** Starts the twenty-second pass moving hostnames off Pangolin once they check out. */
+	startEdgeMoveScheduler(): void {
+		this.edgeMoveScheduler.start();
 	}
 
 	/** Starts the ten-second pass handing the sites to the tunnel Newt connects to. */

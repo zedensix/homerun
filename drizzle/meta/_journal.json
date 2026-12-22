@@ -1211,6 +1211,13 @@
       "when": 1797951859364,
       "tag": "0172_swift_texas_twister",
       "breakpoints": true
+    },
+    {
+      "idx": 173,
+      "version": "7",
+      "when": 1797968083546,
+      "tag": "0173_new_deathstrike",
+      "breakpoints": true
     }
   ],
   "version": "7"

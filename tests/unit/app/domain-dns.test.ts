@@ -13,6 +13,7 @@ const { DnsConnectionDTO } =
 	await import("../../../src/lib/dto/dns/connection-dto");
 const { DnsManagedRecordDTO } =
 	await import("../../../src/lib/dto/dns/managed-record-dto");
+const { EdgeMoveDTO } = await import("../../../src/lib/dto/edge-move-dto");
 
 import type {
 	DnsProviderClient,
@@ -77,6 +78,8 @@ function setup(
 	followPublicIp = false,
 ) {
 	const tracked = new Map<string, DnsRecord>();
+	const direct = new Set<string>();
+	const updates: unknown[] = [];
 	const domain = {
 		connectionId: "c1",
 		id: "d1",
@@ -91,9 +94,15 @@ function setup(
 			zoneId: "z1",
 			zoneName: "example.com",
 		}),
+		update: async (input: unknown) => {
+			updates.push(input);
+		},
 		zone: () => ({ id: "z1", name: "example.com" }),
 	} as never;
 	restorers.push(
+		spyOn(EdgeMoveDTO, "isDirect").mockImplementation(async (host: string) =>
+			direct.has(host),
+		),
 		spyOn(DomainDTO, "list").mockResolvedValue([domain]),
 		spyOn(DomainDTO, "forHostname").mockImplementation(async (host: string) =>
 			host === "example.com" || host.endsWith(".example.com") ? domain : null,
@@ -125,7 +134,7 @@ function setup(
 			),
 		),
 	);
-	return { domain, tracked };
+	return { direct, domain, tracked, updates };
 }
 
 describe("recordFor", () => {
@@ -553,5 +562,93 @@ describe("DomainDnsService following the public IP", () => {
 		const calls = publicIpAnswers("203.0.113.10");
 		await DomainDnsService.followPublicIp();
 		expect(calls).toEqual([]);
+	});
+
+	test("remapping drops the wildcard after giving every served and mail host its own record", async () => {
+		const records: DnsRecord[] = [
+			{
+				content: "198.51.100.1",
+				id: "w",
+				name: "*.example.com",
+				priority: null,
+				ttl: 60,
+				type: "A",
+			},
+			{
+				content: "mail.example.com",
+				id: "mx",
+				name: "example.com",
+				priority: 10,
+				ttl: 3600,
+				type: "MX",
+			},
+			{
+				content: "198.51.100.1",
+				id: "hand",
+				name: "kept.example.com",
+				priority: null,
+				ttl: 3600,
+				type: "A",
+			},
+		];
+		const { domain, tracked, updates } = setup(records, "198.51.100.1", false);
+		expect(
+			await DomainDnsService.remapWithoutWildcard(domain, [
+				"App.example.com",
+				"kept.example.com",
+				"elsewhere.net",
+			]),
+		).toEqual([
+			"app.example.com: created A → 198.51.100.1",
+			"mail.example.com: created A → 198.51.100.1",
+			"*.example.com: removed A 198.51.100.1",
+			"service records turned on",
+		]);
+		expect(records.map((record) => record.name).sort()).toEqual([
+			"app.example.com",
+			"example.com",
+			"kept.example.com",
+			"mail.example.com",
+		]);
+		expect([...tracked.keys()].sort()).toEqual([
+			"app.example.com",
+			"mail.example.com",
+		]);
+		expect(updates).toEqual([{ autoRecords: true }]);
+	});
+
+	test("a moved hostname points at the public IP, stays there on sync, and goes back to the target", async () => {
+		const records: DnsRecord[] = [
+			{
+				content: "198.51.100.1",
+				id: "a",
+				name: "app.example.com",
+				priority: null,
+				ttl: 3600,
+				type: "A",
+			},
+		];
+		const { direct } = setup(records, "198.51.100.1");
+		publicIpAnswers("203.0.113.7");
+		await DomainDnsService.publicIp(true);
+
+		expect(await DomainDnsService.pointHost("app.example.com", true)).toBe(
+			"A 198.51.100.1 → 203.0.113.7",
+		);
+		expect(records[0]).toMatchObject({ content: "203.0.113.7", ttl: 60 });
+
+		direct.add("app.example.com");
+		expect(
+			await DomainDnsService.syncHostname("app.example.com"),
+		).toMatchObject({ ok: true });
+		expect(records).toHaveLength(1);
+		expect(records[0]?.content).toBe("203.0.113.7");
+
+		direct.clear();
+		await DomainDnsService.pointHost("app.example.com", false);
+		expect(records[0]).toMatchObject({ content: "198.51.100.1", ttl: 60 });
+		await expect(
+			DomainDnsService.pointHost("app.elsewhere.net", true),
+		).rejects.toThrow("isn't under a domain");
 	});
 });
