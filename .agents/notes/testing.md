@@ -378,10 +378,8 @@ removed because it buried the first attempt's output behind two more, which is
 exactly what you need to read when the failure turns out not to be flake. Re-run
 the job by hand instead. `screenshots-refresh.yaml` (`workflow_dispatch`,
 `contents: write`) calls that same workflow, downloads the artefact over
-`docs/images/`, and commits the result with `[skip ci]`, then pings the docs
-site the way `docs-update.yaml` does — `[skip ci]` stops the push from
-re-running the whole publish pipeline, and a `GITHUB_TOKEN` push wouldn't
-trigger `docs-update.yaml` anyway.
+`docs/images/`, and commits the result with `[skip ci]`, which stops the push
+from re-running the whole publish pipeline.
 
 **The gallery refreshes once per stable release, not per merge.**
 `publish.yaml`'s `stable-screenshots` job calls `screenshots-refresh.yaml` (also

@@ -6,8 +6,6 @@ on:
     secrets:
       RELEASE_TOKEN:
         required: true
-      DOCS_TRIGGER_TOKEN:
-        required: false
 
 concurrency:
   group: screenshots-refresh
@@ -29,8 +27,6 @@ jobs:
     name: Commit
     needs: [capture]
     runs-on: ubuntu-latest
-    env:
-      DOCS_TRIGGER_TOKEN: ${{ secrets.DOCS_TRIGGER_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +40,6 @@ jobs:
           path: docs/images
 
       - name: Commit them
-        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -56,15 +51,3 @@ jobs:
           git commit -m "chore(docs): refresh screenshots [skip ci]"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Trigger docs build
-        if:
-          steps.commit.outputs.pushed == 'true' && github.ref_name == 'main' &&
-          env.DOCS_TRIGGER_TOKEN != ''
-        run: |
-          curl -X POST \
-            -H "Authorization: token $DOCS_TRIGGER_TOKEN" \
-            -H "Accept: application/vnd.github.v3+json" \
-            https://api.github.com/repos/zedensix/zedensix/dispatches \
-            -d '{"event_type":"docs-update"}'

@@ -571,4 +571,3 @@ jobs:
     uses: ./.github/workflows/screenshots-refresh.yaml
     secrets:
       RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-      DOCS_TRIGGER_TOKEN: ${{ secrets.DOCS_TRIGGER_TOKEN }}
