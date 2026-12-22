@@ -31,6 +31,12 @@ export function registerRedirectTools(server: McpServer, api: ApiCall): void {
 			.describe(
 				"Relay requests to the destination (a reverse proxy to, say, an app on another machine) instead of redirecting to it",
 			),
+		siteId: z
+			.string()
+			.nullable()
+			.describe(
+				"For a proxy, the id of the site (a remote network connected with Newt, see the Sites page) the destination is reached through; null reaches it from this server",
+			),
 		source: z
 			.string()
 			.describe(
@@ -61,6 +67,7 @@ export function registerRedirectTools(server: McpServer, api: ApiCall): void {
 				keepPath: fields.keepPath.optional(),
 				permanent: fields.permanent.optional(),
 				proxy: fields.proxy.optional(),
+				siteId: fields.siteId.optional(),
 				source: fields.source,
 			}),
 		},
@@ -80,6 +87,7 @@ export function registerRedirectTools(server: McpServer, api: ApiCall): void {
 				permanent: fields.permanent.optional(),
 				proxy: fields.proxy.optional(),
 				redirectId,
+				siteId: fields.siteId.optional(),
 				source: fields.source.optional(),
 			}),
 		},

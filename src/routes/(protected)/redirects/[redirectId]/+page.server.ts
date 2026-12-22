@@ -1,6 +1,7 @@
 import { error, fail } from "@sveltejs/kit";
 
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
+import { SiteDTO } from "#lib/dto/site-dto.js";
 import { Logger } from "#lib/logger.js";
 import { parseRedirectInput } from "#lib/server/redirect-form.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
@@ -19,7 +20,14 @@ export const load = async ({ params, parent }) => {
 		error(404, "Redirect not found");
 	}
 
-	return { redirect: found.toJSON() };
+	const sites = await SiteDTO.list();
+	return {
+		redirect: found.toJSON(),
+		sites: sites.map((site) => ({
+			id: site.view().id,
+			name: site.view().name,
+		})),
+	};
 };
 
 export const actions = {

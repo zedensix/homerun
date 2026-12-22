@@ -1,6 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
+import { SiteDTO } from "#lib/dto/site-dto.js";
 import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
 import { parseListQuery } from "#lib/server/list-query.js";
@@ -19,12 +20,18 @@ export const load = async ({ parent, url }) => {
 		{ sortKeys: sortKeysOf(BASE_SORTS) },
 		preferences.perPage,
 	);
-	const paged = await RedirectDTO.listPaged(query);
+	const [paged, sites] = await Promise.all([
+		RedirectDTO.listPaged(query),
+		SiteDTO.list(),
+	]);
 	return {
 		filtered: query.active,
 		page: paged.page,
 		perPage: paged.perPage,
 		redirects: paged.items.map((r) => r.toJSON()),
+		siteNames: Object.fromEntries(
+			sites.map((site) => [site.view().id, site.view().name]),
+		),
 		total: paged.total,
 	};
 };

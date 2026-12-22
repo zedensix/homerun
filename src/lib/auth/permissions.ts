@@ -53,10 +53,11 @@ export const PERMISSION_AREAS = [
 		routes: ["/cron-jobs", "/api/v1/cron-jobs"],
 	},
 	{
-		description: "Hostname and path redirects.",
+		description:
+			"Hostname and path redirects, and the sites (networks connected with Newt) a proxy reaches through.",
 		key: "redirects",
 		label: "Redirects",
-		routes: ["/redirects", "/api/v1/redirects"],
+		routes: ["/redirects", "/api/v1/redirects", "/sites"],
 	},
 	{
 		description: "Public status pages.",

@@ -17,6 +17,7 @@ export interface RedirectFields {
 	keepPath: boolean;
 	permanent: boolean;
 	proxy: boolean;
+	siteId: string | null;
 	source: string;
 }
 

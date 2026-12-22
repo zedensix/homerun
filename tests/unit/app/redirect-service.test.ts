@@ -29,6 +29,8 @@ const { RedirectService, redirectHost } =
 	await import("../../../src/lib/services/redirect.service");
 const { redirectSchema } =
 	await import("../../../src/lib/server/validation/redirect");
+const { SiteTunnelService } =
+	await import("../../../src/lib/services/site-tunnel.service");
 
 type DnsResult = Awaited<ReturnType<typeof dnsModule.syncDns>>[number];
 
@@ -40,6 +42,7 @@ function rule(overrides: Record<string, unknown> = {}) {
 		keepPath: true,
 		permanent: true,
 		proxy: false,
+		siteId: null,
 		source: "old.example.com",
 		...overrides,
 	};
@@ -74,6 +77,7 @@ beforeEach(async () => {
 	syncResults = [];
 	syncError = null;
 	logs.length = 0;
+	stub(SiteTunnelService, "sync", async () => {});
 	stub(RedirectDTO, "list", async () => {
 		if (listError) {
 			throw listError;
@@ -256,6 +260,7 @@ describe("redirectSchema", () => {
 			keepPath: true,
 			permanent: false,
 			proxy: false,
+			siteId: null,
 			source: "old.example.com/blog",
 		});
 	});

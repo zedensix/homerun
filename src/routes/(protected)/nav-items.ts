@@ -7,6 +7,7 @@ import {
 	BookOpen,
 	Bot,
 	Boxes,
+	Cable,
 	CalendarClock,
 	Clock,
 	CloudUpload,
@@ -292,6 +293,14 @@ export const allNavItems: NavItem[] = [
 		href: resolve("redirects"),
 		icon: ArrowRightLeft,
 		label: "Redirects",
+	},
+	{
+		category: "Networking",
+		description: "Other networks connected with Newt",
+		exact: false,
+		href: resolve("sites"),
+		icon: Cable,
+		label: "Sites",
 	},
 	{
 		category: "Networking",

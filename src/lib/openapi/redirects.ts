@@ -25,6 +25,10 @@ export const redirectResponse = z.object({
 	keepPath: z.boolean(),
 	permanent: z.boolean(),
 	proxy: z.boolean(),
+	siteId: z.string().nullable().meta({
+		description:
+			"The site a proxy reaches its destination through, null for this server",
+	}),
 	source: z.string().meta({
 		description: "Lowercase hostname plus an optional path prefix",
 	}),

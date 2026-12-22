@@ -17,6 +17,7 @@ const rule = (over: Partial<Parameters<typeof redirectRegexFor>[0]> = {}) => ({
 	keepPath: true,
 	permanent: true,
 	proxy: false,
+	siteId: null,
 	source: "old.example.com",
 	...over,
 });
@@ -166,6 +167,38 @@ describe("redirectsConfig", () => {
 			loadBalancer: {
 				passHostHeader: true,
 				servers: [{ url: "http://192.168.1.50:8123" }],
+			},
+		});
+	});
+
+	test("a proxy through a site relays to the tunnel, naming the site and origin in a header", () => {
+		const out = redirectsConfig(
+			[
+				rule({
+					destination: "http://192.168.1.50:8123/ignored",
+					proxy: true,
+					siteId: "site1",
+					source: "ha.example.com",
+				}),
+			],
+			options,
+		);
+		const parsed = JSON.parse(out ?? "");
+		expect(parsed.http.routers["homerun-redirect-abc"]).toMatchObject({
+			middlewares: ["homerun-redirect-abc"],
+			service: "homerun-redirect-abc",
+		});
+		expect(parsed.http.middlewares["homerun-redirect-abc"]).toEqual({
+			headers: {
+				customRequestHeaders: {
+					"X-Homerun-Tunnel": "site1 http://192.168.1.50:8123",
+				},
+			},
+		});
+		expect(parsed.http.services["homerun-redirect-abc"]).toEqual({
+			loadBalancer: {
+				passHostHeader: true,
+				servers: [{ url: "http://homerun-tunnel:8082" }],
 			},
 		});
 	});

@@ -31,6 +31,7 @@ import { MailWatchScheduler } from "./cron/mail-watch-scheduler.ts";
 import { MirrorGcScheduler } from "./cron/mirror-gc-scheduler.ts";
 import { PipelineSyncScheduler } from "./cron/pipeline-sync-scheduler.ts";
 import { PublicIpScheduler } from "./cron/public-ip-scheduler.ts";
+import { SiteTunnelScheduler } from "./cron/site-tunnel-scheduler.ts";
 import { SwarmDnsWatch } from "./cron/swarm-dns-watch.ts";
 import { TraceRetentionScheduler } from "./cron/trace-retention-scheduler.ts";
 import { UpdateCheckScheduler } from "./cron/update-check-scheduler.ts";
@@ -96,6 +97,7 @@ class CronServiceClass {
 
 	private readonly ipBanScheduler = new IpBanScheduler();
 	private readonly publicIpScheduler = new PublicIpScheduler();
+	private readonly siteTunnelScheduler = new SiteTunnelScheduler();
 	private readonly backupCapacityScheduler = new BackupCapacityScheduler();
 
 	private readonly mailWatchScheduler = new MailWatchScheduler();
@@ -187,6 +189,11 @@ class CronServiceClass {
 	/** Starts the five-minute pass moving the records of domains that follow the public IP onto the current one. */
 	startPublicIpScheduler(): void {
 		this.publicIpScheduler.start();
+	}
+
+	/** Starts the ten-second pass handing the sites to the tunnel Newt connects to. */
+	startSiteTunnelScheduler(): void {
+		this.siteTunnelScheduler.start();
 	}
 
 	/** Starts the five-minute watch over the mail server's container and deliveries. */

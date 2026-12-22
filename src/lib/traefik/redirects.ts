@@ -1,4 +1,8 @@
 import { DOMAIN_RE } from "#lib/service/domains.js";
+import {
+	SITE_TUNNEL_HEADER,
+	SITE_TUNNEL_PROXY_URL,
+} from "#lib/services/docker/site-tunnel/container.js";
 
 export const REDIRECTS_FILE = "homerun-redirects.yml";
 
@@ -11,6 +15,7 @@ export interface RedirectRule {
 	keepPath: boolean;
 	permanent: boolean;
 	proxy: boolean;
+	siteId: string | null;
 	source: string;
 }
 
@@ -96,7 +101,9 @@ export function redirectRouterRule(host: string, pathPrefix: string): string {
  * The Traefik dynamic config (JSON, which is valid YAML) with one router per
  * enabled redirect: a `redirectRegex` middleware and the shared
  * `noop@internal` service for a redirect, a load-balancer service on the
- * destination's origin for a proxy. Null when there's nothing to write. Each
+ * destination's origin for a proxy, or on the site tunnel for a proxy
+ * through a site, with a middleware naming the site and the origin for the
+ * tunnel. Null when there's nothing to write. Each
  * router sits above a service's own routers, blocked paths and login-wall
  * splits included, so a redirect configured on a service's host still wins.
  */
@@ -125,13 +132,27 @@ export function redirectsConfig(
 			tls: resolver ? { certResolver: resolver } : {},
 		};
 		if (rule.proxy) {
+			const origin = new URL(rule.destination).origin;
 			services[name] = {
 				loadBalancer: {
 					passHostHeader: true,
-					servers: [{ url: new URL(rule.destination).origin }],
+					servers: [{ url: rule.siteId ? SITE_TUNNEL_PROXY_URL : origin }],
 				},
 			};
-			routers[name] = { ...router, service: name };
+			if (rule.siteId) {
+				middlewares[name] = {
+					headers: {
+						customRequestHeaders: {
+							[SITE_TUNNEL_HEADER]: `${rule.siteId} ${origin}`,
+						},
+					},
+				};
+			}
+			routers[name] = {
+				...router,
+				...(rule.siteId ? { middlewares: [name] } : {}),
+				service: name,
+			};
 			continue;
 		}
 		middlewares[name] = {

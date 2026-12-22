@@ -1204,6 +1204,13 @@
       "when": 1797946223758,
       "tag": "0171_unusual_earthquake",
       "breakpoints": true
+    },
+    {
+      "idx": 172,
+      "version": "7",
+      "when": 1797951859364,
+      "tag": "0172_swift_texas_twister",
+      "breakpoints": true
     }
   ],
   "version": "7"

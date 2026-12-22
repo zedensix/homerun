@@ -9,7 +9,7 @@
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
-	const { form } = $props();
+	const { data, form } = $props();
 
 	onMount(() => title.set("New Redirect"));
 
@@ -49,12 +49,14 @@
 			<p class="text-sm text-red-500">{form.error}</p>
 		{/if}
 		<RedirectFields
+			sites={data.sites}
 			values={{
 				destination: "",
 				enabled: true,
 				keepPath: true,
 				permanent: true,
 				proxy: false,
+				siteId: null,
 				source: "",
 			}}
 		/>

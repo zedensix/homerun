@@ -55,7 +55,7 @@
 			{#if form?.error}
 				<p class="text-sm text-red-500">{form.error}</p>
 			{/if}
-			<RedirectFields values={item} />
+			<RedirectFields sites={data.sites} values={item} />
 		</form>
 	</section>
 </div>

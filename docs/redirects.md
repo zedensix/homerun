@@ -23,13 +23,17 @@ Each redirect has:
   request's path, query string and `Host` header go through as they came; the
   destination's own path is ignored. **Keep the path** and **Permanent** don't
   apply.
+- **Reached from** (proxy only): this server, or a [site](sites.md), another
+  network connected with Newt, the destination then being an address on that
+  network.
 - **Enabled**: off keeps the redirect around without serving it.
 
 A proxy is how an app on a machine outside this server gets a hostname, a
 certificate and Homerun's IP bans and CrowdSec bouncer: point it at an address
 this server reaches, such as `http://192.168.1.50:8123` on a network linked over
-WireGuard. It has no login wall, so leave that to the app. An `https://`
-destination must present a certificate Traefik trusts.
+WireGuard, or at an address on a site's network. It has no login wall, so leave
+that to the app. An `https://` destination must present a certificate Traefik
+trusts; through a site, use `http://`.
 
 Each source can only have one redirect. The dashboard's own hostname, the
 registry and object storage's public hosts and status page domains can't be
@@ -61,7 +65,8 @@ The list has a switch per redirect to turn it on or off without opening it.
 ## API, CLI and MCP
 
 `GET|POST /api/v1/redirects` and `GET|PATCH|DELETE /api/v1/redirects/:id` manage
-them (`PATCH` changes only the fields sent, `{"enabled": false}` turns one off).
-The CLI has `homerun redirects list|get|create|update|enable|disable|delete`,
-and the MCP server `list_redirects`, `create_redirect`, `update_redirect` and
-`delete_redirect`.
+them (`PATCH` changes only the fields sent, `{"enabled": false}` turns one off;
+`siteId` picks the site a proxy goes through, `null` this server). The CLI has
+`homerun redirects list|get|create|update|enable|disable|delete`
+(`--site <id>`), and the MCP server `list_redirects`, `create_redirect`,
+`update_redirect` and `delete_redirect`.

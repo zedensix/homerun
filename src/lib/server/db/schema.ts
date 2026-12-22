@@ -727,6 +727,21 @@ export const blockedHit = pgTable(
 	],
 );
 
+export const site = pgTable(
+	"site",
+	{
+		createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+		id: text("id").primaryKey(),
+		lastSeenAt: timestamp("last_seen_at", { mode: "date" }),
+		name: text("name").notNull(),
+		secretHash: text("secret_hash").notNull(),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+	},
+	(table) => [index("site_userId_idx").on(table.userId)],
+);
+
 export const redirect = pgTable(
 	"redirect",
 	{
@@ -737,6 +752,7 @@ export const redirect = pgTable(
 		keepPath: boolean("keep_path").notNull().default(true),
 		permanent: boolean("permanent").notNull().default(true),
 		proxy: boolean("proxy").notNull().default(false),
+		siteId: text("site_id").references(() => site.id, { onDelete: "cascade" }),
 		source: text("source").notNull(),
 		updatedAt: timestamp("updated_at", { mode: "date" })
 			.$onUpdate(() => new Date())
@@ -2942,6 +2958,7 @@ export type RemoteHost = typeof remoteHost.$inferSelect;
 export type Workstation = typeof workstation.$inferSelect;
 export type WorkstationPreset = typeof workstationPreset.$inferSelect;
 export type Redirect = typeof redirect.$inferSelect;
+export type Site = typeof site.$inferSelect;
 export type MailDomain = typeof mailDomain.$inferSelect;
 export type MailMailbox = typeof mailMailbox.$inferSelect;
 export type MailAlias = typeof mailAlias.$inferSelect;

@@ -14,6 +14,7 @@ import {
 
 import { deleteDns, syncDns } from "./dns.service.ts";
 import { certResolverFor } from "./docker/cert-resolver.ts";
+import { SiteTunnelService } from "./site-tunnel.service.ts";
 
 /** The host a redirect answers on, or null when its source isn't valid. */
 export function redirectHost(source: string): string | null {
@@ -28,7 +29,8 @@ class RedirectServiceClass {
 	 * Rewrites the whole redirects file in `config.traefik.dynamicConfigDir`
 	 * from the enabled rows (or removes it when there are none), then syncs
 	 * every enabled redirect's host through the configured DNS providers and
-	 * deletes the ones in `previousHosts` no enabled redirect uses any more.
+	 * deletes the ones in `previousHosts` no enabled redirect uses any more,
+	 * and hands the site tunnel the addresses the proxies reach through it.
 	 * Hosts a service routes are left to that service. Failures are logged,
 	 * not thrown.
 	 */
@@ -43,6 +45,7 @@ class RedirectServiceClass {
 			return;
 		}
 		await this.#writeTraefikConfig(rules);
+		await SiteTunnelService.sync();
 		await this.#syncDns(rules, previousHosts);
 	}
 

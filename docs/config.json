@@ -129,6 +129,10 @@
 					"icon": "signpost"
 				},
 				{
+					"slug": "sites",
+					"icon": "cable"
+				},
+				{
 					"slug": "mail",
 					"title": "Mail server",
 					"icon": "mail"

@@ -17,6 +17,10 @@ export const redirectSchema = z
 		keepPath: checkbox,
 		permanent: checkbox,
 		proxy: checkbox,
+		siteId: z.preprocess(
+			(val) => (typeof val === "string" && val.trim() ? val.trim() : null),
+			z.string().nullable(),
+		),
 		source: z.string().trim().min(1, "Source is required."),
 	})
 	.transform((input, ctx) => {
@@ -35,6 +39,13 @@ export const redirectSchema = z
 				code: "custom",
 				message: "Destination must be a full http(s) URL.",
 				path: ["destination"],
+			});
+		}
+		if (input.siteId && !input.proxy) {
+			ctx.addIssue({
+				code: "custom",
+				message: "Only a proxy can go through a site.",
+				path: ["siteId"],
 			});
 		}
 		return { ...input, destination: destination ?? "", source: source ?? "" };

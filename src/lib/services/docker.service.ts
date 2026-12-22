@@ -54,6 +54,7 @@ import { DockerOtelMixin } from "./docker/otel/index.ts";
 import { DockerPackageRegistryMixin } from "./docker/package-registry/index.ts";
 import { DockerReconcileMixin } from "./docker/reconcile.ts";
 import { DockerRevisionMixin } from "./docker/revisions.ts";
+import { DockerSiteTunnelMixin } from "./docker/site-tunnel/index.ts";
 import { DockerSwarmMixin } from "./docker/swarm/index.ts";
 import { DockerSwarmReplicasMixin } from "./docker/swarm/replicas.ts";
 import { DockerTerminalMixin } from "./docker/terminal.ts";
@@ -62,24 +63,26 @@ import { DockerTerminalMixin } from "./docker/terminal.ts";
 // `this` : containers before one-off (runOneOff calls this.pullImage), core
 // services before the Newt tunnel (it calls this.applyTraefikFlags). The
 // rest have no cross-concern dependency, so their position is arbitrary.
-class DockerServiceClass extends DockerPackageRegistryMixin(
-	DockerMailMixin(
-		DockerCrowdsecMixin(
-			DockerOtelMixin(
-				DockerGarageMixin(
-					DockerRevisionMixin(
-						DockerImageScanMixin(
-							DockerCleanupMixin(
-								DockerOneOffMixin(
-									DockerTerminalMixin(
-										DockerNewtMixin(
-											DockerCoreServicesMixin(
-												DockerCustomSslMixin(
-													DockerReconcileMixin(
-														DockerSwarmReplicasMixin(
-															DockerSwarmMixin(
-																DockerContainerMixin(
-																	DockerNetworkMixin(BaseDockerService),
+class DockerServiceClass extends DockerSiteTunnelMixin(
+	DockerPackageRegistryMixin(
+		DockerMailMixin(
+			DockerCrowdsecMixin(
+				DockerOtelMixin(
+					DockerGarageMixin(
+						DockerRevisionMixin(
+							DockerImageScanMixin(
+								DockerCleanupMixin(
+									DockerOneOffMixin(
+										DockerTerminalMixin(
+											DockerNewtMixin(
+												DockerCoreServicesMixin(
+													DockerCustomSslMixin(
+														DockerReconcileMixin(
+															DockerSwarmReplicasMixin(
+																DockerSwarmMixin(
+																	DockerContainerMixin(
+																		DockerNetworkMixin(BaseDockerService),
+																	),
 																),
 															),
 														),

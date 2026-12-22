@@ -653,6 +653,10 @@ export const redirectApiBody = z.object({
 		description:
 			"Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then.",
 	}),
+	siteId: z.string().nullable().optional().meta({
+		description:
+			"For a proxy, the site (a remote network connected with Newt) the destination is reached through; null reaches it from this server",
+	}),
 	source: z.string().optional().meta({
 		description:
 			'A hostname with an optional path prefix, e.g. "old.example.com" or "example.com/blog"',

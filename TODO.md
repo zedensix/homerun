@@ -75,6 +75,10 @@ When done delete the entry, no bloat.
 
 ## Medium
 
+- [ ] Sites (networks connected with Newt) are only managed from the dashboard:
+      give them REST routes, CLI commands, MCP tools and a Terraform resource
+      like redirects have, and let a site forward UDP ports too.
+
 - [ ] Volume backups, pre-backup commands, the web terminal and per-replica
       stats only reach the manager's own daemon, so a service moved to another
       swarm node from the Migration page loses them until that node becomes the

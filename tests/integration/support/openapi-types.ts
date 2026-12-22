@@ -14144,6 +14144,8 @@ export interface operations {
 						keepPath: boolean;
 						permanent: boolean;
 						proxy: boolean;
+						/** @description The site a proxy reaches its destination through, null for this server */
+						siteId: string | null;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */
@@ -14197,6 +14199,8 @@ export interface operations {
 					permanent?: boolean;
 					/** @description Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then. */
 					proxy?: boolean;
+					/** @description For a proxy, the site (a remote network connected with Newt) the destination is reached through; null reaches it from this server */
+					siteId?: string | null;
 					/** @description A hostname with an optional path prefix, e.g. "old.example.com" or "example.com/blog" */
 					source?: string;
 				};
@@ -14218,6 +14222,8 @@ export interface operations {
 						keepPath: boolean;
 						permanent: boolean;
 						proxy: boolean;
+						/** @description The site a proxy reaches its destination through, null for this server */
+						siteId: string | null;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */
@@ -14291,6 +14297,8 @@ export interface operations {
 						keepPath: boolean;
 						permanent: boolean;
 						proxy: boolean;
+						/** @description The site a proxy reaches its destination through, null for this server */
+						siteId: string | null;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */
@@ -14420,6 +14428,8 @@ export interface operations {
 					permanent?: boolean;
 					/** @description Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then. */
 					proxy?: boolean;
+					/** @description For a proxy, the site (a remote network connected with Newt) the destination is reached through; null reaches it from this server */
+					siteId?: string | null;
 					/** @description A hostname with an optional path prefix, e.g. "old.example.com" or "example.com/blog" */
 					source?: string;
 				};
@@ -14441,6 +14451,8 @@ export interface operations {
 						keepPath: boolean;
 						permanent: boolean;
 						proxy: boolean;
+						/** @description The site a proxy reaches its destination through, null for this server */
+						siteId: string | null;
 						/** @description Lowercase hostname plus an optional path prefix */
 						source: string;
 						/** @description ISO 8601 timestamp */

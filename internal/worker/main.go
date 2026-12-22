@@ -27,6 +27,7 @@ import (
 	"github.com/zedensix/homerun/internal/logship"
 	"github.com/zedensix/homerun/internal/secrets"
 	"github.com/zedensix/homerun/internal/tracing"
+	"github.com/zedensix/homerun/internal/tunnel"
 )
 
 const helpText = `
@@ -43,6 +44,7 @@ HTTP surface for git builds, image export and host stats, nothing else.
 
 Usage:
   homerun-worker            Start the worker (reads its config from env vars)
+  homerun-worker tunnel     Run the server Newt sites connect to (the app starts it)
   homerun-worker --version  Print the version and exit
 
 Environment:
@@ -72,6 +74,13 @@ func Main() {
 			return
 		case "--help", "-h":
 			fmt.Print(helpText)
+			return
+		case "tunnel":
+			log.SetFlags(0)
+			if err := tunnel.Run(); err != nil {
+				fmt.Fprintf(os.Stderr, "[tunnel] %s\n", err)
+				os.Exit(1)
+			}
 			return
 		}
 	}

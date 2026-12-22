@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Input } from "@zedensix/ui/input";
+	import * as Select from "@zedensix/ui/select";
 	import { untrack } from "svelte";
 
 	import CheckBox from "#lib/components/check-box.svelte";
@@ -11,12 +12,22 @@
 		keepPath: boolean;
 		permanent: boolean;
 		proxy: boolean;
+		siteId: string | null;
 		source: string;
 	}
 
-	const { values }: { values: RedirectValues } = $props();
+	const {
+		sites,
+		values,
+	}: { sites: { id: string; name: string }[]; values: RedirectValues } =
+		$props();
 
+	const THIS_SERVER = "this-server";
 	let proxy = $state(untrack(() => values.proxy));
+	let siteId = $state(untrack(() => values.siteId ?? THIS_SERVER));
+	const siteLabel = $derived(
+		sites.find((site) => site.id === siteId)?.name ?? "This server",
+	);
 </script>
 
 <div>
@@ -46,7 +57,7 @@
 	/>
 	<p class="text-text-subtle mt-1.5 text-xs">
 		{proxy
-			? "The address Traefik relays requests to, like http://192.168.1.50:8123 on a network this server reaches (a WireGuard peer, say). Its path is ignored."
+			? "The address requests are relayed to, like http://192.168.1.50:8123, on the network of the site below. Its path is ignored."
 			: "Where visitors are sent."}
 	</p>
 </div>
@@ -57,6 +68,29 @@
 	name="proxy"
 	bind:checked={proxy}
 />
+{#if proxy}
+	<div>
+		<label class={label} for="siteId">Reached from</label>
+		<input
+			name="siteId"
+			type="hidden"
+			value={siteId === THIS_SERVER ? "" : siteId}
+		/>
+		<Select.Root type="single" bind:value={siteId}>
+			<Select.Trigger class="w-full" id="siteId">{siteLabel}</Select.Trigger>
+			<Select.Content>
+				<Select.Item label="This server" value={THIS_SERVER} />
+				{#each sites as site (site.id)}
+					<Select.Item label={site.name} value={site.id} />
+				{/each}
+			</Select.Content>
+		</Select.Root>
+		<p class="text-text-subtle mt-1.5 text-xs">
+			A site is another network connected to Homerun with Newt (Sites page): the
+			destination is an address on it.
+		</p>
+	</div>
+{/if}
 {#if !proxy}
 	<CheckBox
 		checked={values.keepPath}

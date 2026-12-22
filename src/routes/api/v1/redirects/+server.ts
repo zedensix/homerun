@@ -36,6 +36,7 @@ export const POST = async ({ request, locals }) => {
 		keepPath: true,
 		permanent: true,
 		proxy: false,
+		siteId: null,
 		...body.data,
 	});
 	if ("error" in result) {

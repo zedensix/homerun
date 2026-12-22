@@ -23002,6 +23002,10 @@
 											"proxy": {
 												"type": "boolean"
 											},
+											"siteId": {
+												"description": "The site a proxy reaches its destination through, null for this server",
+												"type": ["string", "null"]
+											},
 											"source": {
 												"description": "Lowercase hostname plus an optional path prefix",
 												"type": "string"
@@ -23022,6 +23026,7 @@
 											"keepPath",
 											"permanent",
 											"proxy",
+											"siteId",
 											"source",
 											"updatedAt",
 											"userId"
@@ -23110,6 +23115,10 @@
 										"description": "Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then.",
 										"type": "boolean"
 									},
+									"siteId": {
+										"description": "For a proxy, the site (a remote network connected with Newt) the destination is reached through; null reaches it from this server",
+										"type": ["string", "null"]
+									},
 									"source": {
 										"description": "A hostname with an optional path prefix, e.g. \"old.example.com\" or \"example.com/blog\"",
 										"type": "string"
@@ -23150,6 +23159,10 @@
 										"proxy": {
 											"type": "boolean"
 										},
+										"siteId": {
+											"description": "The site a proxy reaches its destination through, null for this server",
+											"type": ["string", "null"]
+										},
 										"source": {
 											"description": "Lowercase hostname plus an optional path prefix",
 											"type": "string"
@@ -23170,6 +23183,7 @@
 										"keepPath",
 										"permanent",
 										"proxy",
+										"siteId",
 										"source",
 										"updatedAt",
 										"userId"
@@ -23385,6 +23399,10 @@
 										"proxy": {
 											"type": "boolean"
 										},
+										"siteId": {
+											"description": "The site a proxy reaches its destination through, null for this server",
+											"type": ["string", "null"]
+										},
 										"source": {
 											"description": "Lowercase hostname plus an optional path prefix",
 											"type": "string"
@@ -23405,6 +23423,7 @@
 										"keepPath",
 										"permanent",
 										"proxy",
+										"siteId",
 										"source",
 										"updatedAt",
 										"userId"
@@ -23519,6 +23538,10 @@
 										"description": "Relay requests to the destination (a reverse proxy, the source's path, query string and Host header kept) instead of redirecting to it. keepPath and permanent don't apply then.",
 										"type": "boolean"
 									},
+									"siteId": {
+										"description": "For a proxy, the site (a remote network connected with Newt) the destination is reached through; null reaches it from this server",
+										"type": ["string", "null"]
+									},
 									"source": {
 										"description": "A hostname with an optional path prefix, e.g. \"old.example.com\" or \"example.com/blog\"",
 										"type": "string"
@@ -23559,6 +23582,10 @@
 										"proxy": {
 											"type": "boolean"
 										},
+										"siteId": {
+											"description": "The site a proxy reaches its destination through, null for this server",
+											"type": ["string", "null"]
+										},
 										"source": {
 											"description": "Lowercase hostname plus an optional path prefix",
 											"type": "string"
@@ -23579,6 +23606,7 @@
 										"keepPath",
 										"permanent",
 										"proxy",
+										"siteId",
 										"source",
 										"updatedAt",
 										"userId"

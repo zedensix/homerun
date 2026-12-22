@@ -1349,10 +1349,15 @@
 					"name": "proxy",
 					"tf": "proxy",
 					"default": false
+				},
+				{
+					"kind": "string",
+					"name": "siteId",
+					"tf": "site_id"
 				}
 			],
 			"collectionPath": "/redirects",
-			"description": "A hostname, or a path under it, redirected or proxied to a URL.",
+			"description": "A host or path redirected or proxied to a URL.",
 			"importId": ["id"],
 			"itemPath": "/redirects/{id}",
 			"label": "source",

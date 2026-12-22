@@ -34,7 +34,11 @@
 			subtitle: [
 				`→ ${item.destination}`,
 				...(item.proxy
-					? ["proxied"]
+					? [
+							item.siteId
+								? `proxied through ${data.siteNames[item.siteId] ?? "a site"}`
+								: "proxied",
+						]
 					: [
 							item.permanent ? "permanent" : "temporary",
 							item.keepPath ? "keeps path" : "fixed destination",
