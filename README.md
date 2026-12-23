@@ -6,16 +6,16 @@
 >
 > The images are now **`docker.io/zedensix/homerun`** and
 > **`docker.io/zedensix/homerun-worker`**, and the repository is
-> **`github.com/zedensix/homerun`**. The old `zedensix` Docker Hub account no
+> **`github.com/zedensix/homerun`**. The old `orochibraru` Docker Hub account no
 > longer exists.
 >
 > **An instance installed before November 12, 2026 can't update itself any
-> more**: it keeps pulling `zedensix/homerun`, which is gone. Switch it once, as
-> the user Homerun runs under (`homerun` by default):
+> more**: it keeps pulling `orochibraru/homerun`, which is gone. Switch it once,
+> as the user Homerun runs under (`homerun` by default):
 >
 > ```sh
 > cd ~/homerun
-> sed -i 's#zedensix/homerun#zedensix/homerun#g' .env compose*.yaml
+> sed -i 's#orochibraru/homerun#zedensix/homerun#g' .env compose*.yaml
 > docker compose pull && docker compose up -d
 > ```
 >
