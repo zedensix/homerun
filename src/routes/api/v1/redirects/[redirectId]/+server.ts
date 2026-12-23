@@ -40,6 +40,7 @@ export const PATCH = async ({ params, request, locals }) => {
 	const current = found.toJSON();
 	const result = await parseRedirectInput(
 		{
+			authRequired: current.authRequired,
 			destination: current.destination,
 			enabled: current.enabled,
 			keepPath: current.keepPath,

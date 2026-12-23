@@ -11,6 +11,7 @@ const {
 } = await import("../../../src/lib/traefik/redirects");
 
 const rule = (over: Partial<Parameters<typeof redirectRegexFor>[0]> = {}) => ({
+	authRequired: false,
 	destination: "https://new.example.com/",
 	enabled: true,
 	id: "abc",
@@ -110,7 +111,12 @@ describe("redirectRegexFor", () => {
 });
 
 describe("redirectsConfig", () => {
-	const options = { certResolver: () => "le", entrypoint: "websecure" };
+	const options = {
+		authCheckUrl: (id: string) =>
+			`http://homerun:3000/api/v1/auth-check?redirect=${id}`,
+		certResolver: () => "le",
+		entrypoint: "websecure",
+	};
 
 	test("one router and middleware per enabled redirect", () => {
 		const out = redirectsConfig(
@@ -201,6 +207,68 @@ describe("redirectsConfig", () => {
 				servers: [{ url: "http://homerun-tunnel:8082" }],
 			},
 		});
+	});
+
+	test("a proxy with the login wall goes through forwardAuth before the site header", () => {
+		const out = redirectsConfig(
+			[
+				rule({
+					authRequired: true,
+					destination: "http://192.168.1.50:3000/",
+					proxy: true,
+					siteId: "site1",
+					source: "lan.example.com",
+				}),
+			],
+			options,
+		);
+		const parsed = JSON.parse(out ?? "");
+		expect(parsed.http.routers["homerun-redirect-abc"].middlewares).toEqual([
+			"homerun-redirect-abc-auth",
+			"homerun-redirect-abc",
+		]);
+		expect(parsed.http.middlewares["homerun-redirect-abc-auth"]).toEqual({
+			forwardAuth: {
+				address: "http://homerun:3000/api/v1/auth-check?redirect=abc",
+				authResponseHeaders: [
+					"X-Homerun-User",
+					"X-Homerun-Email",
+					"X-Homerun-Name",
+				],
+			},
+		});
+	});
+
+	test("a proxy with the login wall from this server has forwardAuth alone", () => {
+		const parsed = JSON.parse(
+			redirectsConfig(
+				[
+					rule({
+						authRequired: true,
+						destination: "http://192.168.1.50:3000/",
+						proxy: true,
+					}),
+				],
+				options,
+			) ?? "",
+		);
+		expect(parsed.http.routers["homerun-redirect-abc"].middlewares).toEqual([
+			"homerun-redirect-abc-auth",
+		]);
+	});
+
+	test("no forwardAuth without the login wall, nor on a plain redirect", () => {
+		const off = JSON.parse(
+			redirectsConfig([rule({ proxy: true, siteId: "site1" })], options) ?? "",
+		);
+		expect(off.http.middlewares["homerun-redirect-abc-auth"]).toBeUndefined();
+		const plain = JSON.parse(
+			redirectsConfig([rule({ authRequired: true })], options) ?? "",
+		);
+		expect(plain.http.middlewares["homerun-redirect-abc-auth"]).toBeUndefined();
+		expect(plain.http.routers["homerun-redirect-abc"].middlewares).toEqual([
+			"homerun-redirect-abc",
+		]);
 	});
 
 	test("leaves out an empty section, which Traefik rejects with the whole directory", () => {

@@ -1,0 +1,1 @@
+ALTER TABLE "redirect" ADD COLUMN "auth_required" boolean DEFAULT false NOT NULL;

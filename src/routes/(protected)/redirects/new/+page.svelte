@@ -51,6 +51,7 @@
 		<RedirectFields
 			sites={data.sites}
 			values={{
+				authRequired: false,
 				destination: "",
 				enabled: true,
 				keepPath: true,

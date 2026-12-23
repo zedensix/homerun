@@ -20,6 +20,30 @@ const required = { required: true };
 const secret = { sensitive: true, writeOnly: true };
 const replace = { forceNew: true, required: true };
 const readOnly = { readOnly: true };
+const off = { default: false };
+const on = { default: true };
+
+/** A redirect or proxy from a host or path to a URL. */
+function redirectResource(attr: AttributeFactory): IacResource {
+	return {
+		attributes: [
+			attr("source", "string", required),
+			attr("destination", "string", required),
+			attr("enabled", "bool", on),
+			attr("keepPath", "bool", on),
+			attr("permanent", "bool", on),
+			attr("proxy", "bool", off),
+			attr("siteId", "string"),
+			attr("authRequired", "bool", off),
+		],
+		collectionPath: "/redirects",
+		description: "A host or path redirected or proxied to a URL.",
+		importId: ["id"],
+		itemPath: "/redirects/{id}",
+		label: "source",
+		type: "homerun_redirect",
+	};
+}
 
 /** A build server: a Docker daemon or a Homerun Agent. */
 function remoteHostResource(attr: AttributeFactory): IacResource {
@@ -259,7 +283,7 @@ function workstationResources(attr: AttributeFactory): IacResource[] {
 }
 
 /**
- * The resources of the build servers, domains and DNS records, and the
+ * The resources of the build servers, domains, DNS records and redirects, and the
  * caller's own workstations and presets, built with `resources.ts`'s
  * attribute helper so the two files don't import each other.
  */
@@ -267,6 +291,7 @@ export function infrastructureResources(attr: AttributeFactory): IacResource[] {
 	return [
 		remoteHostResource(attr),
 		...dnsResources(attr),
+		redirectResource(attr),
 		...workstationResources(attr),
 	];
 }

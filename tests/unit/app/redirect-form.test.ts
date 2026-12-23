@@ -67,4 +67,22 @@ describe("parseRedirectInput", () => {
 		const result = await parseRedirectInput(input("old.example.com"));
 		expect(result).toHaveProperty("fields");
 	});
+
+	test("refuses a login wall on a plain redirect, takes it on a proxy", async () => {
+		expect(
+			await parseRedirectInput({
+				...input("old.example.com"),
+				authRequired: "on",
+			}),
+		).toEqual({ error: "Only a proxy can have a login wall." });
+		const proxied = await parseRedirectInput({
+			...input("lan.example.com"),
+			authRequired: "on",
+			destination: "http://192.168.1.50:3000",
+			proxy: "on",
+		});
+		expect(proxied).toMatchObject({
+			fields: { authRequired: true, proxy: true },
+		});
+	});
 });

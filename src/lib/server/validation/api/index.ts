@@ -638,6 +638,10 @@ export const sourceMapReleaseParam = z
 	.max(200);
 
 export const redirectApiBody = z.object({
+	authRequired: z.boolean().optional().meta({
+		description:
+			"For a proxy, Homerun's login wall in front of it: only the redirect's owner, signed in to Homerun, gets through",
+	}),
 	destination: z.string().optional().meta({
 		description: "The full http(s) URL to send requests to",
 	}),

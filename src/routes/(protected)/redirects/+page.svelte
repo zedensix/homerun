@@ -38,6 +38,7 @@
 							item.siteId
 								? `proxied through ${data.siteNames[item.siteId] ?? "a site"}`
 								: "proxied",
+							...(item.authRequired ? ["login wall"] : []),
 						]
 					: [
 							item.permanent ? "permanent" : "temporary",

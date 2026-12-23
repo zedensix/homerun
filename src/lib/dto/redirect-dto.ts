@@ -12,6 +12,7 @@ import {
 import { BaseDTO } from "./base-dto";
 
 export interface RedirectFields {
+	authRequired: boolean;
 	destination: string;
 	enabled: boolean;
 	keepPath: boolean;

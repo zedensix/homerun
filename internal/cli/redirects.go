@@ -7,18 +7,19 @@ import (
 	"strconv"
 )
 
-var redirectColumns = []string{"id", "source", "destination", "enabled", "permanent", "keepPath", "proxy", "site"}
+var redirectColumns = []string{"id", "source", "destination", "enabled", "permanent", "keepPath", "proxy", "loginWall", "site"}
 
 // Redirect is one redirect as the API returns it.
 type Redirect struct {
-	Destination string  `json:"destination"`
-	Enabled     bool    `json:"enabled"`
-	ID          string  `json:"id"`
-	KeepPath    bool    `json:"keepPath"`
-	Permanent   bool    `json:"permanent"`
-	Proxy       bool    `json:"proxy"`
-	SiteID      *string `json:"siteId"`
-	Source      string  `json:"source"`
+	AuthRequired bool    `json:"authRequired"`
+	Destination  string  `json:"destination"`
+	Enabled      bool    `json:"enabled"`
+	ID           string  `json:"id"`
+	KeepPath     bool    `json:"keepPath"`
+	Permanent    bool    `json:"permanent"`
+	Proxy        bool    `json:"proxy"`
+	SiteID       *string `json:"siteId"`
+	Source       string  `json:"source"`
 }
 
 func redirectPath(id string) string {
@@ -47,6 +48,7 @@ func RedirectsList(client *Client, args ListArgs) {
 			"enabled":     strconv.FormatBool(redirect.Enabled),
 			"id":          redirect.ID,
 			"keepPath":    strconv.FormatBool(redirect.KeepPath),
+			"loginWall":   strconv.FormatBool(redirect.AuthRequired),
 			"permanent":   strconv.FormatBool(redirect.Permanent),
 			"proxy":       strconv.FormatBool(redirect.Proxy),
 			"site":        site,
@@ -86,13 +88,14 @@ func RedirectDelete(client *Client, id string) {
 // redirectFlags registers the redirect field flags and returns the fields the
 // caller actually passed, keyed by their API name.
 func redirectFlags(set *flag.FlagSet, withRoute bool) func() map[string]any {
-	names := map[string]string{"keep-path": "keepPath", "permanent": "permanent", "proxy": "proxy", "enabled": "enabled", "site": "siteId"}
+	names := map[string]string{"keep-path": "keepPath", "permanent": "permanent", "proxy": "proxy", "enabled": "enabled", "site": "siteId", "login-wall": "authRequired"}
 	values := map[string]any{
-		"enabled":   set.Bool("enabled", true, "whether Traefik serves it"),
-		"keepPath":  set.Bool("keep-path", true, "append the rest of the path and the query string to the destination"),
-		"permanent": set.Bool("permanent", true, "a permanent (308) rather than temporary (307) redirect"),
-		"proxy":     set.Bool("proxy", false, "relay requests to the destination instead of redirecting to it"),
-		"siteId":    set.String("site", "", "with --proxy, the `id` of the site the destination is on; empty reaches it from this server"),
+		"enabled":      set.Bool("enabled", true, "whether Traefik serves it"),
+		"keepPath":     set.Bool("keep-path", true, "append the rest of the path and the query string to the destination"),
+		"permanent":    set.Bool("permanent", true, "a permanent (308) rather than temporary (307) redirect"),
+		"proxy":        set.Bool("proxy", false, "relay requests to the destination instead of redirecting to it"),
+		"siteId":       set.String("site", "", "with --proxy, the `id` of the site the destination is on; empty reaches it from this server"),
+		"authRequired": set.Bool("login-wall", false, "with --proxy, let only you through, signed in to Homerun"),
 	}
 	if withRoute {
 		names["source"], names["destination"] = "source", "destination"

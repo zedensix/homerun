@@ -32,6 +32,7 @@ export const POST = async ({ request, locals }) => {
 		);
 	}
 	const result = await parseRedirectInput({
+		authRequired: false,
 		enabled: true,
 		keepPath: true,
 		permanent: true,

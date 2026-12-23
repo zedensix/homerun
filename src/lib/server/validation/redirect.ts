@@ -12,6 +12,7 @@ const checkbox = z.preprocess(
 
 export const redirectSchema = z
 	.object({
+		authRequired: checkbox,
 		destination: z.string().trim().min(1, "Destination is required."),
 		enabled: checkbox,
 		keepPath: checkbox,
@@ -46,6 +47,13 @@ export const redirectSchema = z
 				code: "custom",
 				message: "Only a proxy can go through a site.",
 				path: ["siteId"],
+			});
+		}
+		if (input.authRequired && !input.proxy) {
+			ctx.addIssue({
+				code: "custom",
+				message: "Only a proxy can have a login wall.",
+				path: ["authRequired"],
 			});
 		}
 		return { ...input, destination: destination ?? "", source: source ?? "" };

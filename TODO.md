@@ -7,6 +7,11 @@ When done delete the entry, no bloat.
 
 ## Small
 
+- [ ] The mail server's PROXY protocol copy of postscreen shares the plain
+      postscreen's btree cache, so a connection on the PROXY port 25 while the
+      other one holds the lock dies with "postscreen_cache: unable to get
+      exclusive lock". Give the copy its own `postscreen_cache_map` file in
+      `mailProxyUserPatches`.
 - [ ] A node migration of a git-built service with data stops it, copies its
       data, then deploys it, which rebuilds its image on the target: it stays
       stopped for the whole build. Build the image on the target before the stop

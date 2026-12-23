@@ -22980,6 +22980,10 @@
 									"items": {
 										"additionalProperties": false,
 										"properties": {
+											"authRequired": {
+												"description": "Whether a proxy sits behind Homerun's login wall, open to its owner alone",
+												"type": "boolean"
+											},
 											"createdAt": {
 												"description": "ISO 8601 timestamp",
 												"type": "string"
@@ -23019,6 +23023,7 @@
 											}
 										},
 										"required": [
+											"authRequired",
 											"createdAt",
 											"destination",
 											"enabled",
@@ -23087,7 +23092,7 @@
 				"tags": ["Redirects"]
 			},
 			"post": {
-				"description": "Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy to false, like the dashboard form.",
+				"description": "Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy and authRequired to false, like the dashboard form.",
 				"operationId": "post_redirects",
 				"parameters": [],
 				"requestBody": {
@@ -23096,6 +23101,10 @@
 							"schema": {
 								"additionalProperties": false,
 								"properties": {
+									"authRequired": {
+										"description": "For a proxy, Homerun's login wall in front of it: only the redirect's owner, signed in to Homerun, gets through",
+										"type": "boolean"
+									},
 									"destination": {
 										"description": "The full http(s) URL to send requests to",
 										"type": "string"
@@ -23137,6 +23146,10 @@
 								"schema": {
 									"additionalProperties": false,
 									"properties": {
+										"authRequired": {
+											"description": "Whether a proxy sits behind Homerun's login wall, open to its owner alone",
+											"type": "boolean"
+										},
 										"createdAt": {
 											"description": "ISO 8601 timestamp",
 											"type": "string"
@@ -23176,6 +23189,7 @@
 										}
 									},
 									"required": [
+										"authRequired",
 										"createdAt",
 										"destination",
 										"enabled",
@@ -23377,6 +23391,10 @@
 								"schema": {
 									"additionalProperties": false,
 									"properties": {
+										"authRequired": {
+											"description": "Whether a proxy sits behind Homerun's login wall, open to its owner alone",
+											"type": "boolean"
+										},
 										"createdAt": {
 											"description": "ISO 8601 timestamp",
 											"type": "string"
@@ -23416,6 +23434,7 @@
 										}
 									},
 									"required": [
+										"authRequired",
 										"createdAt",
 										"destination",
 										"enabled",
@@ -23519,6 +23538,10 @@
 							"schema": {
 								"additionalProperties": false,
 								"properties": {
+									"authRequired": {
+										"description": "For a proxy, Homerun's login wall in front of it: only the redirect's owner, signed in to Homerun, gets through",
+										"type": "boolean"
+									},
 									"destination": {
 										"description": "The full http(s) URL to send requests to",
 										"type": "string"
@@ -23560,6 +23583,10 @@
 								"schema": {
 									"additionalProperties": false,
 									"properties": {
+										"authRequired": {
+											"description": "Whether a proxy sits behind Homerun's login wall, open to its owner alone",
+											"type": "boolean"
+										},
 										"createdAt": {
 											"description": "ISO 8601 timestamp",
 											"type": "string"
@@ -23599,6 +23626,7 @@
 										}
 									},
 									"required": [
+										"authRequired",
 										"createdAt",
 										"destination",
 										"enabled",

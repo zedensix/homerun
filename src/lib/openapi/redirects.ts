@@ -18,6 +18,10 @@ const redirectIdParam: ParamDef[] = [
 ];
 
 export const redirectResponse = z.object({
+	authRequired: z.boolean().meta({
+		description:
+			"Whether a proxy sits behind Homerun's login wall, open to its owner alone",
+	}),
 	createdAt: timestamp,
 	destination: z.string(),
 	enabled: z.boolean(),
@@ -63,7 +67,7 @@ export const redirectRoutes: RouteDef[] = [
 	},
 	{
 		description:
-			"Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy to false, like the dashboard form.",
+			"Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy and authRequired to false, like the dashboard form.",
 		method: "post",
 		path: "/redirects",
 		requestBody: redirectApiBody,

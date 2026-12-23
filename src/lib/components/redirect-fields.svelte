@@ -7,6 +7,7 @@
 	import { labelClass as label } from "#lib/components/form-styles.js";
 
 	interface RedirectValues {
+		authRequired: boolean;
 		destination: string;
 		enabled: boolean;
 		keepPath: boolean;
@@ -90,6 +91,13 @@
 			destination is an address on it.
 		</p>
 	</div>
+	<CheckBox
+		checked={values.authRequired}
+		helperText="Homerun's login wall in front of the destination: only you, signed in to Homerun, get through."
+		id="authRequired"
+		label="Login wall"
+		name="authRequired"
+	/>
 {/if}
 {#if !proxy}
 	<CheckBox

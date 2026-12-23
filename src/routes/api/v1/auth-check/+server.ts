@@ -14,6 +14,7 @@ import {
 	signGateToken,
 	verifyGateToken,
 } from "#lib/server/gate/app.js";
+import { cachedRedirectWall } from "#lib/server/gate/redirect-wall.js";
 import { gateChallengeKind } from "#lib/server/gate/request.js";
 import { serviceGateTarget } from "#lib/server/gate/target.js";
 import { AppAccessService } from "#lib/services/app-access.service.js";
@@ -276,6 +277,16 @@ export const GET = async ({ request, url }) => {
 		return wall?.authRequired
 			? await checkWall(request, url, wall)
 			: await checkWorkstation(request, url, workstationId);
+	}
+	const redirectId = url.searchParams.get("redirect");
+	if (redirectId) {
+		const wall = await cachedRedirectWall(redirectId);
+		if (!wall) {
+			return deny("Unauthorized", 401);
+		}
+		return wall.authRequired
+			? await checkWall(request, url, wall)
+			: new Response("OK", { status: 200 });
 	}
 	const serviceId = url.searchParams.get("service");
 	if (!serviceId) {

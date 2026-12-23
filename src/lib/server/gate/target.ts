@@ -1,4 +1,8 @@
 import type { GateTarget } from "#lib/server/gate/app.js";
+import {
+	cachedRedirectWall,
+	redirectIdOf,
+} from "#lib/server/gate/redirect-wall.js";
 import { gatedService } from "#lib/server/gate/service-cache.js";
 import {
 	workstationIdOf,
@@ -30,11 +34,16 @@ export async function serviceGateTarget(
 }
 
 /**
- * The service or workstation a gate token's `serviceId` names, for
+ * The service, workstation or redirect a gate token's `serviceId` names, for
  * `/app-auth` and the sign-in page: `workstation:<id>` resolves to that
- * workstation's wall, anything else to a service. Null when it's gone.
+ * workstation's wall, `redirect:<id>` to that redirect's, anything else to a
+ * service. Null when it's gone.
  */
 export async function gateTarget(key: string): Promise<GateTarget | null> {
+	const redirectId = redirectIdOf(key);
+	if (redirectId !== null) {
+		return await cachedRedirectWall(redirectId);
+	}
 	const workstationId = workstationIdOf(key);
 	return workstationId === null
 		? await serviceGateTarget(key)

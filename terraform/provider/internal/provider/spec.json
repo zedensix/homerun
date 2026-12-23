@@ -1316,57 +1316,6 @@
 			"attributes": [
 				{
 					"kind": "string",
-					"name": "source",
-					"tf": "source",
-					"required": true
-				},
-				{
-					"kind": "string",
-					"name": "destination",
-					"tf": "destination",
-					"required": true
-				},
-				{
-					"kind": "bool",
-					"name": "enabled",
-					"tf": "enabled",
-					"default": true
-				},
-				{
-					"kind": "bool",
-					"name": "keepPath",
-					"tf": "keep_path",
-					"default": true
-				},
-				{
-					"kind": "bool",
-					"name": "permanent",
-					"tf": "permanent",
-					"default": true
-				},
-				{
-					"kind": "bool",
-					"name": "proxy",
-					"tf": "proxy",
-					"default": false
-				},
-				{
-					"kind": "string",
-					"name": "siteId",
-					"tf": "site_id"
-				}
-			],
-			"collectionPath": "/redirects",
-			"description": "A host or path redirected or proxied to a URL.",
-			"importId": ["id"],
-			"itemPath": "/redirects/{id}",
-			"label": "source",
-			"type": "homerun_redirect"
-		},
-		{
-			"attributes": [
-				{
-					"kind": "string",
 					"name": "name",
 					"tf": "name",
 					"required": true
@@ -2591,6 +2540,63 @@
 			"itemPath": "/domains/{domainId}/records/{recordId}",
 			"label": "name",
 			"type": "homerun_dns_record"
+		},
+		{
+			"attributes": [
+				{
+					"kind": "string",
+					"name": "source",
+					"tf": "source",
+					"required": true
+				},
+				{
+					"kind": "string",
+					"name": "destination",
+					"tf": "destination",
+					"required": true
+				},
+				{
+					"kind": "bool",
+					"name": "enabled",
+					"tf": "enabled",
+					"default": true
+				},
+				{
+					"kind": "bool",
+					"name": "keepPath",
+					"tf": "keep_path",
+					"default": true
+				},
+				{
+					"kind": "bool",
+					"name": "permanent",
+					"tf": "permanent",
+					"default": true
+				},
+				{
+					"kind": "bool",
+					"name": "proxy",
+					"tf": "proxy",
+					"default": false
+				},
+				{
+					"kind": "string",
+					"name": "siteId",
+					"tf": "site_id"
+				},
+				{
+					"kind": "bool",
+					"name": "authRequired",
+					"tf": "auth_required",
+					"default": false
+				}
+			],
+			"collectionPath": "/redirects",
+			"description": "A host or path redirected or proxied to a URL.",
+			"importId": ["id"],
+			"itemPath": "/redirects/{id}",
+			"label": "source",
+			"type": "homerun_redirect"
 		},
 		{
 			"attributes": [

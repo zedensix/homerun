@@ -1,4 +1,5 @@
 import { DOMAIN_RE } from "#lib/service/domains.js";
+import { GATE_IDENTITY_HEADERS } from "#lib/services/docker/labels.js";
 import {
 	SITE_TUNNEL_HEADER,
 	SITE_TUNNEL_PROXY_URL,
@@ -9,6 +10,7 @@ export const REDIRECTS_FILE = "homerun-redirects.yml";
 export const REDIRECT_ROUTER_PRIORITY = 9500;
 
 export interface RedirectRule {
+	authRequired: boolean;
 	destination: string;
 	enabled: boolean;
 	id: string;
@@ -103,7 +105,8 @@ export function redirectRouterRule(host: string, pathPrefix: string): string {
  * `noop@internal` service for a redirect, a load-balancer service on the
  * destination's origin for a proxy, or on the site tunnel for a proxy
  * through a site, with a middleware naming the site and the origin for the
- * tunnel. An empty section is left out, since Traefik rejects the whole
+ * tunnel. A proxy with its login wall on gets a forwardAuth middleware on
+ * `authCheckUrl(id)` first. An empty section is left out, since Traefik rejects the whole
  * directory over one. Null when there's nothing to write. Each
  * router sits above a service's own routers, blocked paths and login-wall
  * splits included, so a redirect configured on a service's host still wins.
@@ -111,6 +114,7 @@ export function redirectRouterRule(host: string, pathPrefix: string): string {
 export function redirectsConfig(
 	rules: RedirectRule[],
 	options: {
+		authCheckUrl: (redirectId: string) => string;
 		certResolver: (host: string) => string | null;
 		entrypoint: string;
 	},
@@ -140,6 +144,17 @@ export function redirectsConfig(
 					servers: [{ url: rule.siteId ? SITE_TUNNEL_PROXY_URL : origin }],
 				},
 			};
+			const chain: string[] = [];
+			if (rule.authRequired) {
+				const auth = `${name}-auth`;
+				middlewares[auth] = {
+					forwardAuth: {
+						address: options.authCheckUrl(rule.id),
+						authResponseHeaders: GATE_IDENTITY_HEADERS,
+					},
+				};
+				chain.push(auth);
+			}
 			if (rule.siteId) {
 				middlewares[name] = {
 					headers: {
@@ -148,10 +163,11 @@ export function redirectsConfig(
 						},
 					},
 				};
+				chain.push(name);
 			}
 			routers[name] = {
 				...router,
-				...(rule.siteId ? { middlewares: [name] } : {}),
+				...(chain.length > 0 ? { middlewares: chain } : {}),
 				service: name,
 			};
 			continue;

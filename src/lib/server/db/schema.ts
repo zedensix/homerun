@@ -755,6 +755,7 @@ export const edgeMove = pgTable("edge_move", {
 export const redirect = pgTable(
 	"redirect",
 	{
+		authRequired: boolean("auth_required").notNull().default(false),
 		createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 		destination: text("destination").notNull(),
 		enabled: boolean("enabled").notNull().default(true),

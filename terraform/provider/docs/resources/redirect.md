@@ -25,6 +25,7 @@ resource "homerun_redirect" "example" {
 
 ### Optional
 
+- `auth_required` (Boolean) Defaults to `false`.
 - `enabled` (Boolean) Defaults to `true`.
 - `keep_path` (Boolean) Defaults to `true`.
 - `permanent` (Boolean) Defaults to `true`.

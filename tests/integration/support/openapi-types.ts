@@ -1570,7 +1570,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Create a redirect
-		 * @description Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy to false, like the dashboard form.
+		 * @description Adds a redirect and publishes it to Traefik and the DNS automation. source and destination are required; enabled, keepPath and permanent default to true and proxy and authRequired to false, like the dashboard form.
 		 */
 		post: operations["post_redirects"];
 		delete?: never;
@@ -14136,6 +14136,8 @@ export interface operations {
 				};
 				content: {
 					"application/json": {
+						/** @description Whether a proxy sits behind Homerun's login wall, open to its owner alone */
+						authRequired: boolean;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						destination: string;
@@ -14190,6 +14192,8 @@ export interface operations {
 		requestBody: {
 			content: {
 				"application/json": {
+					/** @description For a proxy, Homerun's login wall in front of it: only the redirect's owner, signed in to Homerun, gets through */
+					authRequired?: boolean;
 					/** @description The full http(s) URL to send requests to */
 					destination?: string;
 					enabled?: boolean;
@@ -14214,6 +14218,8 @@ export interface operations {
 				};
 				content: {
 					"application/json": {
+						/** @description Whether a proxy sits behind Homerun's login wall, open to its owner alone */
+						authRequired: boolean;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						destination: string;
@@ -14289,6 +14295,8 @@ export interface operations {
 				};
 				content: {
 					"application/json": {
+						/** @description Whether a proxy sits behind Homerun's login wall, open to its owner alone */
+						authRequired: boolean;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						destination: string;
@@ -14419,6 +14427,8 @@ export interface operations {
 		requestBody: {
 			content: {
 				"application/json": {
+					/** @description For a proxy, Homerun's login wall in front of it: only the redirect's owner, signed in to Homerun, gets through */
+					authRequired?: boolean;
 					/** @description The full http(s) URL to send requests to */
 					destination?: string;
 					enabled?: boolean;
@@ -14443,6 +14453,8 @@ export interface operations {
 				};
 				content: {
 					"application/json": {
+						/** @description Whether a proxy sits behind Homerun's login wall, open to its owner alone */
+						authRequired: boolean;
 						/** @description ISO 8601 timestamp */
 						createdAt: string;
 						destination: string;

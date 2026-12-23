@@ -25,6 +25,12 @@ export function authCheckUrlFor(serviceId: string): string {
 	return `${config.authCheckUrl}${separator}service=${encodeURIComponent(serviceId)}`;
 }
 
+/** The forwardAuth address Traefik should call to gate a proxy redirect's router, `config.authCheckUrl` with `redirect` appended as a query param. */
+export function authCheckUrlForRedirect(redirectId: string): string {
+	const separator = config.authCheckUrl.includes("?") ? "&" : "?";
+	return `${config.authCheckUrl}${separator}redirect=${encodeURIComponent(redirectId)}`;
+}
+
 /**
  * Every container this app creates is tagged with these two labels.
  * `listManagedContainers()` (see service.ts) always filters on

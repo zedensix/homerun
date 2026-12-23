@@ -5,6 +5,7 @@ import { config } from "#lib/config.js";
 import { RedirectDTO } from "#lib/dto/redirect-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
+import { forgetRedirectWalls } from "#lib/server/gate/redirect-wall.js";
 import {
 	type RedirectRule,
 	REDIRECTS_FILE,
@@ -14,6 +15,7 @@ import {
 
 import { deleteDns, syncDns } from "./dns.service.ts";
 import { certResolverFor } from "./docker/cert-resolver.ts";
+import { authCheckUrlForRedirect } from "./docker/labels.ts";
 import { SiteTunnelService } from "./site-tunnel.service.ts";
 
 /** The host a redirect answers on, or null when its source isn't valid. */
@@ -31,10 +33,11 @@ class RedirectServiceClass {
 	 * every enabled redirect's host through the configured DNS providers and
 	 * deletes the ones in `previousHosts` no enabled redirect uses any more,
 	 * and hands the site tunnel the addresses the proxies reach through it.
-	 * Hosts a service routes are left to that service. Failures are logged,
-	 * not thrown.
+	 * Hosts a service routes are left to that service. Drops the cached login
+	 * walls first. Failures are logged, not thrown.
 	 */
 	async sync(previousHosts: string[] = []): Promise<void> {
+		forgetRedirectWalls();
 		const rules = await RedirectDTO.list()
 			.then((rows) => rows.map((r) => r.toJSON()))
 			.catch((err: unknown) => {
@@ -104,6 +107,7 @@ class RedirectServiceClass {
 		const path = join(dir, REDIRECTS_FILE);
 		try {
 			const content = redirectsConfig(rules, {
+				authCheckUrl: authCheckUrlForRedirect,
 				certResolver: (host) =>
 					certResolverFor(
 						host,

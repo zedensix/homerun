@@ -115,7 +115,8 @@ class NodeMigrationServiceClass {
 		);
 		rows.sort(
 			(a, b) =>
-				(a.stackName ?? "~").localeCompare(b.stackName ?? "~") ||
+				Number(a.stackName === null) - Number(b.stackName === null) ||
+				(a.stackName ?? "").localeCompare(b.stackName ?? "") ||
 				a.name.localeCompare(b.name),
 		);
 		return { localNodeId: context.localNodeId, nodes, services: rows };

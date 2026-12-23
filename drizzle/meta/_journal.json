@@ -1218,6 +1218,13 @@
       "when": 1797968083546,
       "tag": "0173_new_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 174,
+      "version": "7",
+      "when": 1798041587772,
+      "tag": "0174_small_power_man",
+      "breakpoints": true
     }
   ],
   "version": "7"

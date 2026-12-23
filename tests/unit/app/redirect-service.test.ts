@@ -36,6 +36,7 @@ type DnsResult = Awaited<ReturnType<typeof dnsModule.syncDns>>[number];
 
 function rule(overrides: Record<string, unknown> = {}) {
 	const row = {
+		authRequired: false,
 		destination: "https://new.example.com/",
 		enabled: true,
 		id: "r1",
@@ -255,6 +256,7 @@ describe("redirectSchema", () => {
 				source: " Old.Example.com/Blog/ ",
 			}),
 		).toEqual({
+			authRequired: false,
 			destination: "https://new.example.com/",
 			enabled: true,
 			keepPath: true,
