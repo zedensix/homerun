@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.86](https://github.com/zedensix/homerun/compare/v1.0.85...v1.0.86) (2026-12-26)
+
+### Bug Fixes
+
+* **deps:** update better-auth to v1.7.32 (#240) ([5ce2889](https://github.com/zedensix/homerun/commit/5ce28895deb537e20c4aac478e940cdf7ca71fc8))
+
 ## [1.0.85](https://github.com/zedensix/homerun/compare/v1.0.84...v1.0.85) (2026-12-23)
 
 ### Features
