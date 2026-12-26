@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.0.85](https://github.com/zedensix/homerun/compare/v1.0.84...v1.0.85) (2026-12-23)
+
+### Features
+
+* **redirects:** add an owner-only login wall to proxy redirects, and cover the migration, edge move and site tunnel services with tests ([2784a11](https://github.com/zedensix/homerun/commit/2784a11d4e8ebc74bcff16490211cbc00c821940))
+* **dns:** move hostnames off Pangolin one at a time, with the wildcard remapped first and a way back ([801bec1](https://github.com/zedensix/homerun/commit/801bec157bdb61726e574a08bb6c5e138db4bfbd))
+* **dns:** point a domain at the server in one click, and never let CrowdSec ban the server's own address ([48f36e2](https://github.com/zedensix/homerun/commit/48f36e257ef053e74cb7de051b34c7fbea0ca6fb))
+* run Homerun's own Newt server so proxied redirects can reach other networks through sites ([c4e7e09](https://github.com/zedensix/homerun/commit/c4e7e0937d907504fc8c16e3da81b0e374f75343))
+* follow the public IP in DNS, run CrowdSec with a Traefik bouncer, and proxy redirects to outside addresses ([b9e3f65](https://github.com/zedensix/homerun/commit/b9e3f65a414870fc6b3eb2b33c0998c277bfd184))
+* **migration:** group services by stack with their links, move local builds to the manager ([f06ba6f](https://github.com/zedensix/homerun/commit/f06ba6f605beff4bb8c1fc111b39b724d1665845))
+* handle zero-downtime server migrations (#241) ([6d1ed86](https://github.com/zedensix/homerun/commit/6d1ed8607641df046ba7b18e372fcd901a56e676))
+* **previews:** opt-in pull request previews from forks (#236) ([cb30952](https://github.com/zedensix/homerun/commit/cb30952d8c7b96e424c4cc4ccac6f15059061945))
+
+### Bug Fixes
+
+* **dns:** keep Pangolin's own API and Newt endpoint hosts when remapping a domain, and say a probe is waiting for its certificate ([55a6015](https://github.com/zedensix/homerun/commit/55a60155f17c3a2291356fe553c23a07a47059af))
+* **sites:** put Newt's route above the dashboard router ([fc80157](https://github.com/zedensix/homerun/commit/fc8015778a2dd5bb4d7eb6c55f980bf0bef862d3))
+* **redirects:** leave empty sections out of the Traefik file so the file provider keeps loading ([302eeb5](https://github.com/zedensix/homerun/commit/302eeb517a33b11777b73bd7e9b51593fa0f7815))
+* **installer:** skip the DNS step after a promote behind a Pangolin tunnel ([ced0cfb](https://github.com/zedensix/homerun/commit/ced0cfb4854f1c57e08bcbd461a76a058e2baab0))
+* **migration:** run a moved service's deploy ahead of the queue ([e7f77d2](https://github.com/zedensix/homerun/commit/e7f77d28fe86cf6a2ef11507eca987115fae1aa7))
+* **installer:** accept vanished files on the live copy and stop listing swarm tasks as plain containers ([da9771e](https://github.com/zedensix/homerun/commit/da9771ec225e92b0d2be0851f5770e13c1844052))
+* **migration:** leave host system files alone and keep symlinks as they are ([1d7052a](https://github.com/zedensix/homerun/commit/1d7052a45db4c78e16adc857421cf53205b890e7))
+* **deploy:** finish a swarm rollout that starts from zero replicas ([1aaa472](https://github.com/zedensix/homerun/commit/1aaa472c664669285652973f48f37125bfe86420))
+* **installer:** refuse to pin services to an unknown node ([1143ba6](https://github.com/zedensix/homerun/commit/1143ba60921ea72c9a27e932cda493cb7a3b99c8))
+* **installer:** pin every service to the manager before a gradual join ([c3ae5ef](https://github.com/zedensix/homerun/commit/c3ae5efd2b30515be68564d85fe892bf45c49ff2))
+
+### Documentation
+
+* fix the account migration command in the README (#242) ([3beecee](https://github.com/zedensix/homerun/commit/3beecee198a172a1a56bb5e82a84eb006907971c))
+* **sites:** reword so Vale's spelling check passes ([31cc55b](https://github.com/zedensix/homerun/commit/31cc55ba7376f7c9d50e6b689218361825a2be9b))
+* **ip-bans:** spell out known vulnerabilities so Vale passes ([843ee2f](https://github.com/zedensix/homerun/commit/843ee2fa5c603b3843c7fb407a6898ba38913def))
+* **installer:** quote psql for vale ([2b39cd5](https://github.com/zedensix/homerun/commit/2b39cd5f11dd2d860cbeced13d1aa61bc3774761))
+
 ## [1.0.84](https://github.com/zedensix/homerun/compare/v1.0.83...v1.0.84) (2026-12-08)
 
 ### Bug Fixes
