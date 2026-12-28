@@ -39,6 +39,16 @@ describe("edgePaths", () => {
 		expect(edge?.d.endsWith(", 50 40")).toBe(true);
 	});
 
+	test("an arrow goes around the card standing between its ends", () => {
+		const boxes = new Map([
+			["worker", box(30, 200)],
+			["site", box(30, 100)],
+			["cache", box(30, 0)],
+		]);
+		const [edge] = edgePaths([{ from: "worker", to: "cache" }], boxes);
+		expect(edge?.d).toBe("M 30 220 C 6 220, 6 20, 30 20");
+	});
+
 	test("cards on one row connect sideways, missing cards are dropped", () => {
 		const boxes = new Map([
 			["a", box(0, 0)],

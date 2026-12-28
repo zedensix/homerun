@@ -97,7 +97,7 @@
 	<form
 		bind:this={createForm}
 		action="?/createEnvironment"
-		class="flex flex-col gap-5 p-1"
+		class="flex flex-col gap-5"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -168,7 +168,7 @@
 		<form
 			bind:this={editForm}
 			action="?/updateEnvironment"
-			class="flex flex-col gap-5 p-1"
+			class="flex flex-col gap-5"
 			method="POST"
 			{@attach enhanced(
 				enhanceToast({

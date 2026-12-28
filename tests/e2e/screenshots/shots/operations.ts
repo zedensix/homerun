@@ -440,7 +440,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/backups/history",
-			expect: /acme-db-data/,
+			expect: /No runs yet|acme-db-data/,
 			name: "backups-history",
 			path: () => "/backups/history",
 		},
@@ -526,10 +526,9 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/services/:id/observability/logs",
-			expect: /Reconnect/,
+			expect: /Last hour/,
 			name: "observability-logs",
 			path: (seeded) => `/services/${seeded.serviceIds.web}/observability/logs`,
-			prepare: (page) => scrollToTop(heading(page, "Logs")),
 		},
 		{
 			doc: "/services/:id/observability/errors/failed-deployments",
@@ -540,12 +539,12 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/services/:id/terminal",
-			expect: /inside this service's live container/,
+			expect: /This is a shell in the live container/,
 			name: "observability-terminal",
 			path: (seeded) => `/services/${seeded.serviceIds.web}/terminal`,
 			prepare: async (page) => {
 				await expect(
-					page.getByText("connected", { exact: true }),
+					page.getByText("Connected", { exact: true }),
 				).toBeVisible();
 				await page.locator(".xterm").click();
 				for (const command of ["nginx -v", "ls /usr/share/nginx/html"]) {

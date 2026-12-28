@@ -275,12 +275,14 @@ export const shots: ShotModule = {
 			path: () => "/profile/api-keys",
 		},
 		{
-			doc: "/ (update status dialog)",
-			expect: /Good (morning|afternoon|evening)/,
+			doc: "/settings (update status dialog)",
+			expect: /Check for updates|is available/,
 			name: "upgrading-dialog",
-			path: () => "/",
+			path: () => "/settings",
 			prepare: async (page) => {
-				await page.getByTitle("Update status").click();
+				await page
+					.getByRole("button", { name: /^(Check for updates|Update)$/ })
+					.click();
 				await expect(
 					page
 						.getByRole("dialog")

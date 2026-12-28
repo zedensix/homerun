@@ -48,12 +48,30 @@
 		return (step ?? 10) * power;
 	}
 
-	const top = $derived(
-		max ??
-			niceCeil(
-				Math.max(0, ...points.map((point) => point.value ?? 0)) / ticks,
-			) * ticks,
-	);
+	/** The scale's labels, top to bottom, when it goes up to `value`. */
+	function labelsTo(value: number): string[] {
+		return Array.from({ length: ticks + 1 }, (_, i) =>
+			format((value * (ticks - i)) / ticks),
+		);
+	}
+
+	const MAX_WIDENINGS = 40;
+
+	const top = $derived.by(() => {
+		if (max !== undefined) {
+			return max;
+		}
+		let step = niceCeil(
+			Math.max(0, ...points.map((point) => point.value ?? 0)) / ticks,
+		);
+		for (let i = 0; i < MAX_WIDENINGS; i++) {
+			if (new Set(labelsTo(step * ticks)).size > ticks) {
+				break;
+			}
+			step = niceCeil(step * 1.01);
+		}
+		return step * ticks;
+	});
 	const from = $derived(points[0]?.at ?? 0);
 	const span = $derived(Math.max(1, (points.at(-1)?.at ?? 1) - from));
 	const plotted = $derived(
@@ -93,11 +111,7 @@
 		return { area, line };
 	});
 
-	const scale = $derived(
-		Array.from({ length: ticks + 1 }, (_, i) =>
-			format((top * (ticks - i)) / ticks),
-		),
-	);
+	const scale = $derived(labelsTo(top));
 
 	const HOUR = 3_600_000;
 	const STEPS = [

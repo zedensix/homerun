@@ -1436,6 +1436,17 @@ html[data-surface="retro"] {
 	color: var(--color-text);
 }
 
+/** Dialog and drawer titles read as section headings. */
+[data-surface="lanes"] {
+	[data-slot="dialog-title"],
+	[data-slot="drawer-title"] {
+		font-size: 1.125rem;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+		line-height: 1.5rem;
+	}
+}
+
 /** A table drawn as hairline rows, on a plain page or inside `table/frame.svelte`. */
 @utility data-table {
 	width: 100%;

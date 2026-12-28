@@ -218,7 +218,7 @@ export const shots: ShotModule = {
 			name: "previews-environment",
 			path: () => `/services/${created.storefront}/environments/previews`,
 			prepare: async (page) => {
-				await scrollToTop(page.locator("label:has(#previewInheritEnv)"));
+				await scrollToTop(page.locator("label[for='previewInheritEnv']"));
 			},
 		},
 		{
@@ -282,7 +282,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/services/:id/environments/revisions/:revisionId",
-			expect: /All revisions/,
+			expect: /All deployments/,
 			name: "revisions-detail",
 			path: (seeded) =>
 				`/services/${seeded.serviceIds.web}/environments/revisions/${created.webRevision}`,
@@ -327,7 +327,10 @@ export const shots: ShotModule = {
 					// oxlint-disable-next-line no-await-in-loop -- see above
 					await unchecked.first().click();
 				}
-				await scrollToTop(page.getByText("Status checks", { exact: true }), 32);
+				await scrollToTop(
+					page.getByText("Required checks", { exact: true }),
+					32,
+				);
 			},
 		},
 		{

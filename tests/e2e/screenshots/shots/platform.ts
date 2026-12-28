@@ -292,16 +292,7 @@ export const shots: ShotModule = {
 		}
 		ids.template = wordpress.id;
 
-		await page.goto("/dns");
-		const domainPath = await page
-			.locator('a[href*="/dns/domains/"]')
-			.filter({ hasText: /^\s*example\.com/ })
-			.first()
-			.getAttribute("href");
-		if (!domainPath) {
-			throw new Error("The example.com domain isn't listed on /dns.");
-		}
-		ids.domainPath = domainPath;
+		ids.domainPath = seeded.domainPath;
 	},
 	shots: [
 		{
@@ -372,7 +363,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/settings/tls",
-			expect: /Instance certificate/,
+			expect: /Your own certificate/,
 			name: "networking-instance-certificate",
 			path: () => "/settings/tls",
 		},
@@ -425,7 +416,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/settings/docker (Orchestration)",
-			expect: /What changes with swarm/,
+			expect: /Swarm restarts services/,
 			name: "swarm-mode-orchestration",
 			path: () => "/settings/docker",
 			prepare: (page) => scrollToSection(page, "Orchestration"),

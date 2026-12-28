@@ -14,13 +14,36 @@ const DIRECTION: Record<Side, [number, number]> = {
 	top: [0, -1],
 };
 
-/** The sides an edge from `a` to `b` leaves and enters through: left to right where they stand side by side, the facing ones otherwise. */
-function sides(a: Box, b: Box): [Side, Side] {
+/** Whether another card stands in the vertical gap between `a` and `b`. */
+function blocked(a: Box, b: Box, boxes: Iterable<Box>): boolean {
+	const x = (a.left + a.right + b.left + b.right) / 4;
+	const top = Math.min(a.bottom, b.bottom);
+	const bottom = Math.max(a.top, b.top);
+	for (const box of boxes) {
+		if (
+			box !== a &&
+			box !== b &&
+			box.left < x &&
+			box.right > x &&
+			box.top < bottom &&
+			box.bottom > top
+		) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** The sides an edge from `a` to `b` leaves and enters through: left to right where they stand side by side, both left ones to go around a card between them, the facing ones otherwise. */
+function sides(a: Box, b: Box, boxes: Iterable<Box>): [Side, Side] {
 	if (b.left >= a.right) {
 		return ["right", "left"];
 	}
 	if (b.right <= a.left) {
 		return ["left", "right"];
+	}
+	if (blocked(a, b, boxes)) {
+		return ["left", "left"];
 	}
 	return b.top >= a.bottom ? ["bottom", "top"] : ["top", "bottom"];
 }
@@ -35,7 +58,7 @@ function middle(box: Box, side: Side): [number, number] {
 /**
  * SVG paths for the arrows of a diagram: each edge leaves `from` and enters
  * `to` through the middle of their facing sides, so a service's arrows fan
- * out from one point. Edges whose ends have no box are dropped.
+ * out from one point, and goes around a card standing between them. Edges whose ends have no box are dropped.
  */
 export function edgePaths(
 	edges: { from: string; to: string }[],
@@ -47,7 +70,7 @@ export function edgePaths(
 		if (!(a && b)) {
 			return [];
 		}
-		const [leave, enter] = sides(a, b);
+		const [leave, enter] = sides(a, b, boxes.values());
 		const [x1, y1] = middle(a, leave);
 		const [x2, y2] = middle(b, enter);
 		const [dx1, dy1] = DIRECTION[leave];

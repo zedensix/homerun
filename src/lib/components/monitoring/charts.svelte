@@ -73,7 +73,7 @@
 								? "0"
 								: value >= 1000
 									? `${Number((value / 1000).toFixed(1))} s`
-									: `${Math.round(value)} ms`,
+									: `${Number(value.toFixed(value < 10 ? 1 : 0))} ms`,
 						note:
 							traffic.avgResponseMs === null
 								? null
