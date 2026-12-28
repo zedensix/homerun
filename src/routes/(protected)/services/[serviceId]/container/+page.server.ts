@@ -2,6 +2,7 @@ import { fail } from "@sveltejs/kit";
 
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { StatSampleDTO } from "#lib/dto/stat-sample-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { updateComputeSchema } from "#lib/server/validation/service.js";
@@ -10,10 +11,14 @@ import { ScaleToZeroService } from "#lib/services/scale-to-zero.service.js";
 
 const logger = new Logger("Services");
 
-export const load = async () => {
-	const settings = await InstanceSettingsDTO.get();
+export const load = async ({ params }) => {
+	const [settings, live] = await Promise.all([
+		InstanceSettingsDTO.get(),
+		StatSampleDTO.history("live", params.serviceId),
+	]);
 	return {
 		errorPagesPublished: errorPagesPublished(),
+		memUsedMb: live.at(-1)?.memUsedMb ?? null,
 		orchestrationMode: settings.orchestrationMode,
 	};
 };

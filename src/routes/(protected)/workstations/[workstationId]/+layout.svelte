@@ -1,32 +1,51 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { Activity, FileText, LayoutGrid, Settings } from "@lucide/svelte";
+	import { onMount } from "svelte";
 
+	import PageHeader from "#lib/components/page/header.svelte";
+	import State from "#lib/components/status/state.svelte";
 	import TabNav from "#lib/components/tab-nav.svelte";
+	import Lifecycle from "#lib/components/workstation/lifecycle.svelte";
+	import { workstationStatus } from "#lib/remote/workstations.remote.js";
+	import { isWorkstationBusy } from "#lib/workstation/index.js";
+	import {
+		storedWorkstationState,
+		workstationSource,
+		workstationState,
+	} from "#lib/workstation/rows.js";
 
 	const { data, children } = $props();
 	const ws = $derived(data.workstation);
 
+	const status = $derived(workstationStatus(ws.id));
+	const phase = $derived(status.current?.status.state ?? null);
+
+	onMount(() => {
+		let elapsed = 0;
+		const timer = setInterval(() => {
+			elapsed += 3;
+			if ((phase !== null && isWorkstationBusy(phase)) || elapsed >= 15) {
+				elapsed = 0;
+				void status.refresh();
+			}
+		}, 3000);
+		return () => clearInterval(timer);
+	});
+
 	const tabs = $derived([
 		{
+			hasWarning: Boolean(ws.lastError),
 			href: resolve("/(protected)/workstations/[workstationId]", {
 				workstationId: ws.id,
 			}),
-			description: "Status, auto-stop, sign-in and the IDE password",
-			icon: LayoutGrid,
 			id: "overview",
 			label: "Overview",
-			hasWarning: Boolean(ws.lastError),
-			summary:
-				ws.lastError ?? (ws.desiredState === "running" ? "Started" : "Stopped"),
 		},
 		{
 			href: resolve("/(protected)/workstations/[workstationId]/logs", {
 				workstationId: ws.id,
 			}),
-			description: "The container's live output",
-			icon: FileText,
 			id: "logs",
 			label: "Logs",
 		},
@@ -34,17 +53,13 @@
 			href: resolve("/(protected)/workstations/[workstationId]/observability", {
 				workstationId: ws.id,
 			}),
-			description: "CPU and memory, now and over time",
-			icon: Activity,
 			id: "observability",
-			label: "Observability",
+			label: "Metrics",
 		},
 		{
 			href: resolve("/(protected)/workstations/[workstationId]/settings", {
 				workstationId: ws.id,
 			}),
-			description: "Image, resources, login wall, self-test and danger zone",
-			icon: Settings,
 			id: "settings",
 			label: "Settings",
 		},
@@ -55,13 +70,23 @@
 	);
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-6">
-		<h1 class="text-text text-lg font-semibold tracking-tight">{ws.name}</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			{ws.image} · {data.hostName ?? "this server"} · {data.hostname}
-		</p>
-	</div>
+<div class="page">
+	<PageHeader description={workstationSource(ws)} stacked title={ws.name}>
+		{#snippet aside()}
+			{#if phase}
+				<State {...workstationState(phase)} />
+			{:else if status.error}
+				<State
+					label="Can't reach its host"
+					title={status.error.message}
+					tone="bad"
+				/>
+			{:else}
+				<State {...storedWorkstationState(ws)} />
+			{/if}
+		{/snippet}
+		{#snippet actions()}<Lifecycle id={ws.id} name={ws.name} />{/snippet}
+	</PageHeader>
 
 	<TabNav active={activeTabId} {tabs}>
 		{@render children()}

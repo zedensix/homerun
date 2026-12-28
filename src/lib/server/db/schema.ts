@@ -75,7 +75,6 @@ import type {
 import type { UiMode } from "#lib/ui/mode.js";
 import type { Preset } from "#lib/ui/surfaces.js";
 import type { TabLayout } from "#lib/ui/tab-layout.js";
-import type { EntityViewMode } from "#lib/view/modes.js";
 
 export const user = pgTable("user", {
 	banExpires: timestamp("ban_expires", { mode: "date" }),
@@ -1617,6 +1616,7 @@ export const deployment = pgTable(
 		// The commit this revision actually built, for a git-sourced service :
 		// "latest" on a branch says nothing about what ran, the SHA does.
 		gitCommit: text("git_commit"),
+		gitMessage: text("git_message"),
 		gitRef: text("git_ref"),
 		health: text("health").$type<RevisionHealth>(),
 		healthReason: text("health_reason"),
@@ -2360,10 +2360,6 @@ export const userPreferences = pgTable("user_preferences", {
 	userId: text("user_id")
 		.primaryKey()
 		.references(() => user.id, { onDelete: "cascade" }),
-	viewModes: jsonb("view_modes")
-		.$type<Record<string, EntityViewMode>>()
-		.default({})
-		.notNull(),
 });
 
 // ─── Relations ─────────────────────────────────────────────────────────────

@@ -26,23 +26,39 @@ export function formatDate(date: Date | null): string {
 	});
 }
 
+const DAY_MS = 86_400_000;
+
 /**
- * Formats how long ago a date was as a compact relative string ("just now",
- * "5m ago", "3h ago", "2d ago").
+ * Formats how long ago a date was the way someone would say it: "now",
+ * "5 min ago", "3 h ago", "Yesterday", "4 days ago", then the day itself
+ * ("Dec 19", with its year when that isn't this one).
  */
 export function timeAgo(date: Date | string): string {
 	const d = new Date(date);
-	const diff = Date.now() - d.getTime();
+	const now = Date.now();
+	const diff = now - d.getTime();
 	if (diff < 60_000) {
-		return "just now";
+		return "now";
 	}
 	if (diff < 3_600_000) {
-		return `${Math.floor(diff / 60_000)}m ago`;
+		return `${Math.floor(diff / 60_000)} min ago`;
 	}
-	if (diff < 86_400_000) {
-		return `${Math.floor(diff / 3_600_000)}h ago`;
+	if (diff < DAY_MS) {
+		return `${Math.floor(diff / 3_600_000)} h ago`;
 	}
-	return `${Math.floor(diff / 86_400_000)}d ago`;
+	if (diff < 2 * DAY_MS) {
+		return "Yesterday";
+	}
+	if (diff < 7 * DAY_MS) {
+		return `${Math.floor(diff / DAY_MS)} days ago`;
+	}
+	return d.toLocaleDateString("en-US", {
+		day: "numeric",
+		month: "short",
+		...(d.getFullYear() === new Date(now).getFullYear()
+			? {}
+			: { year: "numeric" }),
+	});
 }
 
 const UPPERCASE_RE = /[A-Z]/;

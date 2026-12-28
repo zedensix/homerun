@@ -8,13 +8,20 @@
 		currentPushSubscription,
 		tabNotificationsEnabled,
 	} from "#lib/browser/push.js";
-	import { headerControlClass } from "#lib/components/header-styles.js";
 	import { notificationHref } from "#lib/notification/feed.js";
 	import {
 		getUnreadNotifications,
 		markNotificationRead,
 		type NotificationFeedItem,
 	} from "#lib/remote/notifications.remote.js";
+
+	interface Props {
+		class?: string;
+		/** Whether this bell also raises browser notifications: one on the page does. */
+		notify?: boolean;
+	}
+
+	const { class: className = "size-9", notify = false }: Props = $props();
 
 	const POLL_MS = 30_000;
 
@@ -26,7 +33,7 @@
 
 	$effect(() => {
 		const items = unread.current?.items;
-		if (!items) {
+		if (!(items && notify)) {
 			return;
 		}
 		if (seen === null) {
@@ -72,15 +79,14 @@
 
 <a
 	aria-label="Notifications"
-	class="{headerControlClass} relative w-9 sm:w-8"
+	class="text-text-muted hover:bg-surface-2 relative flex shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 {className}"
 	href={resolve("notifications")}
 >
-	<Bell class="size-3.5" />
+	<Bell class="size-5 md:size-4" />
 	{#if unreadCount > 0}
 		<span
-			class="bg-accent text-bg pointer-events-none absolute top-0.5 right-0.5 flex size-3.5 items-center justify-center rounded-full text-[0.6rem] font-bold"
-		>
-			{unreadCount > 9 ? "9+" : unreadCount}
-		</span>
+			class="bg-accent ring-side absolute top-[calc(50%-0.5625rem)] right-[calc(50%-0.5625rem)] size-2 rounded-full ring-2"
+		></span>
+		<span class="sr-only">{unreadCount} unread</span>
 	{/if}
 </a>

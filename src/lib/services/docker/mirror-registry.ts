@@ -242,6 +242,46 @@ export class MirrorRegistryClient {
 	}
 
 	/**
+	 * How many bytes one image takes compressed, its config and layers: for a
+	 * multi-platform tag, its first Linux platform's. Null when the manifest is
+	 * gone or lists no layers.
+	 *
+	 * @throws When the registry refuses the manifest request.
+	 */
+	async imageBytes(
+		repository: string,
+		reference: string,
+	): Promise<number | null> {
+		const response = await this.#request(
+			`/v2/${repository}/manifests/${reference}`,
+			{ headers: { Accept: MANIFEST_ACCEPT } },
+		);
+		if (response.status === 404) {
+			return null;
+		}
+		if (!response.ok) {
+			await this.#fail(response, `Reading ${repository}:${reference}`);
+		}
+		const manifest = (await response.json()) as {
+			config?: { size?: number };
+			layers?: { size?: number }[];
+			manifests?: { digest: string; platform?: { os?: string } }[];
+		};
+		const platform =
+			manifest.manifests?.find((entry) => entry.platform?.os === "linux") ??
+			manifest.manifests?.[0];
+		if (platform && platform.digest !== reference) {
+			return await this.imageBytes(repository, platform.digest);
+		}
+		return manifest.layers
+			? manifest.layers.reduce(
+					(total, layer) => total + (layer.size ?? 0),
+					manifest.config?.size ?? 0,
+				)
+			: null;
+	}
+
+	/**
 	 * Resolves every tag of `repository` to its digest, one HEAD request at
 	 * a time (kept sequential to be idle-friendly to the registry), skipping
 	 * any tag whose digest couldn't be resolved.

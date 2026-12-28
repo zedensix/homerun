@@ -1,45 +1,43 @@
 <script lang="ts">
-	import { ChevronDown } from "@lucide/svelte";
+	import { ChevronRight } from "@lucide/svelte";
 	import type { Snippet } from "svelte";
 
 	interface Props {
 		children: Snippet;
-		collapsible: boolean;
+		collapsible?: boolean;
 		description?: string;
 		label?: string;
+		open?: boolean;
 	}
 
-	const {
+	let {
 		children,
-		collapsible,
+		collapsible = true,
 		description,
 		label = "Advanced",
+		open = $bindable(false),
 	}: Props = $props();
-
-	let open = $state(false);
 </script>
 
 {#if collapsible}
-	<div class="border-border rounded-md border">
+	<div class="border-border border-y">
 		<button
+			class="flex w-full items-center gap-2.5 py-4 text-left"
 			aria-expanded={open}
-			class="hover:bg-surface-2 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-left"
 			onclick={() => {
 				open = !open;
 			}}
 			type="button"
 		>
-			<ChevronDown
-				class="text-text-muted size-4 shrink-0 transition-transform {open
-					? 'rotate-180'
-					: ''}"
+			<ChevronRight
+				class="text-text-subtle size-4 shrink-0 {open ? 'rotate-90' : ''}"
 			/>
-			<span class="text-text text-sm font-medium">{label}</span>
+			<span class="text-text shrink-0 font-semibold">{label}</span>
 			{#if description}
 				<span class="text-text-subtle truncate text-xs">{description}</span>
 			{/if}
 		</button>
-		<div class={["border-border space-y-5 border-t p-4", { hidden: !open }]}>
+		<div class={["flex flex-col gap-6 pb-6", { hidden: !open }]}>
 			{@render children()}
 		</div>
 	</div>

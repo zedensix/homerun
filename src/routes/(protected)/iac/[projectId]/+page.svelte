@@ -1,12 +1,18 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Database, FileCode2, History, Lock } from "@lucide/svelte";
+	import { Undo2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 
-	import BucketConnection from "#lib/components/bucket/connection.svelte";
 	import CodeBlock from "#lib/components/code/block.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import ActionRow from "#lib/components/delivery/action-row.svelte";
+	import ConfirmForm from "#lib/components/delivery/confirm-form.svelte";
+	import Fact from "#lib/components/delivery/fact.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { IAC_TOOL_INFO } from "#lib/iac/tools.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
@@ -20,239 +26,180 @@
 			projectId: data.project.id,
 		}),
 	);
-	let confirm = $state<{
-		description: string;
-		form: HTMLFormElement | null;
-		label: string;
-		title: string;
-	} | null>(null);
-	let confirmOpen = $state(false);
 
-	function requestConfirm(
-		event: MouseEvent,
-		next: { description: string; label: string; title: string },
-	) {
-		confirm = {
-			...next,
-			form: (event.currentTarget as HTMLElement).closest("form"),
-		};
-		confirmOpen = true;
-	}
+	let rollback = $state<ReturnType<typeof ConfirmForm>>();
+	let unlockOpen = $state(false);
+	let unlockForm = $state<HTMLFormElement | null>(null);
 </script>
 
-{#if data.backend}
-	<div class="space-y-5">
-		<section class="panel rounded-md">
-			<PanelHeader
-				description="Paste it into your configuration. The Generate tab's files already have it."
-				icon={FileCode2}
-				title="Backend block"
-			/>
-			<div class="px-5 py-4 text-sm">
-				<CodeBlock
-					code={data.backend.code}
-					html={data.backend.html}
-					label="backend block"
-				/>
-				<p class="text-text-muted mt-1.5 text-xs">
-					Export an API key as <code>TF_HTTP_PASSWORD</code> (create one under
-					<a class="text-accent hover:underline" href={credentialsHref}
-						>Credentials</a
-					>), then <code>{cli} init</code>. Every write is a version below,
-					signed with that key's owner.
-				</p>
-			</div>
-		</section>
-
-		<section class="panel rounded-md">
-			<PanelHeader
-				description={data.lock
-					? `Taken ${timeAgo(data.lock.createdAt)}${data.lock.userName ? ` by ${data.lock.userName}` : ""}.`
-					: `Unlocked. ${IAC_TOOL_INFO[data.project.tool].label} takes the lock for every plan and apply.`}
-				icon={Lock}
-				title="Lock"
+{#if data.lock}
+	<PageSection class="gap-2" title="Lock">
+		<form
+			action="?/forceUnlock"
+			method="POST"
+			bind:this={unlockForm}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't unlock the state.",
+					loading: "Unlocking the state",
+					success: "State unlocked.",
+				}),
+			)}
+		>
+			<ActionRow
+				description={`Taken ${timeAgo(data.lock.createdAt)}${data.lock.userName ? ` by ${data.lock.userName}` : ""}. Nothing else can write until it's released.`}
+				title="A run holds the lock"
 			>
-				{#snippet trailing()}
-					{#if data.lock}
-						<form
-							action="?/forceUnlock"
-							method="POST"
-							{@attach enhanced(
-								enhanceToast({
-									error: "Couldn't unlock the state.",
-									loading: "Unlocking the state",
-									success: "State unlocked.",
-								}),
-							)}
-						>
-							<Button
-								onclick={(event: MouseEvent) =>
-									requestConfirm(event, {
-										description:
-											"Only do this when the run that took the lock is gone. If it's still running, the next write can overwrite its work.",
-										label: "Force unlock",
-										title: "Force-unlock the state?",
-									})}
-								size="sm"
-								type="button"
-								variant="outline"
-							>
-								Force unlock
-							</Button>
-						</form>
-					{/if}
-				{/snippet}
-			</PanelHeader>
-			{#if data.lock?.info}
-				<pre
-					class="text-text-muted overflow-x-auto px-5 py-4 font-mono text-xs">{JSON.stringify(
-						data.lock.info,
-						null,
-						2,
-					)}</pre>
-			{/if}
-		</section>
-
-		<section class="panel rounded-md">
-			<PanelHeader
-				description={data.history.length === 0
-					? `Nothing written yet. Run ${cli} init and apply with the backend above.`
-					: "Newest first. Open one to see what it changed."}
-				icon={History}
-				title="Versions"
-			/>
-			{#if data.history.length > 0}
-				<div class="overflow-x-auto">
-					<table class="w-full text-sm">
-						<thead>
-							<tr
-								class="border-border text-text-muted border-b text-left text-xs uppercase"
-							>
-								<th class="px-4 py-3 font-medium">Serial</th>
-								<th class="px-4 py-3 font-medium">Written</th>
-								<th class="hidden px-4 py-3 font-medium md:table-cell">By</th>
-								<th class="hidden px-4 py-3 font-medium md:table-cell">Size</th>
-								<th class="px-4 py-3"><span class="sr-only">Actions</span></th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each data.history as version, index (version.id)}
-								<tr
-									class="border-border/60 hover:bg-surface-2 border-b last:border-0"
-								>
-									<td class="px-4 py-3 tabular-nums">
-										<a
-											class="text-text hover:text-accent font-medium"
-											href={resolve(
-												"/(protected)/iac/[projectId]/versions/[versionId]",
-												{
-													projectId: data.project.id,
-													versionId: version.id,
-												},
-											)}
-										>
-											{version.serial}
-										</a>
-										{#if version.rollbackOfId}
-											<span class="text-text-subtle ml-1 text-xs">rollback</span
-											>
-										{/if}
-										{#if index === 0}
-											<span class="text-accent ml-1 text-xs">current</span>
-										{/if}
-									</td>
-									<td
-										class="text-text-muted px-4 py-3"
-										title={new Date(version.createdAt).toLocaleString()}
-									>
-										{timeAgo(version.createdAt)}
-									</td>
-									<td class="text-text-muted hidden px-4 py-3 md:table-cell"
-										>{version.userName ?? "—"}</td
-									>
-									<td
-										class="text-text-muted hidden px-4 py-3 tabular-nums md:table-cell"
-										>{formatBytes(version.sizeBytes)}</td
-									>
-									<td class="px-4 py-3 text-right">
-										{#if index > 0}
-											<form
-												action="?/rollback"
-												method="POST"
-												{@attach enhanced(
-													enhanceToast({
-														error: "Couldn't roll back.",
-														loading: `Rolling back to serial ${version.serial}`,
-														success: (result) =>
-															`Rolled back: serial ${String(result?.serial ?? "")} is current.`,
-													}),
-												)}
-											>
-												<input
-													name="versionId"
-													type="hidden"
-													value={version.id}
-												/>
-												<Button
-													onclick={(event: MouseEvent) =>
-														requestConfirm(event, {
-															description:
-																"Writes this version back as the newest state, with a new serial. The versions after it stay in the history.",
-															label: "Roll back",
-															title: `Roll back to serial ${version.serial}?`,
-														})}
-													size="sm"
-													type="button"
-													variant="ghost"
-												>
-													Roll back
-												</Button>
-											</form>
-										{/if}
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			{/if}
-		</section>
-	</div>
-{:else if data.store}
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Pulumi doesn't speak Terraform's backend protocol: it reads and writes this bucket itself with an access key, and keeps its own history and locks there."
-			icon={Database}
-			title="Pulumi backend"
-		/>
-		<BucketConnection
-			builtin={data.store.kind === "garage"}
-			endpoint={data.store.endpoint}
-			region={data.store.region}
-		/>
-		{#if data.pulumi}
-			<div class="border-border border-t px-5 py-4">
-				<CodeBlock
-					code={data.pulumi.code}
-					html={data.pulumi.html}
-					label="pulumi login"
-				/>
-				<p class="text-text-muted mt-1.5 text-xs">
-					With <code>AWS_ACCESS_KEY_ID</code> and
-					<code>AWS_SECRET_ACCESS_KEY</code> from a bucket access key under
-					<a class="text-accent hover:underline" href={credentialsHref}
-						>Credentials</a
-					>.
-				</p>
-			</div>
+				<Button
+					onclick={() => (unlockOpen = true)}
+					type="button"
+					variant="outline"
+				>
+					Force unlock
+				</Button>
+			</ActionRow>
+		</form>
+		{#if data.lock.info}
+			<pre
+				class="text-text-muted overflow-x-auto pt-2 font-mono text-[0.8125rem]">{JSON.stringify(
+					data.lock.info,
+					null,
+					2,
+				)}</pre>
 		{/if}
-	</section>
+	</PageSection>
 {/if}
 
+{#if data.backend}
+	<PageSection class="gap-2" title="Versions">
+		{#if data.history.length === 0}
+			<p class="text-text-muted">
+				Nothing written yet. Run <code>{cli} init</code> and apply with the backend
+				below.
+			</p>
+		{:else}
+			<TableFrame label="State versions" minWidth="28rem">
+				<thead>
+					<tr>
+						<th class="w-[34%]" scope="col">Version</th>
+						<th class="w-[22%]" scope="col">Written</th>
+						<th class="w-[22%]" scope="col">By</th>
+						<th class="w-[14%]" scope="col">Size</th>
+						<th class="w-[8%]" scope="col"
+							><span class="sr-only">Actions</span></th
+						>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.history as version, index (version.id)}
+						<tr data-row>
+							<th scope="row">
+								<TableName
+									detail={index === 0
+										? "Current"
+										: version.rollbackOfId
+											? "Written by a rollback"
+											: undefined}
+									href={resolve(
+										"/(protected)/iac/[projectId]/versions/[versionId]",
+										{ projectId: data.project.id, versionId: version.id },
+									)}
+									name="Serial {version.serial}"
+								/>
+							</th>
+							<td title={new Date(version.createdAt).toLocaleString()}>
+								{timeAgo(version.createdAt)}
+							</td>
+							<td>{version.userName ?? ""}</td>
+							<td>{formatBytes(version.sizeBytes)}</td>
+							<td class="text-right!">
+								{#if index > 0}
+									<RowMenu label="Actions for serial {version.serial}">
+										<DropdownMenu.Item
+											onSelect={() =>
+												rollback?.ask(version.id, String(version.serial))}
+										>
+											<Undo2 class="size-4" />
+											Roll back to this
+										</DropdownMenu.Item>
+									</RowMenu>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</TableFrame>
+		{/if}
+	</PageSection>
+
+	<PageSection description={backendIntro} title="Backend block">
+		<CodeBlock
+			class="bg-side!"
+			code={data.backend.code}
+			html={data.backend.html}
+			label="backend block"
+		/>
+	</PageSection>
+{:else if data.store}
+	<PageSection description={pulumiIntro} title="Pulumi backend">
+		{#if data.pulumi}
+			<CodeBlock
+				class="bg-side!"
+				code={data.pulumi.code}
+				html={data.pulumi.html}
+				label="pulumi login"
+			/>
+		{/if}
+		<dl>
+			<Fact label="Endpoint">
+				<span class="font-mono text-[0.8125rem]">{data.store.endpoint}</span>
+			</Fact>
+			<Fact label="Region">{data.store.region}</Fact>
+		</dl>
+		{#if data.store.kind === "garage" && !data.store.endpoint.startsWith("https://")}
+			<p class="text-text-subtle text-xs">
+				Only containers on Homerun's network reach this address. Publish the
+				built-in store to use it from elsewhere.
+			</p>
+		{/if}
+	</PageSection>
+{/if}
+
+{#snippet credentialsLink()}
+	<a class="text-accent font-semibold hover:underline" href={credentialsHref}
+		>Credentials</a
+	>
+{/snippet}
+
+{#snippet backendIntro()}
+	Paste it into your configuration; generated files already have it. Export an
+	API key from {@render credentialsLink()} as <code>TF_HTTP_PASSWORD</code>,
+	then run <code>{cli} init</code>.
+{/snippet}
+
+{#snippet pulumiIntro()}
+	Pulumi reads and writes the bucket itself, history and locks included. Set
+	<code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code> from a
+	bucket key under {@render credentialsLink()}, with path-style addressing.
+{/snippet}
+
+<ConfirmForm
+	bind:this={rollback}
+	action="?/rollback"
+	confirmLabel="Roll back"
+	description={() =>
+		"Writes this version back as the newest state, with a new serial. The versions after it stay."}
+	error="Couldn't roll back."
+	field="versionId"
+	loading={(name) => `Rolling back to serial ${name}`}
+	success="Rolled back."
+	title={(name) => `Roll back to serial ${name}?`}
+/>
+
 <ConfirmDialog
-	bind:open={confirmOpen}
-	confirmLabel={confirm?.label ?? "Confirm"}
-	description={confirm?.description ?? ""}
-	onConfirm={() => confirm?.form?.requestSubmit()}
-	title={confirm?.title ?? ""}
+	bind:open={unlockOpen}
+	confirmLabel="Force unlock"
+	description="Only do this when the run that took the lock is gone. If it's still running, the next write can overwrite its work."
+	onConfirm={() => unlockForm?.requestSubmit()}
+	title="Force-unlock the state?"
 />

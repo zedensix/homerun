@@ -212,6 +212,39 @@ export class PipelineRunDTO extends BaseDTO<PipelineRun> {
 		return { items, page: query.page, perPage: query.perPage, total };
 	}
 
+	/** How many runs `list` would find in all, going on and failed, whatever its own `status` filter says. */
+	static async statusCounts(
+		repositoryId: string | null,
+		query: ListQuery,
+	): Promise<{ failed: number; running: number; total: number }> {
+		const rows = await db
+			.select({ status: pipelineRun.status, total: count() })
+			.from(pipelineRun)
+			.innerJoin(repository, eq(repository.id, pipelineRun.repositoryId))
+			.where(
+				and(
+					repositoryId ? eq(pipelineRun.repositoryId, repositoryId) : undefined,
+					searchCondition(query.q, [
+						pipelineRun.name,
+						pipelineRun.branch,
+						pipelineRun.title,
+						pipelineRun.commitSha,
+						repository.fullName,
+					]),
+				),
+			)
+			.groupBy(pipelineRun.status);
+		const sum = (statuses: PipelineStatus[]) =>
+			rows
+				.filter((row) => statuses.includes(row.status))
+				.reduce((total, row) => total + row.total, 0);
+		return {
+			failed: sum(["failure"]),
+			running: sum(["queued", "running"]),
+			total: rows.reduce((total, row) => total + row.total, 0),
+		};
+	}
+
 	/** Totals over a repository's runs, or every repository's when `repositoryId` is null, since `since` (all of them when null): counts, success and failure, p50/p95 duration, mean queue time, billable minutes and cost. */
 	static async stats(
 		repositoryId: string | null,

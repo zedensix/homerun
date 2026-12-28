@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import { Check } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
@@ -17,7 +16,7 @@
 	const {
 		disabled = false,
 		form,
-		label = "Save",
+		label = "Save changes",
 		pending = false,
 		saveUnchanged = false,
 	}: Props = $props();
@@ -88,13 +87,10 @@
 	data-slot="save-button"
 	disabled={disabled || pending || (!saveUnchanged && !dirty)}
 	{form}
-	size="sm"
 	type="submit"
 >
 	{#if pending}
 		<Spinner />
-	{:else}
-		<Check class="size-4" />
 	{/if}
 	{label}
 </Button>

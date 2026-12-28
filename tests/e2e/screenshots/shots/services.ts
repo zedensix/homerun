@@ -108,7 +108,7 @@ export const shots: ShotModule = {
 	shots: [
 		{
 			doc: "/services/:id/settings",
-			expect: /Service settings/,
+			expect: /Pull policy/,
 			name: "services-settings",
 			path: (seeded) => `/services/${seeded.serviceIds.web}/settings`,
 		},
@@ -131,6 +131,7 @@ export const shots: ShotModule = {
 			name: "source-build-methods",
 			path: () => `/services/${created.storefront}/environments/source`,
 			prepare: async (page) => {
+				await page.getByRole("button", { name: /^Advanced/ }).click();
 				await scrollToTop(page.locator("label[for='gitBuildMethod']"));
 				await page.locator("#gitBuildMethod").click();
 				await expect(
@@ -144,6 +145,7 @@ export const shots: ShotModule = {
 			name: "source-build-servers",
 			path: () => `/services/${created.storefront}/environments/source`,
 			prepare: async (page) => {
+				await page.getByRole("button", { name: /^Advanced/ }).click();
 				await scrollToTop(page.locator("label[for='gitBuildContext']"));
 			},
 		},
@@ -153,7 +155,9 @@ export const shots: ShotModule = {
 			name: "deploy-on-push-webhook",
 			path: () => `/services/${created.storefront}/environments/source`,
 			prepare: async (page) => {
-				await scrollToTop(page.locator("label:has(#autoDeployOnPush)"));
+				await scrollToTop(
+					page.locator("[data-slot='switch-row']:has(#autoDeployOnPush)"),
+				);
 			},
 		},
 		{
@@ -175,9 +179,7 @@ export const shots: ShotModule = {
 			path: () => `/services/${created.storefront}/environments/previews`,
 			prepare: async (page) => {
 				await scrollToTop(
-					page.locator("section.panel").filter({
-						hasText: "Open pull requests with a preview, newest first.",
-					}),
+					page.getByRole("heading", { exact: true, name: "Open previews" }),
 				);
 			},
 		},
@@ -187,7 +189,10 @@ export const shots: ShotModule = {
 			name: "environments-github-report",
 			path: () => `/services/${created.storefront}/environments/source`,
 			prepare: async (page) => {
-				await scrollToTop(page.locator("label:has(#previewReportGithub)"), 360);
+				await scrollToTop(
+					page.locator("[data-slot='switch-row']:has(#previewReportGithub)"),
+					360,
+				);
 			},
 		},
 		{
@@ -234,9 +239,7 @@ export const shots: ShotModule = {
 				await page.locator("#authRequired").click();
 				await page.locator("#method-password").click();
 				await page.locator("#authAllowedEmails").fill("client@example.com");
-				await scrollToTop(
-					page.locator("section.panel:has(#login-wall-previews)"),
-				);
+				await scrollToTop(page.locator("#login-wall-previews"));
 			},
 		},
 		{
@@ -260,7 +263,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/services/:id/settings (Environment)",
-			expect: /Service settings/,
+			expect: /Pull policy/,
 			name: "release-channels-environment",
 			path: () => `/services/${created.storefront}/settings`,
 			prepare: async (page) => {
@@ -274,7 +277,7 @@ export const shots: ShotModule = {
 			path: (seeded) =>
 				`/services/${seeded.serviceIds.web}/settings/automation`,
 			prepare: async (page) => {
-				await scrollToTop(page.locator("section.panel:has(#auto-rollback)"));
+				await scrollToTop(page.locator("section:has(#auto-rollback)"));
 			},
 		},
 		{
@@ -286,11 +289,11 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/settings/docker (Retained images)",
-			expect: /Retained images/,
+			expect: /Kept images/,
 			name: "revisions-retained-images",
 			path: () => "/settings/docker",
 			prepare: async (page) => {
-				await scrollToTop(page.locator("section.panel:has(#retained-images)"));
+				await scrollToTop(page.locator("#retained-images"));
 			},
 		},
 		{
@@ -335,7 +338,7 @@ export const shots: ShotModule = {
 			prepare: async (page) => {
 				await scrollToTop(
 					page
-						.locator("section.panel")
+						.locator("section")
 						.filter({ hasText: "Every deploy scans the image with Trivy" }),
 				);
 			},
@@ -347,7 +350,7 @@ export const shots: ShotModule = {
 			path: (seeded) =>
 				`/services/${seeded.serviceIds.web}/settings/automation`,
 			prepare: async (page) => {
-				await scrollToTop(page.locator("section.panel:has(#image-scan)"));
+				await scrollToTop(page.locator("section:has(#image-scan)"));
 			},
 		},
 		{
@@ -356,7 +359,7 @@ export const shots: ShotModule = {
 			name: "image-scanning-settings",
 			path: () => "/settings/docker",
 			prepare: async (page) => {
-				await scrollToTop(page.locator("section.panel:has(#image-scanning)"));
+				await scrollToTop(page.locator("#image-scanning"));
 				await page.locator("#imageScanBlockSeverity").click();
 				await page.getByRole("option", { name: "High and above" }).click();
 				await expect(page.locator("#imageScanBlockSeverity")).toHaveText(

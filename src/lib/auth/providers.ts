@@ -27,6 +27,16 @@ export interface OauthPreset {
 
 export const OAUTH_PRESETS: OauthPreset[] = [
 	{
+		docsUrl:
+			"https://developers.google.com/identity/openid-connect/openid-connect",
+		id: "google",
+		label: "Google",
+		pkce: true,
+		scopes: ["openid", "profile", "email"],
+		template: "https://accounts.google.com/.well-known/openid-configuration",
+		templateHint: "",
+	},
+	{
 		docsUrl: "https://pocket-id.org/docs/client-examples/oauth2-proxy",
 		id: "pocket-id",
 		label: "Pocket ID",

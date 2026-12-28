@@ -15,9 +15,8 @@
 	let submitting = $state(false);
 </script>
 
-<div class="space-y-6">
+<div class="flex flex-col gap-12">
 	<DomainsSection
-		baseDomain={data.baseDomain}
 		networkHref={resolve(
 			"/(protected)/services/[serviceId]/networking/network",
 			{

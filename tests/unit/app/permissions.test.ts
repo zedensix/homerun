@@ -64,7 +64,7 @@ describe("roles", () => {
 		expect(isUserRole("custom")).toBe(true);
 		expect(isUserRole("user")).toBe(false);
 		expect(isUserRole(null)).toBe(false);
-		expect(roleLabel("app-user")).toBe("App access only");
+		expect(roleLabel("app-user")).toBe("Apps only");
 		expect(roleLabel("viewer")).toBe("Read-only");
 		expect(roleLabel("custom")).toBe("Custom");
 		expect(roleLabel(null)).toBe("Developer");

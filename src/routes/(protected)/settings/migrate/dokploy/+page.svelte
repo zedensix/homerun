@@ -1,12 +1,12 @@
 <script lang="ts">
-	import MigratePanel from "#lib/components/migrate-panel.svelte";
+	import MigrateSource from "#lib/components/settings/migrate-source.svelte";
 
 	const { form } = $props();
 </script>
 
-<MigratePanel
+<MigrateSource
 	{form}
 	label="Dokploy"
-	tokenHelp="Dokploy → Settings → Profile → API/CLI. Only read with, and never stored : it's sent along with each request on this page."
+	tokenHelp="Dokploy → Settings → Profile → API/CLI. Only read with, and never stored."
 	urlPlaceholder="https://dokploy.example.com"
 />

@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
-	import { ArrowUpCircle, Power, PowerOff } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import Alert from "#lib/components/alert.svelte";
+	import ActionRow from "#lib/components/delivery/action-row.svelte";
+	import Fact from "#lib/components/delivery/fact.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -18,40 +19,56 @@
 	let updating = $state(false);
 </script>
 
-<div class="grid gap-6 lg:grid-cols-2">
-	<section class="panel rounded-md">
-		<PanelHeader title="Status" />
-		<div class="space-y-2 p-5 text-sm">
-			{#if host.kind === "agent"}
-				{#if data.agentStatus?.reachable}
-					<p class="flex items-center gap-2">
-						<span class="inline-block size-2 rounded-full bg-green-500"></span>
-						<span class="text-text">Online</span>
-						<span class="text-text-subtle"
-							>· agent v{data.agentStatus.version}</span
-						>
-					</p>
-				{:else}
-					<p class="flex items-center gap-2">
-						<span class="inline-block size-2 rounded-full bg-red-500"></span>
-						<span class="text-red-600 dark:text-red-400">
-							Unreachable{data.agentStatus?.error
-								? ` : ${data.agentStatus.error}`
-								: ""}
-						</span>
-					</p>
-				{/if}
-				<p class="text-text-muted">{host.agentUrl}</p>
-			{:else}
-				<p class="text-text">{host.dockerHost}</p>
-			{/if}
-		</div>
-	</section>
+{#if data.agentStatus && !data.agentStatus.reachable}
+	<Alert title="The agent isn't answering.">{data.agentStatus.error}</Alert>
+{/if}
 
-	<section class="panel rounded-md">
-		<PanelHeader title="Availability" />
+<PageSection class="gap-2" title="Details">
+	<dl>
+		<Fact label="Connection">
+			{host.kind === "agent" ? "Homerun Agent" : "Docker socket"}
+		</Fact>
+		<Fact label="Address">
+			<span class="font-mono text-[0.8125rem]"
+				>{host.kind === "agent" ? host.agentUrl : host.dockerHost}</span
+			>
+		</Fact>
+		{#if data.agentStatus?.reachable}
+			<Fact label="Agent version">{data.agentStatus.version}</Fact>
+		{/if}
+	</dl>
+</PageSection>
+
+<PageSection class="gap-2" title="Actions">
+	<div>
+		{#if data.updateAvailable}
+			<form
+				action="?/upgrade"
+				method="POST"
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't update the agent.",
+						loading: `Updating the agent to v${data.instanceVersion}`,
+						onSettled: () => {
+							updating = false;
+						},
+						onStart: () => {
+							updating = true;
+						},
+						success: (result) =>
+							`The agent is restarting on v${result?.version ?? data.instanceVersion}, once any build it runs finishes.`,
+					}),
+				)}
+			>
+				<ActionRow
+					description="Restarts the agent once its builds finish. One installed before self-update needs the installer run again."
+					title="Update the agent to v{data.instanceVersion}"
+				>
+					<Button disabled={updating} type="submit">Update</Button>
+				</ActionRow>
+			</form>
+		{/if}
 		<form
-			class="flex flex-wrap items-center justify-between gap-4 p-5"
 			action="?/setEnabled"
 			method="POST"
 			{@attach enhanced(
@@ -70,78 +87,16 @@
 			)}
 		>
 			<input name="enabled" type="hidden" value={String(!host.enabled)} />
-			<p class="text-text-muted text-sm">
-				{#if host.enabled}
-					Takes new builds and workstations.
-				{:else}
-					Disabled: no new build or workstation lands here. What already runs on
-					it keeps running, and a service pinned to it fails its build until
-					it's enabled again.
-				{/if}
-			</p>
-			<Button
-				disabled={toggling}
-				type="submit"
-				variant={host.enabled ? "outline" : "default"}
+			<ActionRow
+				description={host.enabled
+					? "No new build or workstation starts on it. What runs there keeps running."
+					: "Services pinned to it fail their build until it's enabled again."}
+				title={host.enabled ? "Disable this host" : "Enable this host"}
 			>
-				{#if host.enabled}
-					<PowerOff class="size-4" />Disable
-				{:else}
-					<Power class="size-4" />Enable
-				{/if}
-			</Button>
+				<Button disabled={toggling} type="submit" variant="outline">
+					{host.enabled ? "Disable" : "Enable"}
+				</Button>
+			</ActionRow>
 		</form>
-	</section>
-
-	{#if host.kind === "agent"}
-		<section class="panel rounded-md lg:col-span-2">
-			<PanelHeader title="Version" />
-			<form
-				class="flex flex-wrap items-center justify-between gap-4 p-5"
-				action="?/upgrade"
-				method="POST"
-				{@attach enhanced(
-					enhanceToast({
-						error: "Couldn't update the agent.",
-						loading: `Updating the agent to v${data.instanceVersion}`,
-						onSettled: () => {
-							updating = false;
-						},
-						onStart: () => {
-							updating = true;
-						},
-						success: (result) =>
-							`The agent is restarting on v${result?.version ?? data.instanceVersion}, once any build it runs finishes.`,
-					}),
-				)}
-			>
-				<p class="text-text-muted text-sm">
-					{#if !data.agentStatus?.reachable}
-						The agent's version shows once it answers.
-					{:else if data.updateAvailable}
-						Runs v{data.agentStatus.version}, this instance runs v{data.instanceVersion}.
-						Updating downloads that release on the host and restarts the agent
-						into it.
-					{:else}
-						Runs v{data.agentStatus.version}, the same as this instance.
-					{/if}
-				</p>
-				{#if data.updateAvailable}
-					<Button disabled={updating} type="submit">
-						<ArrowUpCircle class="size-4" />Update to v{data.instanceVersion}
-					</Button>
-				{/if}
-			</form>
-			<p class="text-text-subtle px-5 pb-5 text-xs">
-				An agent installed before self-update can't replace its own binary:
-				re-run the installer on that host once. Its log is on the
-				<a
-					class="underline"
-					href={resolve("/(protected)/remote-hosts/[hostId]/logs", {
-						hostId: host.id,
-					})}>Logs</a
-				> tab.
-			</p>
-		</section>
-	{/if}
-</div>
+	</div>
+</PageSection>

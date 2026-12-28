@@ -1,8 +1,8 @@
 # Storage volumes
 
-A **storage volume** (`/storage`, **Volumes** under **Storage** in the sidebar)
-is a named source you define once, then mount into one or more services from
-each service's Storage tab:
+A **storage volume** (`/storage`, **Volumes** under **Data** in the sidebar) is
+a named source you define once, then mount into one or more services from each
+service's Storage page:
 
 - **Bind mount**, an absolute path on the host filesystem.
 - **Docker-managed volume**, a named Docker volume, created/managed by Docker
@@ -14,13 +14,13 @@ hood; you just pick a kind and a source when creating one. A volume becomes
 "shared volume" concept to configure.
 
 Each volume shows how much it holds on disk, on `/storage` and next to every
-mount on a service's Storage tab. Homerun measures it with `du` in a throwaway
+mount on a service's Storage page. Homerun measures it with `du` in a throwaway
 read-only container, the same way for both kinds, and keeps the number for ten
 minutes: measuring a large volume reads its whole tree. Hover the size for the
 error when a volume couldn't be measured.
 
-`/storage` has a search box, Kind and Backups filters, a list/card view toggle,
-and a pager once you have more than a page's worth, same toolkit as the
+`/storage` has a search box, Kind and Backups filters and a pager once you have
+more than a page's worth, same toolkit as the
 [services list](services.md#the-services-list), searched/paginated server-side
 the same way.
 
@@ -36,12 +36,12 @@ and services mounting a deleted volume need a redeploy.
 ## Choosing a disk
 
 When the host has more than one disk, the new volume form (**Storage → New
-volume**, the **New volume** dialog on a service's Storage tab and on a cron
-job's mounts), the deploy wizard's **Volumes** step and a compose import's named
-volumes show a **Disk** picker listing each mounted filesystem with its free
-space. Homerun reads them from a throwaway container that mounts the host's root
-read-only, skipping system mounts (`/boot`, `/var/lib/docker`, `/run`…). The
-same list is `GET /api/v1/disks`, the MCP server's `list_disks` and
+volume**, the **New volume** dialog on a service's Storage page and on a cron
+job's mounts), the new service form's **Volumes** row and a compose import's
+named volumes show a **Disk** picker listing each mounted filesystem with its
+free space. Homerun reads them from a throwaway container that mounts the host's
+root read-only, skipping system mounts (`/boot`, `/var/lib/docker`, `/run`…).
+The same list is `GET /api/v1/disks`, the MCP server's `list_disks` and
 `homerun volumes disks`; a disk's mount point is what a new volume's `disk`
 takes.
 
@@ -63,9 +63,9 @@ that disk: a replica on another node still gets its own Docker volume.
 
 A new database or cache service gets a Docker volume named `<slug>-data` mounted
 at its engine's data directory when it's created with no volume of its own,
-whether from the deploy wizard, a template (its linked containers included) or
-the API, so a redeploy doesn't start it empty. The deploy wizard shows it as a
-pre-filled row on its Volumes step, remove the row to create the service without
+whether from the new service form, a template (its linked containers included)
+or the API, so a redeploy doesn't start it empty. The new service form shows it
+as a pre-filled row under Volumes, remove the row to create the service without
 one:
 
 | Engine                                  | Mounted at                                                               |
@@ -83,7 +83,7 @@ data directory.
 ## Browsing and editing files
 
 A volume's **Files** tab (the **Browse** button next to it on `/storage` and on
-a service's Storage tab opens it directly) browses what's inside it and edits
+a service's Storage page opens it directly) browses what's inside it and edits
 text files in the browser, for config files you'd otherwise need a shell for (an
 nginx `default.conf`, an app's `config.yaml`). Folders open by clicking them; a
 text file up to 1 MB opens in an editor, and **Save** writes it in place,
@@ -106,10 +106,10 @@ it works the same for bind mounts and Docker volumes and needs nothing installed
 on the host. A saved file is picked up the next time the services using it read
 it; most apps only read their config at start, so restart them after saving.
 
-## The Storage tab
+## The Storage page
 
 Mount a storage volume into the container path of your choice, read-write or
-read-only, from a service's Storage tab, including creating a brand-new volume
+read-only, from a service's Storage page, including creating a brand-new volume
 inline without leaving the page.
 
 The pencil button on a mount edits it: its container path and whether it's
@@ -121,7 +121,7 @@ a database's data, say a Postgres 17 volume at `/var/lib/postgresql/data` to
 `/var/lib/postgresql` for Postgres 18. Stop the service first so the copy is
 consistent, and note the copy starts with backups off.
 
-![A database's Storage tab: its data volume mounted at /var/lib/postgresql, with its size, Browse, Backups, the backup switch and its settings](images/storage-volumes-service-tab.webp)
+![A database's Storage page: its data volume mounted at /var/lib/postgresql, with its size, Browse, Backups, the backup switch and its settings](images/storage-volumes-service-tab.webp)
 
 ### Restoring a backup
 
@@ -139,13 +139,13 @@ data the service runs on:
 - **Deploy as a revision** leaves the current volume alone: the backup is
   restored into a new Docker volume (`<name>-restored-<date>`, with the same
   backup destination and schedule), then the service is redeployed with it
-  mounted in the old one's place. That's a new revision under Environments &
-  Revisions → Revisions, and deploying the previous one with **Also restore env
-  vars, resources, networking and volumes** puts the old volume back. The old
-  volume's scheduled backups are turned off, since the new one is the live copy;
-  delete it once you don't need to go back. Only for Docker volumes, a host path
-  can't be cloned. If the restore fails, the redeploy is cancelled and the
-  service keeps running on the old volume.
+  mounted in the old one's place. That's a new revision under Deployments →
+  History, and deploying the previous one with **Also restore env vars,
+  resources, networking and volumes** puts the old volume back. The old volume's
+  scheduled backups are turned off, since the new one is the live copy; delete
+  it once you don't need to go back. Only for Docker volumes, a host path can't
+  be cloned. If the restore fails, the redeploy is cancelled and the service
+  keeps running on the old volume.
 
 Every restore shows up in the run log like a backup, and can be cancelled from
 there.

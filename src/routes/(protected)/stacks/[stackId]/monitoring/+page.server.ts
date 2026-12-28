@@ -62,10 +62,6 @@ export const load = async ({ cookies, parent, url }) => {
 			serviceName: r.serviceName,
 			serviceSlug: r.serviceSlug,
 		})),
-		scopedServices: scoped.map((svc) => ({
-			currentStatus: svc.currentStatus,
-			id: svc.id,
-		})),
 		substackCount: stackIds.size - 1,
 		zone,
 	};

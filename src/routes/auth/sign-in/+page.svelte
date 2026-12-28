@@ -1,13 +1,7 @@
 <script lang="ts">
 	import { goto, onNavigate, refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import {
-		ArrowRight,
-		Fingerprint,
-		Link,
-		Mail,
-		TriangleAlert,
-	} from "@lucide/svelte";
+	import { ArrowRight, Fingerprint, Link, Mail } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
 	import { Spinner } from "@zedensix/ui/spinner";
@@ -23,6 +17,7 @@
 	} from "#lib/auth/providers.js";
 	import Alert from "#lib/components/alert.svelte";
 	import AuthShell from "#lib/components/auth-shell.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import { lookupSignIn } from "#lib/remote/sign-in.remote.js";
 	import type { SignInProvider } from "#lib/services/account/setup.service.js";
@@ -328,9 +323,9 @@
 
 {#snippet emailSummary()}
 	<div
-		class="border-border flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+		class="border-border flex items-center justify-between gap-2 rounded-lg border py-1.5 pr-1.5 pl-3"
 	>
-		<span class="text-text truncate text-sm">{email}</span>
+		<span class="text-text truncate">{email}</span>
 		<Button disabled={loading} onclick={backToEmail} size="sm" variant="ghost">
 			Change
 		</Button>
@@ -340,7 +335,7 @@
 {#snippet orDivider()}
 	<div class="my-6 flex items-center gap-3">
 		<span class="bg-border h-px flex-1"></span>
-		<span class="eyebrow">or</span>
+		<span class="text-text-subtle">or</span>
 		<span class="bg-border h-px flex-1"></span>
 	</div>
 {/snippet}
@@ -380,20 +375,15 @@
 
 {#snippet oauthButtons(providers: SignInProvider[])}
 	{#if data.canonicalSignInUrl}
-		<div
-			class="flex items-start gap-2.5 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-600 dark:text-amber-400"
-		>
-			<TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
-			<span>
-				You've reached this instance on a different address than its configured
-				Origin, and single sign-on has to start there so the provider can hand
-				you back.
-				<a class="font-medium underline" href={data.canonicalSignInUrl}>
-					Sign in on the configured address
-				</a>
-				instead.
-			</span>
-		</div>
+		<Alert variant="warning">
+			You've reached this instance on a different address than its configured
+			Origin, and single sign-on has to start there so the provider can hand you
+			back.
+			<a class="font-medium underline" href={data.canonicalSignInUrl}>
+				Sign in on the configured address
+			</a>
+			instead.
+		</Alert>
 	{:else}
 		<div class="space-y-2">
 			{#each providers as provider (provider.name)}
@@ -412,11 +402,6 @@
 
 <AuthShell
 	branding={data.branding}
-	eyebrow={data.oauthSignIn
-		? "Sign in with Homerun"
-		: data.appName
-			? "Protected app"
-			: "Sign in"}
 	heading={data.appName ? `Sign in to ${data.appName}` : "Welcome back"}
 	subheading={data.oauthSignIn
 		? `Use your Homerun account to sign in to ${data.appName ?? "this app"}.`
@@ -425,7 +410,7 @@
 			: "Sign in to manage your services."}
 >
 	{#if signInError}
-		<Alert class="mb-4" title="Sign-in failed">{signInError}</Alert>
+		<Alert class="mb-6" title="Sign-in failed">{signInError}</Alert>
 	{/if}
 	{#if redirecting}
 		<div
@@ -434,8 +419,8 @@
 			role="status"
 		>
 			<Spinner class="text-accent size-6" />
-			<p class="text-text text-sm font-medium">You're signed in</p>
-			<p class="text-text-muted text-sm">
+			<p class="text-text font-semibold">You're signed in</p>
+			<p class="text-text-muted">
 				{#if data.oauthSignIn}
 					Taking you back to {destinationName}…
 				{:else}
@@ -455,11 +440,8 @@
 		/>
 	{:else}
 		{#if step === "email"}
-			<form class="space-y-4" novalidate onsubmit={handleContinue}>
-				<div>
-					<label class="text-text mb-1.5 block text-sm font-medium" for="email">
-						Email
-					</label>
+			<form class="flex flex-col gap-6" novalidate onsubmit={handleContinue}>
+				<Field for="email" label="Email">
 					<Input
 						autocomplete="email webauthn"
 						class="h-10"
@@ -470,7 +452,7 @@
 						type="email"
 						bind:value={email}
 					/>
-				</div>
+				</Field>
 				<Button class="h-10 w-full" disabled={loading || !email} type="submit">
 					{#if loading}
 						<Spinner />
@@ -494,7 +476,7 @@
 				</Button>
 			{/if}
 		{:else if step === "password"}
-			<form class="space-y-4" novalidate onsubmit={handleSignIn}>
+			<form class="flex flex-col gap-6" novalidate onsubmit={handleSignIn}>
 				{@render emailSummary()}
 				<PasswordField
 					autocomplete="current-password"
@@ -527,9 +509,9 @@
 				</div>
 			{/if}
 		{:else if step === "sso"}
-			<div class="space-y-4">
+			<div class="flex flex-col gap-6">
 				{@render emailSummary()}
-				<p class="text-text-muted text-sm">
+				<p class="text-text-muted">
 					This account signs in through single sign-on.
 				</p>
 				{@render oauthButtons(stepProviders)}
@@ -539,9 +521,9 @@
 				{@render emailButtons()}
 			{/if}
 		{:else if step === "choose"}
-			<div class="space-y-4">
+			<div class="flex flex-col gap-6">
 				{@render emailSummary()}
-				<p class="text-text-muted text-sm">
+				<p class="text-text-muted">
 					This account signs in by email. How should we send it?
 				</p>
 				{@render emailButtons()}

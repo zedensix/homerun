@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { CircleAlert, CircleCheck, CircleX } from "@lucide/svelte";
-
+	import State from "#lib/components/status/state.svelte";
 	import type { MailCheck } from "#lib/mail/doveadm.js";
 
 	interface Props {
@@ -8,22 +7,25 @@
 	}
 
 	const { checks }: Props = $props();
+
+	const STATES = {
+		fail: { label: "Failed", tone: "bad" },
+		ok: { label: "Passed", tone: "ok" },
+		warn: { label: "Warning", tone: "busy" },
+	} as const;
 </script>
 
-<ul class="divide-border divide-y">
+<ul class="border-border divide-border divide-y border-y">
 	{#each checks as check (check.id)}
-		<li class="flex items-start gap-3 px-5 py-3">
-			{#if check.state === "ok"}
-				<CircleCheck class="mt-0.5 size-4 shrink-0 text-emerald-500" />
-			{:else if check.state === "warn"}
-				<CircleAlert class="mt-0.5 size-4 shrink-0 text-amber-500" />
-			{:else}
-				<CircleX class="mt-0.5 size-4 shrink-0 text-red-500" />
-			{/if}
+		<li class="flex items-start justify-between gap-6 py-3">
 			<div class="min-w-0">
-				<p class="text-text text-sm font-medium">{check.label}</p>
-				<p class="text-text-muted text-xs wrap-break-word">{check.detail}</p>
+				<p class="text-text font-semibold">{check.label}</p>
+				<p class="text-text-muted wrap-anywhere">{check.detail}</p>
 			</div>
+			<State
+				label={STATES[check.state].label}
+				tone={STATES[check.state].tone}
+			/>
 		</li>
 	{/each}
 </ul>

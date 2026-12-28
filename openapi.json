@@ -14638,7 +14638,7 @@
 											"description": "The previous period's totals, null for all time"
 										},
 										"range": {
-											"enum": ["today", "week", "month", "year", "all"],
+											"enum": ["day", "today", "week", "month", "year", "all"],
 											"type": "string"
 										},
 										"resources": {
@@ -36600,6 +36600,10 @@
 											"gitCommit": {
 												"type": ["string", "null"]
 											},
+											"gitMessage": {
+												"description": "The first line of the deployed commit's message",
+												"type": ["string", "null"]
+											},
 											"gitRef": {
 												"type": ["string", "null"]
 											},
@@ -36669,6 +36673,7 @@
 											"errorMessage",
 											"finishedAt",
 											"gitCommit",
+											"gitMessage",
 											"gitRef",
 											"id",
 											"imageDigest",
@@ -38207,6 +38212,15 @@
 						}
 					},
 					{
+						"description": "error for only the lines that read as errors, everything by default",
+						"in": "query",
+						"name": "level",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
 						"description": "Lines per page, 1 to 1000 (default 200)",
 						"in": "query",
 						"name": "limit",
@@ -39333,7 +39347,7 @@
 											"description": "The previous period's totals, null for all time"
 										},
 										"range": {
-											"enum": ["today", "week", "month", "year", "all"],
+											"enum": ["day", "today", "week", "month", "year", "all"],
 											"type": "string"
 										},
 										"resources": {
@@ -41119,6 +41133,10 @@
 											"gitCommit": {
 												"type": ["string", "null"]
 											},
+											"gitMessage": {
+												"description": "The first line of the deployed commit's message",
+												"type": ["string", "null"]
+											},
 											"gitRef": {
 												"type": ["string", "null"]
 											},
@@ -41206,6 +41224,7 @@
 											"current",
 											"environment",
 											"gitCommit",
+											"gitMessage",
 											"gitRef",
 											"health",
 											"healthReason",

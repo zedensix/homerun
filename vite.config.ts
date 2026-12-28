@@ -73,6 +73,7 @@ export default defineConfig({
 			experimental: {
 				remoteFunctions: true,
 			},
+			paths: { relative: false },
 		}),
 	],
 

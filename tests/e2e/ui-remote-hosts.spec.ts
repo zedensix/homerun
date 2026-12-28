@@ -14,7 +14,7 @@ test("adding a server keeps its enrollment command on screen", async ({
 }) => {
 	await signIn(page);
 	await page.goto("/remote-hosts");
-	await page.getByRole("button", { name: "Add a server" }).click();
+	await page.getByRole("button", { exact: true, name: "Add a server" }).click();
 	await page.getByRole("button", { name: "Generate command" }).click();
 
 	const dialog = page.getByRole("dialog");

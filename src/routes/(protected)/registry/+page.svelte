@@ -1,151 +1,133 @@
 <script lang="ts">
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { Boxes, ChevronRight, Package } from "@lucide/svelte";
-	import { Button } from "@zedensix/ui/button";
+	import { Boxes, Trash2 } from "@lucide/svelte";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
+	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
+	import CommandStrip from "#lib/components/command-strip.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
-	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import { enhanced } from "#lib/ui/enhance.js";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
+	import { title } from "#lib/store/title.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
-	import { queuedJobToast } from "#lib/ui/job-toast.js";
 
 	const { data } = $props();
 
-	const TAG_PREVIEW = 4;
+	onMount(() => title.set("Registries"));
+
+	const host = $derived(data.status.publicHost ?? data.status.internalEndpoint);
+
+	function imageHref(repository: string): string {
+		return resolve("/(protected)/registry/images/[...repository]", {
+			repository,
+		});
+	}
 </script>
 
-<div
-	class="border-border bg-surface-1 mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4"
->
-	<p class="text-text-muted text-sm">
-		{#if data.status.sizeBytes !== null}
-			{formatBytes(data.status.sizeBytes)} on disk. Deleting a tag only frees its
-			space once garbage collection runs.
-		{:else}
-			Deleting a tag only frees its space once garbage collection runs.
-		{/if}
-	</p>
-	<form
-		action="?/collectGarbage"
-		method="POST"
-		{@attach enhanced(
-			queuedJobToast({
-				error: "Couldn't start garbage collection.",
-				loading: "Queueing garbage collection",
-				success: "Garbage collection is running in the background.",
-			}),
-		)}
-	>
-		<Button type="submit" variant="outline">Collect garbage</Button>
-	</form>
-</div>
+{#snippet usedBy(services: { id: string; name: string }[])}
+	{#if services.length > 2}
+		<span title={services.map((svc) => svc.name).join(", ")}
+			>{services.length} services</span
+		>
+	{:else}
+		{services.map((svc) => svc.name).join(", ")}
+	{/if}
+{/snippet}
+
+<CommandStrip label="Sign in from a terminal" value="docker login {host}" />
 
 {#await data.listing}
-	<div class="space-y-2">
-		{#each { length: 6 }, i (i)}
-			<Skeleton class="h-12 w-full" />
+	<div aria-busy="true" class="flex flex-col gap-5">
+		<Skeleton class="h-9 w-full max-w-70" />
+		{#each { length: 5 }, i (i)}
+			<Skeleton class="h-9 w-full" />
 		{/each}
 	</div>
 {:then listing}
 	{#if listing.unreachable}
-		<Alert class="mb-6" title="The registry isn't answering.">
-			{listing.unreachable}
-		</Alert>
-	{/if}
-	{#if listing.total === 0 && !data.searched}
+		<Alert title="The registry isn't answering.">{listing.unreachable}</Alert>
+	{:else if listing.total === 0 && !data.searched}
 		<EmptyState
 			icon={Boxes}
-			subtitle="Homerun mirrors an image here the first time it scans one, and anything you push lands here too."
+			subtitle="Images you push land here, with a copy of every image Homerun scans."
 			title="Nothing in the registry yet"
 		/>
 	{:else}
-		<EntityToolbar placeholder="Search repositories…" />
-		{#if listing.items.length === 0}
-			<div
-				class="border-border/70 rounded-md border border-dashed py-16 text-center"
-			>
-				<p class="text-text-muted text-sm">
-					No repository matches your search.
+		<div class="flex flex-col gap-5">
+			<EntityToolbar placeholder="Filter images" />
+			{#if listing.items.length === 0}
+				<p class="text-text-muted py-6">
+					Nothing matches. Try another word or show all.
 				</p>
-			</div>
-		{:else}
-			<div class="panel overflow-x-auto rounded-md">
-				<table class="w-full text-sm">
+			{:else}
+				<TableFrame label="Docker images">
 					<thead>
-						<tr
-							class="border-border text-text-muted border-b text-left text-xs uppercase"
-						>
-							<th class="px-4 py-3 font-medium">Repository</th>
-							<th class="px-4 py-3 font-medium">Tags</th>
-							<th class="hidden px-4 py-3 font-medium md:table-cell">Used by</th
+						<tr>
+							<th class="w-[40%]" scope="col">Image</th>
+							<th class="w-[18%]" scope="col">Latest tag</th>
+							<th class="w-[10%]" scope="col">Tags</th>
+							<th class="w-[12%]" scope="col">Size</th>
+							<th class="w-[12%]" scope="col">Used by</th>
+							<th class="w-[8%]" scope="col"
+								><span class="sr-only">Actions</span></th
 							>
-							<th class="w-8 px-4 py-3"><span class="sr-only">Open</span></th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each listing.items as entry (entry.repository)}
-							{const href = $derived(
-								resolve("/(protected)/registry/images/[...repository]", {
-									repository: entry.repository,
-								}),
-							)}
-							<tr
-								class="border-border/60 hover:bg-surface-2 group relative border-b last:border-0"
-							>
-								<td class="px-4 py-3">
-									<span class="flex items-center gap-3">
-										<TemplateIcon
-											class="size-8"
-											fallback={Package}
-											icon={entry.icon}
-										/>
-										<a
-											class="text-text group-hover:text-accent font-mono font-medium break-all after:absolute after:inset-0"
-											{href}
+							<tr data-row>
+								<th scope="row">
+									<TableName
+										href={imageHref(entry.repository)}
+										name={entry.repository}
+									/>
+								</th>
+								<td>
+									<span
+										class="text-text font-mono text-[0.8125rem] wrap-anywhere"
+										>{entry.latest ?? ""}</span
+									>
+								</td>
+								<td>{entry.tags.length}</td>
+								<td class="whitespace-nowrap">
+									{entry.sizeBytes === null ? "" : formatBytes(entry.sizeBytes)}
+								</td>
+								<td>{@render usedBy(entry.usedBy)}</td>
+								<td class="text-right!">
+									<RowMenu label="Actions for {entry.repository}">
+										<DropdownMenu.Item
+											onSelect={() => goto(imageHref(entry.repository))}
 										>
-											{entry.repository}
-										</a>
-									</span>
-								</td>
-								<td class="px-4 py-3">
-									<span class="flex flex-wrap items-center gap-1.5">
-										{#each entry.tags.slice(0, TAG_PREVIEW) as tag (tag.tag)}
-											<span
-												class="bg-surface-2 text-text-muted rounded px-1.5 py-0.5 font-mono text-xs"
-											>
-												{tag.tag}
-											</span>
-										{/each}
-										{#if entry.tags.length > TAG_PREVIEW}
-											<span class="text-text-subtle text-xs">
-												+{entry.tags.length - TAG_PREVIEW} more
-											</span>
-										{/if}
-									</span>
-								</td>
-								<td class="text-text-muted hidden px-4 py-3 md:table-cell">
-									{entry.usedBy.length > 0
-										? entry.usedBy.map((svc) => svc.name).join(", ")
-										: "—"}
-								</td>
-								<td class="text-text-subtle px-4 py-3">
-									<ChevronRight class="size-4" />
+											<Boxes class="size-4" />
+											See its tags
+										</DropdownMenu.Item>
+										<DropdownMenu.Item
+											onSelect={() =>
+												goto(`${imageHref(entry.repository)}#delete`)}
+											variant="destructive"
+										>
+											<Trash2 class="size-4" />
+											Delete
+										</DropdownMenu.Item>
+									</RowMenu>
 								</td>
 							</tr>
 						{/each}
 					</tbody>
-				</table>
-			</div>
-			<Pagination
-				label="repositories"
-				page={listing.page}
-				perPage={listing.perPage}
-				total={listing.total}
-			/>
-		{/if}
+				</TableFrame>
+				<Pagination
+					label="images"
+					page={listing.page}
+					perPage={listing.perPage}
+					total={listing.total}
+				/>
+			{/if}
+		</div>
 	{/if}
 {/await}

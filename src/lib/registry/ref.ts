@@ -57,3 +57,13 @@ export function parseWwwAuthenticate(header: string): WwwAuthenticate | null {
 	}
 	return { realm: params.realm, scope: params.scope, service: params.service };
 }
+
+/**
+ * The tag to show for a repository: its highest version in natural order,
+ * `latest` only when there is nothing else. Null without tags.
+ */
+export function latestTag(tags: string[]): string | null {
+	const order = new Intl.Collator("en", { numeric: true });
+	const versions = tags.filter((tag) => tag !== "latest");
+	return versions.toSorted(order.compare).at(-1) ?? tags[0] ?? null;
+}

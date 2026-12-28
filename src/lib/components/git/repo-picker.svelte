@@ -95,30 +95,28 @@
 	}
 </script>
 
-<div class="border-border rounded-md border p-4">
-	<p class={labelClass}>Browse repos</p>
-	<div class="flex flex-wrap gap-2">
-		{#if providers.length > 1}
-			<Select.Root type="single" bind:value={providerId}>
-				<Select.Trigger>{providerLabel}</Select.Trigger>
-				<Select.Content>
-					{#each providers as p (p.id)}
-						<Select.Item label={providerOptionLabel(p)} value={p.id} />
-					{/each}
-				</Select.Content>
-			</Select.Root>
-		{/if}
-	</div>
+<div class="flex flex-col gap-1.5">
+	<p class={labelClass}>Repository</p>
+	{#if providers.length > 1}
+		<Select.Root type="single" bind:value={providerId}>
+			<Select.Trigger>{providerLabel}</Select.Trigger>
+			<Select.Content>
+				{#each providers as p (p.id)}
+					<Select.Item label={providerOptionLabel(p)} value={p.id} />
+				{/each}
+			</Select.Content>
+		</Select.Root>
+	{/if}
 
 	{#if reposPromise}
 		{#await reposPromise}
-			<p class="text-text-muted mt-3 flex items-center gap-2 text-xs">
+			<p class="text-text-muted flex items-center gap-2 text-xs">
 				<Spinner />
-				Listing repos…
+				Listing repositories
 			</p>
 		{:then repos}
 			{#if repos.length === 0}
-				<p class="text-text-muted mt-3 text-xs">
+				<p class="text-text-muted text-xs">
 					No repositories on this connection.
 				</p>
 			{:else}
@@ -127,7 +125,7 @@
 						{#snippet child({ props })}
 							<Button
 								{...props}
-								class="mt-3 w-full justify-between"
+								class="w-full justify-between"
 								role="combobox"
 								type="button"
 								variant="outline"
@@ -135,7 +133,7 @@
 								<span class="flex min-w-0 items-center gap-2">
 									<GitBranch class="size-4 shrink-0" />
 									<span class="truncate">
-										{selectedRepo || `Search ${repos.length} repos…`}
+										{selectedRepo || `Search ${repos.length} repositories`}
 									</span>
 								</span>
 								<ChevronsUpDown class="size-4 shrink-0 opacity-50" />
@@ -144,9 +142,9 @@
 					</Popover.Trigger>
 					<Popover.Content class="w-(--bits-popover-anchor-width) p-0">
 						<Command.Root>
-							<Command.Input placeholder="Filter repos…" />
+							<Command.Input placeholder="Filter repositories" />
 							<Command.List>
-								<Command.Empty>No repo matches.</Command.Empty>
+								<Command.Empty>No repository matches.</Command.Empty>
 								<Command.Group>
 									{#each repos as repo (repo.fullName)}
 										<Command.Item
@@ -173,21 +171,22 @@
 				</Popover.Root>
 			{/if}
 		{:catch err}
-			<p class="mt-3 text-xs text-amber-600">
-				{err?.body?.message ?? "Couldn't list repos for that provider."}
+			<p class="text-warn text-xs">
+				{err?.body?.message ??
+					"Couldn't list the repositories of that provider."}
 			</p>
 		{/await}
 	{/if}
 
 	{#if dockerfilePromise}
 		{#await dockerfilePromise then exists}
-			<p class="mt-2 text-xs {exists ? 'text-emerald-600' : 'text-amber-600'}">
+			<p class="text-xs {exists ? 'text-ok' : 'text-warn'}">
 				{exists
-					? "✓ Dockerfile found at the repo root."
-					: "⚠ No Dockerfile found at the repo root on this branch : set its path below, or pick Nixpacks, Railpack or buildpacks as the build method."}
+					? "Dockerfile found at the repo root."
+					: "No Dockerfile at the root of this branch. Set its path below, or pick another build method."}
 			</p>
 		{:catch}
-			<p class="text-text-muted mt-2 text-xs">
+			<p class="text-text-muted text-xs">
 				Couldn't check for a Dockerfile on this branch.
 			</p>
 		{/await}

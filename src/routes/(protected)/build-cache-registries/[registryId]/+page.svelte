@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Layers } from "@lucide/svelte";
-	import { Input } from "@zedensix/ui/input";
 	import { onMount } from "svelte";
 
-	import { labelClass as label } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import CacheRegistryFields from "#lib/components/registry/cache-fields.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import StatusBadge from "#lib/components/status/badge.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -16,32 +17,22 @@
 
 	const registry = $derived(data.registry);
 
-	onMount(() => title.set("Edit Build Cache Registry"));
+	onMount(() => title.set(registry.name));
 
 	let submitting = $state(false);
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-8">
-		<h1 class="text-text text-lg font-semibold tracking-tight">
-			{registry.name}
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			Services already pointing at this registry pick the new details up on
-			their next build.
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="Services using it pick changes up on their next build."
+		title={registry.name}
+	/>
 
-	<section class="panel mb-6 rounded-md">
-		<PanelHeader title="Registry">
-			{#snippet trailing()}
-				<SaveButton form="build-cache-registry" pending={submitting} />
-			{/snippet}
-		</PanelHeader>
+	<PageSection title="Registry">
 		<form
 			id="build-cache-registry"
 			action="?/update"
-			class="space-y-4 p-5"
+			class="flex flex-col gap-6"
 			method="POST"
 			{@attach enhanced(
 				enhanceToast({
@@ -58,95 +49,51 @@
 			)}
 		>
 			{#if form?.error}
-				<p class="text-sm text-red-500">{form.error}</p>
+				<p class="text-bad">{form.error}</p>
 			{/if}
-			<div>
-				<label class={label} for="name">Name</label>
-				<Input
-					id="name"
-					name="name"
-					required
-					type="text"
-					value={registry.name}
-				/>
-			</div>
-			<div>
-				<label class={label} for="registryUrl">Registry URL</label>
-				<Input
-					id="registryUrl"
-					name="registryUrl"
-					required
-					type="text"
-					value={registry.registryUrl}
-				/>
-				<p class="mt-1.5 text-xs text-text-subtle">
-					No scheme : the host (and port, if not 443), plus the namespace your
-					registry keeps images under when it needs one, e.g.
-					<code>git.example.com/&lt;owner&gt;</code> for Gitea or
-					<code>ghcr.io/&lt;user&gt;</code>.
-				</p>
-			</div>
-			<div class="grid gap-4 sm:grid-cols-2">
-				<div>
-					<label class={label} for="username">Username</label>
-					<Input
-						id="username"
-						name="username"
-						required
-						type="text"
-						value={registry.username}
-					/>
-				</div>
-				<div>
-					<label class={label} for="password">Password / token</label>
-					<Input
-						id="password"
-						name="password"
-						placeholder="Leave blank to keep current"
-						type="password"
-					/>
-				</div>
-			</div>
+			<CacheRegistryFields {registry} />
 		</form>
-	</section>
+		<div>
+			<SaveButton
+				form="build-cache-registry"
+				label="Save changes"
+				pending={submitting}
+			/>
+		</div>
+	</PageSection>
 
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Services whose git builds cache their layers here."
-			icon={Layers}
-			title="Used by"
-		/>
+	<PageSection class="gap-2" title="Used by">
 		{#if data.services.length === 0}
-			<p class="text-text-subtle p-5 text-sm">
-				No service uses this registry yet. Pick it as the build cache on a
-				service's Source section.
+			<p class="text-text-muted">
+				No service yet. Pick it in the source settings of a service built from
+				git.
 			</p>
 		{:else}
-			<ul class="divide-border divide-y">
-				{#each data.services as svc (svc.id)}
-					<li>
-						<a
-							class="hover:bg-surface-2 flex items-center gap-3 px-5 py-3"
-							href={resolve(
-								"/(protected)/services/[serviceId]/environments/source",
-								{
-									serviceId: svc.id,
-								},
-							)}
-						>
-							<span class="min-w-0 flex-1">
-								<span class="text-text block truncate text-sm font-medium">
-									{svc.name}
-								</span>
-								<span class="text-text-subtle block truncate font-mono text-xs">
-									{svc.slug}
-								</span>
-							</span>
-							<StatusBadge status={svc.currentStatus} />
-						</a>
-					</li>
-				{/each}
-			</ul>
+			<TableFrame label="Services using this registry" minWidth="20rem">
+				<thead>
+					<tr>
+						<th class="w-[60%]" scope="col">Service</th>
+						<th class="w-[40%]" scope="col">Status</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.services as svc (svc.id)}
+						<tr data-row>
+							<th scope="row">
+								<TableName
+									detail={svc.slug}
+									href={resolve(
+										"/(protected)/services/[serviceId]/environments/source",
+										{ serviceId: svc.id },
+									)}
+									name={svc.name}
+								/>
+							</th>
+							<td><StatusBadge status={svc.currentStatus} /></td>
+						</tr>
+					{/each}
+				</tbody>
+			</TableFrame>
 		{/if}
-	</section>
+	</PageSection>
 </div>

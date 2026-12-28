@@ -33,15 +33,15 @@ sync by hand.
 ## Services
 
 - **[Services](services.md)**: creating a service, the services list, bulk
-  actions, and the Settings tab (General, Automation and Danger zone).
+  actions, and the Settings tab (General, Automation, Danger zone and the rest).
 - **[Deploy source and build methods](deploy-source-and-builds.md)**: image or
   git repo, the six build methods, build servers and the build cache registry.
 - **[Homerun Manifest](manifest.md)**: a service's configuration as
   `.homerun.json` (or YAML) in its repository, applied on every deploy, or
   applied to any service with the CLI; its published JSON schema.
 - **[Connecting a git provider](git-providers.md)**: GitHub, GitLab, Gitea or
-  Bitbucket OAuth apps, and browsing your repos from a service's Environments &
-  Revisions → Source section.
+  Bitbucket OAuth apps, and browsing your repos from a service's Settings →
+  Source page.
 - **[Deploy on push](deploy-on-push.md)**: webhooks registered for you, manual
   webhooks, and polling the branch when the provider can't reach you.
 - **[Deploying from CI](ci-cd.md)**: the GitHub Action, the CLI image for GitLab
@@ -71,7 +71,7 @@ sync by hand.
   revision, rolling back, retained images and auto-rollback, and the
   instance-wide deployment history.
 - **[Image scanning](image-scanning.md)**: Trivy scans through the registry
-  mirror, the Security tab, and blocking deploys on findings.
+  mirror, the Security page, and blocking deploys on findings.
 - **[Env vars](env-vars.md)**: key/value rows, linking a service to fill in
   connection details, and env files on the host.
 - **[Networking](networking.md)**: container port, network mode,
@@ -102,12 +102,12 @@ sync by hand.
   runs of the repositories you watch, with success rate, durations, queue time,
   estimated cost, each run as a trace, and repositories linked to services.
 - **[Scheduling and the job queue](scheduling.md)**: scheduled redeploys, cron
-  jobs, the Scheduling page, and the background job queue.
+  jobs, the Schedules page, and the background job queue.
 
 ## Stacks, templates and storage
 
 - **[Stacks](stacks.md)**: grouping services on a shared private network,
-  nesting stacks, and the dependency tree/diagram.
+  nesting stacks, and the diagram of what uses what.
 - **[Templates](templates.md)**: the built-in app catalog, quick deploys, host
   access, linked companion containers, and saving your own.
 - **[Storage volumes](storage-volumes.md)**: bind-mount and Docker-managed
@@ -147,9 +147,8 @@ sync by hand.
 
 ## Operations and maintenance
 
-- **[The dashboard](dashboard.md)**: today's numbers, what needs you, traffic
-  and host resources, the busiest services' last 24 hours, `⌘K` search, and
-  setup diagnostics.
+- **[The dashboard](dashboard.md)**: what needs you, the last 24 hours of
+  requests, host resources, getting around, `⌘K` search, and setup diagnostics.
 - **[System Logs](system-logs.md)**: live logs of your instance's stack and
   Traefik, and restarting or updating Traefik.
 - **[Docker Cleanup](docker-cleanup.md)**: previewing and pruning what Docker
@@ -167,15 +166,15 @@ sync by hand.
 - **[Moving to another server](moving-to-another-server.md)**: moving the whole
   instance, data included, to a new server (a VPS, say) with one command, or
   service by service from the Migration page, and going back.
-- **[API & CLI](api-and-cli.md)**: the REST API, the live Swagger UI and the
-  `homerun` CLI.
+- **[API & CLI](api-and-cli.md)**: the REST API, the live endpoint reference and
+  the `homerun` CLI.
 - **[MCP server for AI agents](mcp.md)**: connecting Claude or any MCP agent (by
   URL alone, a registered client, or an API key), what it can do, how secrets
   are kept from it, and revoking it.
 - **[Infrastructure as code](infrastructure-as-code.md)**: the Terraform
   provider, Pulumi, generating a configuration from what's running, Terraform
-  state with versions, diff, rollback and locking, and drift between a state and
-  the instance.
+  state with versions, diff, rollback and locking, and the differences between a
+  state and the instance.
 
 ## Something's out of date
 

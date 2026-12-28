@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ShieldCheck } from "@lucide/svelte";
 
-	import CheckBox from "#lib/components/check-box.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import SettingsToggle from "#lib/components/settings/toggle.svelte";
+	import SettingsToggles from "#lib/components/settings/toggles.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -17,29 +17,21 @@
 	let submitting = $state(false);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader icon={ShieldCheck} title="Image scanning">
-		{#snippet description()}
-			Scans the image for known vulnerabilities on every deploy, through
-			Homerun's pull mirror. Results are on the
-			<a
-				class="text-accent underline"
-				href={resolve("/(protected)/services/[serviceId]/security", {
-					serviceId: svc.id,
-				})}>Security</a
-			>
-			tab.
-		{/snippet}
-		{#snippet trailing()}
-			<SaveButton form="image-scan" pending={submitting} />
-		{/snippet}
-	</PanelHeader>
+{#snippet description()}
+	Looks for known vulnerabilities on every deploy. Results are under
+	<a
+		class="text-accent hover:underline"
+		href={resolve("/(protected)/services/[serviceId]/security", {
+			serviceId: svc.id,
+		})}>Security</a
+	>.
+{/snippet}
 
-	<form
+<PageSection class="gap-7" {description} title="Image scanning">
+	<SettingsForm
 		id="image-scan"
 		action="?/updateImageScan"
-		class="space-y-3 p-5"
-		method="POST"
+		disabled={submitting}
 		{@attach enhanced(
 			enhanceToast({
 				error: "Couldn't save image scanning.",
@@ -54,12 +46,14 @@
 			}),
 		)}
 	>
-		<CheckBox
-			checked={svc.imageScanEnabled}
-			helperText="Pull through the mirror and scan before this service's workload starts. Turning it off pulls straight from the registry."
-			id="imageScanEnabled"
-			label="Scan this service's image"
-			name="imageScanEnabled"
-		/>
-	</form>
-</section>
+		<SettingsToggles>
+			<SettingsToggle
+				checked={svc.imageScanEnabled}
+				hint="Off, the image is pulled straight from its registry, without the scan or Homerun's mirror."
+				id="imageScanEnabled"
+				label="Scan this service's image"
+				name="imageScanEnabled"
+			/>
+		</SettingsToggles>
+	</SettingsForm>
+</PageSection>

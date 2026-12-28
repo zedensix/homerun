@@ -113,6 +113,26 @@ export class CronJobRunDTO extends BaseDTO<CronJobRun> {
 		Object.assign(this.row, patch);
 	}
 
+	/** Every cron job's newest run without its output, keyed by cron job id. */
+	static async latestByJob(): Promise<
+		Map<
+			string,
+			Pick<CronJobRun, "error" | "finishedAt" | "startedAt" | "success">
+		>
+	> {
+		const rows = await db
+			.selectDistinctOn([cronJobRun.cronJobId], {
+				cronJobId: cronJobRun.cronJobId,
+				error: cronJobRun.error,
+				finishedAt: cronJobRun.finishedAt,
+				startedAt: cronJobRun.startedAt,
+				success: cronJobRun.success,
+			})
+			.from(cronJobRun)
+			.orderBy(cronJobRun.cronJobId, desc(cronJobRun.startedAt));
+		return new Map(rows.map(({ cronJobId, ...run }) => [cronJobId, run]));
+	}
+
 	/** Most recent runs of one cron job, newest first. */
 	static async listForJob(
 		cronJobId: string,

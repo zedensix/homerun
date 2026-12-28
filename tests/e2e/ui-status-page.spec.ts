@@ -15,16 +15,16 @@ async function signIn(page: Page) {
 }
 
 test.describe.serial("status pages", () => {
-	test("the sidebar links to Status Page and it starts empty", async ({
+	test("the sidebar links to Status pages and it starts empty", async ({
 		page,
 	}) => {
 		await signIn(page);
 
 		await page
-			.getByRole("button", { name: "Observability", exact: true })
+			.getByRole("link", { name: "Operations", exact: true })
 			.first()
 			.click();
-		await page.getByRole("link", { name: "Status Page" }).click();
+		await page.getByRole("link", { name: "Status pages" }).click();
 		await expect(page).toHaveURL(/\/status-pages$/);
 		await expect(page.getByText("No status pages yet")).toBeVisible();
 	});

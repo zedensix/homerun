@@ -1,7 +1,7 @@
 # Redirects
 
-**Redirects** (sidebar, Infrastructure) sends a hostname, or a path under one,
-to another URL, or proxies it there. Traefik answers the request itself, no
+**Redirects** (**Networking** in the sidebar) sends a hostname, or a path under
+one, to another URL, or proxies it there. Traefik answers the request itself, no
 container is involved.
 
 ![The Redirects list, with a switch on each row to turn it on or off](images/redirects-list.webp)

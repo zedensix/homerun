@@ -16,7 +16,7 @@
 			<div class="flex flex-wrap items-center gap-2">
 				{#if entry.stale}
 					<span
-						class="inline-flex items-center gap-1 rounded-sm border border-red-500/25 bg-red-500/10 px-1.5 py-px text-[0.625rem] font-semibold tracking-[0.08em] text-red-600 uppercase dark:text-red-400"
+						class="inline-flex items-center gap-1 rounded-sm border border-bad/25 bg-bad/10 px-1.5 py-px text-[0.625rem] font-semibold tracking-[0.08em] text-bad uppercase"
 						title="No worker has reported on this job for over two minutes"
 					>
 						<TriangleAlert class="size-2.5" />

@@ -1,21 +1,28 @@
 <script lang="ts">
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
+	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CheckBox from "#lib/components/check-box.svelte";
-	import CopyBox from "#lib/components/copy/box.svelte";
+	import CommandStrip from "#lib/components/command-strip.svelte";
+	import Fact from "#lib/components/delivery/fact.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
+	import SwitchRow from "#lib/components/delivery/switch-row.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import SelfTestChecks from "#lib/components/self-test-checks.svelte";
 	import type { RegistryCheck } from "#lib/registry/self-test.js";
 	import { testRegistry } from "#lib/remote/registry.remote.js";
+	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
 	import { queuedJobToast } from "#lib/ui/job-toast.js";
 	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
+
+	onMount(() => title.set("Registries, settings"));
 
 	let publicHost = $state("");
 	$effect(() => {
@@ -55,75 +62,42 @@
 	}
 </script>
 
-<section class="border-border bg-surface-1 mb-6 rounded-lg border p-4">
-	<div class="flex items-center justify-between gap-4">
-		<h2 class="text-text text-sm font-medium">Status</h2>
-		<Button
-			disabled={testing}
-			onclick={handleSelfTest}
-			size="sm"
-			variant="outline"
+<PageSection action={selfTest} class="gap-2" title="Status">
+	<dl>
+		<Fact label="Container"
+			>{data.status.running ? "Running" : "Not running"}</Fact
 		>
-			Self-test
-		</Button>
-	</div>
-	<dl class="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-		<div>
-			<dt class="text-text-muted text-xs">Container</dt>
-			<dd class="text-text mt-0.5">
-				{data.status.running ? "Running" : "Not running"}
-			</dd>
-		</div>
-		<div>
-			<dt class="text-text-muted text-xs">Disk used</dt>
-			<dd class="text-text mt-0.5">
-				{data.status.sizeBytes === null
-					? "Unknown"
-					: formatBytes(data.status.sizeBytes)}
-			</dd>
-		</div>
-		<div>
-			<dt class="text-text-muted text-xs">Internal address</dt>
-			<dd class="text-text mt-0.5 font-mono text-xs">
-				{data.status.internalEndpoint}
-			</dd>
-		</div>
-		<div>
-			<dt class="text-text-muted text-xs">Tokens</dt>
-			<dd class="text-text mt-0.5">{data.status.tokenCount}</dd>
-		</div>
+		<Fact label="Disk used">
+			{data.status.sizeBytes === null
+				? "Unknown"
+				: formatBytes(data.status.sizeBytes)}
+		</Fact>
+		<Fact label="Internal address">
+			<span class="font-mono text-[0.8125rem]"
+				>{data.status.internalEndpoint}</span
+			>
+		</Fact>
+		<Fact label="Tokens">{data.status.tokenCount}</Fact>
 	</dl>
 	{#if checks}
-		<SelfTestChecks {checks} class="border-border mt-4 border-t pt-4" />
+		<SelfTestChecks {checks} class="pt-3" />
 	{/if}
-</section>
+</PageSection>
 
-<section class="border-border bg-surface-1 mb-6 rounded-lg border p-4">
-	<div
-		class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
-	>
-		<div>
-			<h2 class="text-text text-sm font-medium">Require authentication</h2>
-			<p class="text-text-muted mt-1 text-sm">
-				Turns on the registry's htpasswd auth, so only a token from the Tokens
-				tab can pull or push. Homerun mints itself a reserved token at the same
-				time, so its own scans and deploys keep working.
-			</p>
-		</div>
-		<SaveButton
-			disabled={authEnabled === data.status.authEnabled}
-			form="registry-auth"
-			pending={savingAuth}
-		/>
-	</div>
+{#snippet selfTest()}
+	<Button disabled={testing} onclick={handleSelfTest} variant="outline">
+		Self-test
+	</Button>
+{/snippet}
+
+<PageSection title="Require a token">
 	<form
 		id="registry-auth"
-		class="mt-3"
 		action="?/setAuth"
 		method="POST"
 		{@attach enhanced(
 			queuedJobToast({
-				error: "Couldn't change the registry's auth.",
+				error: "Couldn't change the registry's sign-in.",
 				loading: "Queueing the change",
 				onSettled: () => {
 					savingAuth = false;
@@ -131,37 +105,35 @@
 				onStart: () => {
 					savingAuth = true;
 				},
-				success: "The registry's auth is being changed in the background.",
+				success: "The registry's sign-in is being changed in the background.",
 			}),
 		)}
 	>
-		<CheckBox
-			helperText="Applies on save : the registry container is recreated with its auth file."
+		<SwitchRow
+			class="border-y py-5"
+			hint="Only a token can pull or push. Homerun keeps one of its own, so its scans and deploys go on working."
 			id="registryAuthEnabled"
-			label="Require a token"
+			label="Only allow tokens"
 			name="enabled"
 			bind:checked={authEnabled}
 		/>
 	</form>
-</section>
-
-<section class="border-border bg-surface-1 rounded-lg border p-4">
-	<div class="flex items-center justify-between gap-4">
-		<h2 class="text-text text-sm font-medium">Publish it</h2>
+	<div>
 		<SaveButton
-			disabled={!data.status.authEnabled}
-			form="registry-public-host"
-			pending={publishing}
+			disabled={authEnabled === data.status.authEnabled}
+			form="registry-auth"
+			label="Save changes"
+			pending={savingAuth}
 		/>
 	</div>
-	<p class="text-text-muted mt-1 mb-3 text-sm">
-		Routes the registry through Traefik at a hostname of your own, so other
-		machines can push to it. Point that hostname's DNS at this host first. Auth
-		has to be on : an open registry anyone can push to is never what you want.
-	</p>
+</PageSection>
 
+<PageSection
+	description="Gives the registry an address of its own, so other machines can push to it."
+	title="Publish it"
+>
 	{#if !data.status.authEnabled}
-		<Alert class="mb-3" title="Turn auth on first.">
+		<Alert title="Require a token first." variant="warning">
 			Publishing is refused while the registry accepts anonymous writes.
 		</Alert>
 	{/if}
@@ -185,21 +157,36 @@
 			}),
 		)}
 	>
-		<Input
-			autocomplete="off"
-			bind:value={publicHost}
-			class="max-w-sm"
-			name="publicHost"
-			placeholder={data.suggestedHost || "registry.example.com"}
-		/>
+		<Field
+			class="sm:max-w-100"
+			for="publicHost"
+			hint="Point this name's DNS at this server first."
+			label="Public hostname"
+		>
+			<Input
+				id="publicHost"
+				autocomplete="off"
+				bind:value={publicHost}
+				name="publicHost"
+				placeholder={data.suggestedHost || "registry.example.com"}
+			/>
+		</Field>
 	</form>
+	<div>
+		<SaveButton
+			disabled={!data.status.authEnabled}
+			form="registry-public-host"
+			label="Save changes"
+			pending={publishing}
+		/>
+	</div>
 
 	{#if data.status.publicHost}
-		<div class="mt-4">
-			<p class="text-text-muted mb-2 text-sm">Push to it with:</p>
-			<CopyBox
-				value={`docker login ${data.status.publicHost}\ndocker tag myapp:latest ${data.status.publicHost}/myapp:latest\ndocker push ${data.status.publicHost}/myapp:latest`}
+		<div>
+			<CommandStrip
+				label="Push an image"
+				value={`docker push ${data.status.publicHost}/myapp:latest`}
 			/>
 		</div>
 	{/if}
-</section>
+</PageSection>

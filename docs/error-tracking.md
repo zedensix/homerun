@@ -1,8 +1,8 @@
 # Error tracking
 
-Advanced mode: [simple mode](ui-modes.md) hides the Errors section of a
-service's Observability tab. Everything here keeps working either way, and a
-hidden page still opens from a link.
+Advanced mode: [simple mode](ui-modes.md) hides the Errors page of a service's
+Metrics tab. Everything here keeps working either way, and a hidden page still
+opens from a link.
 
 Homerun can collect the errors your apps throw, group them into issues, show
 each one's stack trace next to the source code that raised it, and tell you
@@ -13,19 +13,19 @@ at Homerun instead of sentry.io.
 
 ## Turning it on
 
-Open a service's **Observability → Errors** section and turn on **Error
-tracking**. Homerun creates a project for the service and shows its DSN, with
-setup snippets for the common SDKs:
+Open a service's **Metrics → Errors** page and turn on **Error tracking**.
+Homerun creates a project for the service. Its DSN, with setup snippets for the
+common SDKs, is under **Setup** in the view menu at the right:
 
 ```text
 https://<public key>@homerun.example.com/<project id>
 ```
 
-![A service's Observability → Errors with error tracking on: its DSN, the env injection settings and the SDK setup snippets](images/error-tracking-setup.webp)
+![A service's Metrics → Errors Setup: the DSN, the SDK setup snippets and the env injection settings](images/error-tracking-setup.webp)
 
-With **Inject SENTRY_DSN, SENTRY_RELEASE and SENTRY_ENVIRONMENT** on (the
-default), the next deploy adds those three variables to the service's env, so
-the app only needs to initialise the SDK with no arguments:
+With **Give the app its Sentry variables** on (the default), the next deploy
+adds those three variables to the service's env, so the app only needs to
+initialise the SDK with no arguments:
 
 - `SENTRY_DSN` points at the dashboard container over the Homerun network (plain
   `http://` to its network alias), so the app doesn't need to reach the
@@ -58,16 +58,16 @@ the first and last time it was seen. Events are grouped by:
 An issue is **unresolved**, **resolved** or **ignored**. Resolve one once you've
 shipped a fix; if it happens again it's **regressed**: it goes back to
 unresolved and you're notified. An ignored issue still counts its events but
-never notifies. The Errors section lists issues with a status filter and search,
+never notifies. The Errors page lists issues with a status filter and search,
 and resolves or ignores several at once.
 
-Switch the Errors section from **Issues** to **Board** to see the same issues as
-a board, one column per status. Drag a card to another column to resolve, ignore
+Switch the Errors page from **Issues** to **Board** to see the same issues as a
+board, one column per status. Drag a card to another column to resolve, ignore
 or reopen it, or use the buttons on the card (they work on a phone too). Each
 column shows its 50 most recently seen issues, with search and sort applied to
 all three; past that, the column links to the list filtered on its status.
 
-![The Errors section's issue list, each issue with its event count, users affected and when it was last seen](images/error-tracking-issues.webp)
+![The Errors page's issue list, each issue with its event count, users affected and when it was last seen](images/error-tracking-issues.webp)
 
 ## Back to the source
 
@@ -116,13 +116,13 @@ original file, line, function name and surrounding source as each error arrives
    `release` field and one field per map named after its path.
 
 Maps apply to errors that arrive after the upload; errors already stored keep
-their minified frames. The service's **Errors** section lists the releases with
-maps, and deletes one; `homerun services sourcemaps list <id>` and
+their minified frames. The **Setup** view lists the releases with maps, and
+deletes one; `homerun services sourcemaps list <id>` and
 `homerun services sourcemaps delete <id> <release>` do the same. Only the 10
 most recent releases are kept, and a map can be at most 25 MiB. A map doesn't
 need to be served publicly, so you can keep it out of the deployed image.
 
-![The Source maps panel in Observability → Errors, listing the releases with maps](images/error-tracking-source-maps.webp)
+![The Source maps section in Metrics → Errors → Setup, listing the releases with maps](images/error-tracking-source-maps.webp)
 
 ## Notifications
 

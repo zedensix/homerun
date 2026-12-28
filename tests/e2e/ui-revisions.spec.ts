@@ -15,13 +15,12 @@ async function createService(page: Page, name: string): Promise<string> {
 	await page.goto("/services/new");
 	await page.locator("#name").fill(name);
 	await page.locator("#image").fill("nginx");
-	await page.getByRole("button", { name: "Next" }).click();
+	await page
+		.getByRole("button", { name: /^Networking/ })
+		.last()
+		.click();
 	await page.locator("#containerPort").fill("80");
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Create service" }).click();
+	await page.getByRole("button", { name: "Create without deploying" }).click();
 	await expect(page).toHaveURL(/\/services\/[0-9a-f-]{36}$/);
 	return page.url().split("/").pop() ?? "";
 }
@@ -34,7 +33,7 @@ test.describe.serial("revisions and status checks", () => {
 		const id = await createService(page, "rev-auto-rollback");
 
 		await page.goto(`/services/${id}/settings/automation`);
-		const toggle = page.getByRole("checkbox", {
+		const toggle = page.getByRole("switch", {
 			name: /Auto-rollback when a new revision is unhealthy/,
 		});
 		await expect(toggle).not.toBeChecked();
@@ -43,13 +42,13 @@ test.describe.serial("revisions and status checks", () => {
 		await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 		await page.reload();
 		await expect(
-			page.getByRole("checkbox", {
+			page.getByRole("switch", {
 				name: /Auto-rollback when a new revision is unhealthy/,
 			}),
 		).toBeChecked();
 
 		await page.goto(`/services/${id}/environments/revisions`);
-		await expect(page.getByText("No revisions yet")).toBeVisible();
+		await expect(page.getByText("Nothing deployed yet")).toBeVisible();
 
 		const missing = await page.goto(
 			`/services/${id}/environments/revisions/not-a-revision`,
@@ -67,7 +66,7 @@ test.describe.serial("revisions and status checks", () => {
 		await page.getByRole("button", { name: "Git repository" }).click();
 		await page.locator("#gitUrl").fill("https://git.invalid/acme/api.git");
 		await page
-			.getByRole("checkbox", {
+			.getByRole("switch", {
 				name: /Require status checks to pass before building/,
 			})
 			.click();
@@ -89,7 +88,7 @@ test.describe.serial("revisions and status checks", () => {
 		await expect(page.getByText("Saved.", { exact: true })).toBeVisible();
 		await page.reload();
 		await expect(
-			page.getByRole("checkbox", {
+			page.getByRole("switch", {
 				name: /Require status checks to pass before building/,
 			}),
 		).toBeChecked();

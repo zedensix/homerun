@@ -404,6 +404,12 @@ class RegistryServiceClass {
 		return { repository, tags, usedBy: usedBy.get(repository) ?? [] };
 	}
 
+	/** One tag's compressed size in bytes, null when the registry can't say. */
+	async imageBytes(repository: string, tag: string): Promise<number | null> {
+		const client = await DockerService.imageMirrorClient();
+		return await client.imageBytes(repository, tag).catch(() => null);
+	}
+
 	/** The services whose image lives in each mirror repository, by name. */
 	async #usedBy(): Promise<Map<string, RegistryUser[]>> {
 		const usedBy = new Map<string, RegistryUser[]>();

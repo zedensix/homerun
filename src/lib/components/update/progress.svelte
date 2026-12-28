@@ -190,11 +190,11 @@
 	function circleClass(state: UpdateStepState): string {
 		switch (state) {
 			case "done":
-				return "border-emerald-500/40 bg-emerald-500/10 text-emerald-500";
+				return "border-ok/40 bg-ok/10 text-ok";
 			case "active":
 				return "border-accent bg-accent-light text-accent ring-4 ring-accent/15";
 			case "failed":
-				return "border-red-500/50 bg-red-500/10 text-red-500 ring-4 ring-red-500/15";
+				return "border-bad/50 bg-bad/10 text-bad ring-4 ring-bad/15";
 			default:
 				return "border-border bg-surface-2 text-text-subtle";
 		}
@@ -216,12 +216,12 @@
 		<div class="mb-2 flex items-center justify-between gap-3 text-sm">
 			<div class="flex min-w-0 items-center gap-2">
 				{#if failed}
-					<XCircle class="size-4 shrink-0 text-red-500" />
+					<XCircle class="size-4 shrink-0 text-bad" />
 					<span class="text-text font-medium">
 						The update didn't go through, Homerun stays on v{from}
 					</span>
 				{:else if succeeded}
-					<CheckCircle2 class="size-4 shrink-0 text-emerald-500" />
+					<CheckCircle2 class="size-4 shrink-0 text-ok" />
 					<span class="text-text font-medium">Homerun is on v{to}</span>
 				{:else if current}
 					<Spinner class="size-4 shrink-0" />
@@ -239,9 +239,9 @@
 			<div
 				style:width="{percent}%"
 				class="h-full rounded-full transition-[width] duration-500 {failed
-					? 'bg-red-500'
+					? 'bg-bad'
 					: succeeded
-						? 'bg-emerald-500'
+						? 'bg-ok'
 						: 'bg-accent'}"
 			></div>
 		</div>
@@ -293,7 +293,7 @@
 							class="block text-sm {step.state === 'pending'
 								? 'text-text-subtle'
 								: step.state === 'failed'
-									? 'font-medium text-red-500'
+									? 'font-medium text-bad'
 									: 'text-text font-medium'}">{step.label}</span
 						>
 						<span class="text-text-muted block truncate text-xs"
@@ -320,9 +320,7 @@
 							<AnsiLine {line} />
 						{/each}
 						{#if step.state === "active" && !reachable}
-							<div class="text-amber-400">
-								Homerun is restarting, reconnecting…
-							</div>
+							<div class="text-warn">Homerun is restarting, reconnecting…</div>
 						{/if}
 					</div>
 				{/if}
@@ -332,7 +330,7 @@
 
 	{#if succeeded || backWithoutReport}
 		<div
-			class="flex items-center justify-between gap-3 rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-sm"
+			class="flex items-center justify-between gap-3 rounded-md border border-ok/30 bg-ok/5 px-3 py-2 text-sm"
 		>
 			<span class="text-text">
 				{#if reloadIn !== null}

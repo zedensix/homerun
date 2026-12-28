@@ -40,7 +40,7 @@ account:
 
 ## API keys
 
-**Profile → API Keys** lists your keys; **New API key** opens the page that
+**Profile → API keys** lists your keys; **New API key** opens the page that
 creates one, to use the [REST API or CLI](api-and-cli.md) without a browser
 session, sent as `x-api-key` or `Authorization: Bearer <key>` on any `/api/v1/*`
 request. When you create one, pick:
@@ -102,19 +102,13 @@ A per-account "Appearance" tab on your profile page controls:
   device, not just the one you set it on.
 - **Colors**: a palette (Bordeaux, the default, Ocean, Forest, Sunset, Grape,
   Rose or Graphite) sets the accent for buttons, links and tab icons plus the
-  hues charts, category tiles and the background use, all chosen to go together.
-  **Custom** sets the accent alone from any color.
-- **Tabs**: where a page's tabs go: **Above the page** (the default) or **In a
-  column beside the page**, a second sidebar next to the main one that lists the
-  section's tabs while you're in it. On a narrow screen they stay above the
-  page.
+  hues charts use, all chosen to go together. **Custom** sets the accent alone
+  from any color.
+- **Tabs**: where a page's tabs go: **Above the page** (the default) or in a
+  column beside it on wide screens.
 - **Lists**: how many rows every paginated list (services, stacks, templates,
   deployments, backups and the rest) shows per page: 25, 50 (the default), 100
   or 200. A `?perPage=` in the page's URL still wins for that one view.
-
-Each list page's list/card toggle is remembered on your account too, per page,
-so it opens in the view you last picked on any browser, with no flicker while
-the page loads.
 
 These are personal preferences, not instance-wide settings, each account picks
 its own independently of `/settings`.
@@ -122,7 +116,7 @@ its own independently of `/settings`.
 ## Git provider accounts
 
 Separate from signing in to Homerun: connecting a GitHub, GitLab, Gitea or
-Bitbucket account on the **Git Providers** page lets a git-based service pick
+Bitbucket account on the **Git providers** page lets a git-based service pick
 its repository and branch instead of pasting a URL, reach private ones without a
 token in the clone URL, and deploy on every push through a webhook Homerun adds
 for you. An admin registers the OAuth app once for the instance; each person

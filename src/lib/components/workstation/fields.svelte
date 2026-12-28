@@ -4,8 +4,10 @@
 	import { untrack } from "svelte";
 
 	import DevcontainerDetection from "#lib/components/devcontainer-detection.svelte";
-	import { labelClass } from "#lib/components/form-styles.js";
 	import LoginWallSection from "#lib/components/login-wall-section.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import Field from "#lib/components/settings/field.svelte";
+	import Fields from "#lib/components/settings/fields.svelte";
 	import WorkstationContainerFields from "#lib/components/workstation/container-fields.svelte";
 	import WorkstationEditorFields from "#lib/components/workstation/editor-fields.svelte";
 	import WorkstationGitFields from "#lib/components/workstation/git-fields.svelte";
@@ -38,7 +40,7 @@
 	}: Props = $props();
 
 	function shownAt(index: number): string {
-		return step === null || step === index ? "space-y-4" : "hidden";
+		return step === null || step === index ? "flex flex-col gap-7" : "hidden";
 	}
 
 	let remoteHostId = $state(untrack(() => values.remoteHostId ?? ""));
@@ -59,35 +61,35 @@
 </script>
 
 <div class={shownAt(0)}>
-	<section bind:this={anchor} class="panel space-y-4 rounded-md p-5">
-		<div class="grid gap-3 sm:grid-cols-2">
-			{@render children()}
-			<div>
-				<label class={labelClass} for="remoteHostId">Runs on</label>
-				<Select.Root
-					name="remoteHostId"
-					type="single"
-					bind:value={remoteHostId}
+	<PageSection title="Basics">
+		<div bind:this={anchor}>
+			<Fields>
+				{@render children()}
+				<Field
+					for="remoteHostId"
+					hint="On a remote host, the IDE's port is published on that host."
+					label="Runs on"
 				>
-					<Select.Trigger class="w-full" id="remoteHostId">
-						{hosts.find((host) => host.id === remoteHostId)?.name ??
-							"This server"}
-					</Select.Trigger>
-					<Select.Content>
-						<Select.Item label="This server" value="" />
-						{#each hosts as host (host.id)}
-							<Select.Item label={host.name} value={host.id} />
-						{/each}
-					</Select.Content>
-				</Select.Root>
-				<p class="text-text-subtle mt-1.5 text-xs">
-					Any registered agent or Docker host (tcp:// or ssh://) works too. Its
-					IDE port is published on that host and routed through this server's
-					Traefik.
-				</p>
-			</div>
+					<Select.Root
+						name="remoteHostId"
+						type="single"
+						bind:value={remoteHostId}
+					>
+						<Select.Trigger class="w-full" id="remoteHostId">
+							{hosts.find((host) => host.id === remoteHostId)?.name ??
+								"This server"}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item label="This server" value="" />
+							{#each hosts as host (host.id)}
+								<Select.Item label={host.name} value={host.id} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				</Field>
+			</Fields>
 		</div>
-	</section>
+	</PageSection>
 </div>
 
 <div class={shownAt(1)}>

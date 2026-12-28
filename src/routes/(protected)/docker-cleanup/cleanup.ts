@@ -28,8 +28,7 @@ export const confirmCopy: Record<
 	},
 	pruneImages: {
 		confirmLabel: "Prune",
-		description:
-			"Removes dangling images by default. Check “Include tagged, unused images” below to remove any image not used by a container, tagged or not.",
+		description: "Removes the images without a tag that no container uses.",
 		title: "Prune images?",
 	},
 	pruneMirror: {

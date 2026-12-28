@@ -2,38 +2,28 @@
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { Button } from "@zedensix/ui/button";
-	import {
-		Select as SelectRoot,
-		SelectContent,
-		SelectItem,
-		SelectTrigger,
-	} from "@zedensix/ui/select";
+	import { Input } from "@zedensix/ui/input";
 	import { onMount, tick } from "svelte";
 
-	import {
-		inputClass as input,
-		labelClass as label,
-	} from "#lib/components/form-styles.js";
+	import Field from "#lib/components/delivery/field.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import Segmented from "#lib/components/segmented.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
 
-	onMount(() => title.set("New Git Provider"));
+	onMount(() => title.set("Add a git provider"));
 
-	const kindOptions: [string, string][] = [
-		["github", "GitHub"],
-		["gitlab", "GitLab"],
-		["gitea", "Gitea (self-hosted)"],
-		["bitbucket", "Bitbucket"],
+	const KINDS = [
+		{ id: "github", label: "GitHub" },
+		{ id: "gitlab", label: "GitLab" },
+		{ id: "gitea", label: "Gitea" },
+		{ id: "bitbucket", label: "Bitbucket" },
 	];
 
 	let kind = $state("github");
-	const kindLabel = $derived(
-		kindOptions.find(([value]) => value === kind)?.[1] ?? "GitHub",
-	);
-	const requiresBaseUrl = $derived(kind === "gitea");
 	const isGithub = $derived(kind === "github");
 	let submitting = $state(false);
 
@@ -47,27 +37,17 @@
 	}
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-8">
-		<h1 class="text-text text-lg font-semibold tracking-tight">
-			Add a git provider
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			{#if isGithub}
-				Homerun creates a GitHub App for you: GitHub asks you to confirm it,
-				then to install it on the repositories Homerun should see.
-			{:else}
-				Register an OAuth App on the provider's own site first (its
-				developer/application settings), then paste the client ID/secret here.
-				The callback URL to give it is shown on the provider's page once it's
-				added.
-			{/if}
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description={isGithub
+			? "Homerun creates a GitHub App for you. GitHub asks you to confirm it, then where to install it."
+			: "Register an OAuth app on the provider's site, then paste its ID and secret here."}
+		title="Add a git provider"
+	/>
 
 	<form
 		action={isGithub ? "?/createGithubApp" : "?/addProvider"}
-		class="panel space-y-4 rounded-md p-5"
+		class="flex flex-col gap-6"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -99,87 +79,67 @@
 		)}
 	>
 		{#if form?.error}
-			<p class="text-sm text-red-500">{form.error}</p>
+			<p class="text-bad">{form.error}</p>
 		{/if}
-		<div>
-			<p class={label}>Provider</p>
-			<SelectRoot name="kind" type="single" bind:value={kind}>
-				<SelectTrigger class="w-full">
-					{kindLabel}
-				</SelectTrigger>
-				<SelectContent>
-					{#each kindOptions as [value, optionLabel] (value)}
-						<SelectItem label={optionLabel} {value} />
-					{/each}
-				</SelectContent>
-			</SelectRoot>
-		</div>
-		<div>
-			<label class={label} for="name">Name</label>
-			<input
-				class={input}
-				id="name"
-				name="name"
-				placeholder={isGithub ? "e.g. homerun-acme" : "e.g. Company GitLab"}
-				required
-				type="text"
-			/>
-		</div>
-		{#if requiresBaseUrl}
-			<div>
-				<label class={label} for="baseUrl">
-					Base URL <span class="text-red-500">*</span>
-				</label>
-				<input
-					class={input}
-					id="baseUrl"
-					name="baseUrl"
-					placeholder="https://gitea.example.com"
+		<input name="kind" type="hidden" value={kind} />
+		<Segmented
+			active={kind}
+			label="Provider"
+			onSelect={(id) => (kind = id)}
+			segments={KINDS}
+		/>
+		<div class="grid gap-6 sm:grid-cols-2">
+			<Field for="name" label="Name">
+				<Input
+					id="name"
+					name="name"
+					placeholder={isGithub ? "homerun-acme" : "Company GitLab"}
 					required
-					type="text"
 				/>
-			</div>
-		{/if}
-		{#if isGithub}
-			<div>
-				<label class={label} for="org">Organization</label>
-				<input
-					class={input}
-					id="org"
-					name="org"
-					placeholder="Leave empty to create it on your personal account"
-					type="text"
-				/>
-			</div>
-		{:else}
-			<div class="grid gap-3 sm:grid-cols-2">
-				<div>
-					<label class={label} for="clientId">Client ID</label>
-					<input
-						class={input}
-						id="clientId"
-						name="clientId"
-						required
-						type="text"
-					/>
-				</div>
-				<div>
-					<label class={label} for="clientSecret">Client secret</label>
-					<input
-						class={input}
+			</Field>
+			{#if isGithub}
+				<Field
+					for="org"
+					hint="Leave it empty to create the app on your own account."
+					label="Organization"
+					optional
+				>
+					<Input id="org" name="org" placeholder="acme" />
+				</Field>
+			{:else}
+				{#if kind === "gitea"}
+					<Field for="baseUrl" label="Address">
+						<Input
+							id="baseUrl"
+							name="baseUrl"
+							placeholder="https://git.example.com"
+							required
+						/>
+					</Field>
+				{/if}
+				<Field for="clientId" label="Client ID">
+					<Input id="clientId" name="clientId" required />
+				</Field>
+				<Field for="clientSecret" label="Client secret">
+					<Input
 						id="clientSecret"
 						name="clientSecret"
 						required
 						type="password"
 					/>
-				</div>
-			</div>
+				</Field>
+			{/if}
+		</div>
+		{#if !isGithub}
+			<p class="text-text-subtle text-xs">
+				The callback URL to give the provider shows on the next page.
+			</p>
 		{/if}
-		<div class="flex justify-end gap-3">
-			<Button href={resolve("git-providers")} variant="outline">Cancel</Button>
+		<div class="flex gap-2">
 			<Button disabled={submitting} type="submit">
 				{isGithub ? "Create GitHub App" : "Add provider"}
 			</Button>
+			<Button href={resolve("git-providers")} variant="ghost">Cancel</Button>
 		</div>
 	</form>
 	{#if githubApp}

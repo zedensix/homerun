@@ -6,6 +6,7 @@ export interface ActivityDeployment {
 	errorMessage: string | null;
 	finishedAt: string | null;
 	gitCommit: string | null;
+	gitMessage: string | null;
 	id: string;
 	imageRef: string | null;
 	lastLine: string | null;

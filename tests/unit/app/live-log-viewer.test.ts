@@ -130,7 +130,7 @@ describe("LiveLogViewer streaming", () => {
 			serviceId: "svc-1",
 			workloadId: "c1",
 		});
-		await waitFor(() => expect(getByText("live")).not.toBeNull());
+		await waitFor(() => expect(getByText("Live")).not.toBeNull());
 		expect(getByText("first")).not.toBeNull();
 		unmount();
 	});
@@ -232,11 +232,11 @@ describe("LiveLogViewer pause and follow", () => {
 
 		await fireEvent.click(getByRole("button", { name: /Pause/ }));
 		stream.push("two\nthree\n");
-		await waitFor(() => expect(getByText("paused · 2 new")).not.toBeNull());
+		await waitFor(() => expect(getByText("Paused, 2 new")).not.toBeNull());
 		expect(queryByText("two")).toBeNull();
 
 		await fireEvent.click(getByRole("button", { name: /Resume/ }));
-		await waitFor(() => expect(getByText("live")).not.toBeNull());
+		await waitFor(() => expect(getByText("Live")).not.toBeNull());
 		const lines = [...container.querySelectorAll(".log-output > div")].map(
 			(el) => el.textContent,
 		);

@@ -3,6 +3,7 @@ import {
 	count,
 	desc,
 	eq,
+	exists,
 	inArray,
 	notExists,
 	notInArray,
@@ -51,6 +52,32 @@ export type StorageVolumeUpdateInput = Partial<
 	>
 >;
 
+export interface VolumeCounts {
+	all: number;
+	unbacked: number;
+	unused: number;
+}
+
+/** Whether a service mounts the volume, as a subquery for `exists`/`notExists`. */
+function mounts() {
+	return db
+		.select({ id: serviceVolume.id })
+		.from(serviceVolume)
+		.where(eq(serviceVolume.volumeId, storageVolume.id));
+}
+
+/** The volumes one `show` value keeps: the ones in use nothing backs up, or the ones no service mounts. */
+function showCondition(show: string | undefined): SQL | undefined {
+	switch (show) {
+		case "unbacked":
+			return and(eq(storageVolume.backupEnabled, false), exists(mounts()));
+		case "unused":
+			return notExists(mounts());
+		default:
+			return undefined;
+	}
+}
+
 /** Wraps the `storage_volume` table : see ServiceDTO for the pattern this follows. */
 export class StorageVolumeDTO extends BaseDTO<StorageVolume> {
 	/** Loads one storage volume by id; null when missing. */
@@ -70,6 +97,23 @@ export class StorageVolumeDTO extends BaseDTO<StorageVolume> {
 			.from(storageVolume)
 			.orderBy(desc(storageVolume.createdAt));
 		return rows.map((row) => new StorageVolumeDTO(row));
+	}
+
+	/** How many volumes there are, how many in use have no backup, and how many no service mounts. */
+	static async counts(): Promise<VolumeCounts> {
+		const total = async (where?: SQL) => {
+			const [row] = await db
+				.select({ total: count() })
+				.from(storageVolume)
+				.where(where);
+			return row?.total ?? 0;
+		};
+		const [all, unbacked, unused] = await Promise.all([
+			total(),
+			total(showCondition("unbacked")),
+			total(showCondition("unused")),
+		]);
+		return { all, unbacked, unused };
 	}
 
 	/** One page of `list`, searched/filtered server-side, plus the unpaged total. */
@@ -92,6 +136,10 @@ export class StorageVolumeDTO extends BaseDTO<StorageVolume> {
 		const backup = query.filters.backup;
 		if (backup && backup.length === 1) {
 			conditions.push(eq(storageVolume.backupEnabled, backup[0] === "on"));
+		}
+		const show = showCondition(query.filters.show?.[0]);
+		if (show) {
+			conditions.push(show);
 		}
 		const where = and(...conditions);
 

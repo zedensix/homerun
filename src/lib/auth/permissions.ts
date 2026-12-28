@@ -187,6 +187,7 @@ const AREA_KEYS: PermissionArea[] = PERMISSION_AREAS.map((area) => area.key);
 const OPEN_ROUTES = [
 	"/",
 	"/notifications",
+	"/more",
 	"/profile",
 	"/search",
 	"/cli-auth",
@@ -242,7 +243,7 @@ export const ROLE_OPTIONS: {
 	{
 		description:
 			"No dashboard at all: only signs in to the apps whose login wall lets them through.",
-		label: "App access only",
+		label: "Apps only",
 		value: "app-user",
 	},
 	{

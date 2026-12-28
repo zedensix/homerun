@@ -4,39 +4,37 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import ApiKeyList from "#lib/components/api-key-list.svelte";
+	import EmptyState from "#lib/components/empty-state.svelte";
+	import ApiKeysTable from "#lib/components/settings/api-keys-table.svelte";
+	import SettingsHeading from "#lib/components/settings/heading.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set("API Keys"));
+	onMount(() => title.set("API keys"));
 </script>
 
-<section class="rounded-md panel">
-	<div class="flex items-center gap-3 border-b border-border px-5 py-4">
-		<div
-			class="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"
-		>
-			<KeyRound class="size-4" />
-		</div>
-		<div class="min-w-0 flex-1">
-			<h2 class="eyebrow">API Keys</h2>
-			<p class="text-xs text-text-muted">
-				API keys for the Homerun CLI or your own scripts. Same
-				<code>x-api-key</code>
-				auth the REST API accepts. A key can only do what you can, narrowed to the
-				permissions you pick for it.
-			</p>
-		</div>
-		<Button href={resolve("/(protected)/profile/api-keys/new")} size="sm">
+<SettingsHeading title="API keys">
+	{#snippet description()}
+		For the CLI and your scripts, sent as <code>x-api-key</code>.
+	{/snippet}
+	{#snippet action()}
+		<Button href={resolve("/(protected)/profile/api-keys/new")}>
 			<Plus class="size-4" />
 			New API key
 		</Button>
-	</div>
-	<div class="p-5">
-		<ApiKeyList
-			emptySubtitle="Create one to authenticate the Homerun CLI or a script."
-			keys={data.apiKeys}
-		/>
-	</div>
-</section>
+	{/snippet}
+</SettingsHeading>
+{#if data.apiKeys.length === 0}
+	<EmptyState
+		icon={KeyRound}
+		subtitle="Create one to sign the CLI or a script in."
+		title="No API keys yet"
+	/>
+{:else}
+	<ApiKeysTable
+		editHref={(keyId) =>
+			resolve("/(protected)/profile/api-keys/[keyId]", { keyId })}
+		keys={data.apiKeys}
+	/>
+{/if}

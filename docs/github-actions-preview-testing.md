@@ -31,13 +31,13 @@ image.
 ## Homerun settings
 
 - The service builds from git, and **Enable pull request previews** is ticked
-  under its **Environments & Revisions → Previews**.
-- **Deploy on push is off** under its **Environments & Revisions → Source**.
-  With it on, the push to main from the merge would rebuild and redeploy the
-  service right after ship promoted the tested image, replacing it with a fresh
-  build of the same commit: a second deploy, and not the artifact you tested.
-  Previews don't need it: turning previews on registers the webhook for pull
-  request events by itself.
+  under its **Deployments → Previews**.
+- **Deploy on push is off** under its **Settings → Source**. With it on, the
+  push to main from the merge would rebuild and redeploy the service right after
+  ship promoted the tested image, replacing it with a fresh build of the same
+  commit: a second deploy, and not the artifact you tested. Previews don't need
+  it: turning previews on registers the webhook for pull request events by
+  itself.
 - The webhook has to reach Homerun: the **Dashboard URL** under Settings →
   General is reachable from GitHub. Polling doesn't cover pull requests.
 - Anything your suite needs from the preview (env vars, a login wall) is set on
@@ -139,7 +139,7 @@ export default defineConfig({
 ## Previews behind the login wall
 
 Keep the previews' login wall on and let the suite through with a
-[service account](login-wall.md): create one under Administration → Service
+[service account](login-wall.md): create one under Settings → People → Service
 accounts, mint it a key, store the key as the secret `HOMERUN_E2E_KEY`, and tick
 the account under **Users** in the service's preview access policy. Then add a
 step between waiting for the preview and running the suite:
@@ -304,7 +304,7 @@ running or failed.
   section, and the recent deliveries of the webhook in the repository settings.
   A service with previews off fails straight away instead of waiting.
 - **Wait fails with the deploy's error.** The preview's build or deploy failed;
-  the preview's own **Environments & Revisions → Revisions** has the full log.
+  the preview's own **Deployments → History** has the full log.
 - **Wait fails with "unhealthy".** The preview started but its health check or
   readiness probe failed, with the reason. Previews run with the service's env
   vars: a database URL pointing at production is a bug here, not in Homerun.

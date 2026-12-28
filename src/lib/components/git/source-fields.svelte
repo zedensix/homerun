@@ -72,7 +72,7 @@
 {#if manualUrl}
 	<div>
 		<label class={labelClass} for="gitUrl">
-			Repository URL <span class="text-red-500">*</span>
+			Repository URL <span class="text-bad">*</span>
 		</label>
 		<Input
 			id="gitUrl"
@@ -185,7 +185,7 @@
 					type="text"
 					bind:value={gitRef}
 				/>
-				<p class="mt-1.5 text-xs text-amber-600">
+				<p class="mt-1.5 text-xs text-warn">
 					Couldn't list branches, type the branch name instead.
 				</p>
 			{/await}

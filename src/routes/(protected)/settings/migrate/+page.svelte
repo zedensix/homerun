@@ -1,47 +1,43 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ArrowRight } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
+
+	import MigrationNav from "#lib/components/settings/migration-nav.svelte";
 
 	const sources = [
 		{
-			description:
-				"Applications (Docker image, or git built with a Dockerfile, Nixpacks, Railpack or buildpacks), raw compose stacks and databases, with their env, domains' ports and volume mounts.",
+			brings:
+				"Applications, compose stacks and databases, with their env, ports, domains and volumes",
 			href: resolve("settings/migrate/dokploy"),
 			label: "Dokploy",
 		},
 		{
-			description:
-				"Applications (Docker image, compose, or git built with a Dockerfile, Nixpacks or Railpack), one-click services and databases, with their env and ports.",
+			brings:
+				"Applications, one-click services and databases, with their env and ports",
 			href: resolve("settings/migrate/coolify"),
 			label: "Coolify",
 		},
 	];
 </script>
 
-<section class="panel rounded-md">
-	<div class="border-border border-b px-5 py-4">
-		<h2 class="eyebrow">Migrate</h2>
-		<p class="text-text-muted text-xs">
-			Pull the projects from another PaaS into this instance. Read-only on the
-			other side, and nothing imported is deployed until you deploy it.
-		</p>
-	</div>
-	<div class="grid gap-4 p-5 sm:grid-cols-2">
-		{#each sources as source (source.href)}
-			<a
-				class="border-border hover:bg-surface-2 group flex flex-col gap-1.5 rounded-md border p-4 transition-colors"
+<MigrationNav
+	description="Copies projects from another PaaS. Nothing changes there, and nothing is deployed here until you do it."
+/>
+
+<ul class="border-border divide-border divide-y border-y" aria-label="Sources">
+	{#each sources as source (source.href)}
+		<li
+			class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4"
+		>
+			<div class="flex min-w-0 flex-1 basis-60 flex-col gap-0.5">
+				<span class="text-text font-semibold">{source.label}</span>
+				<span class="text-text-subtle text-xs">{source.brings}</span>
+			</div>
+			<Button
+				aria-label="Import from {source.label}"
 				href={source.href}
+				variant="outline">Import</Button
 			>
-				<span
-					class="text-text flex items-center justify-between text-sm font-medium"
-				>
-					{source.label}
-					<ArrowRight
-						class="text-text-muted size-4 transition-transform group-hover:translate-x-0.5"
-					/>
-				</span>
-				<span class="text-text-muted text-xs">{source.description}</span>
-			</a>
-		{/each}
-	</div>
-</section>
+		</li>
+	{/each}
+</ul>

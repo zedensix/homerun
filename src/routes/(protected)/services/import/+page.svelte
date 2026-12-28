@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
-	import { AlertTriangle, FileUp, HardDrive, Rocket } from "@lucide/svelte";
+	import { FileUp, Rocket } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { Input } from "@zedensix/ui/input";
@@ -11,10 +10,16 @@
 		SelectTrigger,
 	} from "@zedensix/ui/select";
 	import { Spinner } from "@zedensix/ui/spinner";
+	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount, untrack } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import { inputClass, labelClass } from "#lib/components/form-styles.js";
+	import DeployTabs from "#lib/components/delivery/deploy-tabs.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
+	import SwitchRow from "#lib/components/delivery/switch-row.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
 	import VolumeDiskSelect from "#lib/components/volume/disk-select.svelte";
 	import { getHostDisks } from "#lib/remote/volumes.remote.js";
 	import { title } from "#lib/store/title.js";
@@ -23,7 +28,7 @@
 
 	const { data, form } = $props();
 
-	onMount(() => title.set("Import a compose file"));
+	onMount(() => title.set("Deploy a service"));
 
 	const plan = $derived(form?.plan ?? null);
 
@@ -58,33 +63,27 @@
 	]);
 
 	const stackLabel = $derived(
-		data.stacks.find((p) => p.id === stackId)?.name ?? "Create a new one",
+		data.stacks.find((p) => p.id === stackId)?.name ?? "A new stack",
 	);
 	const selectedCount = $derived(
 		Object.values(selected).filter(Boolean).length,
 	);
 </script>
 
-<div class="space-y-6 p-6 md:p-8">
-	<div>
-		<h1 class="text-text text-lg font-semibold tracking-tight">
-			Import a compose file
-		</h1>
-		<p class="text-text-muted mt-0.5 text-sm">
-			Paste a Docker Compose file : every service becomes a Homerun service,
-			every named volume or absolute bind mount becomes a storage volume.
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="Paste a compose file, check what comes out, import it."
+		title="Deploy a service"
+	/>
+	<DeployTabs active="compose" stackId={stackId || null} />
 
 	{#if form?.error}
-		<Alert>
-			{form.error}
-		</Alert>
+		<Alert>{form.error}</Alert>
 	{/if}
 
 	<form
 		action="?/preview"
-		class="panel space-y-3 rounded-md p-5"
+		class="flex flex-col gap-6"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -100,27 +99,39 @@
 			}),
 		)}
 	>
-		<label class={labelClass} for="compose">compose.yaml</label>
-		<textarea
-			class="{inputClass} h-64 resize-y text-xs"
-			id="compose"
-			name="compose"
-			placeholder={'services:\n  web:\n    image: nginx:alpine\n    ports:\n      - "8080:80"'}
-			bind:value={text}></textarea>
-		<Button disabled={parsing} type="submit">
-			{#if parsing}
-				<Spinner />
-			{:else}
-				<FileUp class="size-4" />
-			{/if}
-			Parse
-		</Button>
+		<Field
+			for="compose"
+			hint="Each service becomes one here, each named volume or absolute path a volume."
+			label="compose.yaml"
+		>
+			<Textarea
+				class="h-64 resize-y font-mono text-[0.8125rem]"
+				id="compose"
+				name="compose"
+				placeholder={'services:\n  web:\n    image: nginx:alpine\n    ports:\n      - "8080:80"'}
+				bind:value={text}
+			/>
+		</Field>
+		<div>
+			<Button
+				disabled={parsing || !text.trim()}
+				type="submit"
+				variant={plan ? "outline" : "default"}
+			>
+				{#if parsing}
+					<Spinner />
+				{:else}
+					<FileUp class="size-4" />
+				{/if}
+				{plan ? "Read it again" : "Read the file"}
+			</Button>
+		</div>
 	</form>
 
 	{#if plan}
 		<form
 			action="?/import"
-			class="space-y-4"
+			class="flex flex-col gap-8"
 			method="POST"
 			{@attach enhanced(
 				enhanceToast({
@@ -139,120 +150,111 @@
 			<input name="compose" type="hidden" value={text} />
 
 			{#if plan.warnings.length > 0}
-				<div
-					class="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300"
-				>
-					<p class="flex items-center gap-1.5 font-medium">
-						<AlertTriangle class="size-4" />
-						Not everything maps onto Homerun
-					</p>
-					<ul class="mt-2 ml-4 list-disc space-y-1">
+				<Alert title="Not everything carries over" variant="warning">
+					<ul class="ml-4 list-disc">
 						{#each plan.warnings as warning (warning)}
 							<li>{warning}</li>
 						{/each}
 					</ul>
-				</div>
+				</Alert>
 			{/if}
+
+			<PageSection title="Services">
+				<TableFrame label="Services in the file" minWidth="45rem">
+					<thead>
+						<tr>
+							<th class="w-[30%]" scope="col">Service</th>
+							<th class="w-[26%]" scope="col">Image</th>
+							<th class="w-[12%]" scope="col">Port</th>
+							<th class="w-[12%]" scope="col">Variables</th>
+							<th class="w-[20%]" scope="col">Volumes</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each plan.services as svc (svc.key)}
+							<tr data-row>
+								<th scope="row">
+									<label class="flex items-start gap-3">
+										<Checkbox
+											class="mt-0.5"
+											checked={selected[svc.key] ?? false}
+											name="serviceKey"
+											onCheckedChange={(checked) => {
+												selected = {
+													...selected,
+													[svc.key]: checked === true,
+												};
+											}}
+											value={svc.key}
+										/>
+										<span class="flex min-w-0 flex-col">
+											<span class="text-text font-semibold">{svc.name}</span>
+											<span class="text-text-subtle font-mono text-xs"
+												>{svc.slug}</span
+											>
+											{#each svc.warnings as warning (warning)}
+												<span class="text-warn text-xs">{warning}</span>
+											{/each}
+										</span>
+									</label>
+								</th>
+								<td class="font-mono text-[0.8125rem] wrap-anywhere"
+									>{svc.image}:{svc.tag}</td
+								>
+								<td
+									>{svc.containerPort}{svc.portProtocol === "tcp"
+										? ""
+										: `/${svc.portProtocol}`}{svc.networkMode === "host"
+										? ", host network"
+										: ""}</td
+								>
+								<td>{Object.keys(svc.envVars).length || ""}</td>
+								<td>
+									{#each svc.volumes as vol (vol.containerPath)}
+										<span
+											class="block font-mono text-xs wrap-anywhere"
+											title="{vol.source} at {vol.containerPath}"
+											>{vol.source}:{vol.containerPath}{vol.readOnly
+												? ":ro"
+												: ""}</span
+										>
+									{/each}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</TableFrame>
+			</PageSection>
 
 			{#if plan.missingEnvFiles.length > 0}
-				<section class="panel space-y-4 rounded-md p-5">
-					<div>
-						<h2 class="eyebrow">Env files</h2>
-						<p class="text-text-muted mt-0.5 text-xs">
-							The file references these, relative to where it lived. Paste each
-							one's contents to import its variables, or leave it blank to skip
-							it.
-						</p>
-					</div>
+				<PageSection
+					description="The file points at these. Paste what's in them, or leave one empty to skip it."
+					title="Env files"
+				>
 					{#each plan.missingEnvFiles as path, index (path)}
-						<div>
-							<label class={labelClass} for="envFileContent-{index}"
-								>{path}</label
-							>
+						<Field for="envFileContent-{index}" label={path}>
 							<input name="envFilePath" type="hidden" value={path} />
-							<textarea
-								class="{inputClass} h-28 resize-y font-mono text-xs"
+							<Textarea
+								class="h-28 resize-y font-mono text-[0.8125rem]"
 								id="envFileContent-{index}"
 								name="envFileContent"
-								placeholder={"KEY=value"}></textarea>
-						</div>
+								placeholder="KEY=value"
+							/>
+						</Field>
 					{/each}
-				</section>
+				</PageSection>
 			{/if}
 
-			<section class="panel rounded-md">
-				<div class="border-border border-b px-5 py-4">
-					<h2 class="eyebrow">Services ({plan.services.length})</h2>
-				</div>
-				<div class="divide-border divide-y">
-					{#each plan.services as svc (svc.key)}
-						<div class="flex items-start gap-3 px-5 py-4">
-							<Checkbox
-								checked={selected[svc.key] ?? false}
-								name="serviceKey"
-								onCheckedChange={(checked) => {
-									selected = { ...selected, [svc.key]: checked === true };
-								}}
-								value={svc.key}
-							/>
-							<div class="min-w-0 flex-1">
-								<p class="text-text text-sm font-medium">
-									{svc.name}
-									<span class="text-text-subtle text-xs">
-										({svc.slug})
-									</span>
-								</p>
-								<p class="text-text-muted mt-0.5 text-xs">
-									{svc.image}:{svc.tag} · port {svc.containerPort}/{svc.portProtocol}
-									· {svc.networkMode}
-								</p>
-								{#if Object.keys(svc.envVars).length > 0}
-									<p class="text-text-subtle mt-1 text-xs">
-										{Object.keys(svc.envVars).length} environment variable{Object.keys(
-											svc.envVars,
-										).length === 1
-											? ""
-											: "s"}
-									</p>
-								{/if}
-								{#each svc.volumes as vol (vol.containerPath)}
-									<p
-										class="text-text-subtle mt-1 flex items-center gap-1.5 text-xs"
-									>
-										<HardDrive class="size-3" />
-										{vol.source} → {vol.containerPath}{vol.readOnly
-											? " (ro)"
-											: ""}
-									</p>
-								{/each}
-								{#each svc.warnings as warning (warning)}
-									<p class="mt-1 text-xs text-amber-600 dark:text-amber-400">
-										{warning}
-									</p>
-								{/each}
-							</div>
-						</div>
-					{/each}
-				</div>
-			</section>
-
 			{#if disks.length > 1 && namedVolumes.length > 0}
-				<section class="panel space-y-4 rounded-md p-5">
-					<div>
-						<h2 class="eyebrow">Volume disks</h2>
-						<p class="text-text-muted mt-0.5 text-xs">
-							Where each new Docker volume keeps its data: a disk keeps it in
-							&lt;disk&gt;/homerun-volumes/&lt;volume name&gt;, and it can't
-							move once it exists. A volume Homerun already has stays where it
-							is.
-						</p>
-					</div>
-					<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+				<PageSection
+					description="Where each new volume keeps its data. It can't move once it exists."
+					title="Disks"
+				>
+					<div
+						class="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] gap-6"
+					>
 						{#each namedVolumes as source, index (source)}
-							<div>
-								<label class={labelClass} for="volumeDisk-{index}"
-									>{source}</label
-								>
+							<Field for="volumeDisk-{index}" label={source}>
 								<input name="volumeDiskSource" type="hidden" value={source} />
 								<input
 									name="volumeDisk"
@@ -269,57 +271,66 @@
 										}
 									}
 								/>
-							</div>
+							</Field>
 						{/each}
 					</div>
-				</section>
+				</PageSection>
 			{/if}
 
-			<section class="panel space-y-4 rounded-md p-5">
-				<div>
-					<label class={labelClass} for="stackId">Stack</label>
-					<SelectRoot name="stackId" type="single" bind:value={stackId}>
-						<SelectTrigger class="w-full" id="stackId">
-							{stackLabel}
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem label="Create a new one" value="" />
-							{#each data.stacks as stack (stack.id)}
-								<SelectItem label={stack.name} value={stack.id} />
-							{/each}
-						</SelectContent>
-					</SelectRoot>
+			<PageSection title="Where it goes">
+				<div
+					class="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] gap-6"
+				>
+					<Field for="stackId" label="Stack">
+						<SelectRoot name="stackId" type="single" bind:value={stackId}>
+							<SelectTrigger class="w-full" id="stackId">
+								{stackLabel}
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem label="A new stack" value="" />
+								{#each data.stacks as stack (stack.id)}
+									<SelectItem label={stack.name} value={stack.id} />
+								{/each}
+							</SelectContent>
+						</SelectRoot>
+					</Field>
+					{#if !stackId}
+						<Field
+							for="stackName"
+							hint="Leave it empty to import them without a stack."
+							label="Name of the new stack"
+						>
+							<Input
+								id="stackName"
+								name="stackName"
+								placeholder="Imported stack"
+								type="text"
+								bind:value={stackName}
+							/>
+						</Field>
+					{/if}
 				</div>
+				<div class="border-border border-t">
+					<SwitchRow
+						id="deploy"
+						hint="What others depend on starts first."
+						label="Deploy them right away"
+						name="deploy"
+						bind:checked={deploy}
+					/>
+				</div>
+			</PageSection>
 
-				{#if !stackId}
-					<div>
-						<label class={labelClass} for="stackName">
-							New stack name (leave blank to import ungrouped)
-						</label>
-						<Input
-							id="stackName"
-							name="stackName"
-							placeholder="Imported stack"
-							type="text"
-							bind:value={stackName}
-						/>
-					</div>
-				{/if}
-
-				<label class="flex items-center gap-2 text-sm">
-					<Checkbox name="deploy" bind:checked={deploy} />
-					Deploy everything once imported (dependencies first)
-				</label>
-			</section>
-
-			<Button disabled={importing || selectedCount === 0} type="submit">
-				{#if importing}
-					<Spinner />
-				{:else}
-					<Rocket class="size-4" />
-				{/if}
-				Import {selectedCount} service{selectedCount === 1 ? "" : "s"}
-			</Button>
+			<div>
+				<Button disabled={importing || selectedCount === 0} type="submit">
+					{#if importing}
+						<Spinner />
+					{:else}
+						<Rocket class="size-4" />
+					{/if}
+					Import {selectedCount} service{selectedCount === 1 ? "" : "s"}
+				</Button>
+			</div>
 		</form>
 	{/if}
 </div>

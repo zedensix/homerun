@@ -1,66 +1,50 @@
 <script lang="ts">
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import {
-		Activity,
-		BarChart3,
-		Settings2,
-		ShieldBan,
-		ShieldCheck,
-		Siren,
-	} from "@lucide/svelte";
+	import { Settings } from "@lucide/svelte";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 
 	import { can } from "#lib/auth/permissions.js";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import TabNav from "#lib/components/tab-nav.svelte";
-	import { currentHref, visibleItems } from "#lib/ui/mode.js";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
+	import { visibleIn, visibleItems } from "#lib/ui/mode.js";
 
 	const { children, data } = $props();
 
+	/** Pages with a header of their own, reached from a tab or the menu rather than being one. */
+	const STANDALONE = new Set([
+		"/(protected)/monitoring/crowdsec/new",
+		"/(protected)/monitoring/incidents/[incidentId]",
+		"/(protected)/monitoring/settings",
+		"/(protected)/monitoring/traces/[traceId]",
+	]);
+
+	const guarded = $derived(can(data.permissions, "settings", "read"));
+
 	const tabs = $derived([
 		{
-			description: "Traffic, uptime and host resources across every service",
 			href: resolve("/(protected)/monitoring"),
-			icon: BarChart3,
 			id: "monitoring",
 			label: "Overview",
 		},
 		{
-			description:
-				"Every time a resource on this server or a remote host stayed past its limit",
 			href: resolve("/(protected)/monitoring/incidents"),
-			icon: Siren,
 			id: "monitoring/incidents",
 			label: "Incidents",
 		},
 		{
-			description: "Timings of Homerun's own jobs: deploys, builds, backups",
 			href: resolve("/(protected)/monitoring/traces"),
-			icon: Activity,
 			id: "monitoring/traces",
 			label: "Traces",
 		},
-		...(can(data.permissions, "settings", "read")
+		...(guarded
 			? [
 					{
-						description: "Addresses banned for probing blocked paths",
 						href: resolve("/(protected)/monitoring/blocked"),
-						icon: ShieldBan,
 						id: "monitoring/blocked",
 						label: "Blocked IPs",
-					},
-					{
-						description: "CrowdSec's decisions, alerts and blocklists",
-						href: resolve("/(protected)/monitoring/crowdsec"),
-						icon: ShieldCheck,
-						id: "monitoring/crowdsec",
-						label: "CrowdSec",
-					},
-					{
-						description: "The OpenTelemetry collector and log retention",
-						href: resolve("/(protected)/monitoring/settings"),
-						icon: Settings2,
-						id: "monitoring/settings",
-						label: "Settings",
 					},
 				]
 			: []),
@@ -68,35 +52,46 @@
 
 	const shown = $derived(visibleItems(data.uiMode, tabs, page.url.pathname));
 
-	const active = $derived(
-		tabs.find(
-			(tab) =>
-				tab.href ===
-				currentHref(
-					page.url.pathname,
-					tabs.map((candidate) => candidate.href),
-				),
-		)?.id ?? "monitoring",
-	);
+	const active = $derived.by(() => {
+		const route = page.route.id ?? "";
+		if (route.includes("/monitoring/crowdsec")) {
+			return "monitoring/blocked";
+		}
+		return (
+			tabs.findLast((tab) => route.startsWith(`/(protected)/${tab.id}`))?.id ??
+			"monitoring"
+		);
+	});
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-6">
-		<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-			Monitoring
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			Traffic and uptime across every service, this host's CPU and memory, the
-			resource incidents on it and the remote hosts, and the traces of Homerun's
-			own jobs.
-		</p>
-	</div>
+{#if STANDALONE.has(page.route.id ?? "")}
+	{@render children()}
+{:else}
+	<div class="page">
+		<PageHeader
+			description="Traffic and health of the whole server."
+			title="Monitoring"
+		>
+			{#snippet actions()}
+				{#if guarded && visibleIn(data.uiMode, "monitoring/settings")}
+					<RowMenu label="More actions">
+						<DropdownMenu.Item
+							onSelect={() => goto(resolve("/(protected)/monitoring/settings"))}
+						>
+							<Settings class="size-4" />
+							Traces and log settings
+						</DropdownMenu.Item>
+					</RowMenu>
+				{/if}
+			{/snippet}
+		</PageHeader>
 
-	{#if shown.length > 1}
-		<TabNav {active} tabs={shown}>
+		{#if shown.length > 1}
+			<TabNav {active} tabs={shown}>
+				{@render children()}
+			</TabNav>
+		{:else}
 			{@render children()}
-		</TabNav>
-	{:else}
-		{@render children()}
-	{/if}
-</div>
+		{/if}
+	</div>
+{/if}

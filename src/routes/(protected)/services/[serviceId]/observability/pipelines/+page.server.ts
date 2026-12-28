@@ -25,7 +25,10 @@ export const load = async ({ parent, url }) => {
 	);
 	return {
 		linked: {
-			listing: PipelineRunDTO.list(repo.id, query),
+			listing: Promise.all([
+				PipelineRunDTO.list(repo.id, query),
+				PipelineRunDTO.statusCounts(repo.id, query),
+			]).then(([page, counts]) => ({ ...page, counts })),
 			overview: await PipelineService.overview(repo),
 			repository: repo.toJSON(),
 			searched: query.active,

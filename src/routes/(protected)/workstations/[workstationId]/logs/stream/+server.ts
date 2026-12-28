@@ -32,7 +32,7 @@ export const GET = async ({ params, locals }) => {
 		}
 		return new Response(
 			status === 404
-				? "This workstation has no container yet. Start it from the Overview tab."
+				? "This workstation has no container yet. Start it to see what it prints."
 				: error instanceof Error
 					? error.message
 					: String(error),

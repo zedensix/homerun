@@ -4,7 +4,7 @@ import { z } from "zod";
 import { type ApiCall, asResult, read } from "#lib/server/mcp/tool-kit.js";
 
 const range = z
-	.enum(["today", "week", "month", "year", "all"])
+	.enum(["day", "today", "week", "month", "year", "all"])
 	.optional()
 	.describe("The period to sum up (default week)");
 

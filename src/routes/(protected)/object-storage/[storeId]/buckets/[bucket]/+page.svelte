@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { CalendarClock, Eraser, Globe, Plug, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount, tick } from "svelte";
 
@@ -10,10 +9,10 @@
 	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import CopyBox from "#lib/components/copy/box.svelte";
+	import DangerRow from "#lib/components/data/danger-row.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import Skeleton from "#lib/components/skeleton.svelte";
 	import { objectCountLabel } from "#lib/storage/object-storage.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -22,7 +21,7 @@
 
 	const { data, form } = $props();
 
-	onMount(() => title.set(`Object Storage · ${data.bucket}`));
+	onMount(() => title.set(`Object storage · ${data.bucket}`));
 
 	let days = $derived(
 		data.detail.expirationDays === null
@@ -46,122 +45,104 @@
 	}
 </script>
 
-<div class="space-y-5">
-	<section class="panel rounded-md">
-		<div
-			class="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4"
-		>
-			<div class="min-w-0">
-				<h2 class="text-text font-mono text-sm font-medium break-all">
-					{data.bucket}
-				</h2>
-				<p class="text-text-muted mt-0.5 text-xs">
-					{data.store.name} ·
-					{#await data.usage}
-						counting…
-					{:then usage}
-						{usage
-							? `${objectCountLabel(usage.objects, usage.capped)}, ${formatBytes(usage.bytes)}${usage.capped ? "+" : ""}`
-							: "usage unknown"}
-					{/await}
-				</p>
-			</div>
-			<div class="flex flex-wrap items-center gap-2">
-				<form
-					bind:this={emptyForm}
-					action="?/emptyBucket"
-					method="POST"
-					{@attach enhanced(
-						enhanceToast({
-							error: "Couldn't empty that bucket.",
-							loading: `Emptying ${data.bucket}`,
-							success: (result) =>
-								`Deleted ${objectCountLabel(Number(result?.emptied ?? 0), false)}.`,
-						}),
-					)}
-				>
-					<Button
-						onclick={() => {
-							emptyOpen = true;
-						}}
-						size="sm"
-						type="button"
-						variant="outline"
-					>
-						<Eraser class="size-3.5" />
-						Empty bucket
-					</Button>
-				</form>
-				<form
-					bind:this={deleteForm}
-					action="?/deleteBucket"
-					method="POST"
-					{@attach enhanced(
-						enhanceToast({
-							error: "Couldn't delete that bucket.",
-							loading: `Deleting ${data.bucket}`,
-							onSuccess: () => goto(resolve("/(protected)/object-storage")),
-							success: "Bucket deleted.",
-						}),
-					)}
-				>
-					<input name="empty" type="hidden" value={emptyFirst ? "on" : ""} />
-					<Button
-						onclick={() => {
-							confirmOpen = true;
-						}}
-						size="sm"
-						type="button"
-						variant="outline"
-					>
-						<Trash2 class="size-3.5" />
-						Delete bucket
-					</Button>
-				</form>
-			</div>
-		</div>
+<PageSection title="Connection">
+	{#snippet action()}
+		<span class="text-text-muted">
+			{#await data.usage}
+				Counting
+			{:then usage}
+				{usage
+					? `${objectCountLabel(usage.objects, usage.capped)}, ${formatBytes(usage.bytes)}${usage.capped ? "+" : ""}`
+					: "Usage unknown"}
+			{/await}
+		</span>
+	{/snippet}
+	<div class="-mx-5 -my-4">
 		<BucketConnection
 			builtin={data.store.kind === "garage"}
 			endpoint={data.detail.endpoint}
 			region={data.detail.region}
 		/>
-	</section>
+	</div>
+</PageSection>
 
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Deletes every object this many days after it was written. Leave it empty to keep objects until you delete them."
-			icon={CalendarClock}
-			title="Lifecycle"
-		>
-			{#snippet trailing()}
-				<SaveButton form="bucket-lifecycle" pending={savingLifecycle} />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="bucket-lifecycle"
-			class="px-5 py-4"
-			action="?/setExpiration"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't save the lifecycle.",
-					loading: "Saving the lifecycle",
-					onSettled: () => {
-						savingLifecycle = false;
-					},
-					onStart: () => {
-						savingLifecycle = true;
-					},
-					success: "Lifecycle saved.",
-				}),
-			)}
-		>
+<PageSection
+	description="Lets anyone with a file's link download it, without signing in."
+	title="Public access"
+>
+	<form
+		id="bucket-public"
+		class="flex flex-col gap-5"
+		action="?/setPublic"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't change the bucket's access.",
+				loading: "Saving",
+				onSettled: () => {
+					savingPublic = false;
+				},
+				onStart: () => {
+					savingPublic = true;
+				},
+				success: "Saved.",
+			}),
+		)}
+	>
+		<div class="border-border border-t">
+			<CheckBox
+				helperText="Listing and uploading still need an access key."
+				id="bucketPublic"
+				label="Public"
+				name="public"
+				bind:checked={isPublic}
+			/>
+		</div>
+		{#if data.isPublic}
+			<div>
+				<p class="text-text-subtle mb-1.5 text-xs">Objects are served under</p>
+				<CopyBox label="public URL" value={`${data.publicUrl}<key>`} />
+			</div>
+		{/if}
+	</form>
+	<div>
+		<SaveButton
+			disabled={isPublic === data.isPublic}
+			form="bucket-public"
+			pending={savingPublic}
+		/>
+	</div>
+</PageSection>
+
+<PageSection
+	description="Deletes files this many days after they were written."
+	title="Expiry"
+>
+	<form
+		id="bucket-lifecycle"
+		action="?/setExpiration"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the lifecycle.",
+				loading: "Saving the lifecycle",
+				onSettled: () => {
+					savingLifecycle = false;
+				},
+				onStart: () => {
+					savingLifecycle = true;
+				},
+				success: "Lifecycle saved.",
+			}),
+		)}
+	>
+		<div class="sm:w-1/3">
 			<label class={labelClass} for="expirationDays"
 				>Expire objects after (days)</label
 			>
 			<input
 				id="expirationDays"
-				class="{inputClass} max-w-40"
+				class={inputClass}
 				inputmode="numeric"
 				min="1"
 				name="days"
@@ -169,109 +150,110 @@
 				type="number"
 				bind:value={days}
 			/>
-		</form>
-	</section>
+		</div>
+	</form>
+	<div><SaveButton form="bucket-lifecycle" pending={savingLifecycle} /></div>
+</PageSection>
 
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="A public bucket's objects can be downloaded by anyone with their link, through this instance, without signing in. Listing and uploading still need an access key."
-			icon={Globe}
-			title="Public access"
-		>
-			{#snippet trailing()}
-				<SaveButton
-					disabled={isPublic === data.isPublic}
-					form="bucket-public"
-					pending={savingPublic}
-				/>
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="bucket-public"
-			class="space-y-3 px-5 py-4"
-			action="?/setPublic"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't change the bucket's access.",
-					loading: "Saving",
-					onSettled: () => {
-						savingPublic = false;
-					},
-					onStart: () => {
-						savingPublic = true;
-					},
-					success: "Saved.",
-				}),
-			)}
-		>
-			<CheckBox
-				helperText="Off by default: objects need a signed request or an access key."
-				id="bucketPublic"
-				label="Public"
-				name="public"
-				bind:checked={isPublic}
-			/>
-			{#if data.isPublic}
-				<div>
-					<p class="text-text-subtle mb-1.5 text-xs">
-						Objects are served under
-					</p>
-					<CopyBox label="public URL" value={`${data.publicUrl}<key>`} />
-				</div>
-			{/if}
-		</form>
-	</section>
+<BucketAccessKeys
+	createdKey={form?.createdKey ?? null}
+	endpoint={data.detail.endpoint}
+	keys={data.detail.keys}
+	region={data.detail.region}
+/>
 
-	<BucketAccessKeys
-		createdKey={form?.createdKey ?? null}
-		endpoint={data.detail.endpoint}
-		keys={data.detail.keys}
-		region={data.detail.region}
-	/>
+<PageSection
+	description="Adds this bucket as a destination for volume backups."
+	title="Volume backups"
+>
+	<form
+		action="?/useAsBackupDestination"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't add the backup destination.",
+				loading: "Adding the backup destination",
+				success: "Backup destination added.",
+			}),
+		)}
+	>
+		<Button type="submit" variant="outline">Use for backups</Button>
+	</form>
+	{#if form?.destinationId}
+		<p class="text-text-muted">
+			Added.
+			<a
+				class="text-accent hover:underline"
+				href={resolve("/(protected)/s3-destinations/[destinationId]", {
+					destinationId: form.destinationId,
+				})}>Open the destination</a
+			>
+			to test it, then pick it on a volume.
+		</p>
+	{/if}
+</PageSection>
 
-	<section class="panel rounded-md">
-		<PanelHeader
-			description={data.store.kind === "garage"
-				? "Adds this bucket as a backup destination, with a read/write key of its own."
-				: "Adds this bucket as a backup destination, with the store's credentials."}
-			icon={Plug}
-			title="Volume backups"
+<PageSection title="Danger zone">
+	<div>
+		<DangerRow
+			description="Deletes every file. The bucket, its keys and settings stay."
+			title="Empty this bucket"
 		>
-			{#snippet trailing()}
-				<form
-					action="?/useAsBackupDestination"
-					method="POST"
-					{@attach enhanced(
-						enhanceToast({
-							error: "Couldn't add the backup destination.",
-							loading: "Adding the backup destination",
-							success: "Backup destination added.",
-						}),
-					)}
+			<form
+				bind:this={emptyForm}
+				action="?/emptyBucket"
+				method="POST"
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't empty that bucket.",
+						loading: `Emptying ${data.bucket}`,
+						success: (result) =>
+							`Deleted ${objectCountLabel(Number(result?.emptied ?? 0), false)}.`,
+					}),
+				)}
+			>
+				<Button
+					onclick={() => {
+						emptyOpen = true;
+					}}
+					type="button"
+					variant="outline"
 				>
-					<Button size="sm" type="submit" variant="outline">
-						Use for backups
-					</Button>
-				</form>
-			{/snippet}
-		</PanelHeader>
-		{#if form?.destinationId}
-			<p class="text-text-muted px-5 py-4 text-sm">
-				Added.
-				<a
-					class="text-accent hover:underline"
-					href={resolve("/(protected)/s3-destinations/[destinationId]", {
-						destinationId: form.destinationId,
-					})}
+					Empty bucket
+				</Button>
+			</form>
+		</DangerRow>
+		<DangerRow
+			description="Backups or Terraform projects kept in it stop working."
+			title="Delete this bucket"
+		>
+			<form
+				bind:this={deleteForm}
+				action="?/deleteBucket"
+				method="POST"
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete that bucket.",
+						loading: `Deleting ${data.bucket}`,
+						onSuccess: () => goto(resolve("/(protected)/object-storage")),
+						success: "Bucket deleted.",
+					}),
+				)}
+			>
+				<input name="empty" type="hidden" value={emptyFirst ? "on" : ""} />
+				<Button
+					onclick={() => {
+						confirmOpen = true;
+					}}
+					type="button"
+					variant="destructive"
 				>
-					Open the destination
-				</a>
-				to test it, then pick it on a volume's backup settings.
-			</p>
-		{/if}
-	</section>
-</div>
+					Delete bucket
+				</Button>
+			</form>
+		</DangerRow>
+	</div>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={confirmOpen}

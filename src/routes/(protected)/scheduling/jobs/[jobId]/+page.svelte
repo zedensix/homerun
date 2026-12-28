@@ -1,27 +1,29 @@
 <script lang="ts">
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, ScrollText } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
-	import EmptyState from "#lib/components/empty-state.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import DetailColumns from "#lib/components/operations/detail-columns.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import State from "#lib/components/status/state.svelte";
 	import TraceWaterfall from "#lib/components/tracing/waterfall.svelte";
-	import { JOB_STATUS_CONFIG, JOB_TYPE_LABELS } from "#lib/constants.js";
-	import { formatDuration } from "#lib/resource/incidents.js";
+	import { JOB_TYPE_LABELS } from "#lib/constants.js";
+	import { tookLabel } from "#lib/operations/time.js";
 	import { title } from "#lib/store/title.js";
+	import { jobState } from "#lib/ui/state.js";
 
 	const POLL_MS = 2000;
 
 	const { data } = $props();
 
-	const meta = $derived(JOB_STATUS_CONFIG[data.job.status]);
 	const live = $derived(
 		data.job.status === "queued" || data.job.status === "running",
 	);
 
-	onMount(() => title.set(`Scheduling · ${data.job.title}`));
+	onMount(() => title.set(data.job.title));
 
 	$effect(() => {
 		if (!live) {
@@ -31,114 +33,69 @@
 		return () => clearInterval(timer);
 	});
 
-	function when(value: Date | null): string {
-		return value ? new Date(value).toLocaleString() : "—";
-	}
+	const facts = $derived([
+		{ label: "Type", value: JOB_TYPE_LABELS[data.job.type] },
+		{ label: "Queued", value: data.job.createdAt.toLocaleString() },
+		{ label: "Started", value: data.job.startedAt?.toLocaleString() },
+		{ label: "Finished", value: data.job.finishedAt?.toLocaleString() },
+		{
+			label: "Took",
+			value: tookLabel(data.job.startedAt, data.job.finishedAt),
+		},
+		{ label: "Step", value: live ? data.job.stage : null },
+		{
+			label: "Attempt",
+			value: `${data.job.attempts} of ${data.job.maxAttempts}`,
+		},
+		{ label: "Worker", mono: true, value: data.job.workerVersion },
+	]);
 </script>
 
-<div class="flex min-h-full flex-col p-5 md:p-6">
-	<a
-		class="text-text-muted hover:text-text mb-5 inline-flex items-center gap-1 self-start text-sm"
-		href={resolve("/(protected)/scheduling")}
+<div class="page">
+	<PageHeader
+		description={data.job.summary ?? undefined}
+		title={data.job.title}
 	>
-		<ArrowLeft class="size-4" />
-		Scheduling
-	</a>
+		{#snippet aside()}<State {...jobState(data.job.status)} />{/snippet}
+	</PageHeader>
 
-	<section class="panel flex flex-1 flex-col rounded-md">
-		<PanelHeader
-			description={JOB_TYPE_LABELS[data.job.type]}
-			icon={ScrollText}
-			title={data.job.title}
-		>
-			{#snippet trailing()}
-				<span
-					class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[0.65rem] font-medium tracking-wider uppercase {meta.class}"
-				>
-					<meta.icon
-						class="size-3 {data.job.status === 'running' ? 'animate-spin' : ''}"
+	{#if data.job.error}<Alert title="The job failed.">{data.job.error}</Alert
+		>{/if}
+
+	<DetailColumns {facts}>
+		<PageSection class="gap-3" title="Log">
+			{#if data.job.log}
+				<div class="flex max-h-[75vh] flex-col">
+					<DeployLogPanel
+						errorMessage={null}
+						fill
+						log={data.job.log}
+						logName="job log"
 					/>
-					{meta.label}
-				</span>
-			{/snippet}
-		</PanelHeader>
-		<dl class="grid gap-3 px-5 py-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
-			<div>
-				<dt class="text-text-muted text-xs">Queued</dt>
-				<dd class="text-text mt-0.5">{when(data.job.createdAt)}</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Started</dt>
-				<dd class="text-text mt-0.5">{when(data.job.startedAt)}</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Finished</dt>
-				<dd class="text-text mt-0.5">{when(data.job.finishedAt)}</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Took</dt>
-				<dd class="text-text mt-0.5">
-					{data.job.startedAt && data.job.finishedAt
-						? formatDuration(
-								new Date(data.job.finishedAt).getTime() -
-									new Date(data.job.startedAt).getTime(),
-							)
-						: "—"}
-				</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Worker</dt>
-				<dd class="text-text mt-0.5 font-mono text-xs">
-					{data.job.workerVersion ?? "—"}
-				</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Attempt</dt>
-				<dd class="text-text mt-0.5 tabular-nums">
-					{data.job.attempts}/{data.job.maxAttempts}{data.job.stage
-						? ` · ${data.job.stage}`
-						: ""}
-				</dd>
-			</div>
-		</dl>
-		{#if data.job.summary}
-			<p class="text-text border-border border-t px-5 py-3 text-sm font-medium">
-				{data.job.summary}
-			</p>
-		{/if}
+				</div>
+			{:else}
+				<p class="text-text-muted">
+					{live
+						? "It fills in as the job runs."
+						: "This job didn't write anything."}
+				</p>
+			{/if}
+		</PageSection>
 		{#each data.traces as trace, index (trace.traceId)}
-			<div class="border-border space-y-2 border-t px-5 py-4">
-				<div class="flex items-center justify-between gap-3">
-					<h3 class="eyebrow">
-						{data.traces.length > 1 ? `Trace · attempt ${index + 1}` : "Trace"}
-					</h3>
+			<PageSection
+				class="gap-3"
+				title={data.traces.length > 1 ? `Trace, attempt ${index + 1}` : "Trace"}
+			>
+				{#snippet action()}
 					<a
-						class="text-accent text-xs hover:underline"
+						class="text-accent font-semibold hover:underline"
 						href={resolve("/(protected)/monitoring/traces/[traceId]", {
 							traceId: trace.traceId,
-						})}
+						})}>Open the trace</a
 					>
-						Open trace
-					</a>
-				</div>
+				{/snippet}
 				<TraceWaterfall spans={trace.spans} />
-			</div>
+			</PageSection>
 		{/each}
-		{#if data.job.log || data.job.error}
-			<DeployLogPanel
-				errorMessage={data.job.error}
-				fill
-				log={data.job.log}
-				logName="job log"
-			/>
-		{:else}
-			<EmptyState
-				icon={ScrollText}
-				subtitle={live
-					? "The log fills in as the job runs."
-					: "This job didn't write anything."}
-				title="No log yet"
-			/>
-		{/if}
-	</section>
+	</DetailColumns>
 </div>

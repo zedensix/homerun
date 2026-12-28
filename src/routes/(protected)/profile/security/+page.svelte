@@ -1,22 +1,15 @@
 <script lang="ts">
-	import {
-		AlertTriangle,
-		Fingerprint,
-		KeyRound,
-		Lock,
-		ShieldCheck,
-		Smartphone,
-	} from "@lucide/svelte";
-	import { Button } from "@zedensix/ui/button";
-	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
 	import { authClient } from "#lib/auth/client.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import PasskeyPanel from "#lib/components/passkey-panel.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import SetPasswordPanel from "#lib/components/set-password-panel.svelte";
+	import SettingsFields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import SettingRow from "#lib/components/settings/setting-row.svelte";
 	import TwoFactorPanel from "#lib/components/two-factor-panel.svelte";
 	import { title } from "#lib/store/title.js";
 	import {
@@ -38,14 +31,6 @@
 	let passwordLoading = $state(false);
 
 	const passwordStrength = $derived(getPasswordStrength(newPassword));
-	const confirmPasswordClass = $derived.by(() => {
-		if (!confirmPassword) {
-			return "";
-		}
-		return confirmPassword === newPassword
-			? "border-green-500 focus:ring-green-500"
-			: "border-red-500 focus:ring-red-500";
-	});
 	const strengthMeta = $derived(getPasswordStrengthMeta(passwordStrength));
 
 	async function changePasswordCallback(e: SubmitEvent) {
@@ -84,37 +69,23 @@
 	}
 </script>
 
-<div class="space-y-6">
-	{#if data.providers.length > 0}
-		<ConnectedAccountsSection
-			hasPassword={data.hasPassword}
-			providers={data.providers}
-		/>
-	{/if}
-
-	<section class="rounded-md panel">
-		<div class="flex items-center gap-3 border-b border-border px-5 py-4">
-			<div
-				class="flex size-8 items-center justify-center rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400"
-			>
-				<KeyRound class="size-4" />
-			</div>
-			<div>
-				<h2 class="eyebrow">Password</h2>
-				<p class="text-xs text-text-muted">
-					{data.hasPassword
-						? "Change your password. All other sessions will be signed out."
-						: "Add a password to sign in with it as well as your email or provider."}
-				</p>
-			</div>
-		</div>
-
-		{#if !data.hasPassword}
-			<div class="p-5">
-				<SetPasswordPanel email={data.email} emailEnabled={data.smtpEnabled} />
-			</div>
-		{:else}
-			<form class="space-y-5 p-5" onsubmit={changePassword}>
+<PageSection
+	description={data.hasPassword
+		? "Changing it signs you out everywhere else."
+		: undefined}
+	title="Password"
+>
+	{#if data.hasPassword}
+		<SettingsForm
+			id="change-password"
+			disabled={passwordLoading ||
+				!currentPassword ||
+				!newPassword ||
+				!confirmPassword}
+			onsubmit={changePassword}
+			submitLabel="Update password"
+		>
+			<SettingsFields>
 				<PasswordField
 					autocomplete="current-password"
 					id="currentPassword"
@@ -122,147 +93,75 @@
 					required
 					bind:value={currentPassword}
 				/>
-
 				<div>
 					<PasswordField
 						autocomplete="new-password"
 						id="newPassword"
 						label="New password"
-						placeholder="Min. 12 characters"
+						placeholder="At least 12 characters"
 						required
 						bind:value={newPassword}
 					/>
 					{#if newPassword}
-						<div class="mt-2.5">
-							<div class="flex gap-1">
-								{#each [1, 2, 3, 4] as level (level)}
-									<div
-										class="
-                        h-1 flex-1 rounded-full transition-all duration-300 {level <=
-										passwordStrength
-											? strengthMeta.bar
-											: 'bg-surface-3'}
-                     "
-									></div>
-								{/each}
-							</div>
-							<p class="mt-1 text-xs text-text-muted">
-								Strength:
-								<span class="font-medium {strengthMeta.text}"
-									>{strengthMeta.label}</span
-								>
-							</p>
-						</div>
+						<p class="text-text-subtle mt-1.5 text-xs">
+							Strength:
+							<span class="font-medium {strengthMeta.text}"
+								>{strengthMeta.label}</span
+							>
+						</p>
 					{/if}
 				</div>
-
 				<div>
 					<PasswordField
 						autocomplete="new-password"
-						class={confirmPasswordClass}
 						id="confirmPassword"
 						label="Confirm new password"
-						placeholder="Repeat new password"
+						placeholder=""
 						required
 						bind:value={confirmPassword}
 					/>
 					{#if confirmPassword && confirmPassword !== newPassword}
-						<p class="mt-1 text-xs text-red-500">Passwords don't match.</p>
-					{:else if confirmPassword && confirmPassword === newPassword}
-						<p class="mt-1 flex items-center gap-1 text-xs text-green-600">
-							<ShieldCheck class="size-3.5" />
-							Passwords match
-						</p>
+						<p class="text-bad mt-1.5 text-xs">Passwords don't match.</p>
 					{/if}
 				</div>
+			</SettingsFields>
+		</SettingsForm>
+	{:else}
+		<SetPasswordPanel email={data.email} emailEnabled={data.smtpEnabled} />
+	{/if}
+</PageSection>
 
-				<div class="flex justify-end">
-					<Button
-						disabled={passwordLoading ||
-							!currentPassword ||
-							!newPassword ||
-							!confirmPassword}
-						type="submit"
-					>
-						{#if passwordLoading}
-							<Spinner />
-							Updating…
-						{:else}
-							<Lock class="size-4" />
-							Update password
-						{/if}
-					</Button>
-				</div>
-			</form>
-		{/if}
-	</section>
+<PageSection
+	description="Asks for a code from an authenticator app after your password."
+	title="Two-factor authentication"
+>
+	<TwoFactorPanel
+		enabled={data.twoFactorEnabled}
+		hasPassword={data.hasPassword}
+	/>
+</PageSection>
 
-	<section class="panel rounded-md">
-		<div class="border-border flex items-center gap-3 border-b px-5 py-4">
-			<div
-				class="flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-			>
-				<Smartphone class="size-4" />
-			</div>
-			<div>
-				<h2 class="eyebrow">Two-factor authentication</h2>
-				<p class="text-text-muted text-xs">
-					Ask for a code from an authenticator app after your password when
-					signing in.
-				</p>
-			</div>
-		</div>
-		<div class="p-5">
-			<TwoFactorPanel
-				enabled={data.twoFactorEnabled}
-				hasPassword={data.hasPassword}
-			/>
-		</div>
-	</section>
+<PageSection
+	description="Sign in with your fingerprint, face, a security key or your password manager."
+	title="Passkeys"
+>
+	<PasskeyPanel passkeys={data.passkeys} />
+</PageSection>
 
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Sign in with Touch ID, Windows Hello, a security key or your password manager instead of typing a password."
-			icon={Fingerprint}
-			title="Passkeys"
-		/>
-		<div class="p-5">
-			<PasskeyPanel passkeys={data.passkeys} />
-		</div>
-	</section>
+{#if data.providers.length > 0}
+	<ConnectedAccountsSection
+		hasPassword={data.hasPassword}
+		providers={data.providers}
+	/>
+{/if}
 
-	<section
-		class="rounded-md border border-red-200 bg-surface dark:border-red-900/40"
-	>
-		<div
-			class="flex items-center gap-3 border-b border-red-100 px-5 py-4 dark:border-red-900/30"
+<PageSection title="Danger zone">
+	<div class="border-border border-y">
+		<SettingRow
+			hint="Everything you created is handed over to another admin. This can't be undone"
+			label="Delete account"
 		>
-			<div
-				class="flex size-8 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
-			>
-				<AlertTriangle class="size-4" />
-			</div>
-			<div>
-				<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-					Danger zone
-				</h2>
-				<p class="text-xs text-text-muted">
-					Irreversible actions. Proceed with caution.
-				</p>
-			</div>
-		</div>
-
-		<div class="p-5">
-			<div class="flex flex-wrap items-center justify-between gap-4">
-				<div>
-					<p class="text-text text-sm font-medium">Delete account</p>
-					<p class="text-text-muted mt-0.5 text-xs">
-						Permanently removes your account. Everything you created is handed
-						over to another admin. This cannot be undone.
-					</p>
-				</div>
-				<DeleteAccountDialog />
-			</div>
-		</div>
-	</section>
-</div>
+			<DeleteAccountDialog />
+		</SettingRow>
+	</div>
+</PageSection>

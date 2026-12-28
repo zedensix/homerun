@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { Server } from "@lucide/svelte";
-
-	import { RESOURCE_LABELS } from "#lib/resource/thresholds.js";
+	import PageSection from "#lib/components/page/section.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import { clock } from "#lib/operations/time.js";
+	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource/thresholds.js";
 	import type { HostWatch } from "#lib/services/capacity.service.js";
 
 	interface Props {
@@ -19,54 +21,59 @@
 		),
 	);
 
+	const kinds = $derived(
+		RESOURCE_KINDS.filter((kind) =>
+			watched.some((watch) =>
+				watch.readings.some((reading) => reading.kind === kind),
+			),
+		),
+	);
+
 	const LEVEL_CLASSES = {
-		hard: "text-red-600 dark:text-red-400",
-		ok: "text-text",
-		soft: "text-amber-600 dark:text-amber-400",
+		hard: "text-bad font-semibold",
+		ok: "",
+		soft: "text-warn font-semibold",
 	} as const;
 </script>
 
-<div
-	class="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
->
-	{#each watched as watch (watch.remoteHostId ?? "local")}
-		<div class="panel rounded-md p-4">
-			<div class="mb-3 flex items-center gap-2">
-				<Server class="text-text-subtle size-4" />
-				<span class="text-text truncate text-sm font-medium">{watch.name}</span>
-				<span class="text-text-subtle ml-auto shrink-0 text-xs">
-					{new Date(watch.at).toLocaleTimeString()}
-				</span>
-			</div>
-			<dl class="grid grid-cols-4 gap-2">
-				{#each watch.readings as reading (reading.kind)}
-					<div>
-						<dt class="text-text-subtle text-[0.6875rem]">
-							{RESOURCE_LABELS[reading.kind]}
-						</dt>
-						<dd
-							class="text-sm font-semibold tabular-nums {LEVEL_CLASSES[
-								reading.level
-							]}"
-						>
-							{reading.percent}%
-						</dd>
-					</div>
+{#if watched.length + unread.length > 0}
+	<PageSection title="Machines now">
+		<TableFrame label="Machines now" minWidth="32rem">
+			<thead>
+				<tr>
+					<th class="w-[34%]" scope="col">Machine</th>
+					{#each kinds as kind (kind)}
+						<th scope="col">{RESOURCE_LABELS[kind]}</th>
+					{/each}
+					<th scope="col">Read at</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each watched as watch (watch.remoteHostId ?? "local")}
+					<tr class="tabular-nums">
+						<th scope="row"><TableName name={watch.name} /></th>
+						{#each kinds as kind (kind)}
+							{const reading = $derived(
+								watch.readings.find((candidate) => candidate.kind === kind),
+							)}
+							<td class={reading ? LEVEL_CLASSES[reading.level] : ""}
+								>{reading ? `${reading.percent}%` : ""}</td
+							>
+						{/each}
+						<td>{clock(new Date(watch.at))}</td>
+					</tr>
 				{/each}
-			</dl>
-		</div>
-	{/each}
-	{#each unread as host (host.id)}
-		<div class="panel rounded-md p-4">
-			<div class="mb-2 flex items-center gap-2">
-				<Server class="text-text-subtle size-4" />
-				<span class="text-text truncate text-sm font-medium">{host.name}</span>
-			</div>
-			<p class="text-text-muted text-xs">
-				{host.measured
-					? "No reading yet: its agent hasn't answered in the last few minutes."
-					: "Not measured: a raw Docker connection has no agent to read the machine with."}
-			</p>
-		</div>
-	{/each}
-</div>
+				{#each unread as host (host.id)}
+					<tr>
+						<th scope="row"><TableName name={host.name} /></th>
+						<td class="text-text-subtle" colspan={kinds.length + 1}>
+							{host.measured
+								? "No reading yet, its agent hasn't answered lately"
+								: "Not measured without a Homerun agent"}
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</TableFrame>
+	</PageSection>
+{/if}

@@ -8,9 +8,9 @@
 	const maskId = $props.id();
 </script>
 
-<span class="inline-flex items-center gap-2 {className}">
+<span class="inline-flex items-center gap-2.5 {className}">
 	<svg
-		class="text-accent shrink-0 {size === 'lg' ? 'size-6' : 'size-5'}"
+		class="text-accent shrink-0 {size === 'lg' ? 'size-6' : 'size-5.5'}"
 		aria-hidden="true"
 		viewBox="0 0 32 32"
 	>
@@ -34,11 +34,7 @@
 		/>
 		<circle cx="27.5" cy="6" r="2.6" fill="currentColor" />
 	</svg>
-	<span
-		class="text-text font-semibold tracking-tight {size === 'lg'
-			? 'text-lg'
-			: 'text-[0.95rem]'}"
-	>
+	<span class="text-text font-bold {size === 'lg' ? 'text-xl' : 'text-[1rem]'}">
 		homerun
 	</span>
 </span>

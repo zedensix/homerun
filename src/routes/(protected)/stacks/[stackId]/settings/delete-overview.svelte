@@ -16,7 +16,7 @@
 <div class="space-y-3 text-sm">
 	{#if overview.jobs.length > 0}
 		<div
-			class="flex gap-2 rounded-md border border-amber-300/60 bg-amber-500/10 p-3 text-amber-700 dark:border-amber-900/50 dark:text-amber-400"
+			class="flex gap-2 rounded-md border border-warn/60 bg-warn/10 p-3 text-warn"
 		>
 			<AlertTriangle class="mt-0.5 size-4 shrink-0" />
 			<div>
@@ -44,7 +44,7 @@
 					<li>
 						{service.name}
 						{#if busyServices.has(service.id)}
-							<span class="text-amber-600 dark:text-amber-400">(busy)</span>
+							<span class="text-warn">(busy)</span>
 						{/if}
 					</li>
 				{/each}

@@ -34,7 +34,7 @@
 	const deployed = $derived(Boolean(svc.containerId || svc.swarmServiceId));
 </script>
 
-<div class="space-y-6">
+<div class="flex flex-col gap-12">
 	<LoginWallSection
 		authError={form?.authError}
 		dashboardOrigin={data.dashboardOrigin}
@@ -65,10 +65,10 @@
 			title="Image scanning is turned off for this instance."
 			variant="info"
 		>
-			An admin can turn it back on under
+			An admin can turn it back on in
 
-			<a class="text-accent underline" href={resolve("settings/docker")}
-				>Settings → Docker</a
+			<a class="text-accent hover:underline" href={resolve("settings/docker")}
+				>Settings, Docker</a
 			>
 
 			.
@@ -80,10 +80,10 @@
 		>
 			Deploys skip the scan. Turn it back on in the
 			<a
-				class="text-accent underline"
+				class="text-accent hover:underline"
 				href={resolve("/(protected)/services/[serviceId]/settings/automation", {
 					serviceId: svc.id,
-				})}>Settings → Automation</a
+				})}>Automation</a
 			>
 			section.
 		</Alert>

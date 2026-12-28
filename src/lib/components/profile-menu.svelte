@@ -2,6 +2,7 @@
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import {
+		ChevronsUpDown,
 		LogOut,
 		SlidersHorizontal,
 		Sparkles,
@@ -13,7 +14,6 @@
 		handleSignOut,
 		handleSwitchMode,
 	} from "#lib/auth/account-actions.js";
-	import { headerControlClass } from "#lib/components/header-styles.js";
 	import { UI_MODE_LABELS, type UiMode } from "#lib/ui/mode.js";
 
 	interface ProfileUser {
@@ -32,44 +32,33 @@
 	const userInitial = $derived(user?.name?.[0]?.toUpperCase() ?? "?");
 </script>
 
-{#snippet avatar()}
-	{#if user?.image}
-		<img
-			alt={user.name ?? ""}
-			class="ring-border size-8 rounded-full object-cover ring-1 sm:size-5 sm:ring-0"
-			src={user.image}
-		/>
-	{:else}
-		<span
-			class="bg-accent text-bg flex size-8 items-center justify-center rounded-full text-sm font-semibold sm:size-5 sm:text-[0.625rem]"
-		>
-			{userInitial}
-		</span>
-	{/if}
-{/snippet}
-
-<a
-	aria-label="Account"
-	class="{headerControlClass} w-10 md:hidden"
-	href={resolve("profile")}
->
-	{@render avatar()}
-</a>
-
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
 			<button
 				{...props}
 				aria-label="Account menu"
-				class="{headerControlClass} w-10 max-md:hidden sm:w-8"
+				class="hover:bg-surface-2 flex h-11 w-full items-center gap-2.5 rounded-md px-2.5 text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 				type="button"
 			>
-				{@render avatar()}
+				{#if user?.image}
+					<img
+						alt=""
+						class="size-7 shrink-0 rounded-full object-cover"
+						src={user.image}
+					/>
+				{:else}
+					<span
+						class="bg-surface-3 text-text flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+						>{userInitial}</span
+					>
+				{/if}
+				<span class="min-w-0 flex-1 truncate">{user?.name}</span>
+				<ChevronsUpDown class="text-text-subtle size-3.5 shrink-0" />
 			</button>
 		{/snippet}
 	</DropdownMenu.Trigger>
-	<DropdownMenu.Content align="end" class="w-56">
+	<DropdownMenu.Content align="start" class="w-56" side="top">
 		<DropdownMenu.Label class="font-normal">
 			<p class="text-text truncate text-sm font-semibold">{user?.name}</p>
 			<p class="text-text-muted truncate text-xs">{user?.email}</p>

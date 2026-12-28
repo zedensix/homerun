@@ -1,33 +1,28 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { FolderOpen, HardDrive } from "@lucide/svelte";
+	import { Archive } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
 
+	import PageHeader from "#lib/components/page/header.svelte";
 	import TabNav from "#lib/components/tab-nav.svelte";
-	import { timeAgo } from "#lib/ui/formatting.js";
+	import { enhanced } from "#lib/ui/enhance.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, children } = $props();
 	const vol = $derived(data.volume);
+	const params = $derived({ volumeId: vol.id });
+
+	let backingUp = $state(false);
 
 	const tabs = $derived([
 		{
-			href: resolve("/(protected)/storage/[volumeId]", { volumeId: vol.id }),
-			description: "Scheduled backups and where they go",
-			icon: HardDrive,
+			href: resolve("/(protected)/storage/[volumeId]", params),
 			id: "overview",
-			label: "Overview",
-			summary: vol.backupEnabled
-				? vol.backupLastRunAt
-					? `Backed up ${timeAgo(vol.backupLastRunAt)}`
-					: "Backups on, none yet"
-				: "Backups off",
+			label: "Backups",
 		},
 		{
-			href: resolve("/(protected)/storage/[volumeId]/files", {
-				volumeId: vol.id,
-			}),
-			description: "Browse, download and upload what's inside",
-			icon: FolderOpen,
+			href: resolve("/(protected)/storage/[volumeId]/files", params),
 			id: "files",
 			label: "Files",
 		},
@@ -38,15 +33,42 @@
 	);
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-6">
-		<h1 class="text-text text-lg font-semibold tracking-tight">{vol.name}</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			{vol.kind} · {vol.source}{vol.disk ? ` · on ${vol.disk}` : ""}
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="{vol.kind === 'bind'
+			? 'Host path'
+			: 'Docker volume'} {vol.source}{vol.disk ? `, on ${vol.disk}` : ''}"
+		title={vol.name}
+	>
+		{#snippet actions()}
+			{#if activeTabId === "overview" && vol.s3DestinationId}
+				<form
+					action="{resolve(
+						'/(protected)/storage/[volumeId]',
+						params,
+					)}?/backupNow"
+					method="POST"
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't queue the backup.",
+							loading: "Queueing the backup",
+							onSettled: () => {
+								backingUp = false;
+							},
+							onStart: () => {
+								backingUp = true;
+							},
+							success: "Backup queued. It shows up under Runs once it starts.",
+						}),
+					)}
+				>
+					<Button disabled={backingUp} type="submit" variant="outline"
+						><Archive class="size-4" />Back up now</Button
+					>
+				</form>
+			{/if}
+		{/snippet}
+	</PageHeader>
 
-	<TabNav active={activeTabId} {tabs}>
-		{@render children()}
-	</TabNav>
+	<TabNav active={activeTabId} {tabs}>{@render children()}</TabNav>
 </div>

@@ -4,21 +4,10 @@ import { fail, redirect } from "@sveltejs/kit";
 import { can } from "#lib/auth/permissions.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
-import { TemplateLinkDTO } from "#lib/dto/template/link-dto.js";
 import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { quickDeployFromTemplate } from "#lib/services/template-links.js";
-
-async function withLinkedNames(templates: TemplateDTO[]) {
-	const links = await Promise.all(
-		templates.map((t) => TemplateLinkDTO.listForTemplate(t.id)),
-	);
-	return templates.map((t, i) => ({
-		...t.toJSON(),
-		linkedNames: links[i].map((l) => l.linkedTemplateName),
-	}));
-}
 
 export const load = async ({ parent, url }) => {
 	const { preferences } = await parent();
@@ -50,19 +39,14 @@ export const load = async ({ parent, url }) => {
 		rawStackId ? StackDTO.get(rawStackId) : null,
 	]);
 
-	const [builtinItems, customItems] = await Promise.all([
-		withLinkedNames(builtins.items),
-		withLinkedNames(custom.items),
-	]);
-
 	return {
-		builtins: builtinItems,
+		builtins: builtins.items.map((t) => t.toJSON()),
 		filtered: builtinQuery.active,
 		builtinsPage: builtins.page,
 		builtinsPerPage: builtins.perPage,
 		builtinsTotal: builtins.total,
 		categories,
-		custom: customItems,
+		custom: custom.items.map((t) => t.toJSON()),
 		customPage: custom.page,
 		customPerPage: custom.perPage,
 		customTotal: custom.total,

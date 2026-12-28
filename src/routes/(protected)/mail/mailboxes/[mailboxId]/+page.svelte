@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { KeySquare, MonitorSmartphone, Send } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import CopyButton from "#lib/components/copy/button.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
+	import MailCredentials from "#lib/components/mail/credentials.svelte";
 	import MailMailboxStorage from "#lib/components/mail/mailbox-storage.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -26,90 +26,61 @@
 </script>
 
 {#if data.mailbox.kind === "noreply"}
-	<section class="panel mb-6 rounded-md">
-		<PanelHeader
-			description="A send-only address: give these to an app so it sends its mail from here. It has no inbox, mail sent to it is refused. Services on Homerun reach the mail server at this hostname directly."
-			icon={KeySquare}
-			title="SMTP credentials"
-		>
-			{#snippet trailing()}
-				<CopyButton
-					label="the SMTP settings as env"
-					text="Copy as env"
-					value={smtpEnv}
-				/>
-			{/snippet}
-		</PanelHeader>
-		<dl class="grid gap-4 px-5 py-4 text-sm sm:grid-cols-4">
-			<div>
-				<dt class="text-text-muted text-xs">Host</dt>
-				<dd class="text-text mt-0.5 flex items-center gap-1 font-mono text-xs">
-					{host}<CopyButton value={host} />
-				</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Port</dt>
-				<dd class="text-text mt-0.5 font-mono text-xs">
-					587 · STARTTLS, or 465 · SSL/TLS
-				</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Username and From</dt>
-				<dd class="text-text mt-0.5 flex items-center gap-1 font-mono text-xs">
-					{data.mailbox.address}<CopyButton value={data.mailbox.address} />
-				</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Password</dt>
-				<dd class="text-text mt-0.5 text-xs">
-					The one set for it, changed from Settings
-				</dd>
-			</div>
-		</dl>
-		<pre
-			class="border-border bg-surface-2 text-text mx-5 mb-4 overflow-x-auto rounded-md border p-3 font-mono text-xs">{smtpEnv}</pre>
-	</section>
-{:else}
-	<MailMailboxStorage contents={data.contents} />
-
-	<section class="panel mb-6 rounded-md">
-		<PanelHeader
-			description="What to type into a mail app for this mailbox."
-			icon={MonitorSmartphone}
-			title="Sign-in details"
+	<PageSection
+		description="Give these to an app so it can send from this address. Mail sent to it is refused."
+		title="Sending details"
+	>
+		{#snippet action()}
+			<CopyButton
+				label="the SMTP settings as env"
+				text="Copy as env"
+				value={smtpEnv}
+			/>
+		{/snippet}
+		<MailCredentials
+			items={[
+				{ copy: true, label: "Host", value: host },
+				{ label: "Port", value: "587 (STARTTLS) or 465 (SSL/TLS)" },
+				{
+					copy: true,
+					label: "Username and From",
+					value: data.mailbox.address,
+				},
+				{
+					label: "Password",
+					value: "The one set for it, change it in Settings",
+				},
+			]}
 		/>
-		<dl class="grid gap-4 px-5 py-4 text-sm sm:grid-cols-3">
-			<div>
-				<dt class="text-text-muted text-xs">Username</dt>
-				<dd class="text-text mt-0.5 flex items-center gap-1 font-mono text-xs">
-					{data.mailbox.address}<CopyButton value={data.mailbox.address} />
-				</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Incoming (IMAP)</dt>
-				<dd class="text-text mt-0.5 font-mono text-xs">
-					{host} · 993 · SSL/TLS
-				</dd>
-			</div>
-			<div>
-				<dt class="text-text-muted text-xs">Outgoing (SMTP)</dt>
-				<dd class="text-text mt-0.5 font-mono text-xs">
-					{host} · 465 · SSL/TLS, or 587 · STARTTLS
-				</dd>
-			</div>
-		</dl>
-	</section>
+	</PageSection>
+{:else}
+	<PageSection
+		description="What to type into a mail app."
+		title="Sign-in details"
+	>
+		<MailCredentials
+			items={[
+				{ copy: true, label: "Username", value: data.mailbox.address },
+				{ copy: true, label: "Server", value: host },
+				{ label: "Incoming (IMAP)", value: "Port 993, SSL/TLS" },
+				{
+					label: "Outgoing (SMTP)",
+					value: "Port 465, SSL/TLS, or 587, STARTTLS",
+				},
+			]}
+		/>
+	</PageSection>
+
+	<MailMailboxStorage contents={data.contents} />
 {/if}
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="Sends a short message from this mailbox, signed with the domain's DKIM key. Send it to an address elsewhere, or to a checker like mail-tester.com, to see that outgoing mail arrives and isn't marked as spam."
-		icon={Send}
-		title="Send a test email"
-	/>
+<PageSection
+	description="Send it to an address elsewhere, or to a checker like mail-tester.com, to see that mail arrives and isn't marked as spam."
+	title="Send a test email"
+>
 	<form
 		action="?/sendTest"
-		class="flex flex-wrap items-end gap-3 px-5 py-4"
+		class="flex flex-wrap items-end gap-3"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -135,13 +106,11 @@
 				class={inputClass}
 				autocomplete="email"
 				name="recipient"
-				placeholder="you@elsewhere.com"
+				placeholder="you@example.com"
 				required
 				type="email"
 			/>
 		</div>
-		<Button disabled={sending} type="submit" variant="outline"
-			><Send class="size-4" />Send</Button
-		>
+		<Button disabled={sending} type="submit" variant="outline">Send</Button>
 	</form>
-</section>
+</PageSection>

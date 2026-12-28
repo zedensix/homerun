@@ -183,7 +183,6 @@ export const load = async ({ url, parent, locals }) => {
 	]);
 
 	return {
-		baseDomain: config.baseDomain,
 		serviceDomain: serviceDomain(),
 		buildCacheRegistries: cacheRegistries.map((r) => r.toJSON()),
 		builtinCacheRunning: await DockerService.imageMirrorRunning().catch(
@@ -200,9 +199,16 @@ export const load = async ({ url, parent, locals }) => {
 			stackId: svc.stackId,
 		})),
 		connectedGitProviders: gitProviders,
+		source:
+			url.searchParams.get("source") === "git"
+				? ("git" as const)
+				: ("image" as const),
 		stackId: stack,
-		stackSlug: stackRow?.slug ?? null,
-		stacks: stacks.map((row) => ({ id: row.id, name: row.name })),
+		stacks: stacks.map((row) => ({
+			id: row.id,
+			name: row.name,
+			slug: row.slug,
+		})),
 		swarm: settings.orchestrationMode === "swarm",
 		template: template
 			? {

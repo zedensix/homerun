@@ -1,8 +1,5 @@
-import { resolve } from "$app/paths";
 import { error, fail } from "@sveltejs/kit";
 
-import { config } from "#lib/config.js";
-import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
@@ -11,6 +8,10 @@ import {
 	parseRecordForm,
 } from "#lib/server/validation/dns/forms.js";
 import { DomainDnsService } from "#lib/services/domain/dns.service.js";
+import {
+	recordOwner,
+	recordOwners,
+} from "#lib/services/domain/record-owners.js";
 import {
 	DomainSettingsError,
 	DomainSettingsService,
@@ -34,25 +35,34 @@ function message(err: unknown): string {
 	return err instanceof Error ? err.message : String(err);
 }
 
+/** A domain's records with what each one is for. */
+async function ownedRecords(domain: DomainDTO) {
+	const [records, owners] = await Promise.all([
+		DomainDnsService.records(domain),
+		recordOwners(),
+	]);
+	return records.map((record) => ({
+		...record,
+		owner: recordOwner(record, owners),
+	}));
+}
+
 export const load = async ({ params, parent }) => {
 	await parent();
+	const domains = (await DomainDTO.list()).map((domain) => domain.toJSON());
 	const domain = await DomainDTO.get(params.domainId);
 	if (!domain) {
 		error(404, "That domain isn't added.");
 	}
-	const connections = await DnsConnectionDTO.list();
 	return {
-		baseDomain: config.baseDomain,
-		connections: connections.map((connection) => connection.summary()),
-		crumbRoot: [{ href: resolve("dns"), label: "DNS" }],
 		domain: domain.toJSON(),
+		domains: domains.map(({ id, name }) => ({ id, name })),
 		records: domain.connectionId
-			? DomainDnsService.records(domain).then(
+			? ownedRecords(domain).then(
 					(records) => ({ error: null, records }),
 					(err: unknown) => ({ error: message(err), records: [] }),
 				)
-			: Promise.resolve({ error: null, records: [] }),
-		target: await DomainDnsService.targetOf(domain),
+			: null,
 	};
 };
 

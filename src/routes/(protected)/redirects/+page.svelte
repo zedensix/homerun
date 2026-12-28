@@ -2,200 +2,147 @@
 	import { resolve } from "$app/paths";
 	import { ArrowRightLeft, Pencil, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import { Switch } from "@zedensix/ui/switch";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
 
-	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import DeleteDialog from "#lib/components/data/delete-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity/list.svelte";
 	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import { BASE_SORTS } from "#lib/list/sorts.js";
+	import RedirectToggle from "#lib/components/redirects/toggle.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanced } from "#lib/ui/enhance.js";
-	import { enhanceToast } from "#lib/ui/toast.js";
-	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 
+	type RedirectRow = (typeof data.redirects)[number];
+
 	onMount(() => title.set("Redirects"));
 
-	const view = new ViewMode("redirects");
+	let deleteDialog = $state<ReturnType<typeof DeleteDialog>>();
 
-	const rows = $derived(
-		data.redirects.map((item) => ({
-			enabled: item.enabled,
-			href: resolve("/(protected)/redirects/[redirectId]", {
-				redirectId: item.id,
-			}),
-			id: item.id,
-			name: item.source,
-			subtitle: [
-				`→ ${item.destination}`,
-				...(item.proxy
-					? [
-							item.siteId
-								? `proxied through ${data.siteNames[item.siteId] ?? "a site"}`
-								: "proxied",
-							...(item.authRequired ? ["login wall"] : []),
-						]
-					: [
-							item.permanent ? "permanent" : "temporary",
-							item.keepPath ? "keeps path" : "fixed destination",
-						]),
-			].join(" · "),
-			title: item.source,
-		})),
-	);
-	type RedirectRow = (typeof rows)[number];
-
-	let deleteDialogOpen = $state(false);
-	let pendingDeleteName = $state("");
-	let pendingDeleteForm: HTMLFormElement | null = null;
-
-	function requestDelete(e: MouseEvent, name: string) {
-		pendingDeleteForm = (e.currentTarget as HTMLElement).closest("form");
-		pendingDeleteName = name;
-		deleteDialogOpen = true;
+	/** Where a proxied redirect's requests leave from, and whether it asks to sign in. */
+	function proxyDetail(item: RedirectRow): string {
+		const from = item.siteId
+			? `Through ${data.siteNames[item.siteId] ?? "a site"}`
+			: "From this server";
+		return item.authRequired ? `${from}, login wall` : from;
 	}
 </script>
 
-{#snippet media(_item: RedirectRow)}
-	<div
-		class="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-md"
+<div class="page">
+	<PageHeader
+		description="Send an address somewhere else, with no container."
+		title="Redirects"
 	>
-		<ArrowRightLeft class="size-5" />
-	</div>
-{/snippet}
-
-{#snippet badge(item: RedirectRow)}
-	{#if !item.enabled}
-		<span
-			class="bg-surface-2 text-text-subtle shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold"
-		>
-			Disabled
-		</span>
-	{/if}
-{/snippet}
-
-{#snippet actions(item: RedirectRow)}
-	<form
-		action="?/toggle"
-		id="toggle-{item.id}"
-		method="POST"
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't change the redirect.",
-				loading: item.enabled
-					? "Disabling the redirect"
-					: "Enabling the redirect",
-				success: (data) =>
-					data?.enabled ? "Redirect enabled." : "Redirect disabled.",
-			}),
-		)}
-	>
-		<input name="redirectId" type="hidden" value={item.id} />
-		<Switch
-			aria-label={item.enabled ? "Disable redirect" : "Enable redirect"}
-			checked={item.enabled}
-			class="mx-1"
-			onCheckedChange={() =>
-				(
-					document.getElementById(`toggle-${item.id}`) as HTMLFormElement | null
-				)?.requestSubmit()}
-			title={item.enabled ? "Disable" : "Enable"}
-		/>
-	</form>
-	<Button href={item.href} size="icon-sm" title="Edit" variant="ghost">
-		<Pencil class="size-4" />
-	</Button>
-	<form
-		action="?/delete"
-		method="POST"
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't delete the redirect.",
-				loading: "Deleting the redirect",
-				success: "Redirect deleted.",
-			}),
-		)}
-	>
-		<input name="redirectId" type="hidden" value={item.id} />
-		<Button
-			class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
-			onclick={(e) => requestDelete(e, item.name)}
-			size="icon-sm"
-			title="Delete"
-			type="button"
-			variant="ghost"
-		>
-			<Trash2 class="size-4" />
-		</Button>
-	</form>
-{/snippet}
-
-<div class="p-5 md:p-6">
-	<div
-		class="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between"
-	>
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-				Redirects
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				Send a hostname, or a path under it, to another URL. Served by Traefik,
-				no container involved.
-			</p>
-		</div>
-
-		<Button href={resolve("redirects/new")}
-			><Plus class="size-4" />Add Redirect</Button
-		>
-	</div>
+		{#snippet actions()}
+			<Button href={resolve("redirects/new")}
+				><Plus class="size-4" />New redirect</Button
+			>
+		{/snippet}
+	</PageHeader>
 
 	{#if data.total === 0 && !data.filtered}
 		<EmptyState
 			icon={ArrowRightLeft}
-			subtitle="Add one to send an old domain or path to its new home."
+			subtitle="Add one to send an old address to its new home."
 			title="No redirects yet"
-			><Button href={resolve("redirects/new")}
-				><Plus class="size-4" />Add your first redirect</Button
-			></EmptyState
-		>
+		/>
 	{:else}
-		<EntityToolbar
-			placeholder="Search redirects by source or destination…"
-			sorts={BASE_SORTS}
-		>
-			{#snippet trailing()}
-				<ViewModeToggle {view} />
-			{/snippet}
-		</EntityToolbar>
-
-		{#if data.redirects.length === 0}
-			<div
-				class="border-border/70 rounded-md border border-dashed py-16 text-center"
-			>
-				<p class="text-text-muted text-sm">No redirects match your search.</p>
-			</div>
-		{:else}
-			<EntityList {actions} {badge} items={rows} {media} {view} />
-
-			<Pagination
-				label="redirects"
-				page={data.page}
-				perPage={data.perPage}
-				total={data.total}
+		<div class="flex flex-col gap-5">
+			<EntityToolbar
+				placeholder="Filter by address"
+				quick={{
+					key: "state",
+					label: "Filter redirects",
+					options: [
+						{ label: "All", value: "" },
+						{ label: "Off", value: "off" },
+					],
+				}}
 			/>
-		{/if}
+
+			{#if data.redirects.length === 0}
+				<p class="text-text-muted py-6">
+					Nothing matches. Try another word or show all.
+				</p>
+			{:else}
+				<TableFrame label="Redirects">
+					<thead>
+						<tr>
+							<th class="w-[28%]" scope="col">From</th>
+							<th class="w-[32%]" scope="col">To</th>
+							<th class="w-[22%]" scope="col">How</th>
+							<th class="w-[10%]" scope="col">On</th>
+							<th class="w-[8%]" scope="col"
+								><span class="sr-only">Actions</span></th
+							>
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.redirects as item (item.id)}
+							{const href = $derived(
+								resolve("/(protected)/redirects/[redirectId]", {
+									redirectId: item.id,
+								}),
+							)}
+							<tr data-row>
+								<th scope="row"><TableName {href} name={item.source} /></th>
+								<td class="font-mono text-xs wrap-anywhere">
+									{item.destination}
+								</td>
+								<td>
+									<TableName
+										detail={item.proxy
+											? proxyDetail(item)
+											: item.permanent
+												? "Permanent"
+												: "Temporary"}
+										name={item.proxy ? "Proxy" : "Redirect"}
+									/>
+								</td>
+								<td><RedirectToggle redirect={item} /></td>
+								<td>
+									<RowMenu label="Actions for {item.source}">
+										<DropdownMenu.Item>
+											{#snippet child({ props })}
+												<a {...props} {href}><Pencil class="size-4" />Edit</a>
+											{/snippet}
+										</DropdownMenu.Item>
+										<DropdownMenu.Item
+											onSelect={() =>
+												deleteDialog?.ask({ id: item.id, name: item.source })}
+											variant="destructive"
+										>
+											<Trash2 class="size-4" />Delete
+										</DropdownMenu.Item>
+									</RowMenu>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</TableFrame>
+
+				<Pagination
+					label="redirects"
+					page={data.page}
+					perPage={data.perPage}
+					total={data.total}
+				/>
+			{/if}
+		</div>
 	{/if}
 </div>
 
-<ConfirmDialog
-	bind:open={deleteDialogOpen}
-	confirmLabel="Delete"
-	description={`Delete the redirect for "${pendingDeleteName}"? Requests to it will stop being redirected.`}
-	onConfirm={() => pendingDeleteForm?.requestSubmit()}
-	title="Delete redirect"
+<DeleteDialog
+	bind:this={deleteDialog}
+	description={(name) => `${name} stops going anywhere.`}
+	error="Couldn't delete the redirect."
+	field="redirectId"
+	loading="Deleting the redirect"
+	success="Redirect deleted."
+	title="Delete this redirect?"
 />

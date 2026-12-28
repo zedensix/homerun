@@ -5,7 +5,7 @@
 
 	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getVolumeBackups } from "#lib/remote/backups.remote.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -48,60 +48,56 @@
 	}
 </script>
 
-<section class="rounded-md panel">
-	<PanelHeader title="Restore">
-		{#snippet trailing()}
-			<Button
-				onclick={() => {
-					showBackups = true;
-					void backups.refresh();
-				}}
-				size="sm"
-				variant="ghost"
-			>
-				<RotateCcw class="size-3.5" />
-				{showBackups ? "Refresh list" : "List backups"}
-			</Button>
-		{/snippet}
-	</PanelHeader>
-	<div class="p-5">
+<PageSection
+	id="restore"
+	description="Unpacks a backup from {destinationName} back into this volume, in the background."
+	title="Restore"
+>
+	{#snippet action()}
+		<Button
+			onclick={() => {
+				showBackups = true;
+				void backups.refresh();
+			}}
+			variant="outline"
+		>
+			<RotateCcw class="size-4" />
+			{showBackups ? "Refresh list" : "List backups"}
+		</Button>
+	{/snippet}
+	<div>
 		{#if !showBackups}
-			<p class="text-text-muted text-sm">
-				Unpacks a backup from
-				<span class="font-mono text-xs">{destinationName}</span>
-				back into this volume, in the background. It shows up in the run log below
-				like a backup does.
-			</p>
+			<p class="text-text-muted">List the backups to pick one.</p>
 		{:else if backups.error}
-			<p class="text-sm text-red-500">
+			<p class="text-bad">
 				Couldn't list this bucket : {backups.error.message}
 			</p>
 		{:else if !backups.current}
 			<Skeleton class="h-16 w-full" />
 		{:else if backups.current.length === 0}
-			<p class="text-text-muted text-sm">
+			<p class="text-text-muted">
 				No backups for this volume in that bucket yet.
 			</p>
 		{:else}
-			<div class="mb-3 grid gap-3 sm:grid-cols-2">
+			<div class="border-border mb-5 border-t">
 				<CheckBox
-					helperText="Delete everything in the volume before unpacking, so files that aren't in the backup don't survive the restore."
+					helperText="Deletes files that aren't in the backup too."
 					id="restoreWipe"
 					label="Wipe the volume first"
 					name="restoreWipeToggle"
 					bind:checked={restoreWipe}
 				/>
 				<CheckBox
-					helperText="Stop the running services that mount this volume for the restore, and start them again after."
+					helperText="Started again right after. Restoring under a running service can mix old and new data."
 					id="restoreStopServices"
 					label="Stop services during the restore"
 					name="restoreStopServicesToggle"
 					bind:checked={restoreStopServices}
 				/>
 			</div>
-			<ul class="divide-border divide-y">
+			<ul class="border-border divide-border divide-y border-y">
 				{#each backups.current as backup (backup.key)}
-					<li class="flex items-center gap-3 py-2">
+					<li class="flex items-center gap-3 py-2.5">
 						<div class="min-w-0 flex-1">
 							<p
 								class="text-text truncate font-mono text-xs"
@@ -165,7 +161,7 @@
 			</ul>
 		{/if}
 	</div>
-</section>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={restoreDialogOpen}

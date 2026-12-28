@@ -58,9 +58,9 @@
 		const css = getComputedStyle(document.documentElement);
 		const token = (name: string) => toRgb(css.getPropertyValue(name).trim());
 		return {
-			background: token("--color-bg"),
+			background: token("--color-side"),
 			cursor: token("--color-accent"),
-			cursorAccent: token("--color-bg"),
+			cursorAccent: token("--color-side"),
 			foreground: token("--color-text"),
 			selectionBackground: token("--color-accent-glow"),
 		};
@@ -110,7 +110,8 @@
 		const terminal = new XTerm({
 			cursorBlink: true,
 			fontFamily: css.getPropertyValue("--font-mono").trim() || "monospace",
-			fontSize: 12,
+			fontSize: 13,
+			lineHeight: 1.3,
 			theme: readTheme(),
 		});
 		const fit = new FitAddon();
@@ -235,6 +236,6 @@
 		{errored}
 	</p>
 {/if}
-<div class="bg-bg p-3 {className}">
+<div class="bg-side p-5 {className}">
 	<div class="size-full" bind:this={termEl}></div>
 </div>

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Settings } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import * as Dialog from "@zedensix/ui/dialog";
 	import { Input } from "@zedensix/ui/input";
@@ -10,17 +9,15 @@
 		SelectItem,
 		SelectTrigger,
 	} from "@zedensix/ui/select";
-	import { Switch } from "@zedensix/ui/switch";
-	import { tick } from "svelte";
 
 	import { labelClass as label } from "#lib/components/form-styles.js";
 	import ScheduleField from "#lib/components/schedule-field.svelte";
-	import { describeSchedule, scheduleFromCron } from "#lib/cron/schedule.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
 		destinations: { id: string; name: string }[];
+		open: boolean;
 		volume: {
 			backupEnabled: boolean;
 			backupPrefix: string | null;
@@ -31,75 +28,50 @@
 		};
 	}
 
-	const { destinations, volume }: Props = $props();
+	let { destinations, open = $bindable(), volume }: Props = $props();
 
-	let settingsOpen = $state(false);
 	let toggleForm = $state<HTMLFormElement | null>(null);
-	let wanted = $state(false);
 	let destinationId = $derived(
 		volume.s3DestinationId ?? destinations[0]?.id ?? "",
 	);
 
-	const summary = $derived(
-		volume.backupEnabled && volume.backupSchedule
-			? describeSchedule(scheduleFromCron(volume.backupSchedule))
-			: "Backups off",
-	);
-
-	async function toggle(checked: boolean) {
-		wanted = checked;
-		await tick();
+	/** Turns the volume's backups on or off, opening the settings when they were never set up. */
+	export function toggle() {
 		toggleForm?.requestSubmit();
 	}
 </script>
 
-<div class="flex items-center gap-2">
-	<span class="text-text-subtle hidden text-xs sm:inline">{summary}</span>
-	<form
-		action="?/toggleBackup"
-		method="POST"
-		bind:this={toggleForm}
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't change the backup.",
-				loading: "Updating backups",
-				onFailure: (data) => {
-					if (data?.needsSettings) {
-						settingsOpen = true;
-					}
-				},
-				success: (data) =>
-					data?.backupEnabled
-						? `Backups on for ${volume.name}.`
-						: `Backups off for ${volume.name}.`,
-			}),
-		)}
-	>
-		<input name="volumeId" type="hidden" value={volume.id} />
+<form
+	action="?/toggleBackup"
+	class="hidden"
+	method="POST"
+	bind:this={toggleForm}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't change the backup.",
+			loading: "Updating backups",
+			onFailure: (data) => {
+				if (data?.needsSettings) {
+					open = true;
+				}
+			},
+			success: (data) =>
+				data?.backupEnabled
+					? `Backups on for ${volume.name}.`
+					: `Backups off for ${volume.name}.`,
+		}),
+	)}
+>
+	<input name="volumeId" type="hidden" value={volume.id} />
 
-		<input name="enabled" type="hidden" value={wanted ? "on" : ""} />
+	<input
+		name="enabled"
+		type="hidden"
+		value={volume.backupEnabled ? "" : "on"}
+	/>
+</form>
 
-		<Switch
-			aria-label="Back up {volume.name}"
-			checked={volume.backupEnabled}
-			onCheckedChange={toggle}
-		/>
-	</form>
-	<Button
-		aria-label="Backup settings for {volume.name}"
-		onclick={() => {
-			settingsOpen = true;
-		}}
-		size="icon-sm"
-		title="Backup settings"
-		type="button"
-		variant="ghost"
-	>
-		<Settings class="size-4" />
-	</Button>
-</div>
-
-<Dialog.Root bind:open={settingsOpen}>
+<Dialog.Root bind:open>
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Back up {volume.name}</Dialog.Title>
@@ -130,7 +102,7 @@
 						error: "Couldn't save the backup settings.",
 						loading: "Saving the backup settings",
 						onSuccess: () => {
-							settingsOpen = false;
+							open = false;
 						},
 						success: `Backups on for ${volume.name}.`,
 					}),
@@ -176,7 +148,7 @@
 				<Dialog.Footer>
 					<Button
 						onclick={() => {
-							settingsOpen = false;
+							open = false;
 						}}
 						type="button"
 						variant="outline"

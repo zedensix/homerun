@@ -174,12 +174,12 @@ OIDC provider in `auth.md`) plus:
 
 - `service`, image/tag, registry creds (`registryPasswordEnc`, AES-256-GCM),
   envVars (JSON), `secretEnvKeys` (jsonb `string[]`, migration 0065, the subset
-  of `envVars`' own keys the owner marked secret in Environments & Deployments →
-  Environment Variables; always redacted for the MCP server regardless of name,
-  see the MCP server section in `auth.md`; `cron_job` has the same column with
-  the same meaning), port/restart-policy/resource limits, `desiredState` (user
-  intent) vs `currentStatus` (live reconciled Docker state), `containerId`,
-  `stackId` (nullable FK, `onDelete: "set null"`),
+  of `envVars`' own keys the owner marked secret in Settings → Environment;
+  always redacted for the MCP server regardless of name, see the MCP server
+  section in `auth.md`; `cron_job` has the same column with the same meaning),
+  port/restart-policy/resource limits, `desiredState` (user intent) vs
+  `currentStatus` (live reconciled Docker state), `containerId`, `stackId`
+  (nullable FK, `onDelete: "set null"`),
   `cronEnabled`/`cronSchedule`/`cronLastRunAt` (opt-in scheduled redeploy, see
   below), `authRequired` + `authProviders`/`authAllowedUserIds`/
   `authAllowedEmails`/`authAllowedGroups` (the per-app login wall and its access
@@ -212,13 +212,15 @@ OIDC provider in `auth.md`) plus:
   `running`/`stopped` with an `imageRef` is a **revision** (no separate table):
   `imageRef` (plain `image:tag`, never `@digest`), `imageDigest`, `imageId`
   (local image id, what the cleanup keep list resolves), `buildSource`,
-  `gitCommit`/`gitRef`, `health` (`watching`/`healthy`/`unhealthy`/
-  `rolled_back`, null before the watcher existed or once a newer deploy
-  superseded a `healthy`/`watching` row) and `rollbackOfDeploymentId` (the
-  revision a rollback redeployed, also what makes `deployService` take the
-  `revision` plan). Migration 0038 backfilled `imageRef`/`buildSource` on each
-  service's latest running row from the service's current image. See Revisions
-  and rollback in `services-and-templates.md`.
+  `gitCommit`/`gitRef`, `gitMessage` (the built commit's subject line, what the
+  deployment lists title a git deploy with), `health`
+  (`watching`/`healthy`/`unhealthy`/ `rolled_back`, null before the watcher
+  existed or once a newer deploy superseded a `healthy`/`watching` row) and
+  `rollbackOfDeploymentId` (the revision a rollback redeployed, also what makes
+  `deployService` take the `revision` plan). Migration 0038 backfilled
+  `imageRef`/`buildSource` on each service's latest running row from the
+  service's current image. See Revisions and rollback in
+  `services-and-templates.md`.
 - `service.domains` (text[], the service's own hostnames),
   `defaultDomainEnabled` (boolean, default true: whether
   `<slug>.<serviceDomain()>` is still routed) and `primaryDomain` (nullable, the
@@ -360,14 +362,14 @@ OIDC provider in `auth.md`) plus:
   pair), written by every service link and by compose import's `depends_on`.
   Drives start order; see Linking in `services-and-templates.md`.
 - `service_event` (`ServiceEventDTO`), what was changed on a service, drawn as
-  the service Overview's Activity lanes: `lane` (`config`, `networking`,
-  `storage`, `lifecycle`; `deploys` is read off `deployment` instead, never
-  stored here), `kind`, a short `summary`, `detail` lines, `actorId` (set null
-  when the user goes) and `actorName`, cascading with the service. It is not
-  `audit_log` (that one only records API key use). Recording happens at the
-  mutation layer, one place per concern, so every caller (dashboard, REST API,
-  MCP, CLI, Terraform) is covered without touching routes: `ServiceDTO.update`
-  diffs the row against the patch through `serviceChanges`
+  the service's Changes lanes (Metrics → Traffic): `lane` (`config`,
+  `networking`, `storage`, `lifecycle`; `deploys` is read off `deployment`
+  instead, never stored here), `kind`, a short `summary`, `detail` lines,
+  `actorId` (set null when the user goes) and `actorName`, cascading with the
+  service. It is not `audit_log` (that one only records API key use). Recording
+  happens at the mutation layer, one place per concern, so every caller
+  (dashboard, REST API, MCP, CLI, Terraform) is covered without touching routes:
+  `ServiceDTO.update` diffs the row against the patch through `serviceChanges`
   (`src/lib/service/events.ts`, a field to lane and label map; status, ids and
   timestamps aren't in it, so a status sync records nothing),
   `ServiceDTO.create` records Created, `ServiceLifecycleService`

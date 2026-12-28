@@ -1,5 +1,7 @@
 import Bun from "bun";
 
+import { deliveryAnswer } from "./delivery";
+
 const LOG_LINES = [
 	"GET /api/files?dir=/photos 200 6ms",
 	"GET /api/thumb/8f21.webp 200 3ms",
@@ -58,13 +60,66 @@ function containerStatus(id: string): string {
 	return id.includes("stopped") ? "stopped" : "running";
 }
 
+const DEMO_BUCKETS: Record<string, [files: number, bytes: number]> = {
+	"build-artifacts": [342, 5.4 * 1024 ** 3],
+	"drive-files": [980, 22 * 1024 ** 3],
+	"public-assets": [214, 180 * 1024 ** 2],
+};
+
+/** An XML answer, the shape an S3 store gives. */
+function xml(body: string): Response {
+	return new Response(`<?xml version="1.0" encoding="UTF-8"?>${body}`, {
+		headers: { "content-type": "application/xml" },
+	});
+}
+
+/** Answers the S3 reads the Object storage pages do, so the demo store has buckets and files. */
+function objectStore(url: URL): Response | null {
+	const bucket = url.pathname.slice(1);
+	if (!bucket) {
+		return xml(
+			`<ListAllMyBucketsResult><Buckets>${Object.keys(DEMO_BUCKETS)
+				.map((name) => `<Bucket><Name>${name}</Name></Bucket>`)
+				.join("")}</Buckets></ListAllMyBucketsResult>`,
+		);
+	}
+	const demo = DEMO_BUCKETS[bucket];
+	if (!demo) {
+		return null;
+	}
+	if (url.searchParams.has("lifecycle")) {
+		return new Response("", { status: 404 });
+	}
+	const [files, bytes] = demo;
+	const folders = url.searchParams.has("delimiter")
+		? "<CommonPrefixes><Prefix>archive/</Prefix></CommonPrefixes>"
+		: "";
+	return xml(
+		`<ListBucketResult><IsTruncated>false</IsTruncated>${folders}${Array.from(
+			{ length: files },
+			(_, i) =>
+				`<Contents><Key>file-${String(i + 1).padStart(4, "0")}.bin</Key><LastModified>2026-01-05T10:00:00.000Z</LastModified><Size>${Math.round(bytes / files)}</Size></Contents>`,
+		).join("")}</ListBucketResult>`,
+	);
+}
+
 /** Answers one request the way the Go worker's control API would, with made-up data. */
-function route(request: Request): Response {
+async function route(request: Request): Promise<Response> {
 	const url = new URL(request.url);
 	const path = url.pathname.replace(/^\/+/, "/");
 	const method = request.method;
 	const part = path.split("/");
 
+	const delivery = deliveryAnswer(url, method);
+	if (delivery) {
+		return delivery;
+	}
+	if (method === "GET" && !path.startsWith("/v1")) {
+		const answer = objectStore(url);
+		if (answer) {
+			return answer;
+		}
+	}
 	if (path === "/v1/health") {
 		return json({ ok: true, wedgedContainers: [] });
 	}
@@ -129,7 +184,13 @@ function route(request: Request): Response {
 		return json([]);
 	}
 	if (path === "/v1/volumes/sizes") {
-		return json([]);
+		const { sources } = (await request.json()) as { sources: string[] };
+		return json(
+			sources.map((source) => ({
+				bytes: Math.round((source.length % 7) ** 3 * 0.2 * 1024 ** 3) + 9e7,
+				source,
+			})),
+		);
 	}
 	if (part[2] === "containers" && part[3]) {
 		const id = decodeURIComponent(part[3]);

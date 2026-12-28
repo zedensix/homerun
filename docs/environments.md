@@ -1,17 +1,17 @@
 # Environments
 
-Advanced mode: [simple mode](ui-modes.md) hides the Environments list on a
-service's Environments & Revisions tab. Everything here keeps working either
-way, and a hidden page still opens from a link.
+Advanced mode: [simple mode](ui-modes.md) hides a service's Environments page.
+Everything here keeps working either way, and a hidden page still opens from a
+link.
 
-A service's **Environments & Revisions** tab opens on its **Environments**:
-every place the service runs. That's the service itself (`production`, unless
-its Settings give it another environment name), the environments created from
-it, its [release channel](release-channels.md) canary and its
-[pull request previews](pull-request-previews.md). The tab's other sections are
-the service's [source](deploy-source-and-builds.md),
-[environment variables](env-vars.md), [revisions](revisions-and-rollback.md),
-previews and channels.
+**Deployments → Environments** lists every place the service runs. That's the
+service itself (`production`, unless its Settings give it another environment
+name), the environments created from it, its
+[release channel](release-channels.md) canary and its
+[pull request previews](pull-request-previews.md). The same tab holds the
+[history](revisions-and-rollback.md), previews and channels;
+[source](deploy-source-and-builds.md) and [environment variables](env-vars.md)
+are under **Settings**.
 
 ![A service's Environments: the service itself, two environments and their hostnames](images/environments-list.webp)
 

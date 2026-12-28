@@ -3,6 +3,7 @@ import { fail } from "@sveltejs/kit";
 import { can } from "#lib/auth/permissions.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { Logger } from "#lib/logger.js";
+import { serviceLinks } from "#lib/server/service/links.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import {
 	parseBuildEnvKeys,
@@ -17,9 +18,13 @@ import {
 
 const logger = new Logger("Services");
 
-export const load = ({ locals }) => ({
-	hostAccess: can(locals.permissions, "system", "write"),
-});
+export const load = async ({ locals, parent }) => {
+	const { service } = await parent();
+	return {
+		...(await serviceLinks(service)),
+		hostAccess: can(locals.permissions, "system", "write"),
+	};
+};
 
 export const actions = {
 	update: async ({ request, params, locals }) => {

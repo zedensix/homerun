@@ -1,108 +1,89 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { AlertTriangle, GitBranch } from "@lucide/svelte";
 
+	import MobileList from "#lib/components/operations/mobile-list.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
 	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git/provider-kinds.js";
-	import { formatRunDuration, formatUsd } from "#lib/pipelines/list.js";
+	import { formatUsd } from "#lib/pipelines/list.js";
 	import type { RepositoryPipelines } from "#lib/services/pipeline.service.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
-	import { formatCount, formatPercent } from "#lib/ui/metrics-format.js";
+	import { formatPercent } from "#lib/ui/metrics-format.js";
+	import type { StateLook } from "#lib/ui/state.js";
 
-	interface Props {
-		repositories: RepositoryPipelines[];
-		windowDays: number;
+	const { repositories }: { repositories: RepositoryPipelines[] } = $props();
+
+	function href({ repository }: RepositoryPipelines): string {
+		return resolve("/(protected)/pipelines/[repositoryId]", {
+			repositoryId: repository.id,
+		});
 	}
 
-	const { repositories, windowDays }: Props = $props();
+	function detail({ repository, services }: RepositoryPipelines): string {
+		return services.length
+			? services.map((linked) => linked.name).join(", ")
+			: GIT_PROVIDER_KIND_LABELS[repository.providerKind];
+	}
+
+	function look({ repository }: RepositoryPipelines): StateLook {
+		if (repository.pipelinesError) {
+			return { label: "Sync failed", tone: "bad" };
+		}
+		if (!repository.pipelinesEnabled) {
+			return { label: "Sync off", tone: "off" };
+		}
+		return repository.pipelinesSyncedAt
+			? {
+					label: `Synced ${timeAgo(repository.pipelinesSyncedAt)}`,
+					tone: "ok",
+				}
+			: { label: "Not synced yet", tone: "off" };
+	}
+
+	function passed({ stats }: RepositoryPipelines): string {
+		const finished = (stats?.succeeded ?? 0) + (stats?.failed ?? 0);
+		return finished ? formatPercent(stats?.succeeded ?? 0, finished, 0) : "";
+	}
 </script>
 
-<section class="panel rounded-md">
-	<div class="panel-head">
-		<h2 class="eyebrow flex items-center gap-1.5">
-			<GitBranch class="size-3" />
-			Repositories · last {windowDays} days
-		</h2>
-	</div>
-	<div class="relative overflow-x-auto">
-		<table class="w-full text-sm">
-			<thead>
-				<tr
-					class="border-border text-text-muted border-b text-left text-xs uppercase"
+<TableFrame class="max-md:hidden" label="Watched repositories">
+	<thead>
+		<tr>
+			<th class="w-[36%]" scope="col">Repository</th>
+			<th class="w-[28%]" scope="col">Sync</th>
+			<th class="w-[12%]" scope="col">Runs</th>
+			<th class="w-[12%]" scope="col">Passed</th>
+			<th class="w-[12%]" scope="col">Cost</th>
+		</tr>
+	</thead>
+	<tbody>
+		{#each repositories as row (row.repository.id)}
+			<tr data-row>
+				<th scope="row">
+					<TableName
+						detail={detail(row)}
+						href={href(row)}
+						name={row.repository.fullName}
+					/>
+				</th>
+				<td title={row.repository.pipelinesError ?? undefined}
+					><State {...look(row)} /></td
 				>
-					<th class="w-1/3 min-w-48 px-4 py-3 font-medium">Repository</th>
-					<th class="hidden px-4 py-3 font-medium md:table-cell">Services</th>
-					<th class="px-4 py-3 text-right font-medium">Runs</th>
-					<th class="px-4 py-3 text-right font-medium">Success</th>
-					<th class="hidden px-4 py-3 text-right font-medium sm:table-cell"
-						>p50</th
-					>
-					<th class="px-4 py-3 text-right font-medium">Cost</th>
-					<th class="hidden px-4 py-3 font-medium lg:table-cell">Last sync</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each repositories as row (row.repository.id)}
-					<tr
-						class="border-border/60 hover:bg-surface-2 border-b last:border-0"
-					>
-						<td class="max-w-0 min-w-48 px-4 py-3">
-							<a
-								class="text-text hover:text-accent block truncate font-medium"
-								href={resolve("/(protected)/pipelines/[repositoryId]", {
-									repositoryId: row.repository.id,
-								})}
-							>
-								{row.repository.fullName}
-							</a>
-							{#if row.repository.pipelinesError}
-								<span
-									class="flex items-center gap-1 truncate text-xs text-red-500"
-									title={row.repository.pipelinesError}
-								>
-									<AlertTriangle class="size-3 shrink-0" />
-									{row.repository.pipelinesError}
-								</span>
-							{:else}
-								<span class="text-text-subtle block truncate text-xs">
-									{GIT_PROVIDER_KIND_LABELS[row.repository.providerKind]}{row
-										.repository.pipelinesEnabled
-										? ""
-										: " · sync off"}
-								</span>
-							{/if}
-						</td>
-						<td
-							class="text-text-muted hidden max-w-0 truncate px-4 py-3 md:table-cell"
-						>
-							{row.services.map((linked) => linked.name).join(", ") || "—"}
-						</td>
-						<td class="text-text-muted px-4 py-3 text-right"
-							>{formatCount(row.stats?.runs ?? 0)}</td
-						>
-						<td class="text-text-muted px-4 py-3 text-right">
-							{formatPercent(
-								row.stats?.succeeded ?? 0,
-								(row.stats?.succeeded ?? 0) + (row.stats?.failed ?? 0),
-							)}
-						</td>
-						<td
-							class="text-text-muted hidden px-4 py-3 text-right font-mono text-xs sm:table-cell"
-						>
-							{formatRunDuration(row.stats?.p50Ms ?? null)}
-						</td>
-						<td class="text-text px-4 py-3 text-right font-mono text-xs"
-							>{formatUsd(row.stats?.costUsd ?? 0)}</td
-						>
-						<td
-							class="text-text-muted hidden px-4 py-3 whitespace-nowrap lg:table-cell"
-						>
-							{row.repository.pipelinesSyncedAt
-								? timeAgo(row.repository.pipelinesSyncedAt)
-								: "—"}
-						</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	</div>
-</section>
+				<td class="tabular-nums">{row.stats?.runs ?? 0}</td>
+				<td class="tabular-nums">{passed(row)}</td>
+				<td class="tabular-nums">{formatUsd(row.stats?.costUsd ?? 0)}</td>
+			</tr>
+		{/each}
+	</tbody>
+</TableFrame>
+
+<MobileList
+	items={repositories.map((row) => ({
+		detail: `${row.stats?.runs ?? 0} ${row.stats?.runs === 1 ? "run" : "runs"}`,
+		href: href(row),
+		id: row.repository.id,
+		name: row.repository.fullName,
+		state: look(row),
+	}))}
+/>

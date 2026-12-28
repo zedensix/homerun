@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { BellOff, BellRing } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
@@ -84,13 +83,11 @@
 </script>
 
 {#if supported && !denied && !subscribed}
-	<Button disabled={busy} onclick={handleEnable} size="sm" variant="outline">
-		<BellRing class="size-3.5" />
-		Turn on browser notifications
+	<Button disabled={busy} onclick={handleEnable} variant="outline">
+		Turn on
 	</Button>
 {:else if supported && subscribed && showDisable}
-	<Button disabled={busy} onclick={handleDisable} size="sm" variant="outline">
-		<BellOff class="size-3.5" />
-		Turn off on this browser
+	<Button disabled={busy} onclick={handleDisable} variant="outline">
+		Turn off
 	</Button>
 {/if}

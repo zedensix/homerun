@@ -1,38 +1,37 @@
 # Authentication providers
 
-The **Authentication** page (Administration, needs the Users & authentication
-permission) is where sign-in methods are configured for the whole instance. It
-has three tabs: **Sign-in** (built-in accounts, preferred methods and
-requirements), **Providers** and **Protected apps** (every service behind the
-login wall and the methods it accepts). Homerun as a provider for your own apps
-has its own **IDP** page, see [Sign in with Homerun](sign-in-with-homerun.md).
+**Settings → Sign-in** (needs the Users & authentication permission) is where
+sign-in methods are configured for the whole instance. It has three tabs:
+**Methods** (built-in accounts, emailed sign-in, OAuth providers, preferred
+methods and requirements), **Protected apps** (every service behind the login
+wall and the methods it accepts) and **Apps using Homerun**, Homerun as a
+provider for your own apps, see [Sign in with Homerun](sign-in-with-homerun.md).
 
 - **Built-in authentication** is Homerun's own email and password accounts,
   managed on the Users page. It's always available for the dashboard.
 - **Emailed sign-in** lets people sign in without a password, with a 6-digit
   code or a one-time link sent to their account's address (see below).
 - **OAuth / OIDC providers** are any standards-compliant provider, and you can
-  configure **as many as you like**. The **Providers** tab lists them the same
-  way Services does: **Add provider** opens its own page, and each one has a
-  detail page for editing and removal (removal asks you to type the provider's
-  id first). One-click presets fill in the discovery URL shape, scopes and PKCE
-  default for Pocket ID, Keycloak, Authelia, Logto, Authentik, Zitadel and
-  Kanidm; replace the `{placeholders}` with your own hostname and add the client
-  id and secret from the OAuth app you registered there. Any other OIDC provider
-  works from the "Blank" option. Each provider has a **Display name** shown on
-  the sign-in button and everywhere it's listed, separate from its **Provider
-  id**, which is the lowercase machine name baked into the redirect URI and
-  fixed once created. Leaving a client secret blank when editing keeps the one
-  already stored.
+  configure **as many as you like**. They are listed on the **Methods** tab:
+  **Add a provider** opens its own page, and each one has a detail page for
+  editing and removal (removal asks you to type the provider's id first).
+  One-click presets fill in the discovery URL shape, scopes and PKCE default for
+  Pocket ID, Keycloak, Authelia, Logto, Authentik, Zitadel and Kanidm; replace
+  the `{placeholders}` with your own hostname and add the client id and secret
+  from the OAuth app you registered there. Any other OIDC provider works from
+  the "Blank" option. Each provider has a **Display name** shown on the sign-in
+  button and everywhere it's listed, separate from its **Provider id**, which is
+  the lowercase machine name baked into the redirect URI and fixed once created.
+  Leaving a client secret blank when editing keeps the one already stored.
 
-  ![Authentication → Providers, listing the configured OAuth providers](images/auth-providers.webp)
+  ![Sign-in → Methods, listing the configured OAuth providers](images/auth-providers.webp)
 
 Register `<your-homerun-url>/api/v1/auth/callback/<provider id>` as the redirect
-URI on the provider's side. The Authentication page prints the exact URL to use.
+URI on the provider's side. The provider pages print the exact URL to use.
 
 ![The Add provider page with the Keycloak preset applied and the redirect URI to register](images/auth-provider-new.webp)
 
-The same page has three instance-wide switches:
+The **Methods** tab also has these instance-wide switches:
 
 - **Emailed sign-in**: **Email me a code** (on by default) and **Email me a
   sign-in link** (off by default), each switched on or off separately. Both need
@@ -46,12 +45,12 @@ The same page has three instance-wide switches:
   preferred, an account linked to it is sent straight there once you enter its
   email, skipping the extra click. Pick none and the page just falls back to
   whatever's available for that account.
-- **Sign-in requirements**: **Require two-factor authentication** and **Require
-  a passkey**. They apply to every account, admins included. Anyone who doesn't
+- **Requirements**: **Require two-factor authentication** and **Require a
+  passkey**. They apply to every account, admins included. Anyone who doesn't
   meet one is sent to a setup page on their next visit and can't use the
   dashboard until they've enrolled. API keys and CLI tokens aren't affected.
 
-![Authentication → Sign-in, with emailed sign-in, preferred methods and sign-in requirements](images/auth-sign-in.webp)
+![Sign-in → Methods, with emailed sign-in, preferred methods and sign-in requirements](images/auth-sign-in.webp)
 
 Terraform sets these three with `homerun_authentication_settings`: turn
 `email_otp` on there, with SMTP configured through `homerun_smtp_settings`, for
@@ -60,7 +59,7 @@ a service's login wall to offer `email-otp`, see
 
 ## OAuth / OIDC login
 
-Configured per-provider from the Authentication page, not env vars: any
+Configured per provider from the Sign-in pages, not env vars: any
 OIDC-compatible provider via a discovery URL, client ID/secret, and scopes.
 Applies live once saved, no restart. The discovery URL is validated before
 saving specifically because a broken one used to be able to lock the whole
@@ -83,7 +82,7 @@ the client you registered expects the other method.
 **Set the Dashboard URL (Settings → General) before you add a provider, and keep
 it accurate.** An OAuth provider only accepts a redirect URI you registered with
 it in advance, so Homerun sends the one built from the Dashboard URL — that's
-the URL the Authentication page shows you. Two things follow:
+the URL the provider pages show you. Two things follow:
 
 - If the Dashboard URL doesn't match how you actually reach Homerun, sign-in
   fails with something like _"The redirect_uri '…' is not registered for this

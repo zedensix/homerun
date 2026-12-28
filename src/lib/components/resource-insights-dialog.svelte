@@ -68,7 +68,7 @@
 	{#if open}
 		{const insight = $derived(getResourceInsight(resource))}
 		{#if insight.error}
-			<p class="text-sm text-red-600 dark:text-red-400">
+			<p class="text-sm text-bad">
 				Couldn't read what's using it right now. The worker may be busy, try
 				again in a moment.
 			</p>

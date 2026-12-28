@@ -1,14 +1,14 @@
 # Environment variables
 
-Plain key/value rows under a service's **Environments & Revisions → Environment
-Variables**, stored as-is (not encrypted, don't put a raw plaintext secret you'd
-mind leaking in the DB dump into an env var if you can avoid it; registry
-passwords and similar have their own encrypted fields instead).
+Plain key/value rows under a service's **Settings → Environment**, stored as-is
+(not encrypted, don't put a raw plaintext secret you'd mind leaking in the DB
+dump into an env var if you can avoid it; registry passwords and similar have
+their own encrypted fields instead).
 
-![Environments & Revisions → Environment Variables, one row per variable, each with the lock that marks it secret](images/env.webp)
+![Settings → Environment, one row per variable, each with the lock that marks it secret](images/env.webp)
 
-**Link a service** in the new-service wizard's Environment step fills those rows
-in for you from a service you already run, in any stack or none: pick it, and
+**Link a service** in the new service form's Environment row fills those rows in
+for you from a service you already run, in any stack or none: pick it, and
 Homerun recognises what it is from its image (PostgreSQL, MySQL/MariaDB,
 MongoDB, Redis-compatibles like Valkey, Dragonfly, KeyDB and Garnet, RabbitMQ,
 or a plain HTTP service) and reads the credentials off its own env vars. A Redis
@@ -29,7 +29,7 @@ then choose the shape you want:
 - **Dependency only (no env vars)**, the **Link to** dialog only: writes nothing
   into the environment, just records the link.
 
-![The new-service wizard's Link a service dialog, with Cache picked and the variable it adds](images/env-vars-link-a-service.webp)
+![The Link a service dialog of the new service form, with Cache picked and the variable it adds](images/env-vars-link-a-service.webp)
 
 Every link from the **Link to** dialog, whatever its shape, also records that
 the consumer depends on the other service. That's what sets start order:
@@ -61,20 +61,20 @@ full).
 
 ## Unlinking
 
-A service's Overview tab has an **Unlink** button on each row of its
-**Connections** panel (see [Deploying](deploying.md)), and a stack page's
-right-click menu offers the same thing as **Unlink from**. Both list exactly
-which env vars will be removed before you confirm, then delete those rows from
-the service that holds them, same as deleting them by hand, and drop the
-recorded dependency. The env change takes effect on that service's next deploy;
-a dependency-only link has no variables and is gone at once.
+A service's **Settings, Environment** page has an **Unlink** button on each row
+of its **Linked services** table, and a stack page's right-click menu offers the
+same thing as **Unlink from**. Both list exactly which env vars will be removed
+before you confirm, then delete those rows from the service that holds them,
+same as deleting them by hand, and drop the recorded dependency. The env change
+takes effect on that service's next deploy; a dependency-only link has no
+variables and is gone at once.
 
-![A service's Connections panel, listing what it needs with an Unlink button on each](images/env-vars-connections.webp)
+![A service's Linked services, listing what it needs with an Unlink button on each](images/env-vars-connections.webp)
 
 ## Marking a variable secret
 
-The lock icon next to a row in the Environment Variables section (a service's,
-or a [cron job's](scheduling.md)) marks that variable secret, independent of its
+The lock icon next to a row in the Environment page (a service's, or a
+[cron job's](scheduling.md)) marks that variable secret, independent of its
 name: useful for something that doesn't look secret, like `TMDB_API`. A variable
 a template fills with a generated password starts out marked.
 

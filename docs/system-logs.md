@@ -1,20 +1,20 @@
 # System Logs
 
-Advanced mode: [simple mode](ui-modes.md) hides the System Logs sidebar entry.
+Advanced mode: [simple mode](ui-modes.md) hides System logs from Settings.
 Everything here keeps working either way, and a hidden page still opens from a
 link.
 
-`/system-logs` (needs the System permission) live-streams the logs of the
-infrastructure Homerun depends on, with the same push-based viewer the
-per-service [logs panel](observability.md#logs) uses.
+**Settings → System logs** (`/system-logs`, needs the System permission)
+live-streams the logs of the infrastructure Homerun depends on, with the same
+push-based viewer a service's [Logs tab](observability.md#logs) uses.
 
 ![System Logs, with Homerun's own warnings and errors above the containers of its stack](images/system-logs.webp)
 
-**This instance's stack** lists every container Homerun's own compose file
-starts, Homerun itself, Postgres and Traefik included, plus the Newt tunnel if
-Homerun runs one, with its state. Containers from other compose projects on the
-same host aren't Homerun's and aren't listed. Click one to open its live log,
-and **Log history** above it for everything it and its earlier containers wrote:
+**Containers** lists every container Homerun's own compose file starts, Homerun
+itself, Postgres and Traefik included, plus the Newt tunnel if Homerun runs one,
+with its image and status. Containers from other compose projects on the same
+host aren't Homerun's and aren't listed. Click one to open its live log. **Log
+history** in its **…** menu has everything it and its earlier containers wrote:
 the worker keeps these containers' output the same way it keeps a service's
 ([Log history](observability.md#log-history)), filed under the container's
 compose service name (or its name), so an update or a `docker compose up -d`
@@ -26,12 +26,14 @@ issue, a middleware that isn't attaching. The list only appears when Homerun
 runs as a Docker Compose service; run from source, the app's own output is
 whatever your terminal or process manager is already capturing.
 
-App-level warnings and errors that mention a specific service are also persisted
-and surfaced on that service's
-[Observability → Events](observability.md#errors).
+**Warnings and errors**, under it, is what Homerun itself logged, with **Clear**
+to empty it.
 
-Opening Traefik also shows two buttons above its log, both behind a confirmation
-dialog:
+App-level warnings and errors that mention a specific service are also persisted
+and shown on that service's [Metrics → Errors](observability.md#errors), under
+**Homerun's own errors**.
+
+Traefik's **…** menu has two more actions, both behind a confirmation dialog:
 
 - **Restart**, restarts the Traefik container in place. Useful after a change
   Traefik only reads at startup (its static config/flags).
@@ -43,5 +45,5 @@ dialog:
   exact version tag means this is a no-op by design, which is the point of
   pinning.
 
-Neither button edits your compose file. A `docker compose up -d` later still
-brings Traefik back with whatever that file says.
+Neither edits your compose file. A `docker compose up -d` later still brings
+Traefik back with whatever that file says.

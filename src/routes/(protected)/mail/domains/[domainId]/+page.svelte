@@ -1,21 +1,16 @@
 <script lang="ts">
 	import { refreshAll } from "$app/navigation";
-	import { resolve } from "$app/paths";
-	import {
-		CircleAlert,
-		CircleCheck,
-		CircleX,
-		CloudUpload,
-		RefreshCw,
-		Trash2,
-		TriangleAlert,
-	} from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { toast } from "svelte-sonner";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import CopyButton from "#lib/components/copy/button.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import DangerRow from "#lib/components/data/danger-row.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import { mailRecordLabel } from "#lib/mail/dns-health.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast, toastError } from "#lib/ui/toast.js";
 
@@ -34,21 +29,33 @@
 			success: "Records checked.",
 		});
 	}
+
+	const STATES = {
+		different: { label: "Wrong value", tone: "bad" },
+		missing: { label: "Missing", tone: "bad" },
+		ok: { label: "In place", tone: "ok" },
+	} as const;
 </script>
 
-<section class="panel mb-6 rounded-md">
-	<PanelHeader
+<div class="page">
+	<PageHeader
 		description={allOk
-			? "Every record is in place, as public resolvers see it."
-			: "Add these at your DNS provider. Changes can take a while to show up."}
-		icon={allOk ? CircleCheck : CircleAlert}
-		title="DNS records for {data.domain.name}"
+			? "Every DNS record is in place."
+			: "Some DNS records are missing, so mail can bounce or land in spam."}
+		title={data.domain.name}
+	/>
+
+	<PageSection
+		description={allOk
+			? undefined
+			: data.managedBy
+				? "Homerun can add these at your DNS provider. Changes can take a while to show up."
+				: "Add these at your DNS provider. Changes can take a while to show up."}
+		title="DNS records"
 	>
-		{#snippet trailing()}
-			<div class="flex gap-2">
-				<Button onclick={handleRecheck} size="sm" variant="outline"
-					><RefreshCw class="size-4" />Check again</Button
-				>
+		{#snippet action()}
+			<div class="flex flex-wrap gap-2">
+				<Button onclick={handleRecheck} variant="outline">Check again</Button>
 				{#if data.managedBy}
 					<form
 						action="?/publish"
@@ -70,119 +77,104 @@
 							}),
 						)}
 					>
-						<Button disabled={publishing} size="sm" type="submit"
-							><CloudUpload class="size-4" />Publish to {data.managedBy}</Button
+						<Button disabled={publishing} type="submit"
+							>{publishing ? "Adding" : "Add them for me"}</Button
 						>
 					</form>
 				{/if}
 			</div>
 		{/snippet}
-	</PanelHeader>
-	<div class="divide-border divide-y">
-		{#each data.checks as check (`${check.record.type}-${check.record.name}`)}
-			<div class="flex flex-col gap-2 px-5 py-4 md:flex-row md:items-start">
-				<div class="flex w-28 shrink-0 items-center gap-2">
-					{#if check.state === "ok"}
-						<CircleCheck class="size-4 text-emerald-500" />
-					{:else if check.state === "different"}
-						<CircleAlert class="size-4 text-amber-500" />
-					{:else}
-						<CircleX class="size-4 text-red-500" />
-					{/if}
-					<span class="text-text font-mono text-xs font-semibold"
-						>{check.record.type}</span
-					>
-					{#if check.record.priority !== null}
-						<span class="text-text-subtle font-mono text-xs"
-							>{check.record.priority}</span
-						>
-					{/if}
-				</div>
-				<div class="min-w-0 flex-1 space-y-1">
-					<p class="text-text-muted text-xs">{check.record.purpose}</p>
-					<div class="flex items-center gap-1">
-						<code class="text-text font-mono text-xs break-all"
-							>{check.record.name}</code
-						>
-						<CopyButton value={check.record.name} />
-					</div>
-					{#if check.record.content}
-						<div class="flex items-start gap-1">
-							<code
-								class="bg-surface-2 text-text rounded px-2 py-1 font-mono text-xs break-all"
-								>{check.record.content}</code
+		<TableFrame label="DNS records">
+			<thead>
+				<tr>
+					<th class="w-[16%]" scope="col">Record</th>
+					<th class="w-[28%]" scope="col">Name</th>
+					<th class="w-[38%]" scope="col">Value</th>
+					<th class="w-[18%]" scope="col">Status</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.checks as check (`${check.record.type}-${check.record.name}`)}
+					<tr class="[&>*]:align-top" data-row>
+						<th scope="row" title={check.record.purpose}>
+							<span class="text-text block font-semibold"
+								>{mailRecordLabel(check.record)}</span
 							>
-							<CopyButton value={check.record.content} />
-						</div>
-					{:else}
-						<p class="text-text-subtle text-xs">
-							An A (or AAAA) record with this server's public address.
-						</p>
-					{/if}
-					{#if check.state !== "ok" && check.found.length > 0}
-						<p class="text-text-subtle text-xs break-all">
-							Found instead: {check.found.join(" · ")}
-						</p>
-					{/if}
-				</div>
-			</div>
-		{/each}
-	</div>
-	<p class="text-text-subtle border-border border-t px-5 py-3 text-xs">
-		Also ask your hosting provider for a reverse DNS (PTR) record of the
-		server's IP pointing at the mail hostname, and make sure it lets outgoing
-		traffic on port 25 through: many big providers block it by default.
-	</p>
-</section>
+							<span class="text-text-subtle block text-xs font-normal">
+								{check.record.type}{check.record.priority === null
+									? ""
+									: `, priority ${check.record.priority}`}
+							</span>
+						</th>
+						<td>
+							<span class="flex items-start gap-1">
+								<code class="font-mono text-xs wrap-anywhere"
+									>{check.record.name}</code
+								>
+								<CopyButton value={check.record.name} />
+							</span>
+						</td>
+						<td>
+							{#if check.record.content}
+								<span class="flex items-start gap-1">
+									<code class="font-mono text-xs wrap-anywhere"
+										>{check.record.content}</code
+									>
+									<CopyButton value={check.record.content} />
+								</span>
+							{:else}
+								This server's public address
+							{/if}
+							{#if check.state !== "ok" && check.found.length > 0}
+								<span class="text-text-subtle block text-xs wrap-anywhere">
+									Found instead: {check.found.join(", ")}
+								</span>
+							{/if}
+						</td>
+						<td>
+							<State
+								label={STATES[check.state].label}
+								tone={STATES[check.state].tone}
+							/>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</TableFrame>
+		<p class="text-text-muted">
+			Also ask your hosting provider to point the server's reverse DNS (PTR) at
+			the mail hostname and to open outgoing port 25. Many block it by default.
+		</p>
+	</PageSection>
 
-<section
-	class="bg-surface rounded-md border border-red-200 dark:border-red-900/40"
->
-	<div
-		class="flex items-center gap-3 border-b border-red-100 px-5 py-4 dark:border-red-900/30"
-	>
-		<div
-			class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
-		>
-			<TriangleAlert class="size-4" />
-		</div>
-		<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-			Danger zone
-		</h2>
-	</div>
-	<form
-		action="?/delete"
-		class="flex flex-wrap items-center justify-between gap-4 p-5"
-		method="POST"
-		bind:this={deleteForm}
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't delete the domain.",
-				loading: "Deleting the domain",
-				success: "Domain deleted.",
-			}),
-		)}
-	>
+	<PageSection title="Danger zone">
 		<div>
-			<p class="text-text text-sm font-medium">Delete this domain</p>
-			<p class="text-text-muted mt-0.5 text-xs">
-				Every mailbox and alias on it goes too, and so does the mail they hold.
-			</p>
+			<DangerRow
+				description="Its mailboxes, aliases and all their mail go too."
+				title="Delete this domain"
+			>
+				<form
+					action="?/delete"
+					method="POST"
+					bind:this={deleteForm}
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't delete the domain.",
+							loading: "Deleting the domain",
+							success: "Domain deleted.",
+						}),
+					)}
+				>
+					<Button
+						onclick={() => (deleteDialogOpen = true)}
+						type="button"
+						variant="destructive">Delete domain</Button
+					>
+				</form>
+			</DangerRow>
 		</div>
-		<Button
-			onclick={() => (deleteDialogOpen = true)}
-			type="button"
-			variant="destructive"
-		>
-			<Trash2 class="size-4" />
-			Delete
-		</Button>
-	</form>
-</section>
-
-<p class="mt-4 text-xs">
-	<a class="text-accent underline" href={resolve("mail")}>Back to domains</a>
-</p>
+	</PageSection>
+</div>
 
 <ConfirmDialog
 	bind:open={deleteDialogOpen}

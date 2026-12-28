@@ -1,6 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
+import { BackupRunDTO } from "#lib/dto/backup-run-dto.js";
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
@@ -22,16 +23,18 @@ const logger = new Logger("Services");
 
 export const load = async ({ params, parent }) => {
 	await parent();
-	const [volumes, mounts, destinations] = await Promise.all([
+	const [volumes, mounts, destinations, outcomes] = await Promise.all([
 		StorageVolumeDTO.list(),
 		ServiceVolumeDTO.listForService(params.serviceId),
 		S3DestinationDTO.list(),
+		BackupRunDTO.outcomeByVolume(),
 	]);
 
 	return {
 		destinations: destinations.map((d) => ({ id: d.id, name: d.name })),
 		mounts: mounts.map((m) => ({
 			...m.mount.toJSON(),
+			outcome: outcomes.get(m.mount.toJSON().volumeId) ?? null,
 			volumeKind: m.volumeKind,
 			volumeName: m.volumeName,
 		})),

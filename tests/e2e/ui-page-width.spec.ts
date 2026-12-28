@@ -14,6 +14,7 @@ const TABS = [
 	"/observability/uptime",
 	"/observability/errors",
 	"/observability/errors/board",
+	"/observability/errors/setup",
 	"/observability/traces",
 	"/observability/pipelines",
 	"/observability/health",
@@ -43,13 +44,12 @@ async function createService(page: Page, name: string): Promise<string> {
 	await page.goto("/services/new");
 	await page.locator("#name").fill(name);
 	await page.locator("#image").fill("nginx");
-	await page.getByRole("button", { name: "Next" }).click();
+	await page
+		.getByRole("button", { name: /^Networking/ })
+		.last()
+		.click();
 	await page.locator("#containerPort").fill("80");
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Next" }).click();
-	await page.getByRole("button", { name: "Create service" }).click();
+	await page.getByRole("button", { name: "Create without deploying" }).click();
 	await expect(page).toHaveURL(/\/services\/[0-9a-f-]{36}$/);
 	return page.url().split("/").pop() ?? "";
 }

@@ -2,30 +2,28 @@
 	import type { Component, Snippet } from "svelte";
 
 	const {
-		icon: Icon,
-		title,
-		subtitle,
 		children,
+		icon: Icon,
+		subtitle,
+		title,
 	}: {
-		icon: Component<{ class?: string }>;
-		title: string;
-		subtitle?: string;
 		children?: Snippet;
+		icon: Component<{ class?: string }>;
+		subtitle?: string;
+		title: string;
 	} = $props();
 </script>
 
 <div
-	class="border-border/70 flex flex-col items-center justify-center rounded-md border border-dashed py-20 text-center"
+	class="border-border flex flex-col items-center justify-center rounded-xl border px-6 py-16 text-center"
 >
-	<div class="panel mb-4 flex size-12 items-center justify-center rounded-md">
-		<Icon class="text-text-subtle size-5" />
-	</div>
-	<p class="text-text text-sm font-medium">{title}</p>
+	<Icon class="text-text-subtle mb-3 size-6" />
+	<p class="text-text font-semibold">{title}</p>
 	{#if subtitle}
-		<p class="text-text-subtle mt-1 text-xs">{subtitle}</p>
+		<p class="text-text-muted mt-0.5">{subtitle}</p>
 	{/if}
 	{#if children}
-		<div class="mt-5">
+		<div class="mt-5 flex flex-wrap justify-center gap-2">
 			{@render children()}
 		</div>
 	{/if}

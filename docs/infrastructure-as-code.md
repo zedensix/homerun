@@ -2,11 +2,11 @@
 
 Homerun can be managed with Terraform, OpenTofu or Pulumi: stacks, services and
 every setting the dashboard has, plus the objects around them. The
-**Infrastructure as Code** page (Integrations, needs the Infrastructure as code
-permission) lists your IaC projects. Each project picks a tool, keeps its state
-in a bucket on one of your [object stores](object-storage.md), covers a stack or
-a service, writes a starter configuration from what's already running and
-compares its state with the instance to show what changed outside it.
+**Infrastructure as code** page (under **Delivery**, needs the Infrastructure as
+code permission) lists your IaC projects. Each project picks a tool, keeps its
+state in a bucket on one of your [object stores](object-storage.md), covers a
+stack or a service, writes a starter configuration from what's already running
+and compares its state with the instance to show what changed outside it.
 
 ## Projects
 
@@ -17,7 +17,7 @@ compares its state with the instance to show what changed outside it.
   doesn't speak that protocol and keeps its own state in the bucket.
 - **What it manages**: a stack (its substacks included) or a service, searched
   by name, or nothing yet. It names the project when you haven't typed a name,
-  and it's what the Generate tab starts on.
+  and it's what the Generate files tab starts on.
 - **Name**, **Store**, **Bucket** (created when the store doesn't have it yet)
   and an optional **Folder in the bucket**.
 
@@ -25,7 +25,7 @@ The list shows each project's tool, what it manages, where its state lives, and
 for Terraform and OpenTofu the latest serial and when it was written, with a
 lock icon while a run holds the lock. Until an object store exists, the page
 points at Object Storage instead. A project's page has five tabs: **State**,
-**Generate**, **Drift**, **Credentials** and **Settings**.
+**Compare**, **Generate files**, **Credentials** and **Settings**.
 
 **Settings** renames the project, changes what it manages, or switches its tool.
 Switching between Terraform and OpenTofu changes nothing but the commands the
@@ -72,8 +72,8 @@ provider "homerun" {
 `endpoint` and `api_key` fall back to the `HOMERUN_ENDPOINT` and
 `HOMERUN_API_KEY` environment variables.
 
-A service's swarm placement (the Compute tab's node roles, label constraints and
-spread preferences) is one object attribute, applied in swarm mode only:
+A service's swarm placement (the Resources page's node roles, label constraints
+and spread preferences) is one object attribute, applied in swarm mode only:
 
 ```hcl
 resource "homerun_service" "api" {
@@ -113,7 +113,7 @@ change on every plan.
 | `homerun_bucket`                  | A bucket on a store, with its object expiration.                                                                                                                                                              |
 | `homerun_service_account`         | A service account and its permissions. Its id goes in a service's `auth_allowed_user_ids`; its API keys are minted outside Terraform, so no secret lands in the state.                                        |
 | `homerun_user`                    | A person's account: email, name, role and a custom role's permissions. Created without a password, like Users → Add user.                                                                                     |
-| `homerun_oauth_provider`          | An OAuth/OIDC sign-in provider (Authentication → Providers). `client_secret` is write-only; a login wall offers it as `oauth:<name>`.                                                                         |
+| `homerun_oauth_provider`          | An OAuth/OIDC sign-in provider (Settings → Sign-in). `client_secret` is write-only; a login wall offers it as `oauth:<name>`.                                                                                 |
 | `homerun_oidc_app`                | A "Sign in with Homerun" app: name, confidential or public (changing it replaces the app), token auth method, PKCE, consent. `client_id` and `discovery_url` are read-only.                                   |
 | `homerun_oidc_app_environment`    | One environment of an OIDC app: its `redirect_uris`, `allowed_origins` and `allow_localhost`. Nobody signs in to an app until it has one.                                                                     |
 | `homerun_oidc_app_secret`         | A client secret of a confidential OIDC app, for one environment. Its `secret` is generated on create and kept in the state; an imported one has none.                                                         |
@@ -123,8 +123,8 @@ change on every plan.
 | `homerun_tls_settings`            | Settings → TLS: the instance certificate.                                                                                                                                                                     |
 | `homerun_error_pages`             | Settings → Error pages: branding and page texts.                                                                                                                                                              |
 | `homerun_ip_ban_settings`         | Settings → IP bans: when an address gets banned, and the CrowdSec push.                                                                                                                                       |
-| `homerun_authentication_settings` | The Authentication page's switches: emailed codes and links, featured sign-in methods, passkey and two-factor requirements.                                                                                   |
-| `homerun_registry_settings`       | Docker Registry → Settings: auth and public hostname.                                                                                                                                                         |
+| `homerun_authentication_settings` | The Settings → Sign-in switches: emailed codes and links, featured sign-in methods, passkey and two-factor requirements.                                                                                      |
+| `homerun_registry_settings`       | Registries → Settings: auth and public hostname.                                                                                                                                                              |
 | `homerun_remote_host`             | A build server: a Docker daemon (`docker_host`, optional TLS) or a Homerun Agent (`agent_url`, `agent_token`, checked against the agent). An enrolled server can be imported.                                 |
 | `homerun_domain`                  | A domain Homerun manages, linked to a DNS connection's zone or not, with its record target and automation switch.                                                                                             |
 | `homerun_dns_record`              | A record made by hand at a domain's DNS provider.                                                                                                                                                             |
@@ -177,7 +177,7 @@ How the attributes behave:
   it replaces the provider. Every save fetches its discovery document first. A
   login wall method that isn't enabled on the instance, a wall with no method,
   or a malformed `auth_allowed_emails` entry is refused by the API, and the
-  apply fails with the reason, like the Security tab would. Homerun's own OIDC
+  apply fails with the reason, like the Security page would. Homerun's own OIDC
   apps (Sign in with Homerun) are three resources: the app, then an environment
   per set of callback URLs, then for a confidential app a secret per
   environment, wired to the app with `environment_id`. Rotate a secret by adding
@@ -209,12 +209,12 @@ and the
 [OpenTofu Registry](https://search.opentofu.org/provider/zedensix/homerun), with
 a version for every Homerun release, so `terraform init` (or `tofu init`)
 downloads it like any other provider: nothing to build or install by hand. A
-project's **Generate** tab has the commands to run for its tool, with your
+project's **Generate files** tab has the commands to run for its tool, with your
 instance's URL filled in.
 
 ## Generating a configuration
 
-A project's **Generate** tab writes the configuration for one stack or one
+A project's **Generate files** tab writes the configuration for one stack or one
 service (Terraform files for Terraform and OpenTofu, a
 [Pulumi program](#generating-a-pulumi-program) for Pulumi), never the whole
 instance at once: a project per stack or service keeps each plan small and each
@@ -287,7 +287,7 @@ values. The CLI then prints the files it wrote and the commands to run next.
 
 A Terraform or OpenTofu project's **State** tab keeps its state in the project's
 bucket through Terraform's `http` backend. It shows the block to paste (the
-Generate tab's files already have it), the lock and the versions:
+**Generate files** tab's files already have it), the lock and the versions:
 
 ```hcl
 terraform {
@@ -330,29 +330,29 @@ access key for the bucket (from the Credentials tab) in `AWS_ACCESS_KEY_ID` and
 `AWS_SECRET_ACCESS_KEY`. Pulumi then keeps its own history and locks in the
 bucket; the versions, diff and rollback above only cover Terraform and OpenTofu.
 
-## Drift
+## Comparing with the instance
 
-A project's **Drift** tab compares its state with the instance, through the same
-mapping the provider uses. For Terraform and OpenTofu it reads the latest
+A project's **Compare** tab compares its state with the instance, through the
+same mapping the provider uses. For Terraform and OpenTofu it reads the latest
 version of the state; for Pulumi it reads the stack's checkpoint, the file
 Pulumi's backend keeps under `.pulumi/stacks/` in the project's folder of the
 bucket. When the folder holds more than one Pulumi stack, the tab lists them and
 starts on the one written last. Every Homerun resource in the state is compared
 with the live object:
 
-- **Drifted**: an attribute changed outside the tool, with the value in the
+- **Changed**: an attribute changed outside the tool, with the value in the
   state and the live one. A sensitive attribute (env vars) only says it changed.
   `terraform plan` (or `pulumi preview`) shows it, and applying puts it back
   unless the configuration changes too.
 - **Missing**: in the state, deleted on the instance. Applying creates it again.
-- **Unmanaged**: running, with no resource in this state. The Generate tab
-  writes the configuration that imports it.
+- **Not managed**: running, with no resource in this state. The **Generate
+  files** tab writes the configuration that imports it.
 
 Write-only attributes can't be compared and are left out, and so are the values
 Pulumi encrypts in its checkpoint (secret outputs, env vars among them) and
 attributes the state doesn't carry (one the installed provider version doesn't
 know yet). Instance settings are compared when the state manages them, and never
-listed as unmanaged.
+listed as not managed.
 
 ## Pulumi
 
@@ -394,18 +394,18 @@ new homerun.Service("api", {
 });
 ```
 
-A Pulumi project's Generate tab shows these snippets with your instance's URL
-filled in. Lists take a plural name, the way the Terraform bridge names them
-(`cap_add` is `capAdds`, `command` is `commands`).
+A Pulumi project's **Generate files** tab shows these snippets with your
+instance's URL filled in. Lists take a plural name, the way the Terraform bridge
+names them (`cap_add` is `capAdds`, `command` is `commands`).
 
 ### Generating a Pulumi program
 
-A Pulumi project's **Generate** tab writes a TypeScript program for one stack or
-one service, covering the same objects as the Terraform files above. Every
-object is a `new homerun.X(...)` with the `import` option set to its id, so the
-first `pulumi up` adopts what already runs instead of creating it again, and
-references between objects are their `.id` (`stackId: appsStack.id`). Values a
-setting leaves at its default are left out. Download it as a zip or preview it
+A Pulumi project's **Generate files** tab writes a TypeScript program for one
+stack or one service, covering the same objects as the Terraform files above.
+Every object is a `new homerun.X(...)` with the `import` option set to its id,
+so the first `pulumi up` adopts what already runs instead of creating it again,
+and references between objects are their `.id` (`stackId: appsStack.id`). Values
+a setting leaves at its default are left out. Download it as a zip or preview it
 file by file:
 
 - `index.ts`: the program.

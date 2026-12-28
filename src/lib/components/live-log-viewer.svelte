@@ -1,16 +1,11 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import {
-		ArrowDown,
-		Loader2,
-		Pause,
-		Play,
-		RefreshCw,
-		Terminal,
-	} from "@lucide/svelte";
+	import { ArrowDown, Loader2, Pause, Play, RefreshCw } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
 	import { onDestroy, tick } from "svelte";
 
 	import AnsiLine from "#lib/components/ansi-line.svelte";
+	import State from "#lib/components/status/state.svelte";
 	import { appendCapped } from "#lib/ui/log-buffer.js";
 
 	// Extracted from the Logs tab (services/[serviceId]/logs/+page.svelte) so
@@ -170,50 +165,38 @@
 	}
 </script>
 
-<section class="panel rounded-md">
-	<div
-		class="border-border flex items-center justify-between gap-3 border-b px-5 py-4"
-	>
-		<div class="flex items-center gap-2">
-			<Terminal class="text-text-muted size-4" />
-			<h2 class="eyebrow">Logs</h2>
+<section class="flex flex-col gap-4">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex items-center gap-3.5">
+			<h2 class="section-title">Logs</h2>
 			{#if connected && paused}
-				<span class="flex items-center gap-1 text-xs text-amber-600">
-					<span class="size-1.5 rounded-full bg-amber-500"></span>
-					paused{held.length > 0 ? ` · ${held.length} new` : ""}
-				</span>
+				<State
+					label={held.length > 0 ? `Paused, ${held.length} new` : "Paused"}
+					tone="busy"
+				/>
 			{:else if connected}
-				<span class="flex items-center gap-1 text-xs text-green-600">
-					<span class="size-1.5 rounded-full bg-green-500"></span>
-					live
-				</span>
+				<State label="Live" tone="ok" />
 			{/if}
 		</div>
 		<div class="flex items-center gap-1">
-			<button
-				class="text-text-muted hover:bg-surface-2 hover:text-text flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50"
+			<Button
 				aria-pressed={paused}
 				disabled={!(connected || paused)}
 				onclick={togglePause}
-				type="button"
+				variant="ghost"
 			>
 				{#if paused}
-					<Play class="size-3.5" />
+					<Play class="size-4" />
 					Resume
 				{:else}
-					<Pause class="size-3.5" />
+					<Pause class="size-4" />
 					Pause
 				{/if}
-			</button>
-			<button
-				class="text-text-muted hover:bg-surface-2 hover:text-text flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50"
-				disabled={!workloadId}
-				onclick={reconnect}
-				type="button"
-			>
-				<RefreshCw class="size-3.5" />
+			</Button>
+			<Button disabled={!workloadId} onclick={reconnect} variant="ghost">
+				<RefreshCw class="size-4" />
 				Reconnect
-			</button>
+			</Button>
 		</div>
 	</div>
 
@@ -224,15 +207,15 @@
 			bind:this={logEl}
 		>
 			{#if !workloadId}
-				<p class="text-zinc-500">This service hasn't been deployed yet.</p>
+				<p class="text-text-subtle">This service hasn't been deployed yet.</p>
 			{:else if errored}
-				<p class="text-red-400">
+				<p class="text-bad">
 					Couldn't connect to the log stream{errorMessage
 						? `: ${errorMessage}`
 						: ". Try Reconnect."}
 				</p>
 			{:else if lines.length === 0}
-				<p class="flex items-center gap-2 text-zinc-500">
+				<p class="flex items-center gap-2 text-text-subtle">
 					<Loader2 class="size-3.5 animate-spin" />
 					Waiting for output…
 				</p>
@@ -243,14 +226,14 @@
 			{/if}
 		</div>
 		{#if !following && lines.length > 0}
-			<button
-				class="bg-surface text-text border-border-light hover:bg-surface-2 absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg transition-colors"
+			<Button
+				class="absolute right-4 bottom-4"
 				onclick={jumpToLatest}
-				type="button"
+				variant="outline"
 			>
-				<ArrowDown class="size-3.5" />
+				<ArrowDown class="size-4" />
 				Jump to latest
-			</button>
+			</Button>
 		{/if}
 	</div>
 </section>

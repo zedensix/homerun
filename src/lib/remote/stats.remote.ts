@@ -34,16 +34,6 @@ export interface WorkstationUsage {
 	memUsedMb: number;
 }
 
-export interface ServiceUsage {
-	cpuPercent: number;
-	id: string;
-	memUsedMb: number;
-	name: string;
-	netRxBytes: number;
-	netTxBytes: number;
-	status: string;
-}
-
 export const getStatHistory = query(
 	historyInput,
 	async ({ range, serviceId, workstationId }): Promise<StatPoint[]> => {
@@ -64,27 +54,6 @@ export const getStatHistory = query(
 		return await StatSampleDTO.history(range, serviceId);
 	},
 );
-
-/** Every service the caller owns with its newest sample, for the dashboard's sortable usage table. */
-export const getServiceUsage = query(async (): Promise<ServiceUsage[]> => {
-	requirePermission("services", "read");
-	const [services, latest] = await Promise.all([
-		ServiceDTO.list(),
-		StatSampleDTO.latestPerService(),
-	]);
-	return services.map((svc) => {
-		const sample = latest.get(svc.id);
-		return {
-			cpuPercent: sample?.cpuPercent ?? 0,
-			id: svc.id,
-			memUsedMb: sample?.memUsedMb ?? 0,
-			name: svc.name,
-			netRxBytes: sample?.netRxBytes ?? 0,
-			netTxBytes: sample?.netTxBytes ?? 0,
-			status: svc.currentStatus,
-		};
-	});
-});
 
 /** The caller's workstations' newest samples, keyed by workstation id; stopped ones and ones never sampled are left out. */
 export const getWorkstationUsage = query(

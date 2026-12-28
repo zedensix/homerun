@@ -28,7 +28,6 @@ const { PipelineWebhookService } =
 	await import("../../../src/lib/services/pipeline/webhook.service");
 const { pipelineSpanToken } =
 	await import("../../../src/lib/tracing/ingest-token");
-const { formatRunDuration } = await import("../../../src/lib/pipelines/list");
 
 type Repo = Parameters<typeof PipelineService.sync>[0];
 
@@ -492,12 +491,5 @@ describe("PipelineService.globalOverview", () => {
 			["a/a", 0, 1],
 			["c/c", 0, 0],
 		]);
-	});
-});
-
-describe("formatRunDuration", () => {
-	test("shows a dash until a run finishes", () => {
-		expect(formatRunDuration(null)).toBe("—");
-		expect(formatRunDuration(90_000)).toBe("1 min 30 s");
 	});
 });

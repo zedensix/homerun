@@ -143,7 +143,7 @@ const SHOTS: Shot[] = [
 	},
 	{
 		doc: "/services/new",
-		expect: /Deploy a Service/i,
+		expect: /Deploy a service/i,
 		name: "deploy",
 		path: () => "/services/new",
 	},
@@ -183,7 +183,7 @@ const SHOTS: Shot[] = [
 	},
 	{
 		doc: "/api-docs",
-		expect: /API Docs/i,
+		expect: /API docs/i,
 		name: "api-docs",
 		path: () => "/api-docs",
 	},

@@ -1,23 +1,26 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { ArrowLeft, FolderOpen, Settings } from "@lucide/svelte";
 
-	import SectionNav from "#lib/components/section-nav.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import TabNav from "#lib/components/tab-nav.svelte";
 
-	const { children } = $props();
+	const { children, data } = $props();
 
 	const params = $derived({
 		bucket: page.params.bucket ?? "",
 		storeId: page.params.storeId ?? "",
 	});
-	const sections = $derived([
+	const store = $derived(
+		data.stores.find((candidate) => candidate.id === params.storeId),
+	);
+	const tabs = $derived([
 		{
 			href: resolve(
 				"/(protected)/object-storage/[storeId]/buckets/[bucket]",
 				params,
 			),
-			icon: Settings,
+			id: "settings",
 			label: "Settings",
 		},
 		{
@@ -25,22 +28,19 @@
 				"/(protected)/object-storage/[storeId]/buckets/[bucket]/files",
 				params,
 			),
-			icon: FolderOpen,
+			id: "files",
 			label: "Files",
 		},
 	]);
 </script>
 
-<a
-	class="text-text-muted hover:text-text mb-5 inline-flex items-center gap-1 text-sm"
-	href={resolve("/(protected)/object-storage")}
->
-	<ArrowLeft class="size-4" />
-	All buckets
-</a>
-
-<div>
-	<SectionNav hubLabel="Bucket" label="Bucket sections" {sections}>
-		{@render children()}
-	</SectionNav>
+<div class="page">
+	<PageHeader
+		description={store ? `On ${store.name}` : undefined}
+		title={params.bucket}
+	/>
+	<TabNav
+		active={page.route.id?.endsWith("/files") ? "files" : "settings"}
+		{tabs}>{@render children()}</TabNav
+	>
 </div>

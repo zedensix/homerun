@@ -12,13 +12,11 @@ async function signIn(page: Page) {
 }
 
 test.describe.serial("pipelines", () => {
-	test("the sidebar's Observability section opens the Pipelines page", async ({
+	test("the sidebar's Operations section opens the Pipelines page", async ({
 		page,
 	}) => {
 		await signIn(page);
-		await page
-			.getByRole("button", { exact: true, name: "Observability" })
-			.click();
+		await page.getByRole("link", { exact: true, name: "Operations" }).click();
 		await page.getByRole("link", { exact: true, name: "Pipelines" }).click();
 		await expect(page).toHaveURL(/\/pipelines$/);
 		await expect(
@@ -33,13 +31,15 @@ test.describe.serial("pipelines", () => {
 		await signIn(page);
 		await page.goto("/pipelines");
 		await page
-			.getByRole("link", { name: "Watch repositories" })
+			.getByRole("link", { name: "Watch a repository" })
 			.first()
 			.click();
 		await expect(page).toHaveURL(/\/pipelines\/new$/);
 		await expect(page.getByText("No git provider connected")).toBeVisible();
 		await expect(
-			page.getByRole("link", { name: "Git Providers" }),
+			page
+				.locator("#main-content")
+				.getByRole("link", { name: "Git providers" }),
 		).toBeVisible();
 	});
 
@@ -50,13 +50,14 @@ test.describe.serial("pipelines", () => {
 		await page.goto("/services/new");
 		await page.locator("#name").fill("pipelines-unlinked");
 		await page.locator("#image").fill("nginx");
-		await page.getByRole("button", { name: "Next" }).click();
+		await page
+			.getByRole("button", { name: /^Networking/ })
+			.last()
+			.click();
 		await page.locator("#containerPort").fill("80");
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Create service" }).click();
+		await page
+			.getByRole("button", { name: "Create without deploying" })
+			.click();
 		await expect(page).toHaveURL(/\/services\/[0-9a-f-]{36}$/);
 		await page.goto(`${page.url()}/observability/pipelines`);
 		await expect(page.getByText("No repository linked")).toBeVisible();

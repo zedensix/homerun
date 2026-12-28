@@ -16,6 +16,26 @@ import {
 	user,
 } from "../../src/lib/server/db/schema";
 
+const COMMIT_MESSAGES = [
+	"Fix checkout total rounding",
+	"Upgrade queue client",
+	"Cache product images for a day",
+	"Drop the legacy login page",
+	"Speed up the search index",
+	"New pricing page",
+];
+
+const GIT_SLUGS = new Set(["blog", "shop"]);
+
+const COMMITS = [
+	"a41f9c2",
+	"7be0d13",
+	"5c1e77a",
+	"19c4e80",
+	"e02b6f4",
+	"88d3a10",
+];
+
 /** The account design mode signs in with. */
 export const DESIGN_ACCOUNT = {
 	email: "design@homerun.local",
@@ -274,16 +294,26 @@ export async function seedDesignData(pglite: PGlite): Promise<void> {
 		const deploys =
 			entry.slug === "drive"
 				? [2, 2.1, 2.2, 52]
-				: [4 + index * 5, 30 + index * 3];
+				: entry.slug === "shop"
+					? [2, 26, 27, 220, 268, 390]
+					: [4 + index * 5, 30 + index * 3];
 		for (const [n, hoursAgo] of deploys.entries()) {
 			const at = now - hoursAgo * HOUR;
-			const failed = entry.slug === "web" && n === 1;
+			const failed =
+				(entry.slug === "web" && n === 1) || (entry.slug === "shop" && n === 2);
+			const git = GIT_SLUGS.has(entry.slug);
 			await db.insert(deployment).values({
 				createdAt: new Date(at),
 				errorMessage: failed
 					? "Health check failed: connection refused on :8080"
 					: null,
 				finishedAt: new Date(at + (60 + Math.round(rnd() * 240)) * 1000),
+				gitCommit: git ? `${COMMITS[n]}${"0".repeat(33)}` : null,
+				gitMessage:
+					git || n % 2 === 0
+						? COMMIT_MESSAGES[(index + n) % COMMIT_MESSAGES.length]
+						: null,
+				gitRef: git ? "main" : null,
 				health: failed ? "unhealthy" : "healthy",
 				id: crypto.randomUUID(),
 				imageRef: `${entry.image}:${entry.tag}`,
@@ -300,6 +330,7 @@ export async function seedDesignData(pglite: PGlite): Promise<void> {
 		if (entry.slug === "blog") {
 			await db.insert(deployment).values({
 				createdAt: new Date(now - 40_000),
+				gitMessage: "Add invoice export endpoint",
 				id: crypto.randomUUID(),
 				imageRef: `${entry.image}:${entry.tag}`,
 				log: `Pulling ${entry.image}:${entry.tag}\nDownloading layer 3/5`,

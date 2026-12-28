@@ -1,11 +1,15 @@
 <script lang="ts">
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { Plus, Upload } from "@lucide/svelte";
+	import { FolderKanban, ListChecks, Plus, Upload } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
 
+	import PageHeader from "#lib/components/page/header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { title } from "#lib/store/title.js";
 	import { Streamed } from "#lib/ui/streamed.svelte.js";
 
@@ -22,37 +26,48 @@
 		() => data.listing,
 	);
 
+	let selecting = $state(false);
+
+	const summary = $derived.by(() => {
+		if (!facets.current) {
+			return undefined;
+		}
+		const { stackCount, total } = facets.current;
+		const services = `${total} ${total === 1 ? "service" : "services"}`;
+		return stackCount > 0
+			? `${services} in ${stackCount} ${stackCount === 1 ? "stack" : "stacks"}.`
+			: `${services}.`;
+	});
+
 	onMount(() => title.set("Services"));
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-		<div class="flex min-w-0 items-baseline gap-2.5">
-			<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-				Services
-			</h1>
-			{#if facets.current}
-				<p class="text-text-subtle text-sm">
-					{[
-						`${facets.current.total} ${facets.current.total === 1 ? "service" : "services"}`,
-						facets.current.stackCount > 0 &&
-							`in ${facets.current.stackCount} ${facets.current.stackCount === 1 ? "stack" : "stacks"}`,
-					]
-						.filter(Boolean)
-						.join(" ")}
-				</p>
-			{/if}
-		</div>
-		<div class="flex items-center gap-2">
-			<Button href={resolve("services/import")} variant="outline"
-				><Upload class="size-4" />Import compose</Button
-			>
-
+<div class="page">
+	<PageHeader description={summary ?? "\u00a0"} title="Services">
+		{#snippet actions()}
+			<RowMenu class="max-md:hidden" label="More actions">
+				<DropdownMenu.Item onSelect={() => (selecting = !selecting)}>
+					<ListChecks class="size-4" />
+					{selecting ? "Stop selecting" : "Select services"}
+				</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={() => goto(resolve("services/import"))}>
+					<Upload class="size-4" />
+					Import a compose file
+				</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={() => goto(resolve("stacks/new"))}>
+					<FolderKanban class="size-4" />
+					New stack
+				</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={() => goto(resolve("stacks"))}>
+					<FolderKanban class="size-4" />
+					All stacks
+				</DropdownMenu.Item>
+			</RowMenu>
 			<Button href={resolve("services/new")}
 				><Plus class="size-4" />Deploy</Button
 			>
-		</div>
-	</div>
+		{/snippet}
+	</PageHeader>
 
 	{#if listing.current}
 		<ServicesList
@@ -61,20 +76,17 @@
 			listing={listing.current}
 			page={data.page}
 			perPage={data.perPage}
+			{selecting}
 			serviceDomain={data.serviceDomain}
 			view={data.view}
 		/>
 	{:else if listing.failed}
-		<div
-			class="border-border/70 text-text-muted rounded-md border border-dashed py-16 text-center text-sm"
-		>
-			Couldn't load the services.
-		</div>
+		<p class="text-text-muted py-6">Couldn't load the services.</p>
 	{:else}
-		<div aria-busy="true" class="space-y-3">
-			<Skeleton class="h-9 w-full" />
+		<div aria-busy="true" class="flex flex-col gap-5">
+			<Skeleton class="h-9 w-full max-w-lg" />
 			{#each { length: data.treeView ? 4 : 6 }, i (i)}
-				<Skeleton class="h-14 w-full" />
+				<Skeleton class="h-9 w-full" />
 			{/each}
 		</div>
 	{/if}

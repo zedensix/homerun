@@ -6,6 +6,7 @@
 	import { toast } from "svelte-sonner";
 
 	import { authClient } from "#lib/auth/client.js";
+	import Alert from "#lib/components/alert.svelte";
 	import AuthShell from "#lib/components/auth-shell.svelte";
 	import { title } from "#lib/store/title.js";
 	import { toastError } from "#lib/ui/toast.js";
@@ -47,16 +48,15 @@
 </script>
 
 <AuthShell
-	eyebrow="Sign in with Homerun"
 	heading="Allow {data.appName}?"
 	subheading="{data.appName} wants to sign you in with your Homerun account."
 >
-	<div class="space-y-5">
+	<div class="flex flex-col gap-6">
 		<div>
-			<p class="text-text-muted mb-2 text-sm">It will be able to see:</p>
+			<p class="text-text mb-2 font-semibold">It will see</p>
 			<ul class="space-y-2">
 				{#each data.scopes as scope (scope)}
-					<li class="text-text flex items-start gap-2 text-sm">
+					<li class="text-text-muted flex items-start gap-2">
 						<Check class="text-accent mt-0.5 size-4 shrink-0" />
 						{scope}
 					</li>
@@ -65,20 +65,18 @@
 		</div>
 
 		{#if data.discoveredFrom}
-			<p
-				class="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-600"
-			>
+			<Alert variant="warning">
 				This app described itself from <strong>{data.discoveredFrom}</strong>:
 				its name is whatever that site says. Only allow it if you started this
 				from an app you trust that lives there.
-			</p>
+			</Alert>
 		{/if}
 
-		<p class="text-text-subtle text-xs">Signed in as {data.signedInAs}</p>
+		<p class="text-text-muted">Signed in as {data.signedInAs}</p>
 
 		<div class="flex flex-col gap-2 sm:flex-row-reverse">
 			<Button
-				class="h-10 flex-1"
+				class="h-10 sm:flex-1"
 				disabled={pending !== null}
 				onclick={() => handleConsent(true)}
 			>
@@ -88,7 +86,7 @@
 				Allow
 			</Button>
 			<Button
-				class="h-10 flex-1"
+				class="h-10 sm:flex-1"
 				disabled={pending !== null}
 				onclick={() => handleConsent(false)}
 				variant="outline"

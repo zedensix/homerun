@@ -10,9 +10,8 @@
  * copy-pasted everywhere.
  */
 export const inputClass =
-	"w-full rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-text placeholder:text-text-subtle transition-all duration-200 focus:border-accent/50 focus:bg-surface focus:outline-none focus:ring-4 focus:ring-(--color-accent-light)";
+	"w-full rounded-md border border-border-light bg-bg px-3 py-2 text-text placeholder:text-text-subtle outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
-export const labelClass =
-	"block mb-1.5 text-xs font-medium text-text-muted tracking-wide";
+export const labelClass = "mb-1.5 block font-semibold text-text";
 
-export const errorClass = "mt-1.5 font-mono text-xs text-red-500";
+export const errorClass = "mt-1.5 text-xs text-bad";

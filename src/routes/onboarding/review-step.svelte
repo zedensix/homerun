@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { Rocket } from "@lucide/svelte";
-
 	import { isUiMode, UI_MODE_LABELS } from "#lib/ui/mode.js";
 
 	import StepPanel from "./step-panel.svelte";
@@ -29,12 +27,12 @@
 
 {#snippet reviewRow(term: string, value: string, mono = false)}
 	<div
-		class="flex items-baseline justify-between gap-4 border-b border-border/60 py-2.5 last:border-0"
+		class="flex items-baseline justify-between gap-4 border-b border-border py-3"
 	>
-		<dt class="text-text-muted shrink-0 text-sm">{term}</dt>
+		<dt class="text-text-muted shrink-0">{term}</dt>
 		<dd
-			class="text-text min-w-0 text-right text-sm break-all {mono
-				? 'text-xs'
+			class="text-text min-w-0 text-right font-semibold break-all {mono
+				? 'font-mono text-[0.8125rem]'
 				: ''}"
 		>
 			{value}
@@ -47,22 +45,7 @@
 	{hidden}
 	title="Review"
 >
-	<div
-		class="flex items-center gap-3 rounded-md border border-accent/25 bg-accent-light p-4"
-	>
-		<span
-			class="bg-accent/15 text-accent flex size-9 shrink-0 items-center justify-center rounded-md"
-		>
-			<Rocket class="size-4.5" />
-		</span>
-		<div class="min-w-0">
-			<p class="text-text text-sm font-medium">Ready to go</p>
-			<p class="text-text-muted text-xs">
-				Finishing unlocks the dashboard for this instance.
-			</p>
-		</div>
-	</div>
-	<dl>
+	<dl class="border-border border-t">
 		{@render reviewRow("Base domain", wizard.baseDomain || "—")}
 		{@render reviewRow("Origin", wizard.originPreview, true)}
 		{@render reviewRow(

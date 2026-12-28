@@ -10,11 +10,14 @@
 		Upload,
 	} from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
 
-	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import DeleteDialog from "#lib/components/data/delete-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
 	import { inputClass } from "#lib/components/form-styles.js";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
@@ -22,7 +25,7 @@
 
 	const { data } = $props();
 
-	onMount(() => title.set(`Object Storage · ${data.bucket}`));
+	onMount(() => title.set(`Object storage · ${data.bucket}`));
 
 	const filesHref = $derived(
 		resolve("/(protected)/object-storage/[storeId]/buckets/[bucket]/files", {
@@ -40,28 +43,20 @@
 	let folderName = $state("");
 	let picked = $state(0);
 	let uploading = $state(false);
-	let confirmOpen = $state(false);
-	let pendingKey = $state("");
-	let pendingForm: HTMLFormElement | null = null;
+	let deleteDialog = $state<ReturnType<typeof DeleteDialog>>();
 
 	function folderHref(prefix: string): string {
 		return prefix
 			? `${filesHref}?${new URLSearchParams({ prefix })}`
 			: filesHref;
 	}
-
-	function requestDelete(event: MouseEvent, key: string) {
-		pendingForm = (event.currentTarget as HTMLElement).closest("form");
-		pendingKey = key;
-		confirmOpen = true;
-	}
 </script>
 
-<div class="space-y-4">
-	<div class="panel flex flex-wrap items-center gap-3 rounded-md px-4 py-3">
+<div class="flex flex-col gap-5">
+	<div class="flex flex-wrap items-center gap-3">
 		<nav
 			aria-label="Folder"
-			class="flex min-w-0 flex-1 flex-wrap items-center gap-1 font-mono text-sm"
+			class="flex min-w-0 flex-1 flex-wrap items-center gap-1"
 		>
 			<a class="text-text-muted hover:text-text" href={folderHref("")}
 				>{data.bucket}</a
@@ -91,14 +86,14 @@
 		>
 			<input name="prefix" type="hidden" value={data.prefix} />
 			<input
-				class="{inputClass} h-8 w-40"
+				class="{inputClass} h-9 w-40"
 				aria-label="New folder name"
 				autocomplete="off"
 				name="name"
 				placeholder="New folder"
 				bind:value={folderName}
 			/>
-			<Button disabled={!folderName} size="sm" type="submit" variant="outline">
+			<Button disabled={!folderName} type="submit" variant="outline">
 				<FolderPlus class="size-4" />
 				Create
 			</Button>
@@ -138,7 +133,7 @@
 				}}
 				type="file"
 			/>
-			<Button disabled={picked === 0 || uploading} size="sm" type="submit">
+			<Button disabled={picked === 0 || uploading} type="submit">
 				<Upload class="size-4" />
 				Upload
 			</Button>
@@ -152,101 +147,78 @@
 			title={data.prefix ? "This folder is empty" : "This bucket is empty"}
 		/>
 	{:else}
-		<div class="panel overflow-x-auto rounded-md">
-			<table class="w-full text-sm">
-				<thead>
-					<tr
-						class="border-border text-text-muted border-b text-left text-xs uppercase"
+		<TableFrame label="Files" minWidth="35rem">
+			<thead>
+				<tr>
+					<th class="w-[56%]" scope="col">Name</th>
+					<th class="w-[14%]" scope="col">Size</th>
+					<th class="w-[16%]" scope="col">Changed</th>
+					<th class="w-[14%]" scope="col"
+						><span class="sr-only">Actions</span></th
 					>
-						<th class="px-4 py-3 font-medium">Name</th>
-						<th class="hidden px-4 py-3 font-medium md:table-cell">Size</th>
-						<th class="hidden px-4 py-3 font-medium md:table-cell">Modified</th>
-						<th class="px-4 py-3"><span class="sr-only">Actions</span></th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.listing.folders as folder (folder)}
+					<tr data-row>
+						<th scope="row">
+							<a class="flex items-center gap-3" href={folderHref(folder)}>
+								<Folder class="text-text-subtle size-4 shrink-0" />
+								<span class="text-text font-medium wrap-anywhere"
+									>{folder.slice(data.prefix.length)}</span
+								>
+							</a>
+						</th>
+						<td colspan="3"></td>
 					</tr>
-				</thead>
-				<tbody>
-					{#each data.listing.folders as folder (folder)}
-						<tr
-							class="border-border/60 hover:bg-surface-2 group relative border-b last:border-0"
-						>
-							<td class="px-4 py-3" colspan="4">
-								<a
-									class="text-text group-hover:text-accent inline-flex items-center gap-2 font-mono after:absolute after:inset-0"
-									href={folderHref(folder)}
+				{/each}
+				{#each data.listing.objects as object (object.key)}
+					<tr class="[&>*]:py-1!" data-row>
+						<th scope="row">
+							<span class="flex items-center gap-3">
+								<File class="text-text-subtle size-4 shrink-0" />
+								<span class="text-text font-medium wrap-anywhere"
+									>{object.key.slice(data.prefix.length)}</span
 								>
-									<Folder class="text-accent size-4" />
-									{folder.slice(data.prefix.length)}
-								</a>
-							</td>
-						</tr>
-					{/each}
-					{#each data.listing.objects as object (object.key)}
-						<tr
-							class="border-border/60 hover:bg-surface-2 border-b last:border-0"
-						>
-							<td class="px-4 py-3">
-								<span
-									class="text-text inline-flex items-center gap-2 font-mono break-all"
+							</span>
+						</th>
+						<td class="whitespace-nowrap">{formatBytes(object.size)}</td>
+						<td class="whitespace-nowrap">
+							{object.lastModified ? timeAgo(object.lastModified) : ""}
+						</td>
+						<td>
+							<div class="flex items-center justify-end gap-1">
+								<Button
+									class="text-text-muted"
+									aria-label="Download {object.key}"
+									href="{downloadHref}?{new URLSearchParams({
+										key: object.key,
+									})}"
+									size="icon"
+									variant="ghost"
 								>
-									<File class="text-text-subtle size-4 shrink-0" />
-									{object.key.slice(data.prefix.length)}
-								</span>
-							</td>
-							<td
-								class="text-text-muted hidden px-4 py-3 tabular-nums md:table-cell"
-								>{formatBytes(object.size)}</td
-							>
-							<td class="text-text-muted hidden px-4 py-3 md:table-cell">
-								{object.lastModified ? timeAgo(object.lastModified) : "—"}
-							</td>
-							<td class="px-4 py-3">
-								<span class="flex justify-end gap-1">
-									<Button
-										aria-label="Download {object.key}"
-										href="{downloadHref}?{new URLSearchParams({
-											key: object.key,
-										})}"
-										size="icon-sm"
-										variant="ghost"
+									<Download class="size-4" />
+								</Button>
+								<RowMenu class="ml-0" label="Actions for {object.key}">
+									<DropdownMenu.Item
+										onSelect={() =>
+											deleteDialog?.ask({ id: object.key, name: object.key })}
+										variant="destructive"
 									>
-										<Download class="size-4" />
-									</Button>
-									<form
-										action="?/delete"
-										method="POST"
-										{@attach enhanced(
-											enhanceToast({
-												error: "Couldn't delete the file.",
-												loading: "Deleting the file",
-												success: "File deleted.",
-											}),
-										)}
-									>
-										<input name="key" type="hidden" value={object.key} />
-										<Button
-											class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
-											aria-label="Delete {object.key}"
-											onclick={(event: MouseEvent) =>
-												requestDelete(event, object.key)}
-											size="icon-sm"
-											type="button"
-											variant="ghost"
-										>
-											<Trash2 class="size-4" />
-										</Button>
-									</form>
-								</span>
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+										<Trash2 class="size-4" />Delete
+									</DropdownMenu.Item>
+								</RowMenu>
+							</div>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</TableFrame>
 	{/if}
 
 	{#if data.listing.nextToken}
 		<div class="flex justify-end gap-2">
-			<Button href={folderHref(data.prefix)} size="sm" variant="outline"
+			<Button href={folderHref(data.prefix)} variant="outline"
 				>First page</Button
 			>
 			<Button
@@ -254,7 +226,6 @@
 					prefix: data.prefix,
 					token: data.listing.nextToken,
 				})}"
-				size="sm"
 				variant="outline"
 			>
 				Next page
@@ -263,10 +234,12 @@
 	{/if}
 </div>
 
-<ConfirmDialog
-	bind:open={confirmOpen}
-	confirmLabel="Delete"
-	description={`Delete ${pendingKey}? It's removed from the bucket for good.`}
-	onConfirm={() => pendingForm?.requestSubmit()}
+<DeleteDialog
+	bind:this={deleteDialog}
+	description={(name) => `Delete ${name}? There's no getting it back.`}
+	error="Couldn't delete the file."
+	field="key"
+	loading="Deleting the file"
+	success="File deleted."
 	title="Delete this file?"
 />

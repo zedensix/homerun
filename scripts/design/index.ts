@@ -8,8 +8,11 @@ import Bun from "bun";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 
+import { seedDelivery } from "./delivery";
 import { startMockWorker } from "./mock-worker";
 import { DESIGN_ACCOUNT, seedDesignData } from "./seed";
+import { seedData } from "./seed-data";
+import { seedOperations } from "./seed-operations";
 
 const DB_PORT = Number(process.env.DESIGN_DB_PORT ?? 54_329);
 const WORKER_PORT = Number(process.env.DESIGN_WORKER_PORT ?? 54_330);
@@ -42,6 +45,9 @@ say("starting an in-memory Postgres (PGlite), nothing is kept between runs");
 const pglite = await PGlite.create({ extensions: { pg_trgm } });
 await migrate(drizzle(pglite), { migrationsFolder: "drizzle" });
 await seedDesignData(pglite);
+await seedData(pglite, WORKER_PORT);
+await seedOperations(pglite);
+await seedDelivery(pglite, WORKER_PORT);
 say("database migrated and seeded");
 const dbServer = new PGLiteSocketServer({ db: pglite, port: DB_PORT });
 await dbServer.start();
@@ -68,7 +74,7 @@ const app = Bun.spawn(
 			DATABASE_POOL_MAX: "1",
 			DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${DB_PORT}/postgres`,
 			HOMERUN_DISABLE_AUTH_RATE_LIMIT: "1",
-			HOMERUN_MIRROR_URL: "http://127.0.0.1:1",
+			HOMERUN_MIRROR_URL: `http://127.0.0.1:${WORKER_PORT}`,
 			ORIGIN,
 			TRAEFIK_DYNAMIC_CONFIG_DIR: "node_modules/.cache/homerun/design-traefik",
 			WORKER_URL: `http://127.0.0.1:${WORKER_PORT}`,

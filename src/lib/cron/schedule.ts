@@ -96,21 +96,3 @@ export function scheduleToCron(schedule: Schedule): string {
 			return `${minute} ${hour} ${schedule.dayOfMonth} * *`;
 	}
 }
-
-/** One plain-English line for a picker state, e.g. "Every Monday at 03:00". */
-export function describeSchedule(schedule: Schedule): string {
-	switch (schedule.mode) {
-		case "hourly":
-			return `Every hour at :${pad(schedule.minute)}`;
-		case "daily":
-			return `Every day at ${schedule.time}`;
-		case "weekly":
-			return `Every ${WEEKDAYS[schedule.weekday]} at ${schedule.time}`;
-		case "monthly":
-			return `On day ${schedule.dayOfMonth} of every month at ${schedule.time}`;
-		default:
-			return schedule.custom.trim()
-				? `Cron: ${schedule.custom.trim()}`
-				: "No schedule";
-	}
-}

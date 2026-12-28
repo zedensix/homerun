@@ -29,7 +29,8 @@
 	}
 
 	interface Props {
-		children: Snippet;
+		/** What opens the menu, wrapped in a block. */
+		children?: Snippet;
 		/** What this service points at, offered under "Unlink from" when set. */
 		links?: LinkedService[];
 		onaction: (op: "delete" | "restart" | "start" | "stop", id: string) => void;
@@ -37,6 +38,8 @@
 		onlink: (service: Service) => void;
 		onungroup: (service: Service) => void;
 		onunlink?: (service: Service, target: LinkedService) => void;
+		/** The same, for an element that must carry the trigger itself, like a table row. */
+		row?: Snippet<[Record<string, unknown>]>;
 		service: Service;
 	}
 
@@ -49,13 +52,20 @@
 		ongroup,
 		onungroup,
 		onunlink,
+		row,
 	}: Props = $props();
 </script>
 
 <ContextMenu.Root>
-	<ContextMenu.Trigger class="block h-full">
-		{@render children()}
-	</ContextMenu.Trigger>
+	{#if row}
+		<ContextMenu.Trigger>
+			{#snippet child({ props })}{@render row(props)}{/snippet}
+		</ContextMenu.Trigger>
+	{:else}
+		<ContextMenu.Trigger class="block h-full">
+			{@render children?.()}
+		</ContextMenu.Trigger>
+	{/if}
 	<ContextMenu.Content class="w-56">
 		<ContextMenu.Item onSelect={() => onaction("restart", service.id)}>
 			<RotateCw class="size-4" />

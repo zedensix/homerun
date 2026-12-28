@@ -1,65 +1,32 @@
 <script lang="ts">
-	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, History, RotateCcw, ScrollText } from "@lucide/svelte";
+	import { ChevronLeft } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import CheckBox from "#lib/components/check-box.svelte";
-	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
-	import EnvironmentBadge from "#lib/components/environment-badge.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import StatusBadge from "#lib/components/status/badge.svelte";
+	import RollBackDialog from "#lib/components/deploy/roll-back-dialog.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import { changeDetail, changeLine, shortImage } from "#lib/deploy/change.js";
 	import { historyTriggerLabel } from "#lib/deploy/trigger.js";
+	import { tookLabel } from "#lib/operations/time.js";
 	import { title } from "#lib/store/title.js";
-	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
-	import { enhanceToast } from "#lib/ui/toast.js";
+	import { deploymentState, revisionState } from "#lib/ui/state.js";
 
 	const { data } = $props();
 	const service = $derived(data.service);
 	const revision = $derived(data.revision);
+
+	onMount(() => title.set(`${data.serviceLabel} · Deployment`));
+
+	let picked = $state.raw<typeof revision | null>(null);
+
 	const imageRef = $derived(
 		revision.imageRef ?? `${service.image}:${service.tag}`,
 	);
-
-	onMount(() => title.set(`${data.serviceLabel} · Revision`));
-
-	let confirmOpen = $state(false);
-	let revisionForm = $state<HTMLFormElement | null>(null);
-	let deploying = $state(false);
-	let restoreConfig = $state(false);
-
-	const HEALTH_LABELS = {
-		healthy: {
-			class: "border-emerald-500/30 text-emerald-600",
-			label: "Healthy",
-		},
-		rolled_back: {
-			class: "border-red-500/30 text-red-600",
-			label: "Rolled back",
-		},
-		unhealthy: { class: "border-red-500/30 text-red-600", label: "Unhealthy" },
-		watching: {
-			class: "border-amber-500/30 text-amber-600",
-			label: "Checking health",
-		},
-	};
-
-	function took(
-		startedAt: Date | null,
-		finishedAt: Date | null,
-	): string | null {
-		if (!(startedAt && finishedAt)) {
-			return null;
-		}
-		const seconds = Math.round(
-			(new Date(finishedAt).getTime() - new Date(startedAt).getTime()) / 1000,
-		);
-		return `${Math.max(1, seconds)}s`;
-	}
-
 	const commitHref = $derived.by(() => {
 		const url = service.gitUrl;
 		if (!(revision.gitCommit && url?.startsWith("http"))) {
@@ -67,232 +34,140 @@
 		}
 		return `${url.replace(/\.git$/, "").replace(/\/$/, "")}/commit/${revision.gitCommit}`;
 	});
-
-	const facts = $derived([
-		["Deployed", timeAgo(revision.createdAt)],
-		[
-			"Last deployed",
-			revision.lastDeployedAt ? timeAgo(revision.lastDeployedAt) : "-",
-		],
-		["Took", took(revision.startedAt, revision.finishedAt) ?? "-"],
-		["Redeploys", String(revision.redeployCount)],
-		["Digest", revision.imageDigest ?? "-"],
-		[
-			"Image",
-			revision.deployable
-				? revision.retained
-					? "Retained"
-					: "Not retained"
-				: "-",
-		],
-	]);
+	const kept = $derived(
+		!revision.deployable ? "Never ran" : revision.retained ? "Yes" : "No",
+	);
 </script>
 
-<div class="space-y-6">
-	<div class="space-y-3">
-		<a
-			class="text-text-muted hover:text-text inline-flex items-center gap-1 text-sm"
-			href={resolve(
-				"/(protected)/services/[serviceId]/environments/revisions",
-				{
-					serviceId: service.id,
-				},
-			)}
-		>
-			<ArrowLeft class="size-3.5" />
-			All revisions
-		</a>
-		<div class="flex flex-wrap items-start justify-between gap-3">
-			<div class="min-w-0 space-y-1">
-				<div class="flex flex-wrap items-center gap-2">
-					<StatusBadge status={revision.status} />
-					<EnvironmentBadge environment={revision.environment} />
-					{#if revision.current}
-						<span
-							class="border-accent/40 text-accent rounded-sm border px-1.5 py-px text-[0.625rem] font-semibold tracking-[0.08em] uppercase"
-						>
-							Current
-						</span>
-					{/if}
-					{#if revision.health}
-						<span
-							class="rounded-sm border px-1.5 py-px text-[0.625rem] font-semibold tracking-[0.08em] uppercase {HEALTH_LABELS[
-								revision.health
-							].class}"
-						>
-							{HEALTH_LABELS[revision.health].label}
-						</span>
-					{/if}
-				</div>
-				<h2 class="text-text font-mono text-base font-semibold break-all">
-					{imageRef}
-				</h2>
-				{#if revision.gitCommit}
-					<p class="text-text-muted font-mono text-xs break-all">
-						{#if commitHref}
-							<a
-								class="text-accent underline"
-								href={commitHref}
-								rel="noreferrer"
-								target="_blank"
-							>
-								{revision.gitRef
-									? `${revision.gitRef}@`
-									: ""}{revision.gitCommit.slice(0, 7)}
-							</a>
-						{:else}
-							{revision.gitRef
-								? `${revision.gitRef}@`
-								: ""}{revision.gitCommit.slice(0, 7)}
-						{/if}
-					</p>
-				{/if}
-			</div>
-			{#if revision.deployable && !revision.current}
-				<Button
-					disabled={deploying}
-					onclick={() => {
-						restoreConfig = false;
-						confirmOpen = true;
-					}}
-					size="sm"
-					type="button"
-					variant="outline"
-				>
-					<RotateCcw class="size-3.5" />
-					Deploy this revision
-				</Button>
-			{/if}
-		</div>
-	</div>
-
-	<dl
-		class="panel grid grid-cols-2 gap-4 rounded-md p-4 sm:grid-cols-3 lg:grid-cols-6"
+<div class="flex flex-col gap-2">
+	<a
+		class="text-text-muted hover:text-text -ml-1 inline-flex items-center gap-1 self-start font-semibold"
+		href={resolve("/(protected)/services/[serviceId]/environments/revisions", {
+			serviceId: service.id,
+		})}
 	>
-		{#each facts as [name, value] (name)}
-			<div class="min-w-0">
-				<dt class="text-text-subtle text-xs">{name}</dt>
-				<dd class="text-text truncate font-mono text-sm" title={value}>
-					{value}
+		<ChevronLeft class="size-4" />
+		All deployments
+	</a>
+	<div class="flex flex-wrap items-start justify-between gap-4">
+		<div class="flex min-w-0 flex-col gap-1">
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+				<h2 class="text-xl font-extrabold tracking-[-0.01em] wrap-anywhere">
+					{changeLine(revision)}
+				</h2>
+				<State {...revisionState(revision)} />
+			</div>
+			<p class="text-text-muted">{changeDetail(revision)}</p>
+		</div>
+		{#if revision.deployable && !revision.current}
+			<Button onclick={() => (picked = revision)} variant="outline">
+				Roll back to this
+			</Button>
+		{/if}
+	</div>
+</div>
+
+{#if revision.errorMessage || revision.healthReason}
+	<p class="text-bad font-semibold wrap-anywhere">
+		{revision.errorMessage ?? revision.healthReason}
+	</p>
+{/if}
+
+<div class="flex flex-wrap gap-x-16 gap-y-10">
+	<PageSection class="min-w-0 flex-[999_1_420px]" title="Log">
+		{#if revision.log}
+			<DeployLogPanel errorMessage={revision.errorMessage} log={revision.log} />
+		{:else}
+			<p class="text-text-muted">No log was recorded.</p>
+		{/if}
+	</PageSection>
+	<section class="min-w-0 flex-[1_1_280px]">
+		<h2 class="section-title">Details</h2>
+		<dl class="fact-list mt-1">
+			<div>
+				<dt>Image</dt>
+				<dd class="font-mono text-xs" title={imageRef}>
+					{shortImage(imageRef)}
 				</dd>
 			</div>
-		{/each}
-	</dl>
-
-	{#if revision.healthReason}
-		<p
-			class="rounded-md border border-red-500/30 px-4 py-3 text-sm text-red-600"
-		>
-			{revision.healthReason}
-		</p>
-	{/if}
-
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="The latest attempt's deploy log."
-			icon={ScrollText}
-			title="Log"
-		/>
-		{#if revision.errorMessage}
-			<p class="px-5 pt-3 text-xs text-red-500">{revision.errorMessage}</p>
-		{/if}
-		{#if revision.log}
-			<div class="pt-3">
-				<DeployLogPanel
-					errorMessage={revision.errorMessage}
-					log={revision.log}
-				/>
+			{#if revision.gitCommit}
+				<div>
+					<dt>Commit</dt>
+					<dd class="font-mono text-xs">
+						{#if commitHref}
+							<a
+								class="text-accent hover:underline"
+								href={commitHref}
+								rel="noreferrer"
+								target="_blank">{revision.gitCommit.slice(0, 7)}</a
+							>
+						{:else}
+							{revision.gitCommit.slice(0, 7)}
+						{/if}
+					</dd>
+				</div>
+			{/if}
+			{#if revision.imageDigest}
+				<div>
+					<dt>Digest</dt>
+					<dd class="font-mono text-xs" title={revision.imageDigest}>
+						{revision.imageDigest.replace("sha256:", "").slice(0, 12)}
+					</dd>
+				</div>
+			{/if}
+			<div>
+				<dt>First deployed</dt>
+				<dd>{timeAgo(revision.createdAt)}</dd>
 			</div>
-		{:else}
-			<p class="text-text-muted px-5 py-6 text-sm">No log recorded.</p>
-		{/if}
-	</section>
-
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Every time this revision was deployed, newest first."
-			icon={History}
-			title="Deployments"
-		/>
-		<ul class="divide-border divide-y">
-			{#each data.deployments as deployment (deployment.id)}
-				<li
-					class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-xs"
-				>
-					<StatusBadge status={deployment.status} />
-					<span class="text-text font-medium">
-						{deployment.rollback
-							? "Rollback"
-							: historyTriggerLabel(deployment.trigger)}
-					</span>
-					<span class="text-text-muted">{timeAgo(deployment.createdAt)}</span>
-					{#if took(deployment.startedAt, deployment.finishedAt)}
-						<span class="text-text-subtle"
-							>took {took(deployment.startedAt, deployment.finishedAt)}</span
-						>
-					{/if}
-					{#if deployment.errorMessage}
-						<span
-							class="basis-full truncate text-red-500"
-							title={deployment.errorMessage}
-						>
-							{deployment.errorMessage}
-						</span>
-					{/if}
-				</li>
-			{:else}
-				<li class="text-text-muted px-5 py-6 text-sm">
-					No deployments in the recent history.
-				</li>
-			{/each}
-		</ul>
+			<div>
+				<dt>Took</dt>
+				<dd>{tookLabel(revision.startedAt, revision.finishedAt) ?? "—"}</dd>
+			</div>
+			<div>
+				<dt>Image kept on this server</dt>
+				<dd>{kept}</dd>
+			</div>
+		</dl>
 	</section>
 </div>
 
-<form
-	action="?/deployRevision"
-	class="hidden"
-	method="POST"
-	bind:this={revisionForm}
-	{@attach enhanced(
-		enhanceToast({
-			error: "Couldn't queue the revision.",
-			loading: "Queueing the revision",
-			onSuccess: async () => {
-				await goto(
-					resolve("/(protected)/services/[serviceId]", {
-						serviceId: service.id,
-					}),
-				);
-			},
-			onSettled: () => {
-				deploying = false;
-			},
-			onStart: () => {
-				deploying = true;
-			},
-			success: "Rollback queued.",
-		}),
-	)}
->
-	<input name="restoreConfig" type="hidden" value={restoreConfig ? "on" : ""} />
-</form>
+{#if data.deployments.length > 1}
+	<TableFrame label="Every time it was deployed">
+		<thead>
+			<tr>
+				<th class="w-[42%]" scope="col"
+					><h2 class="section-title">Every time it was deployed</h2></th
+				>
+				<th class="w-[16%] align-bottom" scope="col">Status</th>
+				<th class="w-[16%] align-bottom" scope="col">Took</th>
+				<th class="align-bottom" scope="col">When</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each data.deployments as deployment, i (deployment.id)}
+				<tr title={deployment.errorMessage}>
+					<th scope="row"
+						>{deployment.rollback
+							? "Rollback"
+							: historyTriggerLabel(deployment.trigger)}</th
+					>
+					<td
+						><State
+							{...deploymentState(
+								deployment.status,
+								revision.current && i === 0,
+								null,
+							)}
+						/></td
+					>
+					<td class="tabular-nums"
+						>{tookLabel(deployment.startedAt, deployment.finishedAt) ?? ""}</td
+					>
+					<td>{timeAgo(deployment.createdAt)}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</TableFrame>
+{/if}
 
-<ConfirmDialog
-	bind:open={confirmOpen}
-	confirmLabel="Deploy this revision"
-	description={`Redeploys ${imageRef}${revision.gitCommit ? ` (commit ${revision.gitCommit.slice(0, 7)})` : ""} exactly as it ran, skipping the build and the image scan. Volumes are always kept as they are now.`}
-	destructive={false}
-	onConfirm={() => revisionForm?.requestSubmit()}
-	title="Deploy this revision?"
->
-	<CheckBox
-		helperText={revision.hasConfigSnapshot
-			? "Put back the environment variables, CPU, memory, replicas, port, network mode and volumes this revision ran with. Off keeps the current ones."
-			: "This revision was deployed before configs were recorded, so only its image can be restored."}
-		id="restoreConfig"
-		label="Also restore env vars, resources, networking and volumes"
-		name="restoreConfigToggle"
-		bind:checked={restoreConfig}
-	/>
-</ConfirmDialog>
+<RollBackDialog serviceId={service.id} bind:revision={picked} />

@@ -1,100 +1,114 @@
 <script lang="ts">
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { Bot, Plus, ScrollText } from "@lucide/svelte";
+	import { Bot, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import { onMount } from "svelte";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 
-	import {
-		areaLabel,
-		type PermissionArea,
-		type Permissions,
-	} from "#lib/auth/permissions.js";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import { title } from "#lib/store/title.js";
+	import PeopleShell from "#lib/components/settings/people-shell.svelte";
+	import { permissionSummary } from "#lib/components/settings/permission-summary.js";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
+	import { timeAgo } from "#lib/ui/formatting.js";
 
 	const { data } = $props();
-
-	onMount(() => title.set("Service accounts"));
-
-	function permissionSummary(permissions: Permissions): string {
-		const entries = Object.entries(permissions);
-		if (entries.length === 0) {
-			return "Login walls only";
-		}
-		return entries
-			.map(([area, level]) => `${areaLabel(area as PermissionArea)}: ${level}`)
-			.join(", ");
-	}
 </script>
 
-<div class="p-5 md:p-6">
-	<div
-		class="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between"
-	>
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-				Service accounts
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				Non-human accounts for CI and scripts. They can't sign in; their API
-				keys get through the login walls that list them, and reach the dashboard
-				or API only where you grant it.
-			</p>
-		</div>
-		<div class="flex gap-2">
-			<Button href={resolve("service-accounts/activity")} variant="outline">
-				<ScrollText class="size-4" />Activity
-			</Button>
-			<Button href={resolve("service-accounts/new")}>
-				<Plus class="size-4" />New service account
-			</Button>
-		</div>
+<PeopleShell active="accounts">
+	{#snippet action()}
+		<Button href={resolve("service-accounts/new")}>
+			<Plus class="size-4" />
+			New service account
+		</Button>
+	{/snippet}
+
+	<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+		<p class="text-text-muted">
+			For CI and scripts. They use API keys and cannot sign in.
+		</p>
+		{#if data.accounts.length > 0}
+			<a
+				class="text-accent font-semibold hover:underline"
+				href={resolve("service-accounts/activity")}>Activity</a
+			>
+		{/if}
 	</div>
 
 	{#if data.accounts.length === 0}
 		<EmptyState
 			icon={Bot}
-			subtitle="Create one to let a CI job through a pull request preview's login wall."
+			subtitle="One lets a CI job through a preview's login wall."
 			title="No service accounts yet"
-		>
-			<Button href={resolve("service-accounts/new")}>
-				<Plus class="size-4" />Create your first service account
-			</Button>
-		</EmptyState>
+		/>
 	{:else}
-		<div class="space-y-2.5">
-			{#each data.accounts as account (account.id)}
-				<a
-					class="border-border hover:bg-surface-2 flex items-center gap-3 rounded-md border p-4 transition-colors"
-					href={resolve("/(protected)/service-accounts/[accountId]", {
-						accountId: account.id,
-					})}
-				>
-					<div
-						class="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-md"
-					>
-						<Bot class="size-5" />
-					</div>
-					<div class="min-w-0 flex-1">
-						<p class="text-text truncate text-sm font-medium">
-							{account.name}
-							{#if account.disabled}
-								<span
-									class="bg-surface-2 text-text-subtle ml-1.5 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold"
+		<TableFrame label="Service accounts" minWidth="35rem">
+			<thead>
+				<tr>
+					<th class="w-[34%]">Account</th>
+					<th class="w-[32%]">Can</th>
+					<th class="w-[10%]">Keys</th>
+					<th class="w-[14%]">Last used</th>
+					<th class="w-[10%]"><span class="sr-only">Actions</span></th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.accounts as account (account.id)}
+					{const params = $derived({ accountId: account.id })}
+					<tr data-row>
+						<th scope="row">
+							<TableName
+								href={resolve(
+									"/(protected)/service-accounts/[accountId]",
+									params,
+								)}
+								name={account.name}
+							/>
+						</th>
+						<td>
+							{account.disabled
+								? "Nothing, turned off"
+								: permissionSummary(account.permissions)}
+						</td>
+						<td class="tabular-nums">{account.keyCount}</td>
+						<td>
+							{account.lastUsedAt ? timeAgo(account.lastUsedAt) : "Never"}
+						</td>
+						<td class="text-right">
+							<RowMenu label="Actions for {account.name}">
+								<DropdownMenu.Item
+									onclick={() =>
+										goto(
+											resolve(
+												"/(protected)/service-accounts/[accountId]/keys/new",
+												params,
+											),
+										)}>New API key</DropdownMenu.Item
 								>
-									Disabled
-								</span>
-							{/if}
-						</p>
-						<p class="text-text-muted mt-0.5 truncate font-mono text-xs">
-							{account.id}
-						</p>
-						<p class="text-text-subtle mt-0.5 truncate text-xs">
-							{permissionSummary(account.permissions)}
-						</p>
-					</div>
-				</a>
-			{/each}
-		</div>
+								<DropdownMenu.Item
+									onclick={() =>
+										goto(
+											resolve(
+												"/(protected)/service-accounts/[accountId]/activity",
+												params,
+											),
+										)}>Activity</DropdownMenu.Item
+								>
+								<DropdownMenu.Item
+									onclick={() =>
+										goto(
+											resolve(
+												"/(protected)/service-accounts/[accountId]/settings",
+												params,
+											),
+										)}>Settings</DropdownMenu.Item
+								>
+							</RowMenu>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</TableFrame>
 	{/if}
-</div>
+</PeopleShell>

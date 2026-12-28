@@ -27,6 +27,7 @@ export const GET = async ({ params, locals, url }) => {
 				errorMessage: row.errorMessage,
 				finishedAt: row.finishedAt,
 				gitCommit: row.gitCommit,
+				gitMessage: row.gitMessage,
 				gitRef: row.gitRef,
 				id: row.id,
 				imageDigest: row.imageDigest,

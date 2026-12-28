@@ -4,14 +4,15 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import DeployLogPanel from "#lib/components/deploy/log-panel.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set(`${data.host.name} · Logs`));
+	onMount(() => title.set(`${data.host.name}, Logs`));
 
 	let refreshing = $state(false);
 	const log = $derived(
@@ -28,31 +29,24 @@
 	}
 </script>
 
-<section class="panel flex h-[40rem] flex-col rounded-md">
-	<PanelHeader
-		description="What the agent logged since it last started, its last 2000 lines: requests, builds, workstations."
-		title="Agent log"
-	>
-		{#snippet trailing()}
-			<Button
-				disabled={refreshing}
-				onclick={refresh}
-				size="sm"
-				variant="outline"
-			>
-				<RefreshCw class="size-4 {refreshing ? 'animate-spin' : ''}" />Refresh
-			</Button>
-		{/snippet}
-	</PanelHeader>
+<PageSection
+	action={refreshButton}
+	description="Since the agent last started, its last 2,000 lines."
+	title="Agent log"
+>
 	{#if data.error}
-		<p class="p-5 text-sm text-red-600 dark:text-red-400">{data.error}</p>
+		<Alert title="Couldn't read the log.">{data.error}</Alert>
 	{:else if data.lines.length === 0}
-		<div class="p-5">
-			<EmptyState icon={FileText} title="Nothing logged yet" />
-		</div>
+		<EmptyState icon={FileText} title="Nothing logged yet" />
 	{:else}
-		<div class="flex min-h-0 flex-1 flex-col pt-3">
+		<div class="-mx-5 flex h-[36rem] flex-col">
 			<DeployLogPanel errorMessage={null} fill {log} logName="agent log" />
 		</div>
 	{/if}
-</section>
+</PageSection>
+
+{#snippet refreshButton()}
+	<Button disabled={refreshing} onclick={refresh} variant="outline">
+		<RefreshCw class="size-4 {refreshing ? 'animate-spin' : ''}" />Refresh
+	</Button>
+{/snippet}

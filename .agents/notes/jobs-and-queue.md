@@ -402,7 +402,7 @@ bucket/credential pair; the volume only owns
 `backupEnabled`/`backupSchedule`/`backupPrefix`, edited on `storage/[volumeId]`.
 `/s3-destinations/[destinationId]` is the detail page: the volumes using it
 (`StorageVolumeDTO.listForDestination`), the same fields as the create form
-(`src/lib/components/backup/destination-fields.svelte`, parsed with
+(`src/lib/components/backups/destination-fields.svelte`, parsed with
 `keepSecret: true` so a blank secret keeps the stored one; the type can't
 change) and a **Test destination** action. `S3BackupService.testDestination`
 writes `.homerun-test-<uuid>` and deletes it, against the saved row: a signed

@@ -1,13 +1,12 @@
 <script lang="ts">
-	import {
-		CircleCheck,
-		GitCompareArrows,
-		PackagePlus,
-		SearchX,
-	} from "@lucide/svelte";
+	import { resolve } from "$app/paths";
+	import { GitCompareArrows } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import Segmented from "#lib/components/segmented.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
 	import { formatDriftValue } from "#lib/iac/drift.js";
 	import { IAC_TOOL_INFO } from "#lib/iac/tools.js";
 
@@ -16,147 +15,139 @@
 	const tool = $derived(IAC_TOOL_INFO[data.project.tool]);
 </script>
 
-<div class="space-y-5">
-	{#if data.stacks.length > 1}
-		<nav class="flex flex-wrap items-center gap-1.5" aria-label="Pulumi stacks">
-			{#each data.stacks as stack (stack)}
-				<a
-					class="rounded-full px-2.5 py-1 font-mono text-xs {stack ===
-					data.stack
-						? 'bg-surface-2 text-text font-bold'
-						: 'text-text-muted hover:bg-surface-2'}"
-					aria-current={stack === data.stack ? "page" : undefined}
-					href={`?${new URLSearchParams({ stack })}`}
-				>
-					{stack}
-				</a>
-			{/each}
-		</nav>
-	{/if}
-	{#if data.problem}
-		<EmptyState
-			icon={GitCompareArrows}
-			subtitle={data.problem}
-			title="Nothing to compare yet"
-		/>
-	{:else if data.report}
-		{const report = $derived(data.report)}
-		<p class="text-text-muted text-sm">
-			{#if data.stack}
-				Stack <span class="font-mono">{data.stack}</span> ·
-			{/if}
-			{report.inSync} in sync · {report.drifted.length} drifted ·
-			{report.missing.length} missing · {report.unmanaged.length} unmanaged
-		</p>
+{#if data.stacks.length > 1 && data.stack}
+	<Segmented
+		active={data.stack}
+		label="Pulumi stacks"
+		segments={data.stacks.map((stack) => ({
+			href: `?${new URLSearchParams({ stack })}`,
+			id: stack,
+			label: stack,
+		}))}
+	/>
+{/if}
 
-		<section class="panel rounded-md">
-			<PanelHeader
-				description={`Changed outside ${tool.label} since the last apply. ${tool.plan} shows them, and applying puts them back unless the configuration changes too.`}
-				icon={GitCompareArrows}
-				title="Drifted"
-			/>
-			{#if report.drifted.length === 0}
-				<p class="text-text-muted flex items-center gap-2 px-5 py-4 text-sm">
-					<CircleCheck class="size-4 text-emerald-500" />
-					Every managed object matches the state.
-				</p>
-			{:else}
-				<div class="overflow-x-auto">
-					<table class="w-full text-sm">
-						<thead>
-							<tr
-								class="border-border text-text-muted border-b text-left text-xs uppercase"
-							>
-								<th class="px-4 py-3 font-medium">Resource</th>
-								<th class="px-4 py-3 font-medium">Attribute</th>
-								<th class="px-4 py-3 font-medium">State</th>
-								<th class="px-4 py-3 font-medium">Live</th>
+{#if data.problem}
+	<EmptyState
+		icon={GitCompareArrows}
+		subtitle={data.problem}
+		title="Nothing to compare yet"
+	/>
+{:else if data.report}
+	{const report = $derived(data.report)}
+	<PageSection
+		class="gap-2"
+		description={report.drifted.length > 0
+			? `Different from the last apply. ${tool.plan} shows them, and applying puts them back.`
+			: `Nothing. ${report.inSync} managed objects match the state.`}
+		title="Changed"
+	>
+		{#if report.drifted.length > 0}
+			<TableFrame label="Changed objects">
+				<thead>
+					<tr>
+						<th class="w-[34%]" scope="col">Object</th>
+						<th class="w-[18%]" scope="col">Setting</th>
+						<th class="w-[24%]" scope="col">In the state</th>
+						<th class="w-[24%]" scope="col">Running</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each report.drifted as resource (resource.address)}
+						{#each resource.changes as change, index (change.attribute)}
+							<tr data-row>
+								<th scope="row">
+									<span
+										class="text-text font-mono text-[0.8125rem] font-semibold wrap-anywhere"
+										>{index === 0 ? resource.address : ""}</span
+									>
+								</th>
+								<td>{change.attribute}</td>
+								{#if change.sensitive}
+									<td colspan="2">Secret value changed</td>
+								{:else}
+									<td>
+										<span class="font-mono text-[0.8125rem] wrap-anywhere"
+											>{formatDriftValue(change.state)}</span
+										>
+									</td>
+									<td>
+										<span
+											class="text-text font-mono text-[0.8125rem] wrap-anywhere"
+											>{formatDriftValue(change.live)}</span
+										>
+									</td>
+								{/if}
 							</tr>
-						</thead>
-						<tbody>
-							{#each report.drifted as resource (resource.address)}
-								{#each resource.changes as change, index (change.attribute)}
-									<tr class="border-border/60 border-b last:border-0">
-										<td class="text-text px-4 py-2 font-mono text-xs"
-											>{index === 0 ? resource.address : ""}</td
-										>
-										<td class="text-text-muted px-4 py-2 font-mono text-xs"
-											>{change.attribute}</td
-										>
-										{#if change.sensitive}
-											<td class="text-text-subtle px-4 py-2 text-xs" colspan="2"
-												>Sensitive value changed</td
-											>
-										{:else}
-											<td
-												class="text-text-muted px-4 py-2 font-mono text-xs break-all"
-												>{formatDriftValue(change.state)}</td
-											>
-											<td
-												class="text-text px-4 py-2 font-mono text-xs break-all"
-												>{formatDriftValue(change.live)}</td
-											>
-										{/if}
-									</tr>
-								{/each}
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			{/if}
-		</section>
-
-		<section class="panel rounded-md">
-			<PanelHeader
-				description="In the state, but deleted on the instance. Applying creates them again."
-				icon={SearchX}
-				title="Missing"
-			/>
-			{#if report.missing.length === 0}
-				<p class="text-text-muted px-5 py-4 text-sm">
-					Nothing in the state is missing.
-				</p>
-			{:else}
-				<ul class="divide-border divide-y">
-					{#each report.missing as resource (resource.address)}
-						<li
-							class="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5"
-						>
-							<span class="text-text font-mono text-xs">{resource.address}</span
-							>
-							<span class="text-text-subtle font-mono text-xs"
-								>{resource.id}</span
-							>
-						</li>
+						{/each}
 					{/each}
-				</ul>
-			{/if}
-		</section>
+				</tbody>
+			</TableFrame>
+		{/if}
+	</PageSection>
 
-		<section class="panel rounded-md">
-			<PanelHeader
-				description="Running, but no resource in this state manages them. The Generate tab writes the configuration that imports them."
-				icon={PackagePlus}
-				title="Unmanaged"
-			/>
-			{#if report.unmanaged.length === 0}
-				<p class="text-text-muted px-5 py-4 text-sm">
-					{tool.label} manages everything.
-				</p>
-			{:else}
-				<ul class="divide-border divide-y">
-					{#each report.unmanaged as object (`${object.type}:${object.id}`)}
-						<li
-							class="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5"
-						>
-							<span class="text-text text-sm">{object.label}</span>
-							<span class="text-text-subtle font-mono text-xs"
-								>{object.type}</span
-							>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
+	{#if report.missing.length > 0}
+		<PageSection
+			class="gap-2"
+			description="In the state, but deleted here. Applying creates them again."
+			title="Missing"
+		>
+			{@render objects(
+				"Missing objects",
+				report.missing.map((resource) => ({
+					detail: resource.id,
+					key: resource.address,
+					name: resource.address,
+				})),
+			)}
+		</PageSection>
 	{/if}
-</div>
+
+	{#if report.unmanaged.length > 0}
+		<PageSection
+			action={generate}
+			class="gap-2"
+			description="Running, but not in this state."
+			title="Not managed"
+		>
+			{@render objects(
+				"Objects not managed",
+				report.unmanaged.map((object) => ({
+					detail: object.type,
+					key: `${object.type}:${object.id}`,
+					name: object.label,
+				})),
+			)}
+		</PageSection>
+	{/if}
+{/if}
+
+{#snippet generate()}
+	<Button
+		href={resolve("/(protected)/iac/[projectId]/generate", {
+			projectId: data.project.id,
+		})}
+		variant="outline">Generate files</Button
+	>
+{/snippet}
+
+{#snippet objects(
+	label: string,
+	rows: { detail: string; key: string; name: string }[],
+)}
+	<ul aria-label={label}>
+		{#each rows as row (row.key)}
+			<li
+				class="border-border flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b py-2"
+			>
+				<span class="text-text min-w-0 font-semibold wrap-anywhere"
+					>{row.name}</span
+				>
+				<span
+					class="text-text-muted min-w-0 font-mono text-[0.8125rem] wrap-anywhere"
+					>{row.detail}</span
+				>
+			</li>
+		{/each}
+	</ul>
+{/snippet}

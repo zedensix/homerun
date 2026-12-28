@@ -6,13 +6,9 @@ import {
 	gt,
 	inArray,
 	isNotNull,
-	isNull,
 	lte,
 	ne,
 	not,
-	or,
-	type SQL,
-	sql,
 } from "drizzle-orm";
 
 import type { RevisionConfig } from "#lib/deploy/revision-config.js";
@@ -21,7 +17,7 @@ import {
 	retainedRevisions,
 	type RevisionLike,
 } from "#lib/deploy/revisions.js";
-import { DEPLOY_TRIGGERS, type DeployTrigger } from "#lib/deploy/trigger.js";
+import type { DeployTrigger } from "#lib/deploy/trigger.js";
 import { db } from "#lib/server/db/lib.js";
 import {
 	type Deployment,
@@ -29,12 +25,6 @@ import {
 	service,
 	user,
 } from "#lib/server/db/schema.js";
-import {
-	type ListQuery,
-	narrowFilter,
-	type PagedResult,
-	searchCondition,
-} from "#lib/server/list-query.js";
 import type { ContainerStatus, RevisionHealth } from "#lib/types.js";
 
 import { BaseDTO } from "./base-dto";
@@ -45,6 +35,7 @@ export interface DeploymentActivityRow {
 	createdAt: Date;
 	errorMessage: string | null;
 	gitCommit: string | null;
+	gitMessage: string | null;
 	id: string;
 	imageRef: string | null;
 	rollbackOfDeploymentId: string | null;
@@ -78,6 +69,7 @@ export type DeploymentUpdateInput = Partial<
 		| "errorMessage"
 		| "finishedAt"
 		| "gitCommit"
+		| "gitMessage"
 		| "gitRef"
 		| "health"
 		| "imageDigest"
@@ -88,15 +80,6 @@ export type DeploymentUpdateInput = Partial<
 		| "status"
 	>
 >;
-
-const DEPLOYMENT_STATUSES: readonly ContainerStatus[] = [
-	"pending",
-	"pulling",
-	"starting",
-	"running",
-	"stopped",
-	"failed",
-];
 
 const IN_FLIGHT_STATUSES: ContainerStatus[] = [
 	"pending",
@@ -110,6 +93,7 @@ export interface ActivityDeploymentRow {
 	errorMessage: string | null;
 	finishedAt: Date | null;
 	gitCommit: string | null;
+	gitMessage: string | null;
 	id: string;
 	imageRef: string | null;
 	serviceId: string;
@@ -118,13 +102,6 @@ export interface ActivityDeploymentRow {
 	startedAt: Date | null;
 	status: ContainerStatus;
 	trigger: DeployTrigger | null;
-}
-
-export interface DeploymentHistoryRow {
-	deployment: DeploymentDTO;
-	serviceName: string;
-	serviceSlug: string;
-	userName: string | null;
 }
 
 /** Wraps the `deployment` table : see ServiceDTO for the pattern this follows. */
@@ -140,6 +117,11 @@ export class DeploymentDTO extends BaseDTO<Deployment> {
 			.where(eq(deployment.id, id))
 			.limit(1);
 		return row ? new DeploymentDTO(row) : null;
+	}
+
+	/** Wraps a row another DTO's query already loaded. */
+	static fromRow(row: Deployment): DeploymentDTO {
+		return new DeploymentDTO(row);
 	}
 
 	/** Most recent deployments of one service, newest first. */
@@ -377,6 +359,24 @@ export class DeploymentDTO extends BaseDTO<Deployment> {
 		return row?.total ?? 0;
 	}
 
+	/** When each of these services was last deployed, whatever came of it, by service id; one never deployed is absent. */
+	static async lastDeployedAt(
+		serviceIds: string[],
+	): Promise<Map<string, Date>> {
+		if (serviceIds.length === 0) {
+			return new Map();
+		}
+		const rows = await db
+			.selectDistinctOn([deployment.serviceId], {
+				at: deployment.createdAt,
+				id: deployment.serviceId,
+			})
+			.from(deployment)
+			.where(inArray(deployment.serviceId, serviceIds))
+			.orderBy(deployment.serviceId, desc(deployment.createdAt));
+		return new Map(rows.map((row) => [row.id, row.at]));
+	}
+
 	/** Every deployment of these services created since `since`, oldest first: the deploy markers on a service's lane. */
 	static async listSinceForServices(
 		serviceIds: string[],
@@ -418,6 +418,7 @@ export class DeploymentDTO extends BaseDTO<Deployment> {
 				createdAt: deployment.createdAt,
 				errorMessage: deployment.errorMessage,
 				gitCommit: deployment.gitCommit,
+				gitMessage: deployment.gitMessage,
 				id: deployment.id,
 				imageRef: deployment.imageRef,
 				rollbackOfDeploymentId: deployment.rollbackOfDeploymentId,
@@ -515,6 +516,7 @@ export class DeploymentDTO extends BaseDTO<Deployment> {
 			errorMessage: deployment.errorMessage,
 			finishedAt: deployment.finishedAt,
 			gitCommit: deployment.gitCommit,
+			gitMessage: deployment.gitMessage,
 			id: deployment.id,
 			imageRef: deployment.imageRef,
 			serviceId: deployment.serviceId,
@@ -577,97 +579,6 @@ export class DeploymentDTO extends BaseDTO<Deployment> {
 	}
 
 	/**
-	 * One page of every deployment across all services, newest first, for the
-	 * deployment history page. Searches service name/slug, image, git ref and
-	 * commit and the error; filters on `status` and `trigger` (`rollback`
-	 * matches any deploy with a rollback target, the others the recorded
-	 * trigger).
-	 */
-	static async listPaged(
-		query: ListQuery,
-	): Promise<PagedResult<DeploymentHistoryRow>> {
-		const conditions: SQL[] = [];
-		const search = searchCondition(query.q, [
-			service.name,
-			service.slug,
-			deployment.imageRef,
-			deployment.gitRef,
-			deployment.gitCommit,
-			deployment.errorMessage,
-		]);
-		if (search) {
-			conditions.push(search);
-		}
-		const statuses = narrowFilter(query.filters.status, DEPLOYMENT_STATUSES);
-		if (statuses.length > 0) {
-			conditions.push(inArray(deployment.status, statuses));
-		}
-		const environments = query.filters.environment ?? [];
-		if (environments.length > 0) {
-			conditions.push(inArray(deployment.environment, environments));
-		}
-		const triggers = query.filters.trigger ?? [];
-		const deployTriggers = narrowFilter(triggers, DEPLOY_TRIGGERS);
-		const triggerParts: SQL[] = [];
-		if (triggers.includes("rollback")) {
-			triggerParts.push(
-				and(
-					isNotNull(deployment.rollbackOfDeploymentId),
-					or(isNull(deployment.trigger), ne(deployment.trigger, "promote")),
-				) as SQL,
-			);
-		}
-		if (deployTriggers.length > 0) {
-			triggerParts.push(
-				and(
-					inArray(deployment.trigger, deployTriggers),
-					or(
-						isNull(deployment.rollbackOfDeploymentId),
-						eq(deployment.trigger, "promote"),
-					),
-				) as SQL,
-			);
-		}
-		if (triggers.length > 0) {
-			conditions.push(or(...triggerParts) ?? sql`false`);
-		}
-		const where = and(...conditions);
-
-		const [rows, totals] = await Promise.all([
-			db
-				.select({
-					row: deployment,
-					serviceName: service.name,
-					serviceSlug: service.slug,
-					userName: user.name,
-				})
-				.from(deployment)
-				.innerJoin(service, eq(deployment.serviceId, service.id))
-				.leftJoin(user, eq(deployment.userId, user.id))
-				.where(where)
-				.orderBy(desc(deployment.createdAt))
-				.limit(query.limit)
-				.offset(query.offset),
-			db
-				.select({ total: count() })
-				.from(deployment)
-				.innerJoin(service, eq(deployment.serviceId, service.id))
-				.where(where),
-		]);
-		return {
-			items: rows.map((r) => ({
-				deployment: new DeploymentDTO(r.row),
-				serviceName: r.serviceName,
-				serviceSlug: r.serviceSlug,
-				userName: r.userName,
-			})),
-			page: query.page,
-			perPage: query.perPage,
-			total: totals[0]?.total ?? 0,
-		};
-	}
-
-	/**
 	 * Inserts a new deployment row, its log empty unless `input.log` opens it,
 	 * using the caller's pre-generated id when one is given.
 	 */
@@ -682,6 +593,7 @@ export class DeploymentDTO extends BaseDTO<Deployment> {
 			errorMessage: null,
 			finishedAt: null,
 			gitCommit: input.gitCommit ?? null,
+			gitMessage: null,
 			gitRef: null,
 			health: null,
 			healthReason: null,

@@ -2,7 +2,6 @@ import { and, desc, eq, gte, inArray, isNull, lt, min, sql } from "drizzle-orm";
 
 import { db } from "#lib/server/db/lib.js";
 import {
-	service,
 	type StatSample,
 	statSample,
 	workstation,
@@ -331,19 +330,6 @@ export class StatSampleDTO extends BaseDTO<StatSample> {
 			.from(statSample)
 			.where(filter);
 		return row?.first ?? null;
-	}
-
-	/** The newest sample for every service that has one, for the dashboard's sortable usage table. */
-	static async latestPerService(): Promise<Map<string, StatSample>> {
-		const sample = db
-			.select()
-			.from(statSample)
-			.where(eq(statSample.serviceId, service.id))
-			.orderBy(desc(statSample.createdAt))
-			.limit(1)
-			.as("sample");
-		const rows = await db.select().from(service).crossJoinLateral(sample);
-		return new Map(rows.map((row) => [row.service.id, row.sample]));
 	}
 
 	/** The newest sample of each of `workstationIds` that has one, keyed by workstation id. */

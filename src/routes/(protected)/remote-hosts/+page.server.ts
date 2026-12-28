@@ -14,6 +14,7 @@ import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { AgentClientService } from "#lib/services/agent-client.service.js";
 import { DockerService } from "#lib/services/docker.service.js";
 import { RemoteHostSettingsService } from "#lib/services/remote-host-settings.service.js";
+import type { HostStats } from "#lib/services/system-stats.service.js";
 
 const logger = new Logger("RemoteHosts");
 
@@ -57,6 +58,37 @@ async function checkAgentStatuses(
 	return Object.fromEntries(entries);
 }
 
+/** Each agent host's CPU and memory right now, without the ones that don't answer. */
+async function readUsage(hosts: RemoteHostDTO[]) {
+	const entries = await Promise.all(
+		hosts.map(async (host) => {
+			const connection = host.toAgentConnection();
+			if (!connection) {
+				return null;
+			}
+			try {
+				const stats = await AgentClientService.request<HostStats>(
+					connection,
+					"GET",
+					"/v1/stats",
+					{ timeoutMs: 5000 },
+				);
+				return [
+					host.id,
+					{
+						cpuPercent: stats.cpuPercent,
+						memTotalMb: stats.memTotalMb,
+						memUsedMb: stats.memUsedMb,
+					},
+				] as const;
+			} catch {
+				return null;
+			}
+		}),
+	);
+	return Object.fromEntries(entries.filter((entry) => entry !== null));
+}
+
 /** The swarm's nodes when this instance runs in swarm mode, empty otherwise or when the worker can't answer. */
 async function swarmNodes(swarmMode: boolean) {
 	return swarmMode ? await DockerService.listSwarmNodes().catch(() => []) : [];
@@ -82,11 +114,13 @@ export const load = async ({ locals, parent, url }) => {
 		canWrite ? NodeEnrollmentDTO.listPending() : [],
 	]);
 	return {
+		addCommand: enrollCommand(config.auth.origin ?? url.origin, "hrn_..."),
 		agentStatuses,
 		canWrite,
 		enrollments: enrollments.map((e) => e.summary()),
 		swarmMode,
 		swarmNodes: nodes,
+		usage: readUsage(paged.items),
 		filtered: query.active,
 		hosts: paged.items.map((h) => h.toJSON()),
 		page: paged.page,

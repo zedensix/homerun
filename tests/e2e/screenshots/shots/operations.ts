@@ -63,9 +63,9 @@ function redirectedId(body: unknown): string {
 async function waitForBeats(page: Page): Promise<void> {
 	await expect(async () => {
 		await page.reload();
-		await expect(
-			page.locator('span[title^="Up ·"], span[title^="Down ·"]').first(),
-		).toBeVisible({ timeout: 2000 });
+		await expect(page.getByText(/of the last \d+ checks?/).first()).toBeVisible(
+			{ timeout: 2000 },
+		);
 	})
 		.toPass({ intervals: [5000], timeout: 90_000 })
 		.catch(() => undefined);
@@ -257,7 +257,7 @@ const DATABASE_ERROR = {
 async function seedErrors(page: Page, seeded: Seeded): Promise<void> {
 	const api = seeded.serviceIds.api;
 	await postAction(page, `/services/${api}/observability/errors?/enable`, {});
-	await page.goto(`/services/${api}/observability/errors`);
+	await page.goto(`/services/${api}/observability/errors/setup`);
 	const dsn = await page
 		.locator("code")
 		.filter({ hasText: /^https?:\/\/\w+@/ })
@@ -439,10 +439,10 @@ export const shots: ShotModule = {
 			path: () => `/storage/${ids.volume}`,
 		},
 		{
-			doc: "/backups",
+			doc: "/backups/history",
 			expect: /acme-db-data/,
 			name: "backups-history",
-			path: () => "/backups",
+			path: () => "/backups/history",
 		},
 		{
 			doc: "/storage/:id (Restore)",
@@ -465,12 +465,14 @@ export const shots: ShotModule = {
 			path: () => `/cron-jobs/${ids.cronJob}`,
 		},
 		{
-			doc: "/scheduling (Job queue)",
+			doc: "/scheduling/jobs",
 			expect: /Job queue/,
 			name: "scheduling-job-queue",
-			path: () => "/scheduling",
+			path: () => "/scheduling/jobs",
 			prepare: async (page) => {
-				await expect(page.getByText("Succeeded").first()).toBeVisible();
+				await expect(
+					page.getByText("Done", { exact: true }).first(),
+				).toBeVisible();
 			},
 		},
 		{
@@ -478,39 +480,38 @@ export const shots: ShotModule = {
 			expect: /Prune expired sessions/,
 			name: "scheduling-overview",
 			path: () => "/scheduling",
-			prepare: (page) => scrollToTop(heading(page, "Cron redeploys")),
 		},
 		{
 			doc: "/docker-cleanup",
-			expect: /Quick cleanup/,
+			expect: /Image mirror/,
 			name: "docker-cleanup",
 			path: () => "/docker-cleanup",
 		},
 		{
 			doc: "/docker-cleanup (Image mirror)",
-			expect: /Quick cleanup/,
+			expect: /Image mirror/,
 			name: "docker-cleanup-mirror",
 			path: () => "/docker-cleanup",
 			prepare: async (page) => {
-				await scrollToTop(heading(page, "Image mirror"));
+				await scrollToTop(page.getByText("Image mirror", { exact: true }));
 				await expect(
 					page
-						.getByText(
-							/The mirror isn't running|on disk|cleanup in progress|Couldn't read the mirror's size/,
-						)
+						.getByText(/^Not running$|^Unknown( size)?$|^[\d.]+ [KMGT]?B$/)
 						.first(),
 				).toBeVisible();
 			},
 		},
 		{
 			doc: "/system-logs",
-			expect: /Application errors/,
+			expect: /Warnings and errors/,
 			name: "system-logs",
 			path: () => "/system-logs",
 			prepare: async (page) => {
 				await expect(
 					page
-						.getByText(/This instance's stack|No stack containers found/)
+						.getByText(
+							/Homerun's own containers|No containers of its own|^traefik/i,
+						)
 						.first(),
 				).toBeVisible();
 			},
@@ -536,7 +537,6 @@ export const shots: ShotModule = {
 			name: "observability-errors",
 			path: (seeded) =>
 				`/services/${seeded.serviceIds.web}/observability/errors/failed-deployments`,
-			prepare: (page) => scrollToTop(heading(page, /^\s*Failed deployments/)),
 		},
 		{
 			doc: "/services/:id/terminal",
@@ -557,17 +557,11 @@ export const shots: ShotModule = {
 			},
 		},
 		{
-			doc: "/services/:id/observability/errors (SDK setup open)",
+			doc: "/services/:id/observability/errors/setup",
 			expect: /Public DSN/,
 			name: "error-tracking-setup",
 			path: (seeded) =>
-				`/services/${seeded.serviceIds.api}/observability/errors`,
-			prepare: async (page) => {
-				await page.getByText("SDK setup", { exact: true }).click();
-				await expect(
-					page.getByRole("button", { exact: true, name: "Node.js" }),
-				).toBeVisible();
-			},
+				`/services/${seeded.serviceIds.api}/observability/errors/setup`,
 		},
 		{
 			doc: "/services/:id/observability/errors (issues)",
@@ -575,10 +569,6 @@ export const shots: ShotModule = {
 			name: "error-tracking-issues",
 			path: (seeded) =>
 				`/services/${seeded.serviceIds.api}/observability/errors`,
-			prepare: (page) =>
-				scrollToTop(
-					page.getByPlaceholder("Search issues by title or culprit…"),
-				),
 		},
 		{
 			doc: "/services/:id/observability/errors/:issueId",
@@ -588,16 +578,16 @@ export const shots: ShotModule = {
 				`/services/${seeded.serviceIds.api}/observability/errors/${ids.issue}`,
 		},
 		{
-			doc: "/services/:id/observability/errors (Source maps)",
+			doc: "/services/:id/observability/errors/setup (Source maps)",
 			expect: /Public DSN/,
 			name: "error-tracking-source-maps",
 			path: (seeded) =>
-				`/services/${seeded.serviceIds.api}/observability/errors`,
+				`/services/${seeded.serviceIds.api}/observability/errors/setup`,
 			prepare: (page) => scrollToTop(heading(page, "Source maps")),
 		},
 		{
 			doc: "/notifications",
-			expect: /Each account reads and clears its own copy/,
+			expect: /Deploys, scheduled tasks and alerts, newest first/,
 			name: "notifications-bell",
 			path: () => "/notifications",
 		},
@@ -615,7 +605,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/status-pages/:id",
-			expect: /Tracked services/,
+			expect: /Danger zone/,
 			name: "status-pages-dashboard",
 			path: () => `/status-pages/${ids.statusPage}`,
 		},

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AUTH_PATHS_MODES } from "#lib/auth/path-patterns.js";
 import { BUILD_METHODS } from "#lib/build/methods.js";
 import { HISTORY_TRIGGERS } from "#lib/deploy/trigger.js";
+import { isoTimestamp } from "#lib/openapi/timestamp.js";
 import { UPDATE_CHANNELS } from "#lib/update/channel.js";
 
 /**
@@ -15,11 +16,6 @@ import { UPDATE_CHANNELS } from "#lib/update/channel.js";
  * sync by hand if the schema changes; there's no single source of truth for
  * the response side the way there is for requests.
  */
-
-const isoTimestamp = z.string().meta({
-	description: "ISO 8601 timestamp",
-	example: "2026-08-20T12:00:00.000Z",
-});
 
 export const errorResponse = z.object({
 	error: z.string(),
@@ -349,6 +345,9 @@ export const revisionResponse = z.object({
 			"The environment it deployed: production, canary (a release channel's canary service) or preview (a pull request preview)",
 	}),
 	gitCommit: z.string().nullable(),
+	gitMessage: z.string().nullable().meta({
+		description: "The first line of the deployed commit's message",
+	}),
 	gitRef: z.string().nullable(),
 	health: z
 		.enum(["watching", "healthy", "unhealthy", "rolled_back"])
@@ -409,6 +408,9 @@ export const deploymentResponse = z.object({
 	}),
 	finishedAt: isoTimestamp.nullable(),
 	gitCommit: z.string().nullable(),
+	gitMessage: z.string().nullable().meta({
+		description: "The first line of the deployed commit's message",
+	}),
 	gitRef: z.string().nullable(),
 	id: z.string(),
 	imageDigest: z.string().nullable(),

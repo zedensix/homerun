@@ -11,7 +11,7 @@
 
 	import { labelClass } from "#lib/components/form-styles.js";
 	import NewVolumeFields from "#lib/components/new-volume-fields.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import type { CronJobMount } from "#lib/cron/job-script.js";
 	import { createStorageVolume } from "#lib/remote/volumes.remote.js";
 	import { toastError } from "#lib/ui/toast.js";
@@ -73,23 +73,17 @@
 				error: (error) => toastError(error, "Couldn't create the volume."),
 				loading: "Creating the volume",
 				success: (volume) =>
-					`Volume ${volume.name} created : set its container path, then save.`,
+					`Volume ${volume.name} created. Set its container path, then save.`,
 			},
 		);
 	}
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="Storage volumes mounted into the container, for a cache or data that outlives a run. A volume lives on this host, so a job running on another host can't mount one."
-		title="Volumes"
-	/>
-	<div class="space-y-3 p-5">
-		{#if options.length === 0}
-			<p class="text-text-muted text-sm">
-				No storage volumes yet : create one with New volume.
-			</p>
-		{/if}
+<PageSection
+	description="For a cache or data that outlives a run. Only a job on this server can mount one."
+	title="Volumes"
+>
+	<div class="flex flex-col gap-4">
 		{#each rows as row, i (i)}
 			<div class="flex flex-wrap items-end gap-2">
 				<div class="min-w-48 flex-1">
@@ -128,7 +122,7 @@
 				/>
 				<Button
 					aria-label="Remove volume"
-					class="shrink-0 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+					class="text-text-muted shrink-0"
 					onclick={() => removeRow(i)}
 					size="icon-sm"
 					variant="ghost"
@@ -137,33 +131,32 @@
 				</Button>
 			</div>
 		{/each}
-		<div class="flex items-center gap-4">
+		<div class="flex items-center gap-2">
 			{#if options.length > 0}
-				<Button class="h-auto p-0" onclick={addRow} variant="link">
-					<Plus class="size-3.5" />
+				<Button onclick={addRow} variant="outline">
+					<Plus class="size-4" />
 					Add volume
 				</Button>
 			{/if}
 			<Button
-				class="h-auto p-0"
 				onclick={() => {
 					newVolumeOpen = true;
 				}}
-				variant="link"
+				variant="outline"
 			>
-				<HardDrive class="size-3.5" />
+				<HardDrive class="size-4" />
 				New volume
 			</Button>
 		</div>
 	</div>
-</section>
+</PageSection>
 
 <Dialog.Root bind:open={newVolumeOpen}>
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>New volume</Dialog.Title>
 			<Dialog.Description>
-				A local storage source, created now and added to this job's volumes.
+				Created now and added to this job.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -182,7 +175,7 @@
 				<Button disabled={creating} type="submit">
 					{#if creating}
 						<Spinner />
-						Creating…
+						Creating
 					{:else}
 						<Plus class="size-3.5" />
 						Create volume

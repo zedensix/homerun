@@ -14,6 +14,7 @@
 		lastOauthAttempt,
 	} from "#lib/auth/oauth-attempt.js";
 	import AuthShell from "#lib/components/auth-shell.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import { title } from "#lib/store/title.js";
 	import { toastError } from "#lib/ui/toast.js";
@@ -161,14 +162,10 @@
 	}
 </script>
 
-<AuthShell
-	eyebrow="Sign-in problem"
-	heading={detail.heading}
-	subheading={detail.body}
->
+<AuthShell heading={detail.heading} subheading={detail.body}>
 	{#if code === "account_not_linked"}
 		{#if data.signedInAs}
-			<p class="text-text-subtle mb-4 text-xs">
+			<p class="text-text-muted mb-6">
 				Signed in as {data.signedInAs}
 			</p>
 			<div class="flex flex-wrap gap-2">
@@ -197,18 +194,15 @@
 			</div>
 		{:else if linkable}
 			<form
-				class="space-y-4"
+				class="flex flex-col gap-6"
 				onsubmit={(event) =>
 					handleSignInAndLink(event, linkable.name, linkable.label)}
 			>
-				<p class="text-text-subtle text-xs">
+				<p class="text-text-muted">
 					Sign in with your existing password and {linkable.label} will be connected
 					to that account straight away.
 				</p>
-				<div>
-					<label class="text-text mb-1.5 block text-sm font-medium" for="email">
-						Email
-					</label>
+				<Field for="email" label="Email">
 					<Input
 						autocomplete="email"
 						class="h-10"
@@ -217,7 +211,7 @@
 						type="email"
 						bind:value={email}
 					/>
-				</div>
+				</Field>
 				<PasswordField id="password" label="Password" bind:value={password} />
 				<Button class="h-10 w-full" disabled={busy} type="submit">
 					<KeyRound class="size-4" />
@@ -225,7 +219,7 @@
 				</Button>
 			</form>
 		{:else}
-			<p class="text-text-subtle mb-4 text-xs">
+			<p class="text-text-muted mb-6">
 				Sign in with your email and password first, then connect the provider
 				from your profile.
 			</p>
@@ -248,6 +242,6 @@
 	{/if}
 
 	{#snippet footer()}
-		<span class="text-text-subtle text-xs">code: {code}</span>
+		<span class="text-text-subtle text-xs">Code: {code}</span>
 	{/snippet}
 </AuthShell>

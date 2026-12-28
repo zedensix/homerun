@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { isoTimestamp } from "#lib/openapi/timestamp.js";
 import {
 	deployPreviewApiBody,
 	promotePreviewApiBody,
@@ -7,11 +8,6 @@ import {
 
 import type { RouteDef } from "./registry";
 import { errorResponse, successResponse } from "./schemas";
-
-const isoTimestamp = z.string().meta({
-	description: "ISO 8601 timestamp",
-	example: "2026-08-20T12:00:00.000Z",
-});
 
 const deploymentStatus = z.enum([
 	"pending",

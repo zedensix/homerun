@@ -114,7 +114,7 @@
 		</Button>
 		<Button
 			aria-label="Remove"
-			class="shrink-0 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+			class="shrink-0 text-bad hover:bg-bad/10 hover:text-bad"
 			onclick={() => removeRow(i)}
 			size="icon-sm"
 			variant="ghost"

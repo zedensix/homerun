@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { Users } from "@lucide/svelte";
-
 	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 
 	import DecisionsTable from "../decisions-table.svelte";
@@ -11,39 +9,34 @@
 	const { data } = $props();
 </script>
 
-<div class="space-y-4">
-	<EntityToolbar placeholder="Search an address or scenario…" />
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Addresses the CrowdSec community reported, which this server's bouncers block too. Refreshed by CrowdSec every couple of hours; read here at most once a minute."
-			icon={Users}
-			title="Community blocklist"
-		/>
-		{#await data.blocklist}
-			<div class="space-y-2 p-5">
-				<Skeleton class="h-6 w-full" />
-				<Skeleton class="h-6 w-2/3" />
-			</div>
-		{:then blocklist}
-			{#if blocklist?.error}
-				<p class="text-text-muted px-5 py-4 text-sm">{blocklist.error}</p>
-			{:else if !blocklist?.total}
-				<p class="text-text-muted px-5 py-4 text-sm">
-					{data.searched
-						? "Nothing in the blocklist matches."
-						: "The community blocklist is empty."}
-				</p>
-			{:else}
-				<DecisionsTable canWrite={data.canWrite} decisions={blocklist.items} />
-				<div class="px-5 pb-5">
-					<Pagination
-						label="addresses"
-						page={data.page}
-						perPage={data.perPage}
-						total={blocklist.total}
-					/>
-				</div>
-			{/if}
-		{/await}
-	</section>
-</div>
+<PageSection
+	description="Addresses other CrowdSec users reported, blocked here too."
+	title="Community blocklist"
+>
+	<EntityToolbar placeholder="Filter by address or scenario" />
+	{#await data.blocklist}
+		{#each { length: 3 }, i (i)}<Skeleton class="h-9 w-full" />{/each}
+	{:then blocklist}
+		{#if blocklist?.error}
+			<p class="text-bad">{blocklist.error}</p>
+		{:else if !blocklist?.total}
+			<p class="text-text-muted">
+				{data.searched
+					? "Nothing matches. Try another word or show all."
+					: "The community blocklist is empty."}
+			</p>
+		{:else}
+			<DecisionsTable
+				canWrite={data.canWrite}
+				decisions={blocklist.items}
+				label="Community blocklist"
+			/>
+			<Pagination
+				label="addresses"
+				page={data.page}
+				perPage={data.perPage}
+				total={blocklist.total}
+			/>
+		{/if}
+	{/await}
+</PageSection>

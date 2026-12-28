@@ -1,11 +1,9 @@
-import { LogHistoryService } from "#lib/services/log-history.service.js";
+import { resolve } from "$app/paths";
+import { redirect } from "@sveltejs/kit";
 
-export const load = async ({ parent, url }) => {
-	const { workstation } = await parent();
-	return {
-		history: await LogHistoryService.view(
-			{ workstationId: workstation.id },
-			url,
-		),
-	};
+export const load = ({ params, url }) => {
+	redirect(
+		308,
+		`${resolve("/(protected)/workstations/[workstationId]/logs", params)}${url.search}`,
+	);
 };

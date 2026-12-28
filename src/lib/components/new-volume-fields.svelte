@@ -55,7 +55,7 @@
 -->
 <div>
 	<label class={label} for="{idPrefix}name">
-		Name <span class="text-red-500">*</span>
+		Name <span class="text-bad">*</span>
 	</label>
 	<Input
 		id="{idPrefix}name"
@@ -130,7 +130,7 @@
 <div>
 	<label class={label} for="{idPrefix}source">
 		{kind === "bind" ? "Host path" : "Volume name"}
-		<span class="text-red-500">*</span>
+		<span class="text-bad">*</span>
 	</label>
 	<Input
 		class=""

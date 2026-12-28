@@ -66,8 +66,10 @@ test.describe.serial("form state survives a submit", () => {
 		await page.goto("/services/import");
 		await page.locator("#compose").fill(COMPOSE);
 
-		await page.getByRole("button", { name: "Parse" }).click();
-		await expect(page.getByText("Services (2)")).toBeVisible();
+		await page.getByRole("button", { name: "Read the file" }).click();
+		await expect(
+			page.getByRole("table", { name: "Services in the file" }),
+		).toBeVisible();
 
 		// Imported ungrouped on purpose: a stack is a Docker network, and
 		// this harness deliberately doesn't wire a daemon into the app it
@@ -76,7 +78,11 @@ test.describe.serial("form state survives a submit", () => {
 		await page.getByRole("button", { name: /Import 2 services/ }).click();
 
 		await expect(page).toHaveURL(/\/services$/);
-		await page.goto("/services?view=list");
-		await expect(page.getByText("nginx:alpine").first()).toBeVisible();
+		await page.goto("/services");
+		for (const name of ["web", "cache"]) {
+			await expect(
+				page.getByRole("link", { name: new RegExp(`^${name}`, "i") }).first(),
+			).toBeVisible();
+		}
 	});
 });

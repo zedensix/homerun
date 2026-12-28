@@ -1,41 +1,34 @@
 # The dashboard
 
-![The Overview page: today's numbers, today's traffic, what needs you, the latest deployments and the host](images/hero.webp)
+![The Overview page: what needs you, the last 24 hours of requests, the recent deployments and the host](images/hero.webp)
 
 `/` (Overview) is the landing page after sign-in, kept short on purpose:
 
-- **Today's numbers** under the greeting, as four tiles: how many services are
-  running out of how many, and today's requests, average response time and error
-  rate, each with how it moved against yesterday.
-- **Traffic**, today's requests in two-hour bars, the busiest one highlighted
-  with a dashed line at its height. **Today** opens
-  [Monitoring](observability.md#stacks-and-the-whole-instance).
-- **Needs you**, everything waiting on you, the first four shown (**See all**
-  for the rest): [setup issues](#setup-diagnostics) (Traefik's configuration
-  re-applied in one click when that's the fix), the server past a hard resource
-  limit, failed update trials (retry in one click), services whose uptime probe
-  fails, the unresolved [error issues](error-tracking.md) and error-level log
-  lines of the last 24 hours, and the services with an
-  [update](deploy-source-and-builds.md#version-pinning-and-update-checks)
-  waiting (applied in one click). It updates live, and says so when nothing
-  needs you.
-- **Deployments**, the in-flight and latest deploys, pushed from the server as
-  they move: the service, what it shipped (commit or image tag), when it
-  started, how long it took and its status. Needs read access to Services.
+- **The title** says how many things need you, or that everything is fine, over
+  a line saying how many services are running normally. **Deploy** at the top
+  right starts a new service.
+- **What needs you**, the first three shown (**Show more** for the rest), what's
+  broken first: failing services, the server past a hard resource limit, failed
+  update trials (**Try again**), services whose uptime probe fails, unresolved
+  [error issues](error-tracking.md) and logged errors,
+  [setup issues](#setup-diagnostics), volumes a service uses with no backup, and
+  [updates](deploy-source-and-builds.md#version-pinning-and-update-checks)
+  waiting (**Update**). The list is left out when there's nothing.
+- **Deploy an app**, in [simple mode](ui-modes.md) only: popular templates, each
+  with a **Deploy** button.
+- **Requests in the last 24 hours**, their total over a chart with one point an
+  hour.
+- **Recent deployments**, the three latest, updated as they move. Needs read
+  access to Services.
 - **Host**, live CPU, memory, disk and (with an NVIDIA card and `nvidia-smi`)
   GPU for the machine Homerun runs on, refreshed every five seconds. Click CPU,
   memory or disk (here or on Monitoring) for what's using it right now, see
   [What's using it](#whats-using-it).
-- **Deploy an app**, in [simple mode](ui-modes.md) only: popular templates with
-  a **Quick Deploy** button each.
 
-Their history, over a day to all time, is on
-[Monitoring](observability.md#stacks-and-the-whole-instance).
-
-Every chart reads out what's under the pointer: a bar's time range, requests and
-error share, a line's value at that moment with its unit, a ring's or meter's
-used and total, an uptime beat's time, state and latency. Tap a chart on a
-phone, or focus it and use the arrow keys, for the same reading.
+Longer periods, up to all time, are on
+[Monitoring](observability.md#stacks-and-the-whole-instance). Charts read out
+what's under the pointer; tap one on a phone, or focus it and use the arrow
+keys, for the same reading.
 
 - **Resource limits**: each of CPU, memory, disk and GPU has a soft and a hard
   threshold (Settings → General → Resource limits, 85% and 95% by default),
@@ -44,8 +37,8 @@ phone, or focus it and use the arrow keys, for the same reading.
   short spike doesn't page you; the disk alerts at once, it doesn't spike),
   which opens an incident: past the soft limit it sends a **Resource warning**,
   past the hard one (or when it climbs there later) a **Resource critical**,
-  shows a red banner here, and refuses new services (from the wizard, a
-  template, a compose import or migration, the API, or a pull request preview)
+  shows up under what needs you, and refuses new services (from the deploy form,
+  a template, a compose import or migration, the API, or a pull request preview)
   until usage drops back. While the incident lasts it reminds you (**Remind
   every**, 30 minutes by default, 0 for never), and the first reading back under
   the soft limit sends a **back to normal** for that resource with how long it
@@ -75,47 +68,65 @@ phone, or focus it and use the arrow keys, for the same reading.
 
 ## What's using it
 
-Clicking the CPU, memory or disk ring opens a live breakdown, biggest first,
-with a Refresh button. It needs read access to Services.
+Clicking CPU, memory or disk under **Host** opens a live breakdown, biggest
+first, with a Refresh button. It needs read access to Services.
 
 - **CPU** and **memory** sample every running container at once and name each
   one after what it runs for: a service (linking to it), a cron job, a
   workstation (by name for its owner only, "A workstation" for anyone else), a
   build or other helper container, or the container's own name. CPU is each
-  container's share of every core together, the same scale as the ring, with the
-  cores it keeps busy. Memory leaves out the page cache the kernel can take
-  back, the way `docker stats` counts it. What the host uses that no container
-  accounts for is broken down into its processes: each one past half a percent
-  of the host gets its own row (the same name in the same systemd unit summed,
-  `php-fpm ×12`), with the unit it runs in and, for Docker's own processes, what
-  it is: rootless Docker's network proxy (`slirp4netns`, `pasta`), for one,
-  carries every container's traffic and can be the busiest thing on the host.
-  **Rest outside containers** is what's left: the kernel and every smaller
-  process. A container Docker couldn't report on in time (one crash looping, or
-  just started, or on a host too busy to answer) is still named after its
-  service from its processes, rather than counted outside containers. The worker
-  reads the processes from a short-lived Alpine helper in the host's PID
-  namespace, since it runs in a container of its own; when that fails, the whole
-  remainder is one **Outside containers** row.
+  container's share of every core together, the same scale as the host's figure,
+  with the cores it keeps busy. Memory leaves out the page cache the kernel can
+  take back, the way `docker stats` counts it. What the host uses that no
+  container accounts for is broken down into its processes: each one past half a
+  percent of the host gets its own row (the same name in the same systemd unit
+  summed, `php-fpm ×12`), with the unit it runs in and, for Docker's own
+  processes, what it is: rootless Docker's network proxy (`slirp4netns`,
+  `pasta`), for one, carries every container's traffic and can be the busiest
+  thing on the host. **Rest outside containers** is what's left: the kernel and
+  every smaller process. A container Docker couldn't report on in time (one
+  crash looping, or just started, or on a host too busy to answer) is still
+  named after its service from its processes, rather than counted outside
+  containers. The worker reads the processes from a short-lived Alpine helper in
+  the host's PID namespace, since it runs in a container of its own; when that
+  fails, the whole remainder is one **Outside containers** row.
 - **Disk** lists Docker's volumes one by one, its images (layers they share
   counted once), the build cache no other cache shares, each container's own
   writable layer, and **Everything else** on the disk: the system, logs, files
   outside Docker. When Docker keeps its data on another disk than the one
-  measured, its entries don't add up to the ring.
+  measured, its entries don't add up to the host's figure.
 
-## List pages
+## Lists
 
-Every list page (services, stacks, templates, cron jobs, storage, remote hosts,
-build cache registries, backup destinations, users) has the same toolbar: a
-search box, a sort (newest, oldest, name A–Z or Z–A, recently updated, and most
-services on stacks), filters where the list has any, and a pager. All of them
-run on the server over everything you can see, and live in the URL.
+A list page is a table, with a search box, a quick filter or a **Filter and
+sort** button where the list has something to narrow by, and a pager. Searching,
+filtering and paging run on the server over everything you can see, and live in
+the URL. A row's extra actions are in its **…** menu. On a phone, each row shows
+as a name, a line under it and a status.
 
-![The services list, with its search box, sort, filters and view toggle](images/services.webp)
+![The services list, grouped by stack](images/services.webp)
+
+## Getting around
+
+The sidebar lists **Overview**, **Services**, **Deployments**, **Templates** and
+**Workstations**, then four groups that open on click:
+
+- **Operations**: Monitoring, Pipelines, Status pages, Schedules, Terminal.
+- **Data**: Volumes, Backups, Object storage.
+- **Delivery**: Git providers, Registries, Remote hosts, Build cache,
+  Infrastructure as code, API docs.
+- **Networking**: DNS, Redirects, Sites, Mail.
+
+**Settings** at the bottom holds **General**, **People** (users and service
+accounts), **Sign-in**, **Networking**, **Email**, **Docker**, **Cleanup**,
+**System logs** and **Migration**. You only see what your account may open. The
+bell for [notifications](notifications.md) is at the top of the sidebar and your
+account menu at the bottom. On a phone, a bar at the bottom holds **Overview**,
+**Services**, **Deployments** and **More**.
 
 ## Search
 
-The **Search…** button in the header, or `⌘K` / `Ctrl+K` anywhere, opens a
+The **Search** button in the sidebar, or `⌘K` / `Ctrl+K` anywhere, opens a
 command palette. It jumps to any dashboard page by name, and once you've typed
 two characters it also searches the instance's services, stacks, templates, cron
 jobs, storage volumes, backup destinations, remote hosts, build cache
@@ -137,17 +148,16 @@ not stuck on a helper container (see
 and SMTP fully configured if you turned it on. The worker and Docker checks are
 reported separately on purpose: a worker that's down and a worker that's up but
 can't reach Docker are different problems with different fixes. Any that aren't
-OK show up under **Needs you** on the dashboard.
+OK are listed with what needs you on the Overview.
 
-Each one links straight into `/settings`, on whichever tab the offending field
-lives, and rings the relevant fields so you can see what it's complaining about
-rather than hunting for it. Two checks have nothing to deep-link to: the auth
-secret is env-only (`AUTH_SECRET`, change it and restart), and the Traefik
-checks are about a live container rather than a setting. When Traefik has lost
-flags your settings put on it, usually because it was recreated from the compose
-file, an admin gets a **Re-apply** button that puts them back (Traefik restarts,
-so routes drop for a few seconds). Homerun also re-applies them on its own every
+**Set up** on a check opens the Settings page holding the field it's about,
+scrolled to it. Two checks have nothing to deep-link to: the auth secret is
+env-only (`AUTH_SECRET`, change it and restart), and the Traefik checks are
+about a live container rather than a setting. When Traefik has lost flags your
+settings put on it, usually because it was recreated from the compose file, an
+admin gets a **Re-apply** button that puts them back (Traefik restarts, so
+routes drop for a few seconds). Homerun also re-applies them on its own every
 time its worker starts.
 
-There's no separate `/setup` page, **Needs you** plus `/settings` is the whole
-flow.
+There's no separate `/setup` page, the Overview's list plus `/settings` is the
+whole flow.

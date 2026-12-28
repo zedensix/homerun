@@ -18,7 +18,7 @@
 	}: Props = $props();
 </script>
 
-<div class="grid gap-4 sm:grid-cols-2">
+<div class="grid gap-6 sm:grid-cols-2">
 	<div>
 		<label class={labelClass} for="storeName">Name</label>
 		<input

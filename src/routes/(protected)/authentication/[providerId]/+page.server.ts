@@ -52,7 +52,7 @@ export const actions = {
 		}
 		await OauthProviderConfigService.remove(params.providerId, locals.user.id);
 
-		throw redirect(303, resolve("authentication/providers"));
+		throw redirect(303, resolve("authentication"));
 	},
 	update: async ({ request, locals, params }) => {
 		if (!locals.user) {

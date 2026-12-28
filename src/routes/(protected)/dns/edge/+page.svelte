@@ -1,22 +1,24 @@
 <script lang="ts">
 	import { refreshAll } from "$app/navigation";
-	import { ArrowLeft, ArrowRightLeft, Split } from "@lucide/svelte";
+	import { ArrowRightLeft } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Checkbox } from "@zedensix/ui/checkbox";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SelectAllRow from "#lib/components/select-all-row.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
 	import { ListSelection } from "#lib/list/selection.svelte.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 
-	const PHASE_LABELS = {
-		direct: "Direct",
-		pangolin: "Through Pangolin",
-		preparing: "Checking",
+	const PHASES = {
+		direct: { label: "On this server", tone: "ok" },
+		pangolin: { label: "Through Pangolin", tone: "off" },
+		preparing: { label: "Checking", tone: "busy" },
 	} as const;
 
 	const selectable = $derived(
@@ -41,42 +43,35 @@
 	}
 </script>
 
-<div class="flex flex-col gap-6">
-	<p class="text-text-muted text-sm">
-		Move hostnames from Pangolin to this server's public address{data.publicIp
-			? ` (${data.publicIp})`
-			: ""}, a few at a time. First remap a domain: every hostname under it gets
-		its own record, still pointing at Pangolin, and its wildcard goes. Then each
-		hostname you move gets its certificate while Pangolin still serves it, is
-		checked through the public address, and only then has its record moved.
-		Moving one back points its record at Pangolin again. Once every hostname is
-		direct, turn Pangolin off.
-	</p>
+<div class="page">
+	<PageHeader
+		description={data.publicIp
+			? `Move addresses from Pangolin to this server's own, ${data.publicIp}, a few at a time.`
+			: "Move addresses from Pangolin to this server's own, a few at a time."}
+		title="Move off Pangolin"
+	/>
 
 	{#if !data.pangolin}
 		<EmptyState
 			icon={ArrowRightLeft}
-			subtitle="Nothing goes through Pangolin, so there's nothing to move off it."
+			subtitle="Nothing goes through Pangolin, so there's nothing to move."
 			title="Pangolin isn't on"
 		/>
 	{:else}
-		<section class="panel rounded-md">
-			<PanelHeader
-				description="A domain's wildcard sends every name under it to Pangolin, so no single hostname can move until each has a record of its own."
-				title="Domains"
-			/>
-			<ul class="divide-border divide-y">
+		<PageSection
+			description="A wildcard sends every name to Pangolin. Split it so each address gets its own record."
+			title="1. Split the wildcards"
+		>
+			<ul class="border-border divide-border divide-y border-y">
 				{#each data.domains as domain (domain.id)}
-					<li
-						class="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-					>
-						<div class="min-w-0">
-							<p class="text-text font-medium">{domain.name}</p>
-							<p class="text-text-muted text-xs">
+					<li class="flex flex-wrap items-center justify-between gap-3 py-4">
+						<div class="flex min-w-0 flex-col gap-0.5">
+							<span class="text-text font-semibold">{domain.name}</span>
+							<span class="text-text-subtle text-xs">
 								{domain.wildcard
-									? `Wildcard still there. A remap gives these ${domain.hosts.length} names a record: ${domain.hosts.join(", ") || "none"}. Any other name under it stops resolving.`
-									: "No wildcard: each hostname moves on its own."}
-							</p>
+									? `Gets a record: ${domain.hosts.join(", ") || "none"}. Any other name under it stops working.`
+									: "No wildcard, its addresses can move."}
+							</span>
 						</div>
 						{#if domain.wildcard}
 							<form
@@ -91,130 +86,120 @@
 								)}
 							>
 								<input name="domainId" type="hidden" value={domain.id} />
-								<Button size="sm" type="submit" variant="outline">
-									<Split class="size-4" />
-									Remap without wildcard
-								</Button>
+								<Button type="submit" variant="outline">Split it</Button>
 							</form>
 						{/if}
 					</li>
 				{/each}
 			</ul>
-		</section>
+		</PageSection>
 
-		<section class="flex flex-col gap-3">
-			<div class="flex flex-wrap items-center justify-end gap-2">
-				<form
-					action="?/back"
-					method="POST"
-					{@attach enhanced(
-						enhanceToast({
-							error: "Couldn't move them back.",
-							loading: "Pointing them at Pangolin again",
-							onSuccess: () => selection.clear(),
-							success: done,
-						}),
-					)}
-				>
-					{#each selection.ids as hostname (hostname)}
-						<input name="hostname" type="hidden" value={hostname} />
-					{/each}
-					<Button
-						disabled={selection.count === 0}
-						size="sm"
-						type="submit"
-						variant="outline"
+		<PageSection
+			description="Each one keeps working through Pangolin until its certificate is ready here. When all have moved, turn Pangolin off."
+			title="2. Move the addresses"
+		>
+			{#snippet action()}
+				<div class="flex flex-wrap gap-2">
+					<form
+						action="?/back"
+						method="POST"
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't move them back.",
+								loading: "Pointing them at Pangolin again",
+								onSuccess: () => selection.clear(),
+								success: done,
+							}),
+						)}
 					>
-						<ArrowLeft class="size-4" />
-						Back to Pangolin
-					</Button>
-				</form>
-				<form
-					action="?/move"
-					method="POST"
-					{@attach enhanced(
-						enhanceToast({
-							error: "Couldn't start the move.",
-							loading: "Asking for their certificates",
-							onSuccess: () => selection.clear(),
-							success: done,
-						}),
-					)}
-				>
-					{#each selection.ids as hostname (hostname)}
-						<input name="hostname" type="hidden" value={hostname} />
-					{/each}
-					<Button disabled={selection.count === 0} size="sm" type="submit">
-						<ArrowRightLeft class="size-4" />
-						Move {selection.count} selected
-					</Button>
-				</form>
-			</div>
-
-			<SelectAllRow
-				noun="hostnames"
-				{selection}
-				visibleCount={selectable.length}
-			/>
-			<div class="panel overflow-x-auto rounded-md">
-				<table class="w-full text-sm">
-					<thead>
-						<tr
-							class="border-border text-text-muted border-b text-left text-xs"
-						>
-							<th class="w-10 px-3 py-2"></th>
-							<th class="px-3 py-2 font-medium">Hostname</th>
-							<th class="px-3 py-2 font-medium">Routed by</th>
-							<th class="px-3 py-2 font-medium">State</th>
-							<th class="px-3 py-2 font-medium">Last check</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.hosts as host (host.hostname)}
-							<tr
-								class="border-border/60 hover:bg-surface-2 border-b align-top"
-							>
-								<td class="px-3 py-2.5">
-									<Checkbox
-										aria-label="Select {host.hostname}"
-										checked={selection.has(host.hostname)}
-										disabled={!selectable.includes(host)}
-										onCheckedChange={() => selection.toggle(host.hostname)}
-									/>
-								</td>
-								<td class="text-text px-3 py-2.5 font-medium">
-									{host.hostname}
-									{#if !host.domain}
-										<p class="text-text-subtle text-xs">
-											No domain on the DNS page covers it
-										</p>
-									{/if}
-								</td>
-								<td class="text-text-muted px-3 py-2.5 text-xs">
-									{host.owner ?? "Only Pangolin: recreate it in Homerun first"}
-								</td>
-								<td class="px-3 py-2.5">
-									<span
-										class={[
-											"rounded-full px-2 py-0.5 text-[0.65rem] font-semibold",
-											host.phase === "direct"
-												? "bg-emerald-500/10 text-emerald-500"
-												: host.phase === "preparing"
-													? "bg-amber-500/10 text-amber-500"
-													: "bg-surface-2 text-text-subtle",
-										]}
-									>
-										{PHASE_LABELS[host.phase]}
-									</span>
-								</td>
-								<td class="text-text-muted px-3 py-2.5 text-xs">
-									{host.error ?? (host.phase === "preparing" ? "Waiting" : "")}
-								</td>
-							</tr>
+						{#each selection.ids as hostname (hostname)}
+							<input name="hostname" type="hidden" value={hostname} />
 						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
+						<Button
+							disabled={selection.count === 0}
+							type="submit"
+							variant="outline"
+						>
+							Back to Pangolin
+						</Button>
+					</form>
+					<form
+						action="?/move"
+						method="POST"
+						{@attach enhanced(
+							enhanceToast({
+								error: "Couldn't start the move.",
+								loading: "Asking for their certificates",
+								onSuccess: () => selection.clear(),
+								success: done,
+							}),
+						)}
+					>
+						{#each selection.ids as hostname (hostname)}
+							<input name="hostname" type="hidden" value={hostname} />
+						{/each}
+						<Button disabled={selection.count === 0} type="submit">
+							{selection.count === 0
+								? "Move here"
+								: `Move ${selection.count} here`}
+						</Button>
+					</form>
+				</div>
+			{/snippet}
+			<TableFrame label="Addresses">
+				<thead>
+					<tr>
+						<th class="w-[6%]" scope="col">
+							<Checkbox
+								aria-label="Select all hostnames"
+								checked={selection.allVisible}
+								indeterminate={selection.count > 0 && !selection.allVisible}
+								onCheckedChange={() => selection.toggleAllVisible()}
+							/>
+						</th>
+						<th class="w-[34%]" scope="col">Address</th>
+						<th class="w-[34%]" scope="col">Used by</th>
+						<th class="w-[26%]" scope="col">Status</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.hosts as host (host.hostname)}
+						<tr data-row>
+							<td>
+								<Checkbox
+									aria-label="Select {host.hostname}"
+									checked={selection.has(host.hostname)}
+									disabled={!selectable.includes(host)}
+									onCheckedChange={() => selection.toggle(host.hostname)}
+								/>
+							</td>
+							<th class="text-text font-semibold wrap-anywhere" scope="row">
+								{host.hostname}
+								{#if !host.domain}
+									<span class="text-text-subtle block text-xs font-normal"
+										>Its domain isn't added to DNS</span
+									>
+								{/if}
+							</th>
+							<td>
+								{host.owner
+									? host.owner.charAt(0).toUpperCase() + host.owner.slice(1)
+									: "Only Pangolin, recreate it here first"}
+							</td>
+							<td>
+								<State
+									label={PHASES[host.phase].label}
+									tone={PHASES[host.phase].tone}
+								/>
+								{#if host.error}
+									<span class="text-bad mt-0.5 block text-xs">{host.error}</span
+									>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</TableFrame>
+		</PageSection>
 	{/if}
 </div>

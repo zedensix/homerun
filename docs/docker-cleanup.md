@@ -1,33 +1,32 @@
 # Docker Cleanup
 
-Advanced mode: [simple mode](ui-modes.md) hides the Docker Cleanup sidebar
-entry. Everything here keeps working either way, and a hidden page still opens
-from a link.
+Advanced mode: [simple mode](ui-modes.md) hides Cleanup from Settings.
+Everything here keeps working either way, and a hidden page still opens from a
+link.
 
-`/docker-cleanup` (needs write access to System) is `docker system df` and
-`docker system prune` from the dashboard. **Unlike everything else in Homerun it
-is not scoped to containers Homerun created**, that's the entire point of a
-cleanup tool: it can see, and remove, anything on the host's Docker daemon.
+**Settings → Cleanup** (`/docker-cleanup`, needs write access to System) is
+`docker system df` and `docker system prune` from the dashboard. **Unlike
+everything else in Homerun it is not scoped to containers Homerun created**,
+that's the entire point of a cleanup tool: it can see, and remove, anything on
+the host's Docker daemon.
 
-The page previews what's actually reclaimable before you commit, unused images,
-stopped containers, unreferenced volumes, unused networks (excluding Docker's
-own three defaults and anything still attached), and unused build cache, with
-the space each category would free. You can then prune each category on its own,
-or use **Quick cleanup → Clean up now**, which prunes stopped containers,
+The page is one table of what can be cleaned up, with what each takes on disk
+and how much of it can go: images, containers, build cache, networks, **Stack
+networks**, the **Image mirror** and volumes. Each row can be cleaned on its
+own, or use **Clean up now** at the top, which prunes stopped containers,
 dangling images, unused networks and build cache together, the same set as
 `docker system prune`, and never touches volumes. Every action asks for
 confirmation first.
 
-![Docker Cleanup: what each category would free, Quick cleanup, and a panel per category](images/docker-cleanup.webp)
+![Docker Cleanup: what each category takes and would free](images/docker-cleanup.webp)
 
-- **Images** prunes only dangling images by default. Tick **Include tagged,
-  unused images** to remove any image no container uses. The last few images of
-  every service are kept either way, see
+- **Images** prunes only dangling images by default. Tick **Include tagged
+  images nothing uses** in the confirmation to remove any image no container
+  uses. The last few images of every service are kept either way, see
   [Revisions and rollback](revisions-and-rollback.md).
-- **Networks** also offers **Reclaim orphaned stack networks**: the per-stack
-  networks whose stack no longer exists, which Docker's own prune can't see
-  while anything is still attached. A network with containers attached is left
-  alone.
+- **Stack networks** reclaims the per-stack networks whose stack no longer
+  exists, which Docker's own prune can't see while anything is still attached. A
+  network with containers attached is left alone.
 
 Two things worth knowing:
 
@@ -47,14 +46,14 @@ and what it reclaimed.
 
 ## Image mirror
 
-![The Image mirror panel on Docker Cleanup, with its Clean up mirror button](images/docker-cleanup-mirror.webp)
+![The Image mirror row on Docker Cleanup](images/docker-cleanup-mirror.webp)
 
-The **Image mirror** panel shows how much disk the `homerun-mirror` registry
-[image scanning](image-scanning.md) copies images into is using, and **Clean up
-mirror** garbage-collects it. The same cleanup runs on its own every day at
-04:00 (postponed within that hour while a deploy or scan is queued or running),
-and on demand from the [Docker Registry](registry.md#images) page's own
-**Collect garbage** button. It:
+The **Image mirror** row shows how much disk the `homerun-mirror` registry
+[image scanning](image-scanning.md) copies images into is using, and cleaning it
+garbage-collects the mirror. The same cleanup runs on its own every day at 04:00
+(postponed within that hour while a deploy or scan is queued or running), and on
+demand from **Free deleted space** on the [Registries](registry.md#images) page.
+It:
 
 1. keeps, per service, the current `image:tag`, the digest of its last
    successful deploy and its last two scanned digests. An older kept version

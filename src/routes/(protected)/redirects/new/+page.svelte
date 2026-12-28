@@ -4,31 +4,28 @@
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import RedirectFields from "#lib/components/redirect-fields.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import RedirectFields from "#lib/components/redirects/fields.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data, form } = $props();
 
-	onMount(() => title.set("New Redirect"));
+	onMount(() => title.set("New redirect"));
 
 	let submitting = $state(false);
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-8">
-		<h1 class="text-text text-lg font-semibold tracking-tight">
-			Add a redirect
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			Send a hostname, or a path under it, to another URL.
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="Send an address somewhere else, with no container."
+		title="New redirect"
+	/>
 
 	<form
 		action="?/create"
-		class="panel mb-6 space-y-4 rounded-md p-5"
+		class="flex flex-col gap-6"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -46,7 +43,7 @@
 		)}
 	>
 		{#if form?.error}
-			<p class="text-sm text-red-500">{form.error}</p>
+			<p class="text-bad">{form.error}</p>
 		{/if}
 		<RedirectFields
 			sites={data.sites}
@@ -61,10 +58,9 @@
 				source: "",
 			}}
 		/>
-		<div class="flex justify-end gap-3">
-			<Button disabled={submitting} type="submit" variant="outline">
-				Add redirect
-			</Button>
+		<div class="flex gap-2">
+			<Button disabled={submitting} type="submit">Add redirect</Button>
+			<Button href={resolve("redirects")} variant="ghost">Cancel</Button>
 		</div>
 	</form>
 </div>

@@ -12,8 +12,8 @@ else from `<dashboard>/issuer/.well-known/openid-configuration`. (It used to be
 `<dashboard>/api/v1/auth`: an app configured before has to be pointed at the new
 discovery URL, since it checks the `iss` claim against it.)
 
-**Registering an app.** On the **IDP** page (Integrations in the sidebar, admins
-only), click **Register app**:
+**Registering an app.** On the **Apps using Homerun** tab of **Settings →
+Sign-in** (admins only), click **Register app**:
 
 - **Name**: shown on the consent screen.
 - **Client type**: **Confidential** for server-side apps (almost every
@@ -81,10 +81,10 @@ page.
 
 ![An app's Overview: usage, Test sign-in, the values to paste into the app and its environments](images/idp-app.webp)
 
-**Managing an app.** The IDP page lists every app with how many people use it
-and when it last signed someone in; right-click one for quick actions, or flip
-its switch to turn it on or off. Each app has four tabs: **Overview** (usage,
-the values to paste into the app, a test sign-in, its environments and how its
+**Managing an app.** That tab lists every app with how many people use it and
+when it last signed someone in; right-click one for quick actions, or flip its
+switch to turn it on or off. Each app has four tabs: **Overview** (usage, the
+values to paste into the app, a test sign-in, its environments and how its
 sign-in behaves), **Environments** (callbacks, origins and secrets per
 environment), **Users** (everyone who has authorized it, with **Revoke** per
 person or **Revoke everyone**: their tokens stop working and the next sign-in
@@ -92,7 +92,7 @@ asks for consent again) and **Settings** (name, consent, PKCE, how the secret is
 sent, and deletion). Any account with write access to Users & authentication
 (every admin) can change any app, whoever registered it.
 
-![The IDP page listing registered apps with their users, last use and on/off switch](images/idp-apps.webp)
+![The Apps using Homerun tab listing registered apps with their users, last use and on/off switch](images/idp-apps.webp)
 
 **From the REST API or Terraform.** `/api/v1/oidc-apps` (an API key with write
 access to Users & authentication) and the Terraform resources
@@ -131,13 +131,12 @@ the issuer (`<dashboard>/issuer`) and the authorization, token, userinfo and
 JWKS URLs, which live under `<dashboard>/api/v1/auth`. Request the scopes
 `openid profile email`, plus `groups` if the app maps groups to roles: the
 `groups` claim holds the user's Homerun role (`admin`, `developer`, `viewer`,
-`custom` or `app-user`). An **App access only** account can sign in to these
-apps too, it just can't reach the Homerun dashboard. Tokens are signed with
-RS256.
+`custom` or `app-user`). An **Apps only** account can sign in to these apps too,
+it just can't reach the Homerun dashboard. Tokens are signed with RS256.
 
-**Turning an app off or deleting it.** Turning it off (the switch on the IDP
-page or at the top of the app's page) stops new sign-ins through the app.
-**Delete app** also revokes every token it holds, so users are signed out of it
-the next time it checks.
+**Turning an app off or deleting it.** Turning it off (the switch on that tab or
+at the top of the app's page) stops new sign-ins through the app. **Delete app**
+also revokes every token it holds, so users are signed out of it the next time
+it checks.
 
 ![An app's Settings tab, with the on/off switch at the top of the page](images/idp-settings.webp)

@@ -1,14 +1,16 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Plus } from "@lucide/svelte";
+	import { page } from "$app/state";
 	import { Button } from "@zedensix/ui/button";
-	import { onMount } from "svelte";
+	import { onMount, untrack } from "svelte";
 
 	import { OAUTH_PRESETS, type OauthPreset } from "#lib/auth/providers.js";
-	import { labelClass as label } from "#lib/components/form-styles.js";
+	import Alert from "#lib/components/alert.svelte";
 	import OauthProviderFields, {
 		type ProviderFieldValues,
 	} from "#lib/components/oauth/provider-fields.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -40,78 +42,60 @@
 		values.pkce = preset.pkce;
 		values.templateHint = preset.templateHint;
 	}
+
+	untrack(() => {
+		const asked = page.url.searchParams.get("preset");
+		const preset = OAUTH_PRESETS.find(({ id }) => id === asked);
+		if (preset) {
+			applyPreset(preset);
+		}
+	});
 </script>
 
-<div class="space-y-6 p-6 md:p-8">
-	<div>
-		<h1 class="text-text text-xl font-semibold">Add a provider</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			Any OpenID Connect provider. Register an OAuth app on its side first, then
-			paste the client id and secret here.
-		</p>
+<div class="page">
+	<PageHeader
+		description="Any OpenID Connect provider. Register Homerun on its side first, then paste the client id and secret here."
+		title="Add a provider"
+	/>
+
+	<div class="flex flex-col gap-2">
+		<span class="text-text font-semibold">Start from a preset</span>
+		<div class="flex flex-wrap gap-2">
+			{#each OAUTH_PRESETS as preset (preset.id)}
+				<Button
+					class={values.name === preset.id ? "bg-surface-2" : ""}
+					onclick={() => applyPreset(preset)}
+					size="sm"
+					type="button"
+					variant="outline">{preset.label}</Button
+				>
+			{/each}
+		</div>
 	</div>
 
-	<section class="panel rounded-md">
-		<div class="border-border border-b px-5 py-4">
-			<p class={label}>Start from a preset</p>
-			<div class="flex flex-wrap gap-2">
-				{#each OAUTH_PRESETS as preset (preset.id)}
-					<Button
-						onclick={() => applyPreset(preset)}
-						size="sm"
-						type="button"
-						variant="outline"
-					>
-						<Plus class="size-3.5" />
-						{preset.label}
-					</Button>
-				{/each}
-			</div>
-			<p class="text-text-subtle mt-2 text-xs">
-				A preset fills in the discovery URL shape, scopes and PKCE default for
-				that product. Replace the
-				<span class="">{"{placeholders}"}</span>
-				with your own values.
-			</p>
-		</div>
-
-		<form
-			action="?/create"
-			class="space-y-5 p-5"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't add the provider.",
-					loading: "Adding the provider",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "Provider added.",
-				}),
-			)}
-		>
-			{#if form?.error}
-				<p
-					class="rounded-md border border-red-500/30 bg-red-500/5 p-3 text-xs text-red-500"
-				>
-					{form.error}
-				</p>
-			{/if}
-
-			<OauthProviderFields callbackBase={data.callbackBase} {values} />
-
-			<div class="flex justify-end gap-2">
-				<Button
-					href={resolve("authentication/providers")}
-					type="button"
-					variant="ghost">Cancel</Button
-				>
-
-				<Button disabled={submitting} type="submit">Add provider</Button>
-			</div>
-		</form>
-	</section>
+	<SettingsForm
+		id="new-provider"
+		action="?/create"
+		disabled={submitting}
+		submitLabel="Add provider"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't add the provider.",
+				loading: "Adding the provider",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Provider added.",
+			}),
+		)}
+	>
+		{#if form?.error}<Alert>{form.error}</Alert>{/if}
+		<OauthProviderFields callbackBase={data.callbackBase} {values} />
+		{#snippet actions()}
+			<Button href={resolve("authentication")} variant="ghost">Cancel</Button>
+		{/snippet}
+	</SettingsForm>
 </div>

@@ -221,13 +221,9 @@ test.describe.serial("Homerun as an OpenID Connect provider", () => {
 		await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:4310\/$/);
 
 		await page.goto("/profile/clients");
-		const grafana = page.locator("div.rounded-md.border", {
-			hasText: "E2E Grafana",
-		});
+		const grafana = page.getByRole("row", { name: /E2E Grafana/ });
 		await expect(grafana).toBeVisible();
-		await expect(
-			page.locator("div.rounded-md.border", { hasText: "E2E Outline" }),
-		).toBeVisible();
+		await expect(page.getByRole("row", { name: /E2E Outline/ })).toBeVisible();
 
 		await grafana.getByRole("button", { name: "Revoke" }).click();
 		await page

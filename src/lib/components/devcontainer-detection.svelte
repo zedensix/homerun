@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Box } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import { detectDevcontainer } from "#lib/remote/workstations.remote.js";
@@ -54,14 +53,11 @@
 {#if detection}
 	{#await detection then config}
 		{#if config}
-			<section class="panel flex flex-wrap items-start gap-3 rounded-md p-4">
-				<span
-					class="bg-accent/10 text-accent flex size-8 shrink-0 items-center justify-center rounded-md"
-				>
-					<Box class="size-4" />
-				</span>
-				<div class="min-w-0 flex-1 text-sm">
-					<p class="text-text font-medium">
+			<section
+				class="border-border flex flex-wrap items-center gap-4 border-y py-4"
+			>
+				<div class="min-w-0 flex-1">
+					<p class="text-text font-semibold">
 						Dev container config found: <code>{config.path}</code>{config.name
 							? ` (${config.name})`
 							: ""}
@@ -80,11 +76,10 @@
 				</div>
 				{#if hasApplicable(config)}
 					{#if appliedFrom === repoKey}
-						<span class="text-text-muted text-xs font-medium">Applied</span>
+						<span class="text-text-muted">Applied</span>
 					{:else}
 						<Button
 							onclick={() => apply(config)}
-							size="sm"
 							type="button"
 							variant="outline"
 						>

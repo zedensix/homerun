@@ -113,10 +113,12 @@ func (r *run) buildInput(tag string) agent.BuildInput {
 	return input
 }
 
-// recordCommit stamps the deploy result with the commit and ref that were built.
-func (r *run) recordCommit(commit string) {
+// recordCommit stamps the deploy result with the commit, its message and the
+// ref that were built.
+func (r *run) recordCommit(commit, message string) {
 	r.result.Built = true
 	r.result.GitCommit = commit
+	r.result.GitMessage = message
 	if ref := r.spec.Image.Build.Git.GitRef; ref != nil {
 		r.result.GitRef = *ref
 	}
@@ -141,9 +143,9 @@ func (r *run) dockerBuild(ctx context.Context, docker *dockerapi.Client, socket 
 		return errors.New(message)
 	}
 	if result.Commit != nil {
-		r.recordCommit(*result.Commit)
+		r.recordCommit(*result.Commit, result.Message)
 	} else {
-		r.recordCommit("")
+		r.recordCommit("", result.Message)
 	}
 	return nil
 }
@@ -200,7 +202,7 @@ func (r *run) agentBuild(ctx context.Context, built resolvedImage) error {
 	} else {
 		r.progress.line(fmt.Sprintf("Build finished on agent %s.", build.Server.HostID))
 	}
-	r.recordCommit(commit)
+	r.recordCommit(commit, result.Message)
 	return nil
 }
 

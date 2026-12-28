@@ -1,15 +1,17 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { ChevronDown } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
-	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import CopyBox from "#lib/components/copy/box.svelte";
-	import { labelClass as label } from "#lib/components/form-styles.js";
+	import CommandStrip from "#lib/components/command-strip.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
+	import TlsFields from "#lib/components/delivery/tls-fields.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import Segmented from "#lib/components/segmented.svelte";
 	import { testAgentConnection } from "#lib/remote/remote-hosts.remote.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -17,10 +19,9 @@
 
 	const { data, form } = $props();
 
-	onMount(() => title.set("Remote Hosts"));
+	onMount(() => title.set("Add a remote host"));
 
 	let kind = $state<"docker" | "agent">("docker");
-	let showTls = $state(false);
 	let submitting = $state(false);
 	let agentUrl = $state("");
 	let agentToken = $state("");
@@ -47,21 +48,15 @@
 	}
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-8 flex items-center justify-between gap-4">
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight">
-				Add a new remote host
-			</h1>
-			<p class="mt-1 text-sm text-text-muted">
-				Fill in the form below to add a remote docker host.
-			</p>
-		</div>
-	</div>
+<div class="page">
+	<PageHeader
+		description="For a server that already runs Docker or the agent. A fresh one joins with one command from Remote hosts."
+		title="Add a remote host"
+	/>
 
 	<form
 		action="?/create"
-		class="mb-6 space-y-4 rounded-md panel p-5"
+		class="flex flex-col gap-6"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -79,173 +74,72 @@
 		)}
 	>
 		{#if form?.error}
-			<p class="text-sm text-red-500">{form.error}</p>
+			<p class="text-bad">{form.error}</p>
 		{/if}
-		<div>
-			<label class={label} for="name">Name</label>
-			<Input id="name" name="name" required type="text" />
-		</div>
+		<input name="kind" type="hidden" value={kind} />
+		<Segmented
+			active={kind}
+			label="Connection"
+			onSelect={(id) => (kind = id === "agent" ? "agent" : "docker")}
+			segments={[
+				{ id: "docker", label: "Docker socket" },
+				{ id: "agent", label: "Homerun Agent" },
+			]}
+		/>
 
-		<div>
-			<span class={label}>Connection type</span>
-			<input name="kind" type="hidden" value={kind} />
-			<div class="mt-1.5 grid grid-cols-2 gap-2">
-				<button
-					class="rounded-md border p-3 text-left text-sm transition-colors {kind ===
-					'docker'
-						? 'border-accent bg-accent-light text-accent'
-						: 'border-border text-text-muted hover:border-text-subtle'}"
-					onclick={() => {
-						kind = "docker";
-					}}
-					type="button"
+		<div class="grid gap-6 sm:grid-cols-2">
+			<Field for="name" label="Name">
+				<Input id="name" name="name" placeholder="build-01" required />
+			</Field>
+			{#if kind === "agent"}
+				<Field
+					for="agentUrl"
+					hint="As this server sees it. Port 7420 has to be open."
+					label="Agent address"
 				>
-					<p class="font-semibold">Direct Docker connection</p>
-					<p class="mt-0.5 text-xs opacity-80">
-						A raw tcp:// or ssh:// Docker socket.
-					</p>
-				</button>
-				<button
-					class="rounded-md border p-3 text-left text-sm transition-colors {kind ===
-					'agent'
-						? 'border-accent bg-accent-light text-accent'
-						: 'border-border text-text-muted hover:border-text-subtle'}"
-					onclick={() => {
-						kind = "agent";
-					}}
-					type="button"
+					<Input
+						id="agentUrl"
+						name="agentUrl"
+						placeholder="http://192.168.1.50:7420"
+						required
+						bind:value={agentUrl}
+					/>
+				</Field>
+				<Field
+					for="agentToken"
+					hint="What the token command below prints."
+					label="Agent token"
 				>
-					<p class="font-semibold">Homerun Agent</p>
-					<p class="mt-0.5 text-xs opacity-80">
-						A host running homerun-worker in agent mode.
-					</p>
-				</button>
-			</div>
-		</div>
-
-		{#if kind === "agent"}
-			<div class="space-y-3 rounded-md border border-border p-4">
-				<p class="text-text text-sm font-medium">Set up the agent</p>
-				<p class="text-text-muted text-xs">
-					Fresh Linux server? Skip this form:
-					<b>Add a server</b>
-					on
-
-					<a class="text-accent underline" href={resolve("remote-hosts")}
-						>Remote Hosts</a
-					>
-
-					hands you one command that installs and registers it. Otherwise, on
-					the build host, either:
-				</p>
-				<div class="space-y-1.5">
-					<p class="text-text-subtle text-xs">
-						Linux, with the installer (sets up rootless Docker too):
-					</p>
-					<CopyBox label="Copy command" value={data.agentCommands.installer} />
-					<p class="text-text-subtle text-xs">Then read its token:</p>
-					<CopyBox
-						label="Copy command"
-						value={data.agentCommands.installerToken}
+					<Input
+						id="agentToken"
+						name="agentToken"
+						required
+						type="password"
+						bind:value={agentToken}
 					/>
-				</div>
-				<div class="space-y-1.5">
-					<p class="text-text-subtle text-xs">
-						Docker already running (any OS, incl. Docker Desktop on macOS):
-					</p>
-					<CopyBox label="Copy command" value={data.agentCommands.docker} />
-					<p class="text-text-subtle text-xs">Then read its token:</p>
-					<CopyBox
-						label="Copy command"
-						value={data.agentCommands.dockerToken}
+				</Field>
+			{:else}
+				<Field for="dockerHost" label="Docker address">
+					<Input
+						id="dockerHost"
+						name="dockerHost"
+						placeholder="tcp://192.168.1.50:2376"
+						required
 					/>
-				</div>
-				<p class="text-text-subtle text-xs">
-					This instance has to reach port 7420 on that host. Builds run there;
-					the resulting service still runs here, behind Traefik.
-				</p>
-			</div>
-			<div>
-				<label class={label} for="agentUrl">Agent URL</label>
-				<Input
-					id="agentUrl"
-					name="agentUrl"
-					placeholder="http://192.168.1.50:7420"
-					required
-					type="text"
-					bind:value={agentUrl}
-				/>
-				<p class="mt-1.5 text-xs text-text-subtle">
-					The host's address as this instance sees it, port 7420 unless
-					WORKER_PORT says otherwise.
-				</p>
-			</div>
-			<div>
-				<label class={label} for="agentToken">Agent token</label>
-				<Input
-					id="agentToken"
-					name="agentToken"
-					placeholder="Output of the token command above"
-					required
-					type="password"
-					bind:value={agentToken}
-				/>
-			</div>
-		{:else}
-			<div>
-				<label class={label} for="dockerHost">Docker host</label>
-				<Input
-					class=""
-					id="dockerHost"
-					name="dockerHost"
-					placeholder="tcp://192.168.1.50:2376"
-					required
-					type="text"
-				/>
-				<p class="mt-1.5 text-xs text-text-subtle">
-					<code>tcp://host:port</code>
-					(add TLS certs below for a TLS-secured daemon) or
-					<code>ssh://user@host</code>
-					(uses the system's own SSH agent : no key field here).
-				</p>
-			</div>
-
-			<Button
-				class="h-auto p-0"
-				onclick={() => {
-					showTls = !showTls;
-				}}
-				variant="link"
-			>
-				<ChevronDown
-					class="size-3.5 transition-transform {showTls ? 'rotate-180' : ''}"
-				/>
-				TLS client certificate (optional, tcp:// only)
-			</Button>
-			{#if showTls}
-				<div class="space-y-3">
-					<div>
-						<label class={label} for="tlsCa">CA certificate</label>
-						<Textarea class="resize-none" id="tlsCa" name="tlsCa" rows={3} />
-					</div>
-					<div>
-						<label class={label} for="tlsCert">Client certificate</label>
-						<Textarea
-							class="resize-none"
-							id="tlsCert"
-							name="tlsCert"
-							rows={3}
-						/>
-					</div>
-					<div>
-						<label class={label} for="tlsKey">Client key</label>
-						<Textarea class="resize-none" id="tlsKey" name="tlsKey" rows={3} />
-					</div>
-				</div>
+					{#snippet hint()}
+						<code>tcp://host:port</code>, or <code>ssh://user@host</code> through
+						this server's own SSH agent.
+					{/snippet}
+				</Field>
 			{/if}
+		</div>
+
+		{#if kind === "docker"}
+			<TlsFields />
 		{/if}
 
-		<div class="flex justify-end gap-3">
+		<div class="flex flex-wrap gap-2">
+			<Button disabled={submitting} type="submit">Add host</Button>
 			{#if kind === "agent"}
 				<Button
 					disabled={testing || !(agentUrl.trim() && agentToken.trim())}
@@ -256,9 +150,30 @@
 					Test connection
 				</Button>
 			{/if}
-			<Button disabled={submitting} type="submit" variant="outline">
-				Add host
-			</Button>
+			<Button href={resolve("remote-hosts")} variant="ghost">Cancel</Button>
 		</div>
 	</form>
+
+	{#if kind === "agent"}
+		<PageSection
+			description="Run one of these on that server, then the second line to read its token."
+			title="Set up the agent"
+		>
+			<div class="grid gap-6 xl:grid-cols-2">
+				<div class="flex min-w-0 flex-col gap-3">
+					<h3 class="text-text font-semibold">Linux, with the installer</h3>
+					<CommandStrip label="Install" value={data.agentCommands.installer} />
+					<CommandStrip
+						label="Token"
+						value={data.agentCommands.installerToken}
+					/>
+				</div>
+				<div class="flex min-w-0 flex-col gap-3">
+					<h3 class="text-text font-semibold">Anywhere Docker runs already</h3>
+					<CommandStrip label="Install" value={data.agentCommands.docker} />
+					<CommandStrip label="Token" value={data.agentCommands.dockerToken} />
+				</div>
+			</div>
+		</PageSection>
+	{/if}
 </div>

@@ -14,11 +14,11 @@
 	const { errorClass, errors, ignore, labelClass, watch }: Props = $props();
 </script>
 
-<div class="grid gap-4 md:grid-cols-2">
+<div class="grid gap-6 md:grid-cols-2">
 	<div>
 		<label class={labelClass} for="gitWatchPaths">Watch paths</label>
 		<Textarea
-			class="font-mono text-xs"
+			class="font-mono"
 			id="gitWatchPaths"
 			name="gitWatchPaths"
 			placeholder={"apps/api/**\npackages/shared"}
@@ -36,7 +36,7 @@
 	<div>
 		<label class={labelClass} for="gitIgnorePaths">Ignore paths</label>
 		<Textarea
-			class="font-mono text-xs"
+			class="font-mono"
 			id="gitIgnorePaths"
 			name="gitIgnorePaths"
 			placeholder={"*.md\ndocs/**"}
@@ -51,7 +51,7 @@
 		{/if}
 	</div>
 </div>
-<p class="text-text-subtle -mt-2 text-xs">
+<p class="text-text-subtle -mt-4 text-xs">
 	Paths are relative to the repo root: <code>**</code> crosses folders,
 	<code>*</code> doesn't, a pattern without a slash matches at any depth and a folder
 	path covers everything under it. Only webhook pushes that list their files are filtered:

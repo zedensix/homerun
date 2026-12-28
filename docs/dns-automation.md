@@ -1,8 +1,8 @@
 # DNS automation
 
-The **DNS** page (sidebar → Integrations, needs the DNS permission) is where
-Homerun manages your domains' DNS. It has three tabs: **Domains**, **Providers**
-and **Pangolin**.
+The **DNS** page (**Networking** in the sidebar, needs the DNS permission) is
+where Homerun manages your domains' DNS. It has three tabs: **Domains**,
+**Providers** and **Pangolin**.
 
 ![The DNS page's Domains tab](images/dns.webp)
 
@@ -61,9 +61,9 @@ zone it lives in, and:
   provider's lowest, when it has a higher floor), so a new address reaches
   resolvers fast. The router must forward ports 80 and 443 (and the mail ports,
   if the server hosts mail) to the server.
-- **Its page lists every record under it** at the provider, live, with the ones
-  Homerun created marked **managed**. Add, edit and delete records there, any
-  type among A, AAAA, CNAME, TXT, MX and CAA.
+- **Its tab lists every record under it** at the provider, live, with what each
+  was **Created for**. Add, edit and delete records there, any type among A,
+  AAAA, CNAME, TXT, MX and CAA.
 - **Point at this server** creates the domain's apex and a wildcard
   (`*.example.com`) record in one go, so every name under it reaches the server
   without a record each. The apex needs an IP target, since DNS doesn't allow a
@@ -73,7 +73,7 @@ zone it lives in, and:
   their TTL, which makes moving a domain onto a home connection one checkbox and
   one button.
 
-![A domain's page, where it's linked to a connection and zone and told where records point](images/dns-automation-domain.webp)
+![A domain's settings, where it's linked to a connection and zone and told where records point](images/dns-automation-domain.webp)
 
 Homerun only ever changes or deletes the records it created itself, and the apex
 and wildcard you ask **Point at this server** to take over. A record you made by

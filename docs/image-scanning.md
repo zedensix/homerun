@@ -39,10 +39,10 @@ own tokens and an optional public hostname, see [Docker Registry](registry.md).
 
 The mirror is garbage-collected every day at 04:00, and on demand from
 [Docker Cleanup](docker-cleanup.md#image-mirror) or the
-[Docker Registry](registry.md#images) page's own **Collect garbage** button. For
-every service it keeps the image the service currently points at, the digest its
-last successful deploy ran, and its last two scanned versions (so a rollback or
-a rescan still finds them); everything else goes, including images of deleted
+[Registries](registry.md#images) page's **Free deleted space**. For every
+service it keeps the image the service currently points at, the digest its last
+successful deploy ran, and its last two scanned versions (so a rollback or a
+rescan still finds them); everything else goes, including images of deleted
 services.
 
 The deploy log gets a summary line with counts per severity and the first few
@@ -55,7 +55,7 @@ notification channel subscribed to it. The same scans are in the
 [REST API and CLI](api-and-cli.md#image-scans), including a
 `homerun services scan <id> --fail-on high` for failing a CI job on findings.
 
-![The Security tab's image scan panel, with the block policy and the latest scan](images/image-scanning-security.webp)
+![The Security page's image scan panel, with the block policy and the latest scan](images/image-scanning-security.webp)
 
 Scanning is controlled in two places:
 
@@ -76,7 +76,7 @@ Scanning is controlled in two places:
 `Low and above`: a deploy fails if the image has at least one finding at or
 above that severity. Findings of unknown severity never block. Tick **Only block
 on fixable vulnerabilities** to count only findings that have a fixed version,
-so a CVE with no upstream fix yet stays visible on the Security tab without
+so a CVE with no upstream fix yet stays visible on the Security page without
 stopping every deploy.
 
 When the policy blocks a deploy:

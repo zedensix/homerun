@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, Link2, Settings } from "@lucide/svelte";
+	import { page } from "$app/state";
 
-	import SectionNav from "#lib/components/section-nav.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TabNav from "#lib/components/tab-nav.svelte";
 
 	const { children, data } = $props();
 
-	const kindLabels: Record<string, string> = {
+	const KIND_LABELS: Record<string, string> = {
 		bitbucket: "Bitbucket",
 		gitea: "Gitea",
 		github: "GitHub App",
@@ -14,56 +16,44 @@
 	};
 
 	const params = $derived({ providerId: data.provider.id });
-	const sections = $derived([
+	const settingsHref = $derived(
+		resolve("/(protected)/git-providers/[providerId]/settings", params),
+	);
+	const tabs = $derived([
 		{
 			href: resolve("/(protected)/git-providers/[providerId]", params),
-			icon: Link2,
+			id: "connection",
 			label: "Connection",
 		},
 		...(data.canWrite
-			? [
-					{
-						href: resolve(
-							"/(protected)/git-providers/[providerId]/settings",
-							params,
-						),
-						icon: Settings,
-						label: "Settings",
-					},
-				]
+			? [{ href: settingsHref, id: "settings", label: "Settings" }]
 			: []),
 	]);
+	const kind = $derived(KIND_LABELS[data.provider.kind] ?? data.provider.kind);
 </script>
 
-<div class="p-5 md:p-6">
-	<a
-		class="text-text-muted hover:text-text mb-5 inline-flex items-center gap-1 text-sm"
-		href={resolve("git-providers")}
+<div class="page">
+	<PageHeader
+		description={data.provider.baseUrl
+			? `${kind} at ${data.provider.baseUrl}`
+			: kind}
+		title={data.provider.name}
 	>
-		<ArrowLeft class="size-4" />
-		All git providers
-	</a>
-
-	<div class="mb-6">
-		<h1 class="text-text text-lg font-semibold tracking-tight">
-			{data.provider.name}
+		{#snippet aside()}
 			{#if !data.provider.enabled}
-				<span
-					class="bg-surface-2 text-text-subtle ml-1.5 rounded-full px-2 py-0.5 align-middle text-[0.65rem] font-semibold"
-				>
-					Disabled
-				</span>
+				<State label="Disabled" tone="off" />
+			{:else if data.connection}
+				<State label="Connected" tone="ok" />
+			{:else}
+				<State label="Not connected" tone="off" />
 			{/if}
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			{kindLabels[data.provider.kind] ?? data.provider.kind}{data.provider
-				.baseUrl
-				? ` · ${data.provider.baseUrl}`
-				: ""}
-		</p>
-	</div>
+		{/snippet}
+	</PageHeader>
 
-	<SectionNav hubLabel="Provider" label="Git provider sections" {sections}>
+	<TabNav
+		active={page.route.id?.endsWith("/settings") ? "settings" : "connection"}
+		{tabs}
+	>
 		{@render children()}
-	</SectionNav>
+	</TabNav>
 </div>

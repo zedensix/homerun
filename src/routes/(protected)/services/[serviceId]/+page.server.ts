@@ -1,16 +1,14 @@
 import { fail } from "@sveltejs/kit";
 
-import { type ActivityEvent, deploymentEvent } from "#lib/activity/lanes.js";
 import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { JobDTO } from "#lib/dto/job-dto.js";
 import { NotificationDTO } from "#lib/dto/notification/dto.js";
 import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
-import { ServiceEventDTO } from "#lib/dto/service/event-dto.js";
 import { StatSampleDTO } from "#lib/dto/stat-sample-dto.js";
 import { Logger } from "#lib/logger.js";
-import { isMonitoringRange, rangeStart } from "#lib/monitoring/ranges.js";
 import { monitoringRequest } from "#lib/server/monitoring/request.js";
+import { serviceLinks } from "#lib/server/service/links.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { linkKeys } from "#lib/service/graph.js";
 import { DeploymentService } from "#lib/services/deploy.service.js";
@@ -29,83 +27,27 @@ function lifecycleFailure(verb: string, error: unknown) {
 	});
 }
 
+const RECENT = 5;
+
 export const load = async ({ cookies, params, parent, url }) => {
 	const { service: svc } = await parent();
 	const { zone } = monitoringRequest(url, cookies);
-	const requested = url.searchParams.get("range");
-	const range = isMonitoringRange(requested) ? requested : "today";
-	const now = new Date();
-	const since = rangeStart(range, now, zone);
-	const [deployments, siblings, recorded, monitoring, live, events, deploys] =
-		await Promise.all([
-			DeploymentDTO.listForService(params.serviceId),
-			ServiceDTO.list(),
-			ServiceDependencyDTO.map(),
-			MonitoringService.forService(params.serviceId, range, zone),
-			StatSampleDTO.history("live", params.serviceId),
-			ServiceEventDTO.listForService(params.serviceId, since),
-			DeploymentDTO.listServiceActivity(params.serviceId, since),
-		]);
-
-	const others = siblings.filter((other) => other.id !== params.serviceId);
-	const dependsOn = others
-		.map((other) => ({
-			id: other.id,
-			keys: linkKeys(svc.envVars, other.slug),
-			name: other.name,
-			slug: other.slug,
-			status: other.currentStatus,
-		}))
-		.filter(
-			(other) =>
-				other.keys.length > 0 ||
-				(recorded.get(params.serviceId) ?? []).includes(other.id),
-		);
-	const usedBy = others
-		.map((other) => ({
-			id: other.id,
-			keys: linkKeys(other.envVars, svc.slug),
-			name: other.name,
-			slug: other.slug,
-			status: other.currentStatus,
-		}))
-		.filter(
-			(other) =>
-				other.keys.length > 0 ||
-				(recorded.get(other.id) ?? []).includes(params.serviceId),
-		);
-
+	const [revisions, links, monitoring, live] = await Promise.all([
+		RevisionService.history(svc, RECENT),
+		serviceLinks(svc),
+		MonitoringService.forService(params.serviceId, "day", zone),
+		StatSampleDTO.history("live", params.serviceId),
+	]);
 	const sample = live.at(-1);
-	const activity: ActivityEvent[] = [
-		...deploys.map(deploymentEvent),
-		...events.map((event) => {
-			const row = event.toJSON();
-			return {
-				actor: row.actorName,
-				at: row.createdAt.getTime(),
-				detail: row.detail,
-				failed: false,
-				lane: row.lane,
-				summary: row.summary,
-			};
-		}),
-	];
-	const from =
-		since?.getTime() ??
-		Math.min(
-			now.getTime() - monitoring.spanSeconds * 1000,
-			...activity.map((event) => event.at),
-		);
 	return {
-		activity: { events: activity, window: { from, to: now.getTime() } },
-		dependsOn,
-		deployments: deployments.map((d) => d.toJSON()),
+		...links,
 		monitoring,
+		revisions: revisions
+			.slice(0, RECENT)
+			.map(({ log: _log, ...revision }) => revision),
 		usage: sample
 			? { cpuPercent: sample.cpuPercent, memUsedMb: sample.memUsedMb }
 			: null,
-		usedBy,
-		zone,
 	};
 };
 

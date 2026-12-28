@@ -1,18 +1,11 @@
 <script lang="ts">
 	import type { SubmitFunction } from "$app/forms";
-	import {
-		Cpu,
-		Globe,
-		Mail,
-		Network,
-		Rocket,
-		Server,
-		TriangleAlert,
-	} from "@lucide/svelte";
+	import { Cpu, Globe, Mail, Network, Rocket, Server } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import BrandMark from "#lib/components/brand/mark.svelte";
 	import Stepper, {
 		type StepperStep,
@@ -144,16 +137,6 @@
 		return Object.keys(next).length === 0;
 	}
 
-	function validateAll(): boolean {
-		let ok = true;
-		for (let i = 0; i < STEPS.length - 1; i += 1) {
-			if (!validateStep(i)) {
-				ok = false;
-			}
-		}
-		return ok;
-	}
-
 	/** Maps a fail()'d field-error map back onto local state : jumps to the first offending step, same idea as services/new's simpler "jump to step 0" but to the actual step. */
 	function applyServerErrors(failErrors: Record<string, string[]> | undefined) {
 		if (!failErrors) {
@@ -180,16 +163,13 @@
 {#if data.waitingForAdmin}
 	<div class="flex min-h-screen flex-col items-center justify-center p-6">
 		<BrandMark class="mb-10" size="lg" />
-		<div class="panel w-full max-w-md rounded-md p-8 text-center">
-			<div
-				class="mx-auto mb-5 flex size-12 items-center justify-center rounded-md bg-amber-500/10 text-amber-500"
+		<div class="w-full max-w-md text-center">
+			<h1
+				class="text-text text-[1.75rem] leading-tight font-bold tracking-tight"
 			>
-				<TriangleAlert class="size-6" />
-			</div>
-			<h1 class="text-text text-lg font-semibold tracking-tight">
 				Almost there
 			</h1>
-			<p class="text-text-muted mt-2 text-sm leading-relaxed">
+			<p class="text-text-muted mt-2">
 				An admin needs to finish setting up this instance before you can
 				continue. Check back shortly.
 			</p>
@@ -200,28 +180,23 @@
 		<BrandMark class="mb-9" size="lg" />
 
 		<div class="mb-8">
-			<p class="eyebrow mb-2">Setup</p>
-			<h1 class="text-text text-2xl font-semibold tracking-tight md:text-3xl">
+			<h1
+				class="text-text text-[1.75rem] leading-tight font-bold tracking-tight"
+			>
 				Let's get this instance running
 			</h1>
-			<p class="text-text-muted mt-2 max-w-xl text-sm leading-relaxed">
-				A few instance-wide settings before the dashboard unlocks : every field
-				below is also editable later from Settings.
+			<p class="text-text-muted mt-2">
+				A few choices before the dashboard opens. You can change them all in
+				Settings.
 			</p>
 		</div>
 
 		{#if data.authSecretIsDefault}
-			<div
-				class="mb-8 flex items-start gap-2.5 rounded-md border border-red-500/30 bg-red-500/5 p-3.5 text-xs text-red-600 dark:text-red-400"
-			>
-				<TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
-				<span>
-					Still using the built-in placeholder auth secret : this can't be fixed
-					from this wizard. Set <code class="">AUTH_SECRET</code> (e.g.
-					<code class="">openssl rand -base64 32</code>) and restart when you
-					get a chance.
-				</span>
-			</div>
+			<Alert class="mb-8" title="Anyone could forge a session">
+				The auth secret is still the built-in placeholder. Set
+				<code>AUTH_SECRET</code> (<code>openssl rand -base64 32</code> makes one)
+				and restart.
+			</Alert>
 		{/if}
 
 		<form action="?/finish" method="POST" {@attach enhanced(submitWizard)}>

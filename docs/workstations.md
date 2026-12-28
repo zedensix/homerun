@@ -1,11 +1,11 @@
 # Workstations
 
-**Workstations** in the sidebar (Workspace) gives you a dev box in the browser:
-a container running a web IDE
-([code-server](https://github.com/coder/code-server) by default, VS Code in the
-browser, or [openvscode-server](https://github.com/gitpod-io/openvscode-server))
-with a home directory that survives restarts and, optionally, your repository
-already cloned into it. It runs on this server, on any
+**Workstations** in the sidebar gives you a dev box in the browser: a container
+running a web IDE ([code-server](https://github.com/coder/code-server) by
+default, VS Code in the browser, or
+[openvscode-server](https://github.com/gitpod-io/openvscode-server)) with a home
+directory that survives restarts and, optionally, your repository already cloned
+into it. It runs on this server, on any
 [agent host](remote-hosts-and-agent.md#homerun-agent), or on a remote Docker
 host registered with a `tcp://` or `ssh://` address.
 
@@ -22,7 +22,7 @@ API key's owner the same way, see [REST API and CLI](api-and-cli.md) and
 
 ## Creating one
 
-**New Workstation** asks for:
+**New workstation** asks for:
 
 - **Name**: a name already used by another workstation gets a numbered suffix.
 - **Domain**: where it opens, `<name>.dev.<your base domain>` by default. The
@@ -43,10 +43,10 @@ API key's owner the same way, see [REST API and CLI](api-and-cli.md) and
   connection when the host matches one, so a private repository works. The
   checkout keeps a plain `origin` without the token; it's never re-cloned once
   it's there.
-- **Image**, **IDE port**, **Home path**: `codercom/code-server:latest`, `8080`
-  and `/home/coder` by default. Any image serving a web IDE over HTTP works; the
-  home path is where the persistent volume is mounted, and the image needs `git`
-  for the clone.
+- **Image**, **IDE port**, **Home directory**: `codercom/code-server:latest`,
+  `8080` and `/home/coder` by default. Any image serving a web IDE over HTTP
+  works; the home path is where the persistent volume is mounted, and the image
+  needs `git` for the clone.
 - **Editor** (optional): extensions and `settings.json`, see
   [Editor and git setup](#editor-and-git-setup).
 - **Git** (optional): which connected git provider pushes from the IDE, and the
@@ -58,9 +58,9 @@ API key's owner the same way, see [REST API and CLI](api-and-cli.md) and
 With [presets](#presets) saved, **Start from a preset** at the top fills the
 whole form from one, login wall included; change anything before creating.
 
-It starts as soon as it's created. The Overview tab follows the start (pulling
-the image, starting, cloning, setting up the IDE) and shows **Open IDE** once it
-runs.
+It starts as soon as it's created. The status next to its name follows the start
+(pulling the image, starting, cloning, setting up the IDE), and **Open** shows
+up once it runs.
 
 For [openvscode-server](https://github.com/gitpod-io/openvscode-server) (for
 example `gitpod/openvscode-server`), set the image, its port (`3000`) and its
@@ -74,9 +74,9 @@ workstations, they're personal. A preset's login wall is checked like a
 workstation's when it's saved: its sign-in methods have to be enabled on the
 instance, and turning it on needs the Dashboard URL.
 
-- **Workstations → Presets** lists yours, **New Preset** makes one from scratch,
-  and the page of a preset edits it, deletes it, or starts **New workstation
-  from it**.
+- **Presets**, in the menu of the Workstations page, lists yours, **New preset**
+  makes one from scratch, and the page of a preset edits it, deletes it, or
+  starts **New workstation from it**.
 - **Settings → Save as preset** on a workstation saves its current settings as a
   new preset, under the name and the description you give it.
 
@@ -99,19 +99,19 @@ it in (see [dev container configs](#repository-dev-container-configs)):
   Extensions installed from the IDE itself are left alone. Needs the image to
   ship one of the two IDEs; an extension that fails to install fails the start
   with its id.
-- **Settings**: a JSON object written over the IDE's `settings.json`:
+- **settings.json**: a JSON object written over the IDE's `settings.json`:
   code-server's user settings
   (`<home>/.local/share/code-server/User/settings.json`), or openvscode-server's
   machine settings (`<home>/.openvscode-server/data/Machine/settings.json`).
   Leave it empty to keep what you change from the IDE.
-- **Import from Settings Sync** (the Editor panel's header button): reads what
-  VS Code's Settings Sync holds for your github.com account, the one connected
-  under Git providers. Its extensions are added to **Extensions**, skipping
-  builtin and turned-off ones; any Open VSX doesn't publish (Remote SSH, Copilot
-  and other Microsoft-only extensions) are named and left out. Its user
-  `settings.json` is merged into **Settings**, synced keys winning. Nothing is
-  saved until you save the panel. Only works when VS Code syncs to a GitHub
-  account, not a Microsoft one.
+- **Import from Settings Sync** (in the Editor section): reads what VS Code's
+  Settings Sync holds for your github.com account, the one connected under Git
+  providers. Its extensions are added to **Extensions**, skipping builtin and
+  turned-off ones; any Open VSX doesn't publish (Remote SSH, Copilot and other
+  Microsoft-only extensions) are named and left out. Its user `settings.json` is
+  merged into **settings.json**, synced keys winning. Nothing is saved until you
+  save the section. Only works when VS Code syncs to a GitHub account, not a
+  Microsoft one.
 - **Git**: pick one of your connected [git providers](git-providers.md). Its
   token goes into the git credential store (`<home>/.git-credentials`, replacing
   only that host's line, with `credential.helper store`), so `git push` and
@@ -123,17 +123,17 @@ it in (see [dev container configs](#repository-dev-container-configs)):
 
 ## Repository dev container configs
 
-When the repository on **New Workstation**, **New Preset**, the page of a
+When the repository on **New workstation**, **New preset**, the page of a
 preset, or a workstation's Settings tab comes from a connected
 [git provider](git-providers.md) (picked, or a clone URL on its host), Homerun
 looks for `.devcontainer/devcontainer.json`, then `.devcontainer.json`, on the
-chosen branch. If one is there, a panel names it and **Apply** merges into the
+chosen branch. If one is there, a line names it and **Apply** merges into the
 form, keeping what you've typed there:
 
 - `customizations.vscode.extensions` (and the legacy top-level `extensions`)
   into **Extensions**,
 - `customizations.vscode.settings` (and the legacy top-level `settings`) into
-  **Settings**, the config winning on the same key,
+  **settings.json**, the config winning on the same key,
 - `containerEnv` and `remoteEnv` into **Environment variables**, skipping values
   that reference another variable (`${localEnv:…}`).
 
@@ -144,25 +144,25 @@ read again later: it's a one-time fill of the form, not a sync. On the Settings
 tab, whose sections otherwise save on their own, **Apply** saves the Editor and
 Container sections right away; start the workstation again to use them.
 
-## Observability
+## Metrics
 
-The **Observability** tab shows the container's CPU, memory and network use
-right now (read every 5 seconds while the page is open, against the CPU and
-memory limits when set), how much the home volume holds (measured with `du`
-inside the running container every minute, so the image needs `du`), and a
-history chart. A running workstation is sampled once a minute, wherever it runs,
-alongside the services. The Workstations list shows each running one's latest
-CPU and memory.
+The **Metrics** tab shows the container's CPU, memory and network use right now
+(read every 5 seconds while the page is open, against the CPU and memory limits
+when set), how much the home volume holds (measured with `du` inside the running
+container every minute, so the image needs `du`), and charts of CPU, memory and
+network over time. A running workstation is sampled once a minute, wherever it
+runs, alongside the services. Hover a running one's status in the Workstations
+list for its latest CPU and memory. **Last ran** there is its latest sample.
 
 ## Logs and self-test
 
 The **Logs** tab streams what the IDE container prints, its last 500 lines then
 live. A failed image pull or clone happens before the container runs; its error
-is on the Overview tab instead. **Log history** on that tab keeps what earlier
-containers printed after a stop, a recreate or an image change, searchable the
-same way as a service's [Log history](observability.md#log-history) and kept as
-long. Only workstations on this server get it: a workstation on a remote host
-keeps its live log only.
+is on the Overview tab instead. The same list keeps what earlier containers
+printed after a stop, a recreate or an image change, searchable the same way as
+a service's [log history](observability.md#log-history) and kept as long. Only
+workstations on this server get it: a workstation on a remote host keeps its
+live log only.
 
 **Settings → Self-test** checks the workstation end to end: the container runs,
 a remote host's published port answers this server, the hostname resolves, and
@@ -183,7 +183,7 @@ from the password too (Homerun starts it with `--auth none`). Policy changes
 apply at once and revoke sessions issued under the old rules; turning the wall
 on or off restarts a running workstation so its route follows. The user list is
 offered only to an account that can read Services, the same list the service
-Security tab shows. The Overview's **Sign-in** panel says when the wall is on.
+Security tab shows. The Overview's **Sign-in** section says when the wall is on.
 
 **Otherwise, with a git provider picked under Git**, opening the workstation
 signs you in through that provider instead of a password: Traefik sends you to
@@ -206,19 +206,20 @@ sign-in.
 
 ## Starting, stopping, recreating
 
-- **Start** (or **Recreate** while it runs) pulls the image again, so a moving
-  tag like `:latest` picks up its new release, then recreates the container from
-  the current settings. A pull that fails (registry unreachable, an image built
-  on the host) falls back to the copy the host already has. The home directory
-  is a Docker volume (`homerun-workstation-<id>`), so files, extensions and the
-  cloned repository survive it. Outside the dashboard, Recreate is
+- **Start** (or **Recreate**, in the menu next to **Open**, while it runs) pulls
+  the image again, so a moving tag like `:latest` picks up its new release, then
+  recreates the container from the current settings. A pull that fails (registry
+  unreachable, an image built on the host) falls back to the copy the host
+  already has. The home directory is a Docker volume
+  (`homerun-workstation-<id>`), so files, extensions and the cloned repository
+  survive it. Outside the dashboard, Recreate is
   `POST /api/v1/workstations/{id}/recreate`, `homerun workstations recreate` and
   the MCP tool `recreate_workstation`.
 - **Stop** stops the container and keeps everything.
 - Settings changes apply on the next start. Each section of the Settings tab
   saves on its own.
 - Delete is under **Settings → Danger zone**. The home volume is kept unless you
-  tick **Also delete the home volume**.
+  turn on **Also delete the home directory**.
 
 Deleting your account removes your workstations and their home volumes. Deleting
 a remote host removes the workstations on it: their containers on that host,
@@ -227,8 +228,8 @@ and skipped), while their home volumes stay on the host.
 
 ## Auto-stop
 
-Off by default. The **Auto-stop** panel on the Overview stops the workstation
-for you, so an IDE you forgot about doesn't hold CPU and memory all night:
+Off by default. **Auto-stop** on the Overview stops the workstation for you, so
+an IDE you forgot about doesn't hold CPU and memory all night:
 
 - **When nobody uses it**: stops once no browser has been connected to the IDE
   for the given number of minutes. Homerun checks every minute by counting the
@@ -241,8 +242,8 @@ for you, so an IDE you forgot about doesn't hold CPU and memory all night:
 
 The delay is 5 minutes to a week. The setting sticks: every **Start** arms the
 countdown again, and saving it while the workstation runs restarts the countdown
-from now. The Status panel shows roughly when it'll stop. An auto-stop is a
-plain **Stop**: the container and home volume stay, **Start** brings it back.
+from now. The section shows roughly when it'll stop. An auto-stop is a plain
+**Stop**: the container and home volume stay, **Start** brings it back.
 
 ## On a remote host
 
@@ -250,7 +251,7 @@ The workstation's IDE port is published on an ephemeral port of the remote host
 (an agent host, or a `tcp://` or `ssh://` Docker host), and this server's
 Traefik routes its domain to it through its file provider, so it gets the same
 TLS as everything else. That needs Traefik's dynamic config directory (set by
-every shipped compose file and the installer); without one, **Open IDE** links
+every shipped compose file and the installer); without one, **Open** links
 straight to `http://<remote host>:<port>`. The address is the agent URL's host,
 or the Docker address's host.
 

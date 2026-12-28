@@ -6,7 +6,7 @@
 
 	import Alert from "#lib/components/alert.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import { labelClass } from "#lib/components/form-styles.js";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import RepositoryChecklist from "#lib/components/pipelines/repository-checklist.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -19,26 +19,20 @@
 	let submitting = $state(false);
 </script>
 
-<div class="space-y-6 p-5 md:p-6">
-	<div>
-		<h1 class="text-text text-lg font-semibold tracking-tight">
-			Watch repositories
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			Tick as many as you like. Homerun reads their CI runs with your connection
-			to the provider, every five minutes. Services already building from one
-			get linked to it; link others from the repository's settings.
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="Their CI runs are read with your connection to the provider."
+		title="Watch repositories"
+	/>
 
 	{#if data.providers.length === 0}
 		<EmptyState
 			icon={GitBranch}
-			subtitle="Connect a GitHub, GitLab or Gitea provider first, then come back to pick a repository."
+			subtitle="Connect GitHub, GitLab or Gitea first, then pick a repository here."
 			title="No git provider connected"
 		>
-			<Button href={resolve("git-providers")} size="sm" variant="outline"
-				>Git Providers</Button
+			<Button href={resolve("git-providers")} variant="outline"
+				>Git providers</Button
 			>
 		</EmptyState>
 	{:else}
@@ -47,7 +41,6 @@
 		{/if}
 		<form
 			action="?/watch"
-			class="panel rounded-md p-5"
 			method="POST"
 			{@attach enhanced(
 				enhanceToast({
@@ -64,7 +57,6 @@
 			)}
 		>
 			<RepositoryChecklist
-				{labelClass}
 				pending={submitting}
 				providers={data.providers}
 				watched={data.watched}

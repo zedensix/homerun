@@ -24,12 +24,14 @@ test("formatDate prints a short date, or a dash when there's none", () => {
 	expect(formatDate(new Date(2026, 0, 5))).toBe("Jan 5, 2026");
 });
 
-test("timeAgo buckets into minutes, hours and days", () => {
+test("timeAgo reads like speech, then falls back to the date", () => {
 	const ago = (ms: number) => new Date(Date.now() - ms);
-	expect(timeAgo(ago(30_000))).toBe("just now");
-	expect(timeAgo(ago(5 * 60_000))).toBe("5m ago");
-	expect(timeAgo(ago(3 * 3_600_000).toISOString())).toBe("3h ago");
-	expect(timeAgo(ago(2 * 86_400_000))).toBe("2d ago");
+	expect(timeAgo(ago(30_000))).toBe("now");
+	expect(timeAgo(ago(5 * 60_000))).toBe("5 min ago");
+	expect(timeAgo(ago(3 * 3_600_000).toISOString())).toBe("3 h ago");
+	expect(timeAgo(ago(30 * 3_600_000))).toBe("Yesterday");
+	expect(timeAgo(ago(2 * 86_400_000))).toBe("2 days ago");
+	expect(timeAgo(new Date("2020-03-04T12:00:00Z"))).toBe("Mar 4, 2020");
 });
 
 describe("password strength", () => {

@@ -10148,7 +10148,7 @@ export interface operations {
 							};
 						} | null;
 						/** @enum {string} */
-						range: "today" | "week" | "month" | "year" | "all";
+						range: "day" | "today" | "week" | "month" | "year" | "all";
 						/** @description Average and peak CPU and memory over the range */
 						resources: {
 							avgCpuPercent: number | null;
@@ -19540,6 +19540,8 @@ export interface operations {
 						errorMessage: string | null;
 						finishedAt: string | null;
 						gitCommit: string | null;
+						/** @description The first line of the deployed commit's message */
+						gitMessage: string | null;
 						gitRef: string | null;
 						id: string;
 						imageDigest: string | null;
@@ -20175,6 +20177,8 @@ export interface operations {
 				instance?: string;
 				/** @description stdout or stderr */
 				stream?: string;
+				/** @description error for only the lines that read as errors, everything by default */
+				level?: string;
 				/** @description Lines per page, 1 to 1000 (default 200) */
 				limit?: string;
 				/** @description The nextCursor of the previous page, for older lines */
@@ -20627,7 +20631,7 @@ export interface operations {
 							};
 						} | null;
 						/** @enum {string} */
-						range: "today" | "week" | "month" | "year" | "all";
+						range: "day" | "today" | "week" | "month" | "year" | "all";
 						/** @description Average and peak CPU and memory over the range */
 						resources: {
 							avgCpuPercent: number | null;
@@ -21433,6 +21437,8 @@ export interface operations {
 						/** @description The environment it deployed: production, canary (a release channel's canary service) or preview (a pull request preview) */
 						environment: string;
 						gitCommit: string | null;
+						/** @description The first line of the deployed commit's message */
+						gitMessage: string | null;
 						gitRef: string | null;
 						/** @description Health of its latest run. watching and healthy only ever appear on the current revision; unhealthy and rolled_back are kept as history; null otherwise */
 						health:

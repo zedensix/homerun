@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { Input } from "@zedensix/ui/input";
+
 	import {
 		callbackUrlProblem,
 		originProblem,
 	} from "#lib/auth/oidc-provider.js";
-	import CheckBox from "#lib/components/check-box.svelte";
-	import { inputClass, labelClass } from "#lib/components/form-styles.js";
+	import SettingsField from "#lib/components/settings/field.svelte";
+	import SettingsToggle from "#lib/components/settings/toggle.svelte";
+	import SettingsToggles from "#lib/components/settings/toggles.svelte";
 	import UrlListInput from "#lib/components/url-list-input.svelte";
 
 	export interface OauthEnvironmentFieldValues {
@@ -14,13 +17,12 @@
 		redirectUris: string[];
 	}
 
-	const {
-		idPrefix = "env",
-		values,
-	}: {
+	interface Props {
 		idPrefix?: string;
 		values: OauthEnvironmentFieldValues;
-	} = $props();
+	}
+
+	const { idPrefix = "env", values }: Props = $props();
 
 	/** What the app receives on a successful sign-in at this callback. */
 	function callbackPreview(url: string): string {
@@ -29,69 +31,53 @@
 	}
 </script>
 
-<div class="space-y-5">
-	<div>
-		<label class={labelClass} for="{idPrefix}-name">Environment</label>
-		<input
-			class={inputClass}
-			id="{idPrefix}-name"
-			maxlength="32"
-			name="environmentName"
-			placeholder="production"
-			required
-			bind:value={values.name}
-		/>
-		<p class="text-text-subtle mt-1.5 text-xs">
-			Production, staging, development or anything else. Each environment has
-			its own callback URLs, origins and secrets, and a secret only works with
-			its own environment's callbacks.
-		</p>
-	</div>
-
-	<CheckBox
-		helperText="Accept http://localhost and 127.0.0.1 callbacks and origins, for running the app on your machine. Leave off for production: a localhost callback there lets anything running on a user's computer receive their sign-in."
+<SettingsField for="{idPrefix}-name" label="Environment">
+	<Input
+		id="{idPrefix}-name"
+		maxlength={32}
+		name="environmentName"
+		placeholder="production"
+		required
+		bind:value={values.name}
+	/>
+</SettingsField>
+<SettingsField
+	for="{idPrefix}-redirectUris"
+	hint="Exactly as the app sends it. Its OIDC settings usually show it as the callback or redirect URL"
+	label="Callback URLs"
+>
+	<UrlListInput
+		addLabel="Add callback URL"
+		id="{idPrefix}-redirectUris"
+		name="redirectUris"
+		placeholder={values.allowLocalhost
+			? "http://localhost:3000/auth/callback"
+			: "https://grafana.example.com/login/generic_oauth"}
+		preview={callbackPreview}
+		validate={(url) => callbackUrlProblem(url, values.allowLocalhost)}
+		bind:values={values.redirectUris}
+	/>
+</SettingsField>
+<SettingsField
+	for="{idPrefix}-allowedOrigins"
+	hint="Only for apps that sign in from the browser itself. Requests from any other origin are refused"
+	label="Authorized origins"
+>
+	<UrlListInput
+		addLabel="Add origin"
+		id="{idPrefix}-allowedOrigins"
+		name="allowedOrigins"
+		placeholder="https://app.example.com"
+		validate={(origin) => originProblem(origin, values.allowLocalhost)}
+		bind:values={values.allowedOrigins}
+	/>
+</SettingsField>
+<SettingsToggles>
+	<SettingsToggle
+		hint="For running the app on your machine. Leave it off in production: anything on a person's computer could receive their sign-in"
 		id="{idPrefix}-allowLocalhost"
 		label="Allow localhost"
 		name="allowLocalhost"
 		bind:checked={values.allowLocalhost}
 	/>
-
-	<div>
-		<label class={labelClass} for="{idPrefix}-redirectUris">Callback URLs</label
-		>
-		<UrlListInput
-			addLabel="Add callback URL"
-			id="{idPrefix}-redirectUris"
-			name="redirectUris"
-			placeholder={values.allowLocalhost
-				? "http://localhost:3000/auth/callback"
-				: "https://grafana.example.com/login/generic_oauth"}
-			preview={callbackPreview}
-			validate={(url) => callbackUrlProblem(url, values.allowLocalhost)}
-			bind:values={values.redirectUris}
-		/>
-		<p class="text-text-subtle mt-1.5 text-xs">
-			Exactly as the app sends it; its OIDC or OAuth settings page usually shows
-			it as the callback or redirect URL.
-		</p>
-	</div>
-
-	<div>
-		<label class={labelClass} for="{idPrefix}-allowedOrigins"
-			>Authorized origins</label
-		>
-		<UrlListInput
-			addLabel="Add origin"
-			id="{idPrefix}-allowedOrigins"
-			name="allowedOrigins"
-			placeholder="https://app.example.com"
-			validate={(origin) => originProblem(origin, values.allowLocalhost)}
-			bind:values={values.allowedOrigins}
-		/>
-		<p class="text-text-subtle mt-1.5 text-xs">
-			Only for apps that sign in from the browser (a SPA calling the token
-			endpoint itself). A browser request from any other origin is refused.
-			Server-side apps don't need any.
-		</p>
-	</div>
-</div>
+</SettingsToggles>

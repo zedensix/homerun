@@ -9,12 +9,6 @@ import { changeIssueStatus } from "#lib/server/errors/issue-status.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { errorProjectSettingsSchema } from "#lib/server/validation/error-tracking.js";
-import {
-	ErrorTrackingService,
-	EVENTS_KEPT_PER_ISSUE,
-	EVENTS_PER_MINUTE,
-	RETENTION_DAYS,
-} from "#lib/services/error/tracking.service.js";
 
 const logger = new Logger("ErrorTracking");
 
@@ -22,41 +16,27 @@ const SORT_KEYS = ["lastSeen", "firstSeen", "count"];
 
 export const load = async ({ parent, url }) => {
 	const { preferences, service } = await parent();
-	const limits = {
-		eventsKept: EVENTS_KEPT_PER_ISSUE,
-		eventsPerMinute: EVENTS_PER_MINUTE,
-		retentionDays: RETENTION_DAYS,
-	};
-	if (service.previewParentId) {
+	const project = service.previewParentId
+		? null
+		: await ErrorProjectDTO.getForService(service.id);
+	if (!project) {
 		return {
+			filtered: false,
 			issues: null,
-			limits,
 			parentId: service.previewParentId,
 			project: null,
 		};
-	}
-	const project = await ErrorProjectDTO.getForService(service.id);
-	if (!project) {
-		return { issues: null, limits, parentId: null, project: null };
 	}
 	const query = parseListQuery(
 		url,
 		{ filterKeys: ["status"], sortKeys: SORT_KEYS },
 		preferences.perPage,
 	);
-	const [issues, dsns, sourceMaps] = await Promise.all([
-		ErrorIssueDTO.listPaged(service.id, query),
-		ErrorTrackingService.dsns(project.toJSON(), url.origin),
-		ErrorSourceMapDTO.releases(service.id),
-	]);
 	return {
-		dsns,
 		filtered: query.active,
-		issues,
-		limits,
+		issues: await ErrorIssueDTO.listPaged(service.id, query),
 		parentId: null,
-		project: project.toJSON(),
-		sourceMaps,
+		project: { enabled: project.toJSON().enabled },
 	};
 };
 

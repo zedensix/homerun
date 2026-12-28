@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { LockKeyhole } from "@lucide/svelte";
 	import { Textarea } from "@zedensix/ui/textarea";
 
 	import { roleLabel } from "#lib/auth/permissions.js";
@@ -10,10 +9,12 @@
 		MAGIC_LINK_METHOD,
 	} from "#lib/auth/providers.js";
 	import { isServiceAccount } from "#lib/auth/user-types.js";
-	import CheckBox from "#lib/components/check-box.svelte";
-	import { labelClass as label } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import Alert from "#lib/components/alert.svelte";
+	import Field from "#lib/components/settings/field.svelte";
+	import Fields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import Toggle from "#lib/components/settings/toggle.svelte";
+	import Toggles from "#lib/components/settings/toggles.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -61,14 +62,13 @@
 		[
 			{
 				available: emailSignIn.emailOtp,
-				helperText:
-					"A 6-digit code emailed to the account's address, no password needed",
+				hint: "6 digits, sent to the account's address",
 				label: "Emailed code",
 				method: EMAIL_OTP_METHOD,
 			},
 			{
 				available: emailSignIn.magicLink,
-				helperText: "A one-time sign-in link emailed to the account's address",
+				hint: "Signs in once, sent to the account's address",
 				label: "Emailed link",
 				method: MAGIC_LINK_METHOD,
 			},
@@ -93,235 +93,205 @@
 	}
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader icon={LockKeyhole} {title}>
-		{#snippet description()}
-			{#if subject === "previews"}
-				{#if svc.authRequired}
-					Every pull request preview sends visitors to this instance's sign-in
-					page, and only the people allowed below get in. The service's own wall
-					is separate.
-				{:else}
-					Previews are open to anyone who can reach them.
-				{/if}
-			{:else if subject === "workstation"}
-				{#if svc.authRequired}
-					Visitors are sent to this instance's sign-in page before they reach
-					the IDE, instead of its password or git sign-in. You always get in;
-					the people allowed below do too.
-				{:else}
-					The IDE's own password, or its git sign-in, guards it.
-				{/if}
-			{:else if svc.authRequired}
-				Visitors are sent to this instance's sign-in page before they reach this
-				app.
-			{:else}
-				Open to anyone who can reach it.
-			{/if}
-		{/snippet}
-		{#snippet trailing()}
-			{#if svc.dnsResolvable && !embedded}
-				<SaveButton form="login-wall-{subject}" pending={submittingAuth} />
-			{/if}
-		{/snippet}
-	</PanelHeader>
+{#snippet description()}
+	{#if subject === "previews"}
+		{svc.authRequired
+			? "Only the people picked below open previews. The service has its own login wall."
+			: "Anyone who can reach a preview can open it."}
+	{:else if subject === "workstation"}
+		{svc.authRequired
+			? "You always get in. So do the people picked below."
+			: "The editor's own password or git sign-in guards it."}
+	{:else}
+		{svc.authRequired
+			? "Visitors sign in with Homerun before they reach this app."
+			: "Anyone who can reach this app can open it."}
+	{/if}
+{/snippet}
 
-	{#if !svc.dnsResolvable}
-		<p class="text-text-muted p-5 text-sm">
-			Not applicable : this service isn't publicly routed, so it has no Traefik
-			router to gate. Turn on DNS resolvability on the
-			<a
-				class="text-accent underline"
+{#if !svc.dnsResolvable}
+	<section class="flex flex-col gap-1">
+		<h2 class="section-title">{title}</h2>
+		<p class="text-text-muted">
+			This service has no public address, so there is nothing to guard. Give it
+			one in <a
+				class="text-accent font-semibold hover:underline"
 				href={resolve("/(protected)/services/[serviceId]/networking/network", {
 					serviceId: svc.id,
-				})}>Networking → Network</a
-			>
-			first.
+				})}>Networking</a
+			>.
 		</p>
-	{:else if embedded}
-		<div class="space-y-4 p-5">
-			{@render fields()}
-		</div>
-	{:else}
-		<form
-			id="login-wall-{subject}"
-			{action}
-			class="space-y-4 p-5"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't save the access rules.",
-					loading: "Saving access rules",
-					onSettled: () => {
-						submittingAuth = false;
-					},
-					onStart: () => {
-						submittingAuth = true;
-					},
-					success: (data) => {
-						if (!(data as { redeploying?: boolean } | undefined)?.redeploying) {
-							return "Access rules saved.";
-						}
-						return subject === "workstation"
-							? "Access rules saved. Restarting the workstation so the login wall change reaches Traefik."
-							: "Access rules saved. Redeploying so the login wall change reaches Traefik.";
-					},
-				}),
-			)}
-		>
-			{@render fields()}
-		</form>
-	{/if}
-</section>
+	</section>
+{:else if embedded}
+	<div class="flex flex-col gap-7">
+		{@render fields()}
+	</div>
+{:else}
+	<SettingsForm
+		id="login-wall-{subject}"
+		{action}
+		disabled={submittingAuth}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the access rules.",
+				loading: "Saving access rules",
+				onSettled: () => {
+					submittingAuth = false;
+				},
+				onStart: () => {
+					submittingAuth = true;
+				},
+				success: (data) => {
+					if (!(data as { redeploying?: boolean } | undefined)?.redeploying) {
+						return "Access rules saved.";
+					}
+					return subject === "workstation"
+						? "Access rules saved. Restarting the workstation so the login wall change reaches Traefik."
+						: "Access rules saved. Redeploying so the login wall change reaches Traefik.";
+				},
+			}),
+		)}
+	>
+		{@render fields()}
+	</SettingsForm>
+{/if}
 
 {#snippet fields()}
+	<div class="flex flex-col gap-1">
+		<h2 class="section-title">{title}</h2>
+		<p class="text-text-muted">{@render description()}</p>
+	</div>
+
 	{#if authError}
-		<p class="text-xs text-red-500">{authError}</p>
+		<p class="text-bad text-xs">{authError}</p>
 	{/if}
 
-	<CheckBox
-		helperText="Send anonymous visitors to Homerun's sign-in page instead of letting them through"
-		id="authRequired"
-		label={subject === "previews"
-			? "Require login to open previews"
-			: subject === "workstation"
-				? "Require login to open this workstation"
-				: "Require login to access this app"}
-		name="authRequired"
-		bind:checked={authRequired}
-	/>
+	<Toggles>
+		<Toggle
+			id="authRequired"
+			hint="Send visitors to Homerun's sign-in page first"
+			label={subject === "previews"
+				? "Require login to open previews"
+				: subject === "workstation"
+					? "Require login to open this workstation"
+					: "Require login to access this app"}
+			name="authRequired"
+			bind:checked={authRequired}
+		/>
+	</Toggles>
 
 	{#if authRequired}
 		{#if !dashboardOrigin}
-			<p
-				class="rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-600"
-			>
-				Set the Dashboard URL under Settings → General first. The login wall
-				redirects visitors to this instance's own sign-in page, so Homerun has
-				to know its own public URL to send them there.
-			</p>
+			<Alert title="Homerun doesn't know its own address" variant="warning">
+				Set the Dashboard URL in Settings, General. The login wall sends
+				visitors to the sign-in page there.
+			</Alert>
 		{/if}
 
-		<div class="border-border border-t pt-4">
-			<p class={label}>Sign-in methods</p>
-			<p class="text-text-subtle mb-2 text-xs">
-				Nothing is enabled by default. Pick every method someone may use to get
-				into this app.
-			</p>
-			<div class="space-y-2">
-				<CheckBox
-					checked={methods.includes("password")}
-					helperText="Homerun's own email and password accounts"
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-0.5">
+				<h3 class="text-text font-bold">How they sign in</h3>
+				<p class="text-text-muted">Turn on at least one.</p>
+			</div>
+			<Toggles>
+				<Toggle
 					id="method-password"
+					checked={methods.includes("password")}
+					hint="The email and password of a Homerun account"
 					label="Built-in Homerun login"
 					name="method-password"
 					onCheckedChange={(v) => toggleMethod("password", v)}
 				/>
 				{#each emailMethods as entry (entry.method)}
-					<CheckBox
-						checked={methods.includes(entry.method)}
-						helperText={entry.available
-							? entry.helperText
-							: "Unavailable: turned off under Authentication, or SMTP isn't configured. Nobody gets in this way until it's back."}
+					<Toggle
 						id="method-{entry.method}"
+						checked={methods.includes(entry.method)}
+						hint={entry.available
+							? entry.hint
+							: "Unavailable: off in Settings, Sign-in, or Homerun can't send email"}
 						label={entry.label}
 						name="method-{entry.method}"
 						onCheckedChange={(v) => toggleMethod(entry.method, v)}
 					/>
 				{/each}
 				{#each oauthProviders as provider (provider.method)}
-					<CheckBox
-						checked={methods.includes(provider.method)}
-						helperText="OAuth / OIDC provider configured under Authentication"
+					<Toggle
 						id="method-{provider.name}"
+						checked={methods.includes(provider.method)}
 						label={provider.label}
 						name="method-{provider.name}"
 						onCheckedChange={(v) => toggleMethod(provider.method, v)}
 					/>
 				{/each}
-				{#if oauthProviders.length === 0}
-					<p class="text-text-subtle text-xs">
-						No OAuth provider is enabled yet. Add one on the
-
-						<a class="text-accent" href={resolve("authentication/providers")}
-							>Authentication</a
-						>
-
-						page to offer it here.
-					</p>
-				{/if}
-			</div>
+			</Toggles>
+			{#if oauthProviders.length === 0}
+				<p class="text-text-subtle text-xs">
+					Add a provider like Google or GitHub in <a
+						class="text-accent font-semibold hover:underline"
+						href={resolve("authentication/providers")}>Settings, Sign-in</a
+					> to offer it here.
+				</p>
+			{/if}
 			{#each methods as method (method)}
 				<input name="authProvider" type="hidden" value={method} />
 			{/each}
 		</div>
 
-		<div class="border-border border-t pt-4">
-			<p class={label}>Who's allowed</p>
-			<p class="text-text-subtle mb-3 text-xs">
-				Leave all three empty to let any signed-in user through, as long as they
-				used one of the methods above. Filling any of them narrows access to
-				whoever matches at least one entry in that list. A service account only
-				gets through when it's ticked here.
-			</p>
-
-			<div class="space-y-3">
-				<div>
-					<p class="text-text mb-1.5 text-xs font-medium">Users</p>
-					<div class="max-h-40 space-y-1.5 overflow-y-auto">
-						{#each users as u (u.id)}
-							<CheckBox
-								checked={allowedUserIds.includes(u.id)}
-								helperText={isServiceAccount(u)
-									? "Service account · gets through with its API key"
-									: `${u.email} · ${roleLabel(u.role)}`}
-								id="user-{u.id}"
-								label={u.name}
-								name="user-{u.id}"
-								onCheckedChange={(v) => toggleUser(u.id, v)}
-							/>
-						{/each}
-					</div>
-					{#each allowedUserIds as userId (userId)}
-						<input name="authAllowedUserId" type="hidden" value={userId} />
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-col gap-0.5">
+				<h3 class="text-text font-bold">Who gets in</h3>
+				<p class="text-text-muted">
+					Everyone who signs in, unless you pick people, emails or groups. A
+					service account always has to be picked.
+				</p>
+			</div>
+			<div class="max-h-96 overflow-y-auto">
+				<Toggles>
+					{#each users as u (u.id)}
+						<Toggle
+							id="user-{u.id}"
+							checked={allowedUserIds.includes(u.id)}
+							hint={isServiceAccount(u)
+								? "Service account, gets in with its API key"
+								: `${u.email}, ${roleLabel(u.role)}`}
+							label={u.name}
+							name="user-{u.id}"
+							onCheckedChange={(v) => toggleUser(u.id, v)}
+						/>
 					{/each}
-				</div>
-
-				<div>
-					<label class={label} for="authAllowedEmails">Emails</label>
+				</Toggles>
+			</div>
+			{#each allowedUserIds as userId (userId)}
+				<input name="authAllowedUserId" type="hidden" value={userId} />
+			{/each}
+			<Fields>
+				<Field
+					for="authAllowedEmails"
+					hint="One per line. *@example.com lets in a whole domain"
+					label="Emails"
+				>
 					<Textarea
-						class=""
 						id="authAllowedEmails"
 						name="authAllowedEmails"
 						placeholder={"ada@example.com\n*@example.com"}
 						rows={3}
 						value={svc.authAllowedEmails.join("\n")}
 					/>
-					<p class="text-text-subtle mt-1.5 text-xs">
-						One per line. A
-						<span class="">*@domain.com</span>
-						entry matches every address at that domain.
-					</p>
-				</div>
-
-				<div>
-					<label class={label} for="authAllowedGroups"> Groups / roles </label>
+				</Field>
+				<Field
+					for="authAllowedGroups"
+					hint="One per line, as your sign-in provider names them. Its scopes have to ask for them"
+					label="Groups or roles"
+				>
 					<Textarea
-						class=""
 						id="authAllowedGroups"
 						name="authAllowedGroups"
 						placeholder={"platform-team\nadmins"}
 						rows={3}
 						value={svc.authAllowedGroups.join("\n")}
 					/>
-					<p class="text-text-subtle mt-1.5 text-xs">
-						One per line, matched against the group and role claims in the id
-						token your OAuth provider issued (<span class="">groups</span>,
-						<span class="">roles</span>, and Keycloak's realm and resource
-						roles). Make sure the provider's scopes actually request them.
-					</p>
-				</div>
-			</div>
+				</Field>
+			</Fields>
 		</div>
 	{/if}
 {/snippet}

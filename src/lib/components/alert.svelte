@@ -43,19 +43,19 @@
 
 <div
 	class={cn(
-		"flex items-start gap-3 rounded-md border p-4 text-sm",
+		"flex flex-wrap items-start gap-3 rounded-md border p-4",
 		TONE[variant],
 		className,
 	)}
 	role={variant === "error" ? "alert" : "status"}
 >
 	<Icon class="mt-0.5 size-4 shrink-0" />
-	<div class="min-w-0 flex-1">
+	<div class="min-w-0 flex-[1_1_14rem]">
 		{#if title}
 			<p class="font-medium">{title}</p>
 		{/if}
 		{#if children}
-			<div class={title ? "mt-0.5 text-xs opacity-90" : ""}>
+			<div class={title ? "mt-0.5 text-xs" : ""}>
 				{@render children()}
 			</div>
 		{/if}

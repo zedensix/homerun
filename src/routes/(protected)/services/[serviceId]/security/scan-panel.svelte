@@ -1,18 +1,12 @@
 <script lang="ts">
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import {
-		CheckCircle2,
-		ScanSearch,
-		ShieldCheck,
-		XCircle,
-	} from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 
 	import Alert from "#lib/components/alert.svelte";
-	import EmptyState from "#lib/components/empty-state.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import State from "#lib/components/status/state.svelte";
 	import {
 		BLOCK_SEVERITY_OPTIONS,
 		evaluateScanPolicy,
@@ -68,129 +62,100 @@
 		latestOk ? evaluateScanPolicy(latestOk, blockPolicy) : null,
 	);
 
+	const LOOK = {
+		failed: { label: "Scan failed", tone: "bad" },
+		ok: { label: "Scanned", tone: "ok" },
+		skipped: { label: "Skipped", tone: "off" },
+	} as const;
+
 	function countFor(counts: SeverityCounts, severity: ScanSeverity): number {
 		return counts[severity.toLowerCase() as keyof SeverityCounts];
 	}
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader class="flex-wrap" icon={ShieldCheck} title="Image scan">
-		{#snippet description()}
-			Every deploy scans the image with Trivy before the workload starts. Block
-			policy: <span class="text-text font-medium">{policyLabel}</span>
-			{#if canChangeScanPolicy}
-				(
+{#snippet description()}
+	Every deploy scans the image with Trivy before it starts. {#if blockPolicy.severity}Blocked
+		at {policyLabel}{:else}Nothing is blocked{/if}{#if canChangeScanPolicy},
+		<a class="text-accent hover:underline" href={resolve("settings/docker")}
+			>change the policy</a
+		>{/if}.
+{/snippet}
 
-				<a class="text-accent underline" href={resolve("settings/docker")}
-					>change</a
-				>
-
-				).
+{#snippet scanNow()}
+	<form
+		action="?/scan"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't queue the scan.",
+				loading: "Queueing a scan",
+				onComplete: () => refreshAll(),
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Scan queued.",
+			}),
+		)}
+	>
+		<Button
+			disabled={submitting || scanning || !deployed}
+			type="submit"
+			variant="outline"
+		>
+			{#if scanning}
+				<Spinner />
+				Scanning
 			{:else}
-				(set in instance settings).
+				Scan now
 			{/if}
-		{/snippet}
-		{#snippet trailing()}
-			<form
-				action="?/scan"
-				method="POST"
-				{@attach enhanced(
-					enhanceToast({
-						error: "Couldn't queue the scan.",
-						loading: "Queueing a scan",
-						onComplete: () => refreshAll(),
-						onSettled: () => {
-							submitting = false;
-						},
-						onStart: () => {
-							submitting = true;
-						},
-						success: "Scan queued.",
-					}),
-				)}
-			>
-				<Button
-					disabled={submitting || scanning || !deployed}
-					size="sm"
-					type="submit"
-					variant="outline"
-				>
-					{#if scanning}
-						<Spinner />
-						Scanning…
-					{:else}
-						<ScanSearch class="size-3.5" />
-						Scan now
-					{/if}
-				</Button>
-			</form>
-		{/snippet}
-	</PanelHeader>
+		</Button>
+	</form>
+{/snippet}
 
+<PageSection action={scanNow} {description} title="Image scan">
 	{#if latest}
-		<div class="space-y-4 p-5">
-			<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-				{#if latest.status === "ok"}
-					<span class="flex items-center gap-1 text-xs text-emerald-600">
-						<CheckCircle2 class="size-3.5" />
-						Scanned
-					</span>
-				{:else if latest.status === "failed"}
-					<span class="flex items-center gap-1 text-xs text-red-500">
-						<XCircle class="size-3.5" />
-						Scan failed
-					</span>
-				{:else}
-					<span class="text-text-muted text-xs">Skipped</span>
-				{/if}
-				<span class="text-text font-mono text-xs break-all"
-					>{latest.imageRef}</span
-				>
-				<span class="text-text-subtle text-xs">{timeAgo(latest.scannedAt)}</span
-				>
-			</div>
-			{#if latest.error}
-				<p class="text-text-muted text-xs">{latest.error}</p>
-			{/if}
-			{#if verdict && blockPolicy.severity}
-				{#if verdict.blocked}
-					<Alert
-						title="The latest scan fails the block policy."
-						variant="error"
-					>
-						A deploy of this image would fail. {verdict.reason}
-					</Alert>
-				{:else}
-					<Alert
-						title="The latest scan passes the block policy."
-						variant="success"
-					/>
-				{/if}
-			{/if}
-			{#if latestOk}
-				<div class="flex flex-wrap gap-2">
-					{#each SCAN_SEVERITIES as severity (severity)}
-						<span
-							class="rounded-md border px-2.5 py-1 text-xs font-medium {SEVERITY_CLASS[
-								severity
-							]}"
-						>
-							{countFor(latestOk.counts, severity)}
+		<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+			<State {...LOOK[latest.status]} />
+			<span class="text-text wrap-anywhere">{latest.imageRef}</span>
+			<span class="text-text-subtle">{timeAgo(latest.scannedAt)}</span>
+		</div>
+		{#if latest.error}
+			<p class="text-text-muted">{latest.error}</p>
+		{/if}
+		{#if verdict?.blocked && blockPolicy.severity}
+			<Alert title="The latest scan fails the block policy." variant="error">
+				A deploy of this image would fail. {verdict.reason}
+			</Alert>
+		{/if}
+		{#if latestOk}
+			<dl
+				class="border-border grid grid-cols-3 gap-x-6 gap-y-5 border-y py-5 sm:grid-cols-5"
+			>
+				{#each SCAN_SEVERITIES as severity (severity)}
+					{const count = $derived(countFor(latestOk.counts, severity))}
+					<div class="flex flex-col-reverse gap-0.5">
+						<dt class="text-text-subtle text-xs capitalize">
 							{severity.toLowerCase()}
-						</span>
-					{/each}
-				</div>
-			{/if}
-		</div>
+						</dt>
+						<dd
+							class="text-2xl font-bold tabular-nums {count > 0
+								? SEVERITY_CLASS[severity]
+								: 'text-text-subtle'}"
+						>
+							{count}
+						</dd>
+					</div>
+				{/each}
+			</dl>
+		{/if}
 	{:else}
-		<div class="p-5">
-			<EmptyState
-				icon={ShieldCheck}
-				subtitle={deployed
-					? "The next deploy scans the image, or run a scan now."
-					: "The first deploy scans the image."}
-				title="No scans yet"
-			/>
-		</div>
+		<p class="text-text-muted">
+			{deployed
+				? "No scans yet. The next deploy scans the image, or scan it now."
+				: "No scans yet. The first deploy scans the image."}
+		</p>
 	{/if}
-</section>
+</PageSection>

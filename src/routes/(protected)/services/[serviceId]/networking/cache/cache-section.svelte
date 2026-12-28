@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { Zap } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
 
-	import { labelClass as label } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsField from "#lib/components/settings/field.svelte";
+	import SettingsFields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -18,31 +18,22 @@
 	let submitting = $state(false);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader icon={Zap} title="Response cache">
-		{#snippet description()}
-			Traefik keeps copies of this service's responses and answers repeat
-			requests itself, Varnish-style. Each visitor's cookies and credentials get
-			their own copies, so one person's pages are never shown to another.
-			Responses marked <code>no-store</code> are never cached.
-		{/snippet}
-		{#snippet trailing()}
-			{#if available}
-				<SaveButton form="service-cache" pending={submitting} />
-			{/if}
-		{/snippet}
-	</PanelHeader>
+{#snippet description()}
+	Traefik answers repeated requests itself. Each visitor gets their own copies,
+	and responses marked <code>no-store</code> are never kept.
+{/snippet}
 
+<PageSection class="gap-7" {description} title="Response cache">
 	{#if !available}
-		<p class="text-text-muted p-5 text-sm">
-			An admin turns on <strong>HTTP cache</strong> under Settings → Networking first.
+		<p class="text-text-muted">
+			An admin turns on <strong class="text-text">HTTP cache</strong> in Settings,
+			Networking first.
 		</p>
 	{:else}
-		<form
+		<SettingsForm
 			id="service-cache"
 			action="?/updateCache"
-			class="space-y-1.5 p-5"
-			method="POST"
+			disabled={submitting}
 			{@attach enhanced(
 				enhanceToast({
 					error: "Couldn't save the cache setting.",
@@ -57,23 +48,24 @@
 				}),
 			)}
 		>
-			<div>
-				<label class={label} for="httpCacheTtl">Cache for (seconds)</label>
-				<Input
-					class="w-40"
-					id="httpCacheTtl"
-					max="86400"
-					min="1"
-					name="httpCacheTtl"
-					placeholder="Off"
-					type="number"
-					value={svc.httpCacheTtl ?? ""}
-				/>
-			</div>
-			<p class="text-text-subtle text-xs">
-				Blank turns caching off. Only applies to routed domains, and only after
-				a redeploy.
-			</p>
-		</form>
+			<SettingsFields>
+				<SettingsField
+					for="httpCacheTtl"
+					hint="Blank turns it off. Applies on the next deploy."
+					label="Cache for (seconds)"
+				>
+					<Input
+						id="httpCacheTtl"
+						max="86400"
+						min="1"
+						name="httpCacheTtl"
+						placeholder="Off"
+						type="number"
+						value={svc.httpCacheTtl ?? ""}
+					/>
+				</SettingsField>
+				<div class="max-sm:hidden"></div>
+			</SettingsFields>
+		</SettingsForm>
 	{/if}
-</section>
+</PageSection>

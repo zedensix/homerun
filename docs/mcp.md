@@ -4,13 +4,13 @@ Homerun serves an [MCP](https://modelcontextprotocol.io) server, so an AI agent
 such as Claude can diagnose and fix your services for you: read their logs,
 deploys and settings, change them, redeploy, roll back.
 
-| What           | Value                                                                      |
-| -------------- | -------------------------------------------------------------------------- |
-| MCP URL        | `https://<your dashboard>/api/v1/mcp`                                      |
-| Transport      | Streamable HTTP                                                            |
-| Sign-in        | OAuth 2.1 with PKCE, or an API key in the `x-api-key` header               |
-| Client sign-up | Client ID Metadata Documents, Gemini's own registration, or **IDP**        |
-| Acts as        | The account that signed in, or the API key's owner, with their permissions |
+| What           | Value                                                                              |
+| -------------- | ---------------------------------------------------------------------------------- |
+| MCP URL        | `https://<your dashboard>/api/v1/mcp`                                              |
+| Transport      | Streamable HTTP                                                                    |
+| Sign-in        | OAuth 2.1 with PKCE, or an API key in the `x-api-key` header                       |
+| Client sign-up | Client ID Metadata Documents, Gemini's own registration, or **Apps using Homerun** |
+| Acts as        | The account that signed in, or the API key's owner, with their permissions         |
 
 It only runs when the Dashboard URL is `https` (or plain HTTP on `localhost`),
 since MCP clients refuse anything else; on any other address the endpoint
@@ -35,7 +35,8 @@ The client identifies itself with an HTTPS URL instead of a client ID, and
 Homerun reads its name and callback addresses from the document at that URL. A
 document can claim any name, so the consent screen also shows the site it came
 from: only allow it when that's the site of the agent you're connecting. Once
-allowed, the client shows up on the **IDP** page like any other app.
+allowed, the client shows up under **Settings → Sign-in → Apps using Homerun**
+like any other app.
 
 ### Gemini
 
@@ -54,7 +55,8 @@ Google's relay for a Gemini custom app
 stores it as a public app named Gemini, with PKCE and the consent screen always
 on and no secret. Anyone with a Google account can register one, so the consent
 screen is the gate: only allow a Gemini sign-in you started yourself. Each
-registration shows up on the **IDP** page; switch one off there to cut it off.
+registration shows up on the **Apps using Homerun** tab; switch one off there to
+cut it off.
 
 Gemini asks before any tool that changes something; tools that only read are
 marked as such.
@@ -62,19 +64,19 @@ marked as such.
 ### A client an admin registers (client ID and secret)
 
 For an agent that asks for a client ID and secret instead, an admin registers
-one first. On the **IDP** page (under Integrations), click **Register app**. For
-claude.ai and Claude Desktop, click **Claude connector**: it fills in Claude's
-callback URL, a confidential client with PKCE and the consent screen on. Then
-click **Register app**, and the next screen shows the MCP URL, client ID and
-secret. In Claude, open Settings → Connectors → Add custom connector, paste the
-MCP URL, and the client ID and secret under Advanced settings.
+one first. On **Settings → Sign-in → Apps using Homerun**, click **Register an
+app**. For claude.ai and Claude Desktop, click **Claude connector**: it fills in
+Claude's callback URL, a confidential client with PKCE and the consent screen
+on. Then click **Register app**, and the next screen shows the MCP URL, client
+ID and secret. In Claude, open Settings → Connectors → Add custom connector,
+paste the MCP URL, and the client ID and secret under Advanced settings.
 
 The **Claude connector** button only shows once the Dashboard URL is `https` (or
 plain HTTP on `localhost`).
 
 ### An API key (Claude Code and other headless agents)
 
-No OAuth at all: create a key under **Profile → API Keys** and send it in the
+No OAuth at all: create a key under **Profile → API keys** and send it in the
 `x-api-key` header. A key with read permissions only gives an agent that can
 diagnose but not change anything.
 
@@ -181,11 +183,12 @@ included, stays unchanged, and so does an icon sent back as `uploaded`.
 ## Revoking access
 
 Every OAuth client, registered by an admin or discovered from its URL, is on the
-**IDP** page. From an app's page, revoke one person's tokens or everyone's, or
-switch the app off: its tokens stop working and nobody can sign in through it
-until it's back on. Switch off a discovered client rather than deleting it:
-deleting one only lasts until it next signs someone in, since its URL is all it
-needs to come back. An API key is revoked under **Profile → API Keys**.
+**Apps using Homerun** tab. From an app's page, revoke one person's tokens or
+everyone's, or switch the app off: its tokens stop working and nobody can sign
+in through it until it's back on. Switch off a discovered client rather than
+deleting it: deleting one only lasts until it next signs someone in, since its
+URL is all it needs to come back. An API key is revoked under **Profile → API
+keys**.
 
 ## For client developers
 

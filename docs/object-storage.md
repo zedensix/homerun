@@ -1,7 +1,7 @@
 # Object storage
 
-**Object Storage** (needs the Object storage permission, under **Storage** in
-the sidebar) gives you S3 buckets without paying for a cloud: a built-in object
+**Object Storage** (needs the Object storage permission, under **Data** in the
+sidebar) gives you S3 buckets without paying for a cloud: a built-in object
 store Homerun runs for you, plus any S3-compatible provider you connect, side by
 side. The page has three tabs: **Buckets**, **Stores** and **Built-in**.
 Terraform state kept in these buckets is managed from

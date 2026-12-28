@@ -31,9 +31,7 @@ test.describe.serial("notification channels", () => {
 		await expect(page).toHaveURL(/\/notifications\/settings\/channels$/);
 		await expect(page.getByText("https://example.com/hook")).toBeVisible();
 		await expect(
-			page.getByText(
-				"Build failed, Status checks failed, Update failed, Update available, Revision unhealthy, Rolled back",
-			),
+			page.getByText(/^Build failed, Status checks failed, Update failed and /),
 		).toBeVisible();
 
 		await page.goto("/notifications/settings");
@@ -57,20 +55,26 @@ test.describe.serial("notification channels", () => {
 		await expect(groupBursts).toBeChecked();
 
 		await page.goto("/notifications/settings/channels");
-		await page.getByRole("button", { name: "Edit E2E hook" }).click();
+		await page.getByRole("button", { name: "Actions for E2E hook" }).click();
+		await page.getByRole("menuitem", { name: "Edit" }).click();
 		await page.locator("#editChannelName").fill("E2E hook renamed");
 		await page
 			.locator("#editChannelTarget")
 			.fill("https://example.com/other-hook");
 		await page.locator("#editChannelEnabled").click();
-		await page.getByRole("button", { exact: true, name: "Save" }).click();
+		await page
+			.getByRole("button", { exact: true, name: "Save changes" })
+			.click();
 		await expect(page.getByText("Channel saved.")).toBeVisible();
 		await expect(
 			page.getByText("https://example.com/other-hook"),
 		).toBeVisible();
-		await expect(page.getByText("· Disabled")).toBeVisible();
+		await expect(page.getByText("Off", { exact: true })).toBeVisible();
 
-		await page.getByRole("button", { name: "Remove E2E hook renamed" }).click();
+		await page
+			.getByRole("button", { name: "Actions for E2E hook renamed" })
+			.click();
+		await page.getByRole("menuitem", { name: "Remove" }).click();
 		await page.getByRole("button", { exact: true, name: "Remove" }).click();
 		await expect(page.getByText("Channel removed.")).toBeVisible();
 		await expect(page.getByText("https://example.com/other-hook")).toHaveCount(
@@ -113,7 +117,10 @@ test.describe.serial("notification channels", () => {
 		await expect(page.getByText("Chat -1001234567890")).toBeVisible();
 		await expect(page.getByText(botToken)).toHaveCount(0);
 
-		await page.getByRole("button", { name: "Remove E2E Telegram" }).click();
+		await page
+			.getByRole("button", { name: "Actions for E2E Telegram" })
+			.click();
+		await page.getByRole("menuitem", { name: "Remove" }).click();
 		await page.getByRole("button", { exact: true, name: "Remove" }).click();
 		await expect(page.getByText("Channel removed.")).toBeVisible();
 	});

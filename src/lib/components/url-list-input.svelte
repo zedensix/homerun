@@ -65,7 +65,7 @@
 					aria-label="{addLabel} {index + 1}"
 					autocomplete="off"
 					class="{inputClass} font-mono text-xs {problem
-						? 'border-red-500/60'
+						? 'border-bad/60'
 						: ''}"
 					id={index === 0 ? id : undefined}
 					inputmode="url"

@@ -1,6 +1,9 @@
 import { can } from "#lib/auth/permissions.js";
+import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
+import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { TemplateDTO } from "#lib/dto/template/dto.js";
 import { UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
 import { describeReading } from "#lib/resource/thresholds.js";
@@ -44,21 +47,6 @@ async function frontPageTemplates() {
 				]
 			: [];
 	});
-}
-
-/** "Good morning", "Good afternoon" or "Good evening", by the hour in the viewer's time zone. */
-function greeting(zone: string): string {
-	const hour = Number(
-		new Intl.DateTimeFormat("en-GB", {
-			hour: "numeric",
-			hourCycle: "h23",
-			timeZone: zone,
-		}).format(new Date()),
-	);
-	if (hour >= 5 && hour < 12) {
-		return "Good morning";
-	}
-	return hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
 }
 
 /** One row per failing probe of a probed service, newest first : what's down, not a roll-call of what's fine. */
@@ -109,6 +97,51 @@ async function availableUpdates(pending: Promise<ServiceDTO[]>) {
 		.toSorted((a, b) => b.foundAt.localeCompare(a.foundAt));
 }
 
+/** The services whose container failed or is gone, with why their last deploy failed. */
+async function failingServices(pending: Promise<ServiceDTO[]>) {
+	const [services, labels] = await Promise.all([
+		pending,
+		serviceLabels(pending),
+	]);
+	const failing = services.filter(
+		(svc) => svc.currentStatus === "failed" || svc.currentStatus === "missing",
+	);
+	return await Promise.all(
+		failing.map(async (svc) => {
+			const [latest] = await DeploymentDTO.listForService(svc.id, 1);
+			return {
+				detail: latest?.toJSON().errorMessage ?? null,
+				id: svc.id,
+				name: labels.get(svc.id) ?? svc.name,
+			};
+		}),
+	);
+}
+
+/** The named volumes a service mounts that no backup covers, with who uses them. */
+async function unprotectedVolumes() {
+	const [volumes, users] = await Promise.all([
+		StorageVolumeDTO.list(),
+		ServiceVolumeDTO.usersByVolume(),
+	]);
+	return volumes.flatMap((volume) => {
+		const row = volume.toJSON();
+		const usedBy = users.get(row.id) ?? [];
+		return row.kind === "volume" &&
+			!row.backupEnabled &&
+			!row.previewServiceId &&
+			usedBy.length > 0
+			? [
+					{
+						id: row.id,
+						name: row.name,
+						usedBy: usedBy.map((user) => user.serviceName),
+					},
+				]
+			: [];
+	});
+}
+
 export const load = async ({ cookies, locals, parent, url }) => {
 	const { uiMode } = await parent();
 
@@ -122,15 +155,15 @@ export const load = async ({ cookies, locals, parent, url }) => {
 		availableUpdates: readsServices
 			? availableUpdates(services)
 			: Promise.resolve([]),
+		failing: readsServices ? failingServices(services) : Promise.resolve([]),
 		frontPageTemplates:
 			uiMode === "simple" && can(locals.permissions, "services", "write")
 				? frontPageTemplates()
 				: Promise.resolve([]),
-		greeting: greeting(zone),
 		monitoring: services.then((rows) =>
 			MonitoringService.forScope(
 				{ resources: "host", serviceIds: rows.map((svc) => svc.id) },
-				"today",
+				"day",
 				zone,
 			),
 		),
@@ -139,15 +172,13 @@ export const load = async ({ cookies, locals, parent, url }) => {
 		),
 		readsServices,
 		readsSettings: can(locals.permissions, "settings"),
-		serviceIcons: services.then((rows) =>
-			Object.fromEntries(
-				rows.map((svc) => [svc.id, { category: svc.category, icon: svc.icon }]),
-			),
-		),
 		stats: services.then((rows) => ({
 			running: rows.filter((s) => s.currentStatus === "running").length,
 			totalServices: rows.length,
 		})),
+		unprotected: can(locals.permissions, "storage")
+			? unprotectedVolumes()
+			: Promise.resolve([]),
 		uptimeDown: readsServices ? uptimeDown(services) : Promise.resolve([]),
 	};
 };

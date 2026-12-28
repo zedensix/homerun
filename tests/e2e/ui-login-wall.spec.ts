@@ -10,30 +10,24 @@ async function signIn(page: import("@playwright/test").Page) {
 }
 
 test.describe.serial("authentication page and login wall UI", () => {
-	test("the Authentication page is in the sidebar and starts empty", async ({
+	test("the Sign-in page is under Settings and starts with no provider", async ({
 		page,
 	}) => {
 		await signIn(page);
-		await page
-			.getByRole("button", { exact: true, name: "IAM" })
-			.first()
-			.click();
-		await page
-			.getByRole("link", { exact: true, name: "Authentication" })
-			.click();
+		await page.goto("/settings");
+		await page.getByRole("link", { exact: true, name: "Sign-in" }).click();
 		await expect(page).toHaveURL(/\/authentication$/);
-		await page.getByRole("link", { exact: true, name: "Providers" }).click();
-		await expect(page).toHaveURL(/\/authentication\/providers$/);
-		await expect(page.getByText("No providers yet")).toBeVisible();
-		await expect(page.getByText("0 configured")).toBeVisible();
+		const methods = page.getByRole("list", { name: "Sign-in methods" });
+		await expect(methods.getByText("Passkeys")).toBeVisible();
+		await expect(methods.getByText("My Login")).toHaveCount(0);
 	});
 
 	test("a provider is created from its own page and gets a detail page", async ({
 		page,
 	}) => {
 		await signIn(page);
-		await page.goto("/authentication/providers");
-		await page.getByRole("link", { name: "Add provider" }).first().click();
+		await page.goto("/authentication");
+		await page.getByRole("link", { name: "Add a provider" }).click();
 		await expect(page).toHaveURL(/\/authentication\/new$/);
 
 		await page.getByRole("button", { name: "Keycloak" }).click();
@@ -43,7 +37,7 @@ test.describe.serial("authentication page and login wall UI", () => {
 			"https://{host}/realms/{realm}/.well-known/openid-configuration",
 		);
 		await expect(
-			page.getByRole("checkbox", { name: /Sign out of the provider too/ }),
+			page.getByRole("switch", { name: /Sign out of the provider too/ }),
 		).not.toBeChecked();
 	});
 
@@ -65,8 +59,7 @@ test.describe.serial("authentication page and login wall UI", () => {
 		await expect(page.getByRole("heading", { name: "My Login" })).toBeVisible();
 		await expect(page.locator("#name")).toHaveAttribute("readonly", "");
 
-		await page.goto("/authentication/providers");
-		await expect(page.getByText("1 configured")).toBeVisible();
+		await page.goto("/authentication");
 		await expect(page.getByRole("link", { name: /My Login/ })).toBeVisible();
 	});
 
@@ -83,8 +76,8 @@ test.describe.serial("authentication page and login wall UI", () => {
 		await expect(confirm).toBeEnabled();
 		await confirm.click();
 
-		await expect(page).toHaveURL(/\/authentication\/providers$/);
-		await expect(page.getByText("No providers yet")).toBeVisible();
+		await expect(page).toHaveURL(/\/authentication$/);
+		await expect(page.getByRole("link", { name: /My Login/ })).toHaveCount(0);
 	});
 
 	test("the service Access section only reveals its policy fields once the wall is on", async ({
@@ -94,31 +87,36 @@ test.describe.serial("authentication page and login wall UI", () => {
 		await page.goto("/services/new");
 		await page.locator("#name").fill("wall-check");
 		await page.locator("#image").fill("nginx");
-		await page.getByRole("button", { name: "Next" }).click();
+		await page
+			.getByRole("button", { name: /^Networking/ })
+			.last()
+			.click();
 		await page.locator("#containerPort").fill("80");
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Create service" }).click();
+		await page
+			.getByRole("button", { name: "Create without deploying" })
+			.click();
 		// The wizard lands on the service it just created, not on the list.
 		await expect(page).toHaveURL(/\/services\/[0-9a-f-]{36}$/);
 
-		await page.getByRole("link", { name: "Security" }).click();
+		await page
+			.getByRole("link", { exact: true, name: "Settings" })
+			.last()
+			.click();
+		await page.getByRole("link", { exact: true, name: "Security" }).click();
 
 		await expect(
 			page.getByRole("heading", { name: "Login wall", exact: true }),
 		).toBeVisible();
-		await expect(page.getByText("Sign-in methods")).toBeHidden();
+		await expect(page.getByText("How they sign in")).toBeHidden();
 
 		await page
-			.getByRole("checkbox", { name: /Require login to access this app/ })
+			.getByRole("switch", { name: /Require login to access this app/ })
 			.click();
-		await expect(page.getByText("Sign-in methods")).toBeVisible();
+		await expect(page.getByText("How they sign in")).toBeVisible();
 		await expect(page.getByText("Built-in Homerun login")).toBeVisible();
-		await expect(page.getByText("Who's allowed")).toBeVisible();
+		await expect(page.getByText("Who gets in")).toBeVisible();
 		await expect(page.getByLabel("Emails")).toBeVisible();
-		await expect(page.getByLabel("Groups / roles")).toBeVisible();
+		await expect(page.getByLabel("Groups or roles")).toBeVisible();
 	});
 
 	test("a port in Base domain moves to the Dashboard URL, not the routing name", async ({
@@ -132,12 +130,12 @@ test.describe.serial("authentication page and login wall UI", () => {
 		// starts out holding that rather than empty.
 		await page.locator("#authOrigin").fill("");
 		await page.locator("#baseDomain").fill("localhost:5173");
-		const https = page.getByRole("checkbox", { name: /Use HTTPS/ });
+		const https = page.getByRole("switch", { name: /Use HTTPS/ });
 		if (await https.isChecked()) {
 			await https.click();
 		}
 		await page.getByRole("button", { name: "Save" }).first().click();
-		await expect(page.getByText("Core settings saved")).toBeVisible();
+		await expect(page.getByText("General settings saved")).toBeVisible();
 
 		await page.reload();
 		await expect(page.locator("#baseDomain")).toHaveValue("localhost");
@@ -190,10 +188,15 @@ test.describe.serial("authentication page and login wall UI", () => {
 		await signIn(page);
 		await page.goto("/services");
 		await page.getByText("wall-check").first().click();
-		await page.getByRole("link", { name: "Security" }).click();
+		await expect(page).toHaveURL(/\/services\/[^/]+$/);
+		await page
+			.getByRole("link", { exact: true, name: "Settings" })
+			.last()
+			.click();
+		await page.getByRole("link", { exact: true, name: "Security" }).click();
 
 		await page
-			.getByRole("checkbox", { name: /Require login to access this app/ })
+			.getByRole("switch", { name: /Require login to access this app/ })
 			.click();
 		await page.locator("button[form='login-wall-app']").click();
 

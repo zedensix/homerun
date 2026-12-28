@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { Database } from "@lucide/svelte";
-
-	import CopyBox from "#lib/components/copy/box.svelte";
+	import CommandStrip from "#lib/components/command-strip.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import {
 		buildLinkUrl,
 		detectLinkEngine,
@@ -36,29 +35,15 @@
 </script>
 
 {#if rows.length > 0}
-	<section class="panel rounded-xl">
-		<div class="panel-head">
-			<h2 class="eyebrow flex items-center gap-1.5">
-				<Database class="size-3" />
-				{engine.label} connection
-			</h2>
-			<span class="text-text-subtle text-[0.6875rem]">
-				Reachable from other services in this stack
-			</span>
-		</div>
-		<div class="divide-border divide-y">
+	<PageSection
+		class="gap-3"
+		description="From another service in the same stack."
+		title="Connect to {engine.label}"
+	>
+		<div class="flex flex-col gap-2">
 			{#each rows as row (row.label)}
-				<div class="flex items-center gap-3 px-4 py-2.5">
-					<span class="text-text-subtle w-28 shrink-0 text-xs">{row.label}</span
-					>
-					<CopyBox
-						class="min-w-0 flex-1 border-transparent bg-transparent py-0 pl-0"
-						label={row.label}
-						truncate
-						value={row.value}
-					/>
-				</div>
+				<CommandStrip label={row.label} value={row.value} />
 			{/each}
 		</div>
-	</section>
+	</PageSection>
 {/if}

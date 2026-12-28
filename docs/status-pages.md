@@ -1,10 +1,12 @@
 # Status pages
 
-**Status Page** in the sidebar builds an uptime page out of your services'
-[uptime probes](observability.md#uptime). Each page has a name, a slug and an
-optional description, and covers one of three sets: **every service**, **one
-stack**, or **services you pick**. Its page in the dashboard shows each
-service's recent heartbeats and uptime percentage.
+**Status pages** in the sidebar (Operations) builds an uptime page out of your
+services' [uptime probes](observability.md#uptime). Each page has a name, a slug
+and an optional description, and covers one of three sets: **every service**,
+**one stack**, or **services you pick**. The dashboard draws each service's last
+60 days as one bar per day, coloured when at least 1% of that day's checks from
+the network failed, next to its uptime over the same days. **Show every
+service** in the list's menu adds the services no page covers.
 
 With **services you pick**, open the **Services** box and type to search; arrow
 keys move through the list, Enter adds or removes the highlighted service,
@@ -17,9 +19,9 @@ request shows up and a closed one drops off without editing the page. It's off
 by default. **Every service** and **one stack** already list previews and
 canaries as services of their own.
 
-![A status page in the dashboard: its public link, each tracked service's heartbeats and uptime, and its settings](images/status-pages-dashboard.webp)
+![A status page in the dashboard: its public link, each tracked service's 60 days and uptime, and its settings](images/status-pages-dashboard.webp)
 
-Tick **Publish this page** to make it readable without signing in at
+Turn on **Publish this page** to make it readable without signing in at
 `/status/<slug>` on your dashboard's address; the page shows the copyable link.
 A public page shows only service names, up/down, and uptime over the last 40
 checks from the network probe: never images, ports, hostnames or probe errors.

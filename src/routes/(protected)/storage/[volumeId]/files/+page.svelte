@@ -12,8 +12,8 @@
 		Trash2,
 	} from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import * as ContextMenu from "@zedensix/ui/context-menu";
 	import * as Dialog from "@zedensix/ui/dialog";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
@@ -21,6 +21,8 @@
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import { inputClass, labelClass } from "#lib/components/form-styles.js";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { parentPath } from "#lib/storage/volume-files.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -83,7 +85,7 @@
 </script>
 
 {#if data.error}
-	<Alert class="mb-4" title="Couldn't open that">
+	<Alert title="Couldn't open that">
 		{data.error}
 		{#snippet actions()}
 			<Button href={dirHref(data.path)} size="sm" variant="outline">Back</Button
@@ -94,149 +96,142 @@
 
 {#if data.file}
 	{const file = $derived(data.file)}
-	<div class="mb-3 flex flex-wrap items-center gap-3">
-		<Button href={dirHref(parentPath(file.path))} size="sm" variant="ghost">
-			<ArrowLeft class="size-4" />
-			Back
-		</Button>
-		<span class="text-text min-w-0 font-mono text-sm break-all"
-			>/{file.path}</span
-		>
-		<span class="text-text-subtle text-xs">{formatBytes(file.size)}</span>
-		{#if file.editable}
-			<div class="ml-auto">
-				<SaveButton form="volume-file" pending={saving} />
-			</div>
-		{/if}
-	</div>
-	{#if file.editable}
-		<form
-			id="volume-file"
-			action="?/save"
-			class="space-y-3"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't save the file.",
-					loading: "Saving the file",
-					onSettled: () => {
-						saving = false;
-					},
-					onStart: () => {
-						saving = true;
-					},
-					success:
-						"Saved. Restart the services using this volume to pick it up.",
-				}),
-			)}
-		>
-			<input name="path" type="hidden" value={file.path} />
-			<CodeEditor
-				aria-label="File content"
-				language={languageFor(file.path)}
-				name="content"
-				bind:value={content}
-			/>
-		</form>
-	{:else}
-		<p class="text-text-muted text-sm">
-			This isn't a text file, so it can't be edited here.
-		</p>
-	{/if}
-{:else if data.listing}
-	<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-		<nav aria-label="Folder" class="flex flex-wrap items-center gap-1 text-sm">
-			<a class="text-text-muted hover:text-text" href={dirHref("")}
-				>{vol.name}</a
+	<div class="flex flex-col gap-5">
+		<div class="flex flex-wrap items-center gap-3">
+			<Button href={dirHref(parentPath(file.path))} size="sm" variant="ghost">
+				<ArrowLeft class="size-4" />
+				Back
+			</Button>
+			<span class="text-text min-w-0 font-mono text-xs break-all"
+				>/{file.path}</span
 			>
-			{#each crumbs as crumb (crumb.path)}
-				<ChevronRight class="text-text-subtle size-3.5" />
-				<a class="text-text-muted hover:text-text" href={dirHref(crumb.path)}>
-					{crumb.name}
-				</a>
-			{/each}
-		</nav>
-		{#if !data.listing.isFile}
-			<div class="flex gap-2">
-				<Button onclick={() => openCreate("file")} size="sm" variant="outline">
-					<FilePlus class="size-4" />
-					New file
-				</Button>
-				<Button
-					onclick={() => openCreate("directory")}
-					size="sm"
-					variant="outline"
-				>
-					<FolderPlus class="size-4" />
-					New folder
-				</Button>
-			</div>
+			<span class="text-text-subtle text-xs">{formatBytes(file.size)}</span>
+		</div>
+		{#if file.editable}
+			<form
+				id="volume-file"
+				action="?/save"
+				method="POST"
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't save the file.",
+						loading: "Saving the file",
+						onSettled: () => {
+							saving = false;
+						},
+						onStart: () => {
+							saving = true;
+						},
+						success:
+							"Saved. Restart the services using this volume to pick it up.",
+					}),
+				)}
+			>
+				<input name="path" type="hidden" value={file.path} />
+				<CodeEditor
+					aria-label="File content"
+					language={languageFor(file.path)}
+					name="content"
+					bind:value={content}
+				/>
+			</form>
+			<div><SaveButton form="volume-file" pending={saving} /></div>
+		{:else}
+			<p class="text-text-muted">
+				This isn't a text file, so it can't be edited here.
+			</p>
 		{/if}
 	</div>
-	{#if data.listing.entries.length === 0}
-		<div
-			class="border-border/70 rounded-md border border-dashed py-12 text-center"
-		>
-			<p class="text-text-muted text-sm">This folder is empty.</p>
+{:else if data.listing}
+	<div class="flex flex-col gap-5">
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<nav aria-label="Folder" class="flex flex-wrap items-center gap-1">
+				<a class="text-text-muted hover:text-text" href={dirHref("")}
+					>{vol.name}</a
+				>
+				{#each crumbs as crumb (crumb.path)}
+					<ChevronRight class="text-text-subtle size-3.5" />
+					<a class="text-text-muted hover:text-text" href={dirHref(crumb.path)}>
+						{crumb.name}
+					</a>
+				{/each}
+			</nav>
+			{#if !data.listing.isFile}
+				<div class="flex gap-2">
+					<Button onclick={() => openCreate("file")} variant="outline">
+						<FilePlus class="size-4" />
+						New file
+					</Button>
+					<Button onclick={() => openCreate("directory")} variant="outline">
+						<FolderPlus class="size-4" />
+						New folder
+					</Button>
+				</div>
+			{/if}
 		</div>
-	{:else}
-		<div class="panel divide-border divide-y overflow-hidden rounded-xl">
-			{#each data.listing.entries as entry (entry.path)}
-				{const Icon = $derived(
-					entry.kind === "directory"
-						? Folder
-						: entry.kind === "link"
-							? Link2
-							: File,
-				)}
-				<ContextMenu.Root>
-					<ContextMenu.Trigger class="block">
-						<a
-							class="hover:bg-surface-2 flex flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-2.5 transition-colors sm:flex-nowrap"
-							href={entry.kind === "directory"
-								? dirHref(entry.path)
-								: fileHref(entry.path)}
+		{#if data.listing.entries.length === 0}
+			<p class="text-text-muted py-6">This folder is empty.</p>
+		{:else}
+			<TableFrame label="Files" minWidth="35rem">
+				<thead>
+					<tr>
+						<th class="w-[58%]" scope="col">Name</th>
+						<th class="w-[16%]" scope="col">Size</th>
+						<th class="w-[18%]" scope="col">Changed</th>
+						<th class="w-[8%]" scope="col"
+							><span class="sr-only">Actions</span></th
 						>
-							<Icon class="text-accent size-4 shrink-0" />
-							<span class="text-text min-w-0 flex-1 truncate font-mono text-sm">
-								{entry.name}
-							</span>
-							<span
-								class="flex w-full shrink-0 items-center gap-3 pl-7 sm:w-auto sm:pl-0"
-							>
-								{#if entry.kind !== "directory"}
-									<span class="text-text-subtle shrink-0 text-xs tabular-nums">
-										{formatBytes(entry.size)}
-									</span>
-								{/if}
-								<span
-									class="text-text-subtle shrink-0 text-xs sm:w-24 sm:text-right"
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.listing.entries as entry (entry.path)}
+						{const Icon = $derived(
+							entry.kind === "directory"
+								? Folder
+								: entry.kind === "link"
+									? Link2
+									: File,
+						)}
+						<tr class="[&>*]:py-1!" data-row>
+							<th scope="row">
+								<a
+									class="flex min-w-0 items-center gap-3"
+									href={entry.kind === "directory"
+										? dirHref(entry.path)
+										: fileHref(entry.path)}
 								>
-									{timeAgo(entry.modifiedAt)}
-								</span>
-							</span>
-						</a>
-					</ContextMenu.Trigger>
-					<ContextMenu.Content class="w-52">
-						<ContextMenu.Item onSelect={() => openChmod(entry)}>
-							<KeyRound class="size-4" />
-							Change permissions
-						</ContextMenu.Item>
-						{#if entry.path}
-							<ContextMenu.Separator />
-							<ContextMenu.Item
-								onSelect={() => openDelete(entry)}
-								variant="destructive"
-							>
-								<Trash2 class="size-4" />
-								Delete
-							</ContextMenu.Item>
-						{/if}
-					</ContextMenu.Content>
-				</ContextMenu.Root>
-			{/each}
-		</div>
-	{/if}
+									<Icon class="text-text-subtle size-4 shrink-0" />
+									<span class="text-text truncate font-medium"
+										>{entry.name}</span
+									>
+								</a>
+							</th>
+							<td class="whitespace-nowrap">
+								{entry.kind === "directory" ? "" : formatBytes(entry.size)}
+							</td>
+							<td class="whitespace-nowrap">{timeAgo(entry.modifiedAt)}</td>
+							<td class="text-right">
+								<RowMenu label="Actions for {entry.name}">
+									<DropdownMenu.Item onSelect={() => openChmod(entry)}>
+										<KeyRound class="size-4" />Change permissions
+									</DropdownMenu.Item>
+									{#if entry.path}
+										<DropdownMenu.Separator />
+										<DropdownMenu.Item
+											onSelect={() => openDelete(entry)}
+											variant="destructive"
+										>
+											<Trash2 class="size-4" />Delete
+										</DropdownMenu.Item>
+									{/if}
+								</RowMenu>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</TableFrame>
+		{/if}
+	</div>
 {/if}
 
 <Dialog.Root bind:open={createOpen}>

@@ -1,5 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
+import { BackupRunDTO } from "#lib/dto/backup-run-dto.js";
+import { ServiceVolumeDTO } from "#lib/dto/service/volume-dto.js";
 import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
@@ -88,19 +90,29 @@ export const load = async ({ parent, url }) => {
 	const query = parseListQuery(
 		url,
 		{
-			filterKeys: ["kind", "backup"],
+			filterKeys: ["kind", "backup", "show"],
 			sortKeys: sortKeysOf(BASE_SORTS),
 		},
 		preferences.perPage,
 	);
-	const paged = await StorageVolumeDTO.listPaged(query);
+	const [paged, counts, users, outcomes] = await Promise.all([
+		StorageVolumeDTO.listPaged(query),
+		StorageVolumeDTO.counts(),
+		ServiceVolumeDTO.usersByVolume(),
+		BackupRunDTO.outcomeByVolume(),
+	]);
 
 	return {
+		counts,
 		filtered: query.active,
 		page: paged.page,
 		perPage: paged.perPage,
 		total: paged.total,
-		volumes: paged.items.map((v) => v.toJSON()),
+		volumes: paged.items.map((volume) => ({
+			...volume.toJSON(),
+			outcome: outcomes.get(volume.id) ?? null,
+			users: users.get(volume.id) ?? [],
+		})),
 	};
 };
 

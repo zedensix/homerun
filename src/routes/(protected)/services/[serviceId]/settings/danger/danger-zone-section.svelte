@@ -1,11 +1,14 @@
 <script lang="ts">
-	import { AlertTriangle, Trash2Icon, TriangleAlertIcon } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { tick } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import DeleteVolumesOption from "#lib/components/delete-volumes-option.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingRow from "#lib/components/settings/setting-row.svelte";
+	import SettingsToggles from "#lib/components/settings/toggles.svelte";
 	import type { ActiveJob } from "#lib/services/service/lifecycle.service.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -27,87 +30,65 @@
 	let detachError = $state("");
 </script>
 
-<section
-	class="bg-surface rounded-md border border-red-200 dark:border-red-900/40"
->
-	<div
-		class="flex items-center gap-3 border-b border-red-100 px-5 py-4 dark:border-red-900/30"
-	>
-		<div
-			class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
+<PageSection description="None of this can be undone." title="Danger zone">
+	<SettingsToggles>
+		<SettingRow
+			hint="Stops and removes its container, and erases its deployment history."
+			label="Delete this service"
 		>
-			<TriangleAlertIcon class="size-4" />
-		</div>
-		<div>
-			<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-				Danger zone
-			</h2>
-			<p class="text-text-muted text-xs">
-				Irreversible. Removes the container and all deployment history.
-			</p>
-		</div>
-	</div>
-	<div class="p-5">
-		<form
-			action="?/delete"
-			class="flex flex-wrap items-center justify-between gap-4"
-			method="POST"
-			bind:this={deleteForm}
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't delete the service.",
-					loading: "Deleting the service",
-					onFailure: (result) => {
-						deleting = false;
-						if (result?.detachFailed && !forceDelete) {
-							detachError = String(result.error ?? "");
-							forceDeleteDialogOpen = true;
-						}
-						forceDelete = false;
-					},
-					onStart: () => {
-						deleting = true;
-					},
-					success: "Service deleted.",
-				}),
-			)}
-		>
-			<input
-				name="force"
-				type="hidden"
-				value={forceDelete ? "true" : "false"}
-			/>
-			<input
-				name="deleteVolumes"
-				type="hidden"
-				value={deleteVolumes ? "true" : "false"}
-			/>
-			<div>
-				<p class="text-text text-sm font-medium">Delete this service</p>
-				<p class="text-text-muted mt-0.5 text-xs">
-					Its container will be stopped and removed. This can't be undone.
-				</p>
-			</div>
-			<Button
-				disabled={deleting}
-				onclick={() => {
-					deleteVolumes = false;
-					deleteDialogOpen = true;
-				}}
-				type="button"
-				variant="destructive"
+			<form
+				action="?/delete"
+				method="POST"
+				bind:this={deleteForm}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the service.",
+						loading: "Deleting the service",
+						onFailure: (result) => {
+							deleting = false;
+							if (result?.detachFailed && !forceDelete) {
+								detachError = String(result.error ?? "");
+								forceDeleteDialogOpen = true;
+							}
+							forceDelete = false;
+						},
+						onStart: () => {
+							deleting = true;
+						},
+						success: "Service deleted.",
+					}),
+				)}
 			>
-				{#if deleting}
-					<Spinner />
-					Deleting…
-				{:else}
-					<Trash2Icon class="size-4" />
-					Delete service
-				{/if}
-			</Button>
-		</form>
-	</div>
-</section>
+				<input
+					name="force"
+					type="hidden"
+					value={forceDelete ? "true" : "false"}
+				/>
+				<input
+					name="deleteVolumes"
+					type="hidden"
+					value={deleteVolumes ? "true" : "false"}
+				/>
+				<Button
+					disabled={deleting}
+					onclick={() => {
+						deleteVolumes = false;
+						deleteDialogOpen = true;
+					}}
+					type="button"
+					variant="destructive"
+				>
+					{#if deleting}
+						<Spinner />
+						Deleting…
+					{:else}
+						Delete service
+					{/if}
+				</Button>
+			</form>
+		</SettingRow>
+	</SettingsToggles>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={deleteDialogOpen}
@@ -122,23 +103,17 @@
 	title="Delete service"
 >
 	{#if busy}
-		<div
-			class="flex gap-2 rounded-md border border-amber-300/60 bg-amber-500/10 p-3 text-sm text-amber-700 dark:border-amber-900/50 dark:text-amber-400"
-		>
-			<AlertTriangle class="mt-0.5 size-4 shrink-0" />
-			<div>
-				<p class="font-medium">Still running for this service</p>
-				<ul class="mt-1 list-disc pl-4 text-xs">
-					{#each activeJobs as entry (entry.id)}
-						<li>{entry.title}</li>
-					{/each}
-				</ul>
-				<p class="mt-1 text-xs">
-					Force deleting cancels them first. Anything they already started on
-					the host may need removing by hand.
-				</p>
-			</div>
-		</div>
+		<Alert title="Still running for this service" variant="warning">
+			<ul class="list-disc pl-4">
+				{#each activeJobs as entry (entry.id)}
+					<li>{entry.title}</li>
+				{/each}
+			</ul>
+			<p class="mt-1">
+				Force deleting cancels them first. Anything they already started on the
+				host may need removing by hand.
+			</p>
+		</Alert>
 	{/if}
 	<DeleteVolumesOption bind:checked={deleteVolumes} />
 </ConfirmDialog>

@@ -7,6 +7,7 @@ import { BlockedHitDTO } from "#lib/dto/blocked-hit-dto.js";
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
 import { IpBanDTO } from "#lib/dto/ip-ban-dto.js";
 import { BLOCKED_STATS_DAYS } from "#lib/ip/bans.js";
+import { crowdsecCredentialsOf } from "#lib/services/crowdsec.service.js";
 
 export const load = async ({ locals, parent }) => {
 	await parent();
@@ -23,6 +24,7 @@ export const load = async ({ locals, parent }) => {
 	]);
 	return {
 		banCount,
+		crowdsecConfigured: Boolean(crowdsecCredentialsOf(settings)),
 		ipBans: settings.ipBans,
 		perService,
 		published: Boolean(config.traefik.dynamicConfigDir),

@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
-	import { AlertTriangle, FolderKanban, Trash2 } from "@lucide/svelte";
+	import { FolderKanban, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
 	import {
@@ -13,12 +12,15 @@
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount, tick } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import DeleteVolumesOption from "#lib/components/delete-volumes-option.svelte";
-	import { labelClass as label } from "#lib/components/form-styles.js";
+	import ActionRow from "#lib/components/delivery/action-row.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
 	import IconPicker from "#lib/components/icon-picker.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
-	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -45,41 +47,40 @@
 	let moving = $state(false);
 </script>
 
-<div>
-	<section class="panel mb-4 rounded-xl">
-		<div class="panel-head">
-			<h2 class="eyebrow">Stack</h2>
-			<SaveButton form="stack-details" pending={renaming} />
-		</div>
-		<form
-			id="stack-details"
-			action="?/rename"
-			class="space-y-4 p-4"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Check the form for errors.",
-					loading: "Saving the stack",
-					onSettled: () => {
-						renaming = false;
-					},
-					onStart: () => {
-						renaming = true;
-					},
-					success: "Saved.",
-				}),
-			)}
-		>
-			{#if form?.error}
-				<p class="text-sm text-red-500">{form.error}</p>
-			{/if}
-			<div>
-				<label class={label} for="name">Name</label>
+<PageSection title="Stack">
+	<form
+		id="stack-details"
+		action="?/rename"
+		class="flex flex-col gap-6"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Saving the stack",
+				onSettled: () => {
+					renaming = false;
+				},
+				onStart: () => {
+					renaming = true;
+				},
+				success: "Saved.",
+			}),
+		)}
+	>
+		{#if form?.error}
+			<Alert>{form.error}</Alert>
+		{/if}
+		<div class="grid gap-6 sm:grid-cols-2">
+			<Field for="name" label="Name">
 				<Input id="name" name="name" required type="text" value={stack.name} />
-			</div>
-			<div>
-				<label class={label} for="slug">Slug</label>
+			</Field>
+			<Field
+				for="slug"
+				hint="Starts the address of every service in it, from its next deploy."
+				label="Short name"
+			>
 				<Input
+					class="font-mono text-[0.8125rem]"
 					id="slug"
 					name="slug"
 					pattern={"[a-z0-9-]{1,63}"}
@@ -87,126 +88,111 @@
 					type="text"
 					value={stack.slug}
 				/>
-				<p class="text-text-subtle mt-1.5 text-xs">
-					Prefixes every member service's container name and public subdomain.
-					Changing it takes effect on each service's next deploy.
-				</p>
-			</div>
-			<div>
-				<label class={label} for="description">Description</label>
+			</Field>
+			<Field
+				class="col-span-full"
+				for="description"
+				label="Description"
+				optional
+			>
 				<Textarea
 					class="resize-none"
-					value={stack.description ?? ""}
 					id="description"
 					name="description"
 					rows={2}
+					value={stack.description ?? ""}
 				/>
-			</div>
-		</form>
-	</section>
+			</Field>
+		</div>
+		<div>
+			<SaveButton form="stack-details" pending={renaming} />
+		</div>
+	</form>
+</PageSection>
 
-	<section class="panel mb-4 rounded-xl">
-		<div class="panel-head">
-			<h2 class="eyebrow">Icon</h2>
+<PageSection title="Icon">
+	<form
+		id="stack-icon"
+		action="?/updateIcon"
+		class="flex flex-col gap-5"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the icon.",
+				loading: "Saving the icon",
+				onSettled: () => {
+					savingIcon = false;
+				},
+				onStart: () => {
+					savingIcon = true;
+				},
+				success: "Saved.",
+			}),
+		)}
+	>
+		<input name="icon" type="hidden" value={icon} />
+		<Mark
+			class="size-14"
+			glyph={FolderKanban}
+			icon={icon || null}
+			name={stack.name}
+		/>
+		<IconPicker icons={data.icons} storedWith="stack" bind:icon />
+		<div>
 			<SaveButton form="stack-icon" pending={savingIcon} />
 		</div>
-		<form
-			id="stack-icon"
-			action="?/updateIcon"
-			class="space-y-4 p-4"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't save the icon.",
-					loading: "Saving the icon",
-					onSettled: () => {
-						savingIcon = false;
-					},
-					onStart: () => {
-						savingIcon = true;
-					},
-					success: "Saved.",
-				}),
-			)}
-		>
-			<input name="icon" type="hidden" value={icon} />
-			<TemplateIcon
-				class="size-14"
-				fallback={FolderKanban}
-				icon={icon || null}
-			/>
-			<IconPicker icons={data.icons} storedWith="stack" bind:icon />
-		</form>
-	</section>
+	</form>
+</PageSection>
 
-	<section class="panel mb-4 rounded-xl">
-		<div class="panel-head">
-			<h2 class="eyebrow">Nested in</h2>
-			<SaveButton form="stack-parent" label="Move" pending={moving} />
+<PageSection
+	description="It shows inside that stack's page. Addresses stay the same."
+	title="Inside another stack"
+>
+	<form
+		id="stack-parent"
+		action="?/move"
+		class="flex flex-col gap-5"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't move the stack.",
+				loading: "Moving the stack",
+				onSettled: () => {
+					moving = false;
+				},
+				onStart: () => {
+					moving = true;
+				},
+				success: "Stack moved.",
+			}),
+		)}
+	>
+		<input name="parentId" type="hidden" value={parentId} />
+		<Field class="max-w-100" for="parentId" label="Parent stack">
+			<SelectRoot type="single" bind:value={parentId}>
+				<SelectTrigger class="w-full" id="parentId">
+					{data.parentOptions.find((o) => o.id === parentId)?.path ?? "None"}
+				</SelectTrigger>
+				<SelectContent>
+					<SelectItem label="None" value="" />
+					{#each data.parentOptions as option (option.id)}
+						<SelectItem label={option.path} value={option.id} />
+					{/each}
+				</SelectContent>
+			</SelectRoot>
+		</Field>
+		<div>
+			<SaveButton form="stack-parent" pending={moving} />
 		</div>
-		<form
-			id="stack-parent"
-			action="?/move"
-			class="space-y-4 p-4"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't move the stack.",
-					loading: "Moving the stack",
-					onSettled: () => {
-						moving = false;
-					},
-					onStart: () => {
-						moving = true;
-					},
-					success: "Stack moved.",
-				}),
-			)}
-		>
-			<input name="parentId" type="hidden" value={parentId} />
-			<div>
-				<label class={label} for="parentId">Parent stack</label>
-				<SelectRoot type="single" bind:value={parentId}>
-					<SelectTrigger class="w-full" id="parentId">
-						{data.parentOptions.find((o) => o.id === parentId)?.path ??
-							"None, a top-level stack"}
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem label="None, a top-level stack" value="" />
-						{#each data.parentOptions as option (option.id)}
-							<SelectItem label={option.path} value={option.id} />
-						{/each}
-					</SelectContent>
-				</SelectRoot>
-				<p class="text-text-subtle mt-1.5 text-xs">
-					A substack shows inside its parent's page, tree and diagram. Its
-					services keep their own slugs and hostnames; every service still
-					reaches every other by slug, nested or not.
-				</p>
-			</div>
-		</form>
-	</section>
+	</form>
+</PageSection>
 
-	<section class="rounded-xl border border-red-300/60 dark:border-red-900/50">
-		<div
-			class="flex items-center gap-3 border-b border-red-300/40 px-4 py-3 dark:border-red-900/40"
+<PageSection class="gap-2" title="Danger zone">
+	<div>
+		<ActionRow
+			description="Every service in it and their containers go too. This can't be undone."
+			title="Delete this stack"
 		>
-			<span
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
-			>
-				<AlertTriangle class="size-4" />
-			</span>
-			<div>
-				<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-					Danger zone
-				</h2>
-				<p class="text-text-muted text-xs">
-					Deletes every service in this stack and their containers.
-					Irreversible.
-				</p>
-			</div>
-		</div>
-		<div class="p-4">
 			<form
 				action="?/delete"
 				method="POST"
@@ -241,26 +227,25 @@
 					value={deleteVolumes ? "true" : "false"}
 				/>
 				<Button
-					class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
 					disabled={deleting}
 					onclick={() => {
 						deleteVolumes = false;
 						deleteDialogOpen = true;
 					}}
 					type="button"
-					variant="outline"
+					variant="destructive"
 				>
 					{#if deleting}
 						<Spinner />
 					{:else}
 						<Trash2 class="size-4" />
 					{/if}
-					Delete this stack
+					Delete stack
 				</Button>
 			</form>
-		</div>
-	</section>
-</div>
+		</ActionRow>
+	</div>
+</PageSection>
 
 <ConfirmDialog
 	confirmLabel={busy ? "Force delete" : "Delete stack"}

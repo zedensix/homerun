@@ -8,10 +8,10 @@
 		type FilterGroup,
 	} from "#lib/components/entity/toolbar.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import { describeCauses, formatDuration } from "#lib/resource/incidents.js";
 	import { RESOURCE_KINDS, RESOURCE_LABELS } from "#lib/resource/thresholds.js";
 	import { title } from "#lib/store/title.js";
 
+	import IncidentsTable from "./incidents-table.svelte";
 	import WatchedHosts from "./watched-hosts.svelte";
 
 	const { data } = $props();
@@ -32,14 +32,6 @@
 			],
 		},
 		{
-			key: "status",
-			label: "Status",
-			options: [
-				{ label: "Ongoing", value: "open" },
-				{ label: "Resolved", value: "resolved" },
-			],
-		},
-		{
 			key: "resource",
 			label: "Resource",
 			options: RESOURCE_KINDS.map((kind) => ({
@@ -56,97 +48,35 @@
 			],
 		},
 	]);
-
-	function lasted(startedAt: Date, resolvedAt: Date | null): string {
-		return formatDuration(
-			(resolvedAt ? new Date(resolvedAt).getTime() : Date.now()) -
-				new Date(startedAt).getTime(),
-		);
-	}
 </script>
 
-<div class="space-y-4">
-	<p class="text-text-muted text-sm">
-		Every time a resource on this server or a remote host stayed past its soft
-		or hard limit (set in Settings): what was using it, how long it lasted, and
-		the host's readings every minute it did. Remote hosts are measured through
-		their Homerun agent.
-	</p>
-
-	<WatchedHosts hosts={data.hosts} watched={data.watched} />
-
-	{#if data.total === 0 && !data.filtered}
-		<EmptyState
-			icon={Siren}
-			subtitle="An incident opens once a resource stays past its limit for the time set in Settings."
-			title="No incidents yet"
-		/>
-	{:else}
+{#if data.total === 0 && !data.filtered}
+	<EmptyState
+		icon={Siren}
+		subtitle="One opens when the CPU, memory or disk stays past the limit set in Settings."
+		title="No incidents yet"
+	/>
+{:else}
+	<div class="flex flex-col gap-5">
 		<EntityToolbar
 			{filters}
-			placeholder="Search by what was using the resource…"
+			placeholder="Filter by what caused it"
+			quick={{
+				key: "status",
+				label: "Status",
+				options: [
+					{ label: "All", value: "" },
+					{ label: "Ongoing", value: "open" },
+					{ label: "Over", value: "resolved" },
+				],
+			}}
 		/>
 		{#if data.incidents.length === 0}
-			<div
-				class="border-border/70 rounded-md border border-dashed py-16 text-center"
-			>
-				<p class="text-text-muted text-sm">No incidents match your filters.</p>
-			</div>
+			<p class="text-text-muted py-6">
+				Nothing matches. Try another word or show all.
+			</p>
 		{:else}
-			<ul
-				class="divide-border border-border panel divide-y rounded-md border text-sm"
-			>
-				{#each data.incidents as incident (incident.id)}
-					<li>
-						<a
-							class="hover:bg-surface-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3"
-							href={resolve("/(protected)/monitoring/incidents/[incidentId]", {
-								incidentId: incident.id,
-							})}
-						>
-							<span class="text-text font-medium">
-								{RESOURCE_LABELS[incident.kind]}
-							</span>
-							<span
-								class="rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium {incident.level ===
-								'hard'
-									? 'bg-red-500/10 text-red-600 dark:text-red-400'
-									: 'bg-amber-500/10 text-amber-600 dark:text-amber-400'}"
-							>
-								{incident.level === "hard" ? "Hard limit" : "Soft limit"}
-							</span>
-							{#if !incident.resolvedAt}
-								<span
-									class="bg-accent/10 text-accent rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium"
-								>
-									Ongoing
-								</span>
-							{/if}
-							<span class="text-text-muted text-xs">
-								{incident.remoteHostId
-									? (hostNames.get(incident.remoteHostId) ?? "A remote host")
-									: "This server"}
-							</span>
-							<span class="text-text-muted text-xs">
-								peak {incident.peakPercent}%
-							</span>
-							<span class="text-text-subtle ml-auto text-xs">
-								{new Date(incident.startedAt).toLocaleString()} ·
-								{incident.resolvedAt ? "lasted" : "for"}
-								{lasted(incident.startedAt, incident.resolvedAt)} ·
-								{incident.notifications}
-								{incident.notifications === 1 ? "alert" : "alerts"}
-							</span>
-							{#if incident.causes.length > 0}
-								<p class="text-text-muted w-full truncate text-xs">
-									Biggest users: {describeCauses(incident.causes)}
-								</p>
-							{/if}
-						</a>
-					</li>
-				{/each}
-			</ul>
-
+			<IncidentsTable {hostNames} incidents={data.incidents} />
 			<Pagination
 				label="incidents"
 				page={data.page}
@@ -154,5 +84,7 @@
 				total={data.total}
 			/>
 		{/if}
-	{/if}
-</div>
+	</div>
+{/if}
+
+<WatchedHosts hosts={data.hosts} watched={data.watched} />

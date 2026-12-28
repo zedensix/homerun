@@ -1,4 +1,5 @@
 export const MONITORING_RANGES = [
+	{ id: "day", label: "24 hours" },
 	{ id: "today", label: "Today" },
 	{ id: "week", label: "7 days" },
 	{ id: "month", label: "30 days" },
@@ -11,10 +12,16 @@ export type MonitoringRange = (typeof MONITORING_RANGES)[number]["id"];
 const DAY_MS = 86_400_000;
 
 const WINDOW_DAYS: Record<Exclude<MonitoringRange, "today" | "all">, number> = {
+	day: 1,
 	month: 30,
 	week: 7,
 	year: 365,
 };
+
+/** The ranges the dashboard offers on a page of charts; the others are for the API and MCP. */
+export const CHART_RANGES = MONITORING_RANGES.filter((range) =>
+	["day", "week", "month"].includes(range.id),
+);
 
 /** Whether `value` is one of the ranges, for a query parameter that might not be. */
 export function isMonitoringRange(value: unknown): value is MonitoringRange {
@@ -101,6 +108,7 @@ export interface PreviousWindow {
 }
 
 const PREVIOUS_LABELS: Record<Exclude<MonitoringRange, "all">, string> = {
+	day: "vs the 24 hours before",
 	month: "vs the 30 days before",
 	today: "vs yesterday at this time",
 	week: "vs the 7 days before",

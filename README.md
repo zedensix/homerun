@@ -143,16 +143,16 @@ roles, previews, IaC and the API are all just features, not a paid tier.
   an interactive shell into a running container from the browser, or
   [on the machines themselves](docs/machine-terminals.md) over SSH
 - **[The services list](docs/services.md#the-services-list)**: server-side
-  search, filters and paging on every list page, a list/card toggle, a
-  dependency-tree view across every service, and bulk Start/Stop/Restart/Delete
-  with a typed confirmation before anything destructive
+  search, filters and paging on every list page, a by-stack, list or diagram
+  view of every service, and bulk Start/Stop/Restart/Delete with a typed
+  confirmation before anything destructive
 
 ### Stacks & templates
 
 - **[Stacks](docs/stacks.md)**: group services on their own private Docker
   network so they reach each other by slug (`http://api:8080`), with prefixed
-  subdomains, nested substacks, a dependency tree/diagram of a stack's services,
-  and one-step delete of the whole stack
+  subdomains, nested substacks, a diagram of a stack's services, and one-step
+  delete of the whole stack
 - **[~220 built-in templates](docs/templates.md)**: Immich, Jellyfin, Plex, the
   \*arr stack, Pi-hole, Vaultwarden, Grafana, Uptime Kuma, Plausible, Docmost,
   PostgreSQL, Redis, n8n, MCP servers for most of them, and more, with real app
@@ -258,16 +258,16 @@ roles, previews, IaC and the API are all just features, not a paid tier.
   System permission), on a schedule or on demand, with secret env vars, config
   files, volumes, exit codes, output and traces kept per run, and
   [on another host over `tcp://` or `ssh://`](docs/scheduling.md#running-on-another-host)
-- **[The Scheduling page](docs/scheduling.md#the-scheduling-page)**: every cron
+- **[The Schedules page](docs/scheduling.md#the-schedules-page)**: every cron
   redeploy, job and backup schedule, plus the live job queue, on one page
 
 ### Users & security
 
 - **[Multi-user, with roles & invites](docs/users-and-roles.md)**: five roles
-  (admin, developer, read-only, app access only and custom, where you pick the
-  areas), email or direct-create invites, and a resource pool the whole team
-  shares; an app access only account never sees the dashboard, it only gets
-  through the login walls of the apps you choose
+  (admin, developer, read-only, apps only and custom, where you pick the areas),
+  email or direct-create invites, and a resource pool the whole team shares; an
+  apps only account never sees the dashboard, it only gets through the login
+  walls of the apps you choose
 - **[Service accounts](docs/users-and-roles.md#service-accounts)**: non-human
   accounts for CI and scripts, with no sign-in method, API keys as their only
   credential, permissions capped at yours and every use logged on an Activity
@@ -295,14 +295,14 @@ Everything you can click, you can script.
 
 - **[REST API & OpenAPI](docs/api-and-cli.md)**: everything in the dashboard is
   also a typed JSON API (`/api/v1`), authenticated by session or API key, with a
-  live Swagger UI
+  live endpoint reference
 - **[The `homerun` CLI](cmd/cli/README.md)**: a small (~6MB) standalone Go
   binary covering services, stacks, previews, workstations, version pins, the
   registry and more; logs in through a device-code flow and updates itself
 - **[Infrastructure as code](docs/infrastructure-as-code.md)**: a Terraform /
   OpenTofu provider and Pulumi for stacks, services, every setting and the
   objects around them, with state kept in your own object storage, a starter
-  config generated from what's already running, and drift detection
+  config generated from what's already running, and comparison with what runs
 - **[Deploying from CI](docs/ci-cd.md)**: when your pipeline builds the image,
   it tells Homerun to deploy (optionally switching to the tag it just pushed)
   and waits for the deploy, so a failed deploy fails the pipeline

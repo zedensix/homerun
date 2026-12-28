@@ -14,6 +14,9 @@
 
 	const { normalHeight = false }: Props = $props();
 
+	const heading =
+		"text-text text-[1.75rem] leading-tight font-bold tracking-tight";
+
 	onMount(() => {
 		$title = "Error";
 	});
@@ -25,39 +28,28 @@
 		normalHeight ? "h-full" : "h-screen",
 	)}
 >
-	<div class="flex flex-col gap-5 p-5 text-center">
-		<h1 class="text-center text-[5rem] font-bold text-gray-700">
+	<div class="mb-6 flex max-w-md flex-col gap-2 text-center">
+		<p class="text-text-subtle font-semibold tabular-nums">
 			{page.status ?? 500}
-		</h1>
-
+		</p>
 		{#if page.status === 404}
-			<p class="text-2xl text-gray-800">Not found</p>
-			{#if dev}
-				<p class="text-lg">{page.error?.message}</p>
-			{:else}
-				<p class="text-lg">
-					This page could not be found. It may have been deleted or moved.
-				</p>
-			{/if}
-		{:else if page.status >= 401 && page.status <= 403}
-			<p class="text-2xl text-gray-800">You don't have access to this page.</p>
-			<p class="text-lg">Unauthorized</p>
+			<h1 class={heading}>Not found</h1>
+			<p class="text-text-muted">
+				{dev
+					? page.error?.message
+					: "This page could not be found. It may have been deleted or moved."}
+			</p>
+		{:else if page.status === 401 || page.status === 403}
+			<h1 class={heading}>You don't have access to this page</h1>
+			<p class="text-text-muted">Ask an administrator to let you in.</p>
 		{:else}
-			<p class="text-2xl text-gray-800">Oops</p>
-			{#if page.status === 403 || page.status === 401}
-				<p class="max-w-3xl overflow-x-auto text-lg">
-					You don't have access to this page. Contact your administrator.
-				</p>
-			{:else}
-				<p class="text-lg">
-					{page.error?.message}
-				</p>
-			{/if}
+			<h1 class={heading}>Something went wrong</h1>
+			<p class="text-text-muted wrap-anywhere">{page.error?.message}</p>
 		{/if}
 
 		{#if page.error?.errorId && page.status === 500}
-			<p class="text-muted-foreground max-w-175 text-center text-lg">
-				Error ID: {page.error.errorId}
+			<p class="text-text-subtle text-xs">
+				Error ID: <span class="font-mono">{page.error.errorId}</span>
 			</p>
 		{/if}
 	</div>

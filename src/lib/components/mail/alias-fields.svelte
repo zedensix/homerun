@@ -18,7 +18,7 @@
 	<label class={labelClass} for="mailDestinations">Forward to</label>
 	<textarea
 		id="mailDestinations"
-		class="{inputClass} font-mono"
+		class={inputClass}
 		name="destinations"
 		placeholder={"jane@example.com\nops@example.org"}
 		required
@@ -28,10 +28,12 @@
 		One address per line, on this server or anywhere else.
 	</p>
 </div>
-<CheckBox
-	helperText="A disabled alias stops forwarding; mail to it bounces unless a catch-all takes it."
-	id="mailAliasEnabled"
-	label="Enabled"
-	name="enabled"
-	bind:checked={enabled}
-/>
+<div class="border-border border-t">
+	<CheckBox
+		helperText="Off, mail to it bounces unless a catch-all takes it."
+		id="mailAliasEnabled"
+		label="Enabled"
+		name="enabled"
+		bind:checked={enabled}
+	/>
+</div>

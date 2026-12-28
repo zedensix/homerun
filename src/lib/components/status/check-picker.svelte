@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ListChecks, Plus, RefreshCw } from "@lucide/svelte";
+	import { Plus, RefreshCw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { Input } from "@zedensix/ui/input";
@@ -72,13 +72,9 @@
 	});
 </script>
 
-<div class="border-border space-y-3 rounded-md border p-4">
-	<div class="flex items-center gap-2">
-		<ListChecks class="text-text-muted size-4" />
-		<p class="text-text text-sm font-medium">Status checks</p>
-	</div>
+<div class="flex flex-col gap-4">
 	<CheckBox
-		helperText="Before cloning, read the CI results for the commit about to be built from the git provider. Every selected check has to pass, otherwise the build stops and your notification channels are told why."
+		helperText="Reads the CI results of the commit first. When one of the checks you pick didn't pass, the build stops and you get a notification."
 		id="requireStatusChecks"
 		label="Require status checks to pass before building"
 		name="requireStatusChecks"
@@ -93,13 +89,7 @@
 		<div class="space-y-2">
 			<div class="flex items-center justify-between gap-2">
 				<p class={labelClass}>Required checks</p>
-				<Button
-					disabled={!gitUrl}
-					onclick={load}
-					size="sm"
-					type="button"
-					variant="ghost"
-				>
+				<Button disabled={!gitUrl} onclick={load} type="button" variant="ghost">
 					<RefreshCw class="size-3.5" />
 					Reload from {gitRef || "main"}
 				</Button>
@@ -119,7 +109,7 @@
 						</p>
 					{/if}
 				{:catch err}
-					<p class="text-xs text-amber-600">
+					<p class="text-warn text-xs">
 						Couldn't read checks from the provider: {err?.body?.message ??
 							err?.message ??
 							"unknown error"}
@@ -133,15 +123,15 @@
 				<div class="grid gap-2 sm:grid-cols-2">
 					{#each shown as name (name)}
 						<label
-							class="border-border has-aria-checked:border-accent has-aria-checked:bg-accent-light flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+							class="border-border has-aria-checked:border-accent has-aria-checked:bg-accent-light flex items-center gap-2 rounded-md border px-3 py-2"
 						>
 							<Checkbox
 								checked={selected.includes(name)}
 								onCheckedChange={(on) => toggle(name, on)}
 							/>
-							<span class="truncate font-mono text-xs">{name}</span>
+							<span class="truncate font-mono text-[0.8125rem]">{name}</span>
 							{#if !loaded.includes(name)}
-								<span class="text-text-subtle ml-auto text-[0.6875rem]">
+								<span class="text-text-subtle ml-auto text-xs">
 									not seen recently
 								</span>
 							{/if}
@@ -169,7 +159,7 @@
 				</Button>
 			</div>
 			{#if error}
-				<p class="mt-1.5 text-xs text-red-500">{error}</p>
+				<p class="text-bad text-xs">{error}</p>
 			{/if}
 		</div>
 	{/if}

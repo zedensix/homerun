@@ -19,12 +19,10 @@ test.describe.serial("remote functions", () => {
 		// The strip renders nothing but skeletons until the query resolves,
 		// so any of its real text proves it got past them.
 		const main = page.locator('[data-slot="host-resources"]');
-		for (const label of ["CPU", "RAM", "Disk"]) {
-			await expect(
-				main.locator("span.eyebrow").filter({ hasText: label }),
-			).toBeVisible();
+		for (const label of ["CPU", "Memory", "Disk"]) {
+			await expect(main.getByText(label, { exact: true })).toBeVisible();
 		}
-		await expect(main.getByText(/^\d+(\.\d+)? \/ \d+(\.\d+)? GB$/)).toHaveCount(
+		await expect(main.getByText(/^\d+(\.\d+)? of \d+(\.\d+)? GB$/)).toHaveCount(
 			2,
 		);
 	});
@@ -38,7 +36,7 @@ test.describe.serial("remote functions", () => {
 			.getByRole("link", { exact: true, name: "Notifications" })
 			.click();
 		await expect(page).toHaveURL(/\/notifications$/);
-		await expect(page.getByText("No notifications yet.")).toBeVisible();
+		await expect(page.getByText("No notifications yet")).toBeVisible();
 	});
 
 	test("a command mutation refreshes the feed with no page reload", async ({
@@ -49,13 +47,14 @@ test.describe.serial("remote functions", () => {
 		await page.goto("/services/new");
 		await page.locator("#name").fill("remote-fn-check");
 		await page.locator("#image").fill("nginx");
-		await page.getByRole("button", { name: "Next" }).click();
+		await page
+			.getByRole("button", { name: /^Networking/ })
+			.last()
+			.click();
 		await page.locator("#containerPort").fill("80");
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Next" }).click();
-		await page.getByRole("button", { name: "Create service" }).click();
+		await page
+			.getByRole("button", { name: "Create without deploying" })
+			.click();
 		await expect(page).toHaveURL(/\/services\/[0-9a-f-]{36}$/);
 
 		await page.goto("/");
@@ -77,12 +76,10 @@ test.describe.serial("remote functions", () => {
 		await expect(entry).toBeHidden();
 	});
 
-	test("the job queue panel resolves on the scheduling page", async ({
-		page,
-	}) => {
+	test("the job queue resolves on its page", async ({ page }) => {
 		await signIn(page);
 
-		await page.goto("/scheduling");
+		await page.goto("/scheduling/jobs");
 		await expect(
 			page.getByRole("heading", { name: "Job queue" }),
 		).toBeVisible();
@@ -92,11 +89,11 @@ test.describe.serial("remote functions", () => {
 	for (const { heading, name, path } of [
 		{ heading: "Services", name: "the services list", path: "/services" },
 		{
-			heading: "Docker Cleanup",
-			name: "Docker Cleanup",
+			heading: "Cleanup",
+			name: "Cleanup",
 			path: "/docker-cleanup",
 		},
-		{ heading: "System Logs", name: "System Logs", path: "/system-logs" },
+		{ heading: "System logs", name: "System logs", path: "/system-logs" },
 	]) {
 		test(`${name} renders before its Docker query resolves`, async ({
 			page,

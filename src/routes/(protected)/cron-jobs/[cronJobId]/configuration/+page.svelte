@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Alert from "#lib/components/alert.svelte";
 	import CronJobFields from "#lib/components/cron-job/fields.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -11,11 +11,10 @@
 	let saving = $state(false);
 </script>
 
-<form
+<SettingsForm
 	id="cron-job-configuration"
 	action="?/update"
-	class="space-y-4"
-	method="POST"
+	disabled={saving}
 	{@attach enhanced(
 		enhanceToast({
 			error: "Couldn't save the configuration.",
@@ -58,8 +57,4 @@
 		}}
 		volumes={data.volumes}
 	/>
-
-	<div class="flex justify-end">
-		<SaveButton form="cron-job-configuration" pending={saving} />
-	</div>
-</form>
+</SettingsForm>

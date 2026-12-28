@@ -1,17 +1,19 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, KeyRound, ScrollText, Settings } from "@lucide/svelte";
+	import { page } from "$app/state";
 
-	import CopyBox from "#lib/components/copy/box.svelte";
-	import SectionNav from "#lib/components/section-nav.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TabNav from "#lib/components/tab-nav.svelte";
+	import { currentHref } from "#lib/ui/mode.js";
 
 	const { children, data } = $props();
 
 	const params = $derived({ accountId: data.account.id });
-	const sections = $derived([
+	const tabs = $derived([
 		{
 			href: resolve("/(protected)/service-accounts/[accountId]", params),
-			icon: KeyRound,
+			id: "keys",
 			label: "API keys",
 		},
 		{
@@ -19,7 +21,7 @@
 				"/(protected)/service-accounts/[accountId]/activity",
 				params,
 			),
-			icon: ScrollText,
+			id: "activity",
 			label: "Activity",
 		},
 		{
@@ -27,48 +29,34 @@
 				"/(protected)/service-accounts/[accountId]/settings",
 				params,
 			),
-			icon: Settings,
+			id: "settings",
 			label: "Settings",
 		},
 	]);
+	const current = $derived(
+		currentHref(
+			page.url.pathname,
+			tabs.map((tab) => tab.href),
+		),
+	);
+	const onOwnPage = $derived(page.route.id?.endsWith("/keys/new") ?? false);
 </script>
 
-<div class="p-5 md:p-6">
-	<a
-		class="text-text-muted hover:text-text mb-5 inline-flex items-center gap-1 text-sm"
-		href={resolve("service-accounts")}
-	>
-		<ArrowLeft class="size-4" />
-		All service accounts
-	</a>
+{#if onOwnPage}
+	{@render children()}
+{:else}
+	<div class="page">
+		<PageHeader title={data.account.name}>
+			{#snippet aside()}
+				<State
+					label={data.account.disabled ? "Turned off" : "On"}
+					tone={data.account.disabled ? "off" : "ok"}
+				/>
+			{/snippet}
+		</PageHeader>
 
-	<div
-		class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-	>
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight">
-				{data.account.name}
-				{#if data.account.disabled}
-					<span
-						class="bg-surface-2 text-text-subtle ml-1.5 rounded-full px-2 py-0.5 align-middle text-[0.65rem] font-semibold"
-					>
-						Disabled
-					</span>
-				{/if}
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				Tick it in a login wall's allowed users, or put this id in
-				<code>preview_auth_allowed_user_ids</code>.
-			</p>
-		</div>
-		<CopyBox
-			class="sm:w-96"
-			label="the service account id"
-			value={data.account.id}
-		/>
+		<TabNav active={tabs.find((tab) => tab.href === current)?.id ?? ""} {tabs}>
+			{@render children()}
+		</TabNav>
 	</div>
-
-	<SectionNav hubLabel="Account" label="Service account sections" {sections}>
-		{@render children()}
-	</SectionNav>
-</div>
+{/if}

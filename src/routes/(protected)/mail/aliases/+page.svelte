@@ -1,103 +1,68 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Forward, Pencil, Plus } from "@lucide/svelte";
-	import { Button } from "@zedensix/ui/button";
-	import { Switch } from "@zedensix/ui/switch";
+	import { Forward, Pencil } from "@lucide/svelte";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity/list.svelte";
-	import { enhanced } from "#lib/ui/enhance.js";
-	import { queuedJobToast } from "#lib/ui/job-toast.js";
-	import { ViewMode } from "#lib/view/mode.svelte.js";
+	import MailToggle from "#lib/components/mail/toggle.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 
 	const { data } = $props();
-
-	const view = new ViewMode("mail-aliases");
-
-	const rows = $derived(
-		data.aliases.map((alias) => ({
-			catchAll: !alias.localPart,
-			enabled: alias.enabled,
-			href: resolve("/(protected)/mail/aliases/[aliasId]", {
-				aliasId: alias.id,
-			}),
-			id: alias.id,
-			name: alias.address,
-			subtitle: `→ ${alias.destinations.join(", ")}`,
-			title: alias.localPart ? alias.address : `Anything @${alias.domain}`,
-		})),
-	);
-	type AliasRow = (typeof rows)[number];
 </script>
 
-{#snippet media(_item: AliasRow)}
-	<div
-		class="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-md"
-	>
-		<Forward class="size-5" />
-	</div>
-{/snippet}
-
-{#snippet badge(item: AliasRow)}
-	{#if item.catchAll}
-		<span
-			class="bg-accent/10 text-accent shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold"
-		>
-			Catch-all
-		</span>
-	{/if}
-	{#if !item.enabled}
-		<span
-			class="bg-surface-2 text-text-subtle shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold"
-		>
-			Disabled
-		</span>
-	{/if}
-{/snippet}
-
-{#snippet actions(item: AliasRow)}
-	<form
-		id="toggle-{item.id}"
-		action="?/toggle"
-		method="POST"
-		{@attach enhanced(
-			queuedJobToast({
-				error: "Couldn't change the alias.",
-				loading: item.enabled ? "Disabling the alias" : "Enabling the alias",
-				success: (result) =>
-					result?.enabled ? "Alias enabled." : "Alias disabled.",
-			}),
-		)}
-	>
-		<input name="aliasId" type="hidden" value={item.id} />
-		<Switch
-			aria-label={item.enabled ? "Disable alias" : "Enable alias"}
-			checked={item.enabled}
-			class="mx-1"
-			onCheckedChange={() =>
-				(
-					document.getElementById(`toggle-${item.id}`) as HTMLFormElement | null
-				)?.requestSubmit()}
-		/>
-	</form>
-	<Button href={item.href} size="icon-sm" title="Edit" variant="ghost">
-		<Pencil class="size-4" />
-	</Button>
-{/snippet}
-
-<div class="mb-4 flex justify-end">
-	<Button
-		disabled={data.mailStatus.domainCount === 0}
-		href={resolve("mail/aliases/new")}><Plus class="size-4" />New alias</Button
-	>
-</div>
-
-{#if rows.length === 0}
+{#if data.aliases.length === 0}
 	<EmptyState
 		icon={Forward}
-		subtitle="Forward an address somewhere else, or catch everything sent to a domain."
+		subtitle={data.mailStatus.domainCount === 0
+			? "Add a domain first, aliases live under one."
+			: "Forward an address somewhere else, or catch everything sent to a domain."}
 		title="No aliases yet"
 	/>
 {:else}
-	<EntityList {actions} {badge} items={rows} {media} {view} />
+	<TableFrame label="Aliases">
+		<thead>
+			<tr>
+				<th class="w-[34%]" scope="col">Address</th>
+				<th class="w-[44%]" scope="col">Forwards to</th>
+				<th class="w-[12%]" scope="col">On</th>
+				<th class="w-[10%]" scope="col"><span class="sr-only">Actions</span></th
+				>
+			</tr>
+		</thead>
+		<tbody>
+			{#each data.aliases as alias (alias.id)}
+				{const href = $derived(
+					resolve("/(protected)/mail/aliases/[aliasId]", {
+						aliasId: alias.id,
+					}),
+				)}
+				{const name = $derived(
+					alias.localPart ? alias.address : `Anything @${alias.domain}`,
+				)}
+				<tr data-row>
+					<th scope="row"><TableName {href} {name} /></th>
+					<td class="wrap-anywhere">{alias.destinations.join(", ")}</td>
+					<td>
+						<MailToggle
+							enabled={alias.enabled}
+							field="aliasId"
+							id={alias.id}
+							{name}
+						/>
+					</td>
+					<td>
+						<RowMenu label="Actions for {name}">
+							<DropdownMenu.Item>
+								{#snippet child({ props })}
+									<a {...props} {href}><Pencil class="size-4" />Edit</a>
+								{/snippet}
+							</DropdownMenu.Item>
+						</RowMenu>
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</TableFrame>
 {/if}

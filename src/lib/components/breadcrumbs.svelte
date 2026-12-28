@@ -1,6 +1,15 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import { ChevronRight } from "@lucide/svelte";
+	import { ChevronLeft } from "@lucide/svelte";
+
+	import { allNavItems } from "#lib/ui/nav.js";
+
+	interface Props {
+		/** The page's own title: crumbs stop before the one that repeats it. */
+		title?: string;
+	}
+
+	const { title }: Props = $props();
 
 	const PAGE_PATTERNS = Object.keys(
 		import.meta.glob("/src/routes/**/+page.svelte"),
@@ -25,14 +34,6 @@
 		href: string;
 		label: string;
 	}
-
-	const {
-		roots,
-		skip = [],
-	}: {
-		roots: { href: string; label: string }[];
-		skip?: string[];
-	} = $props();
 
 	/**
 	 * Finds a display name for an id segment among the current page's loaded
@@ -69,16 +70,9 @@
 		return Array.isArray(root) ? (root as Crumb[]) : null;
 	}
 
+	/** The pages above this one, nearest last; a top-level page has none. */
 	const crumbs = $derived.by<Crumb[]>(() => {
 		const segments = page.url.pathname.split("/").filter(Boolean);
-		if (segments.length === 0) {
-			return [
-				{
-					href: "/",
-					label: roots.find((r) => r.href === "/")?.label ?? "Overview",
-				},
-			];
-		}
 		const root = crumbRoot();
 		const out: Crumb[] = [];
 		let href = "";
@@ -88,52 +82,45 @@
 				out.push(...root);
 				continue;
 			}
-			if (
-				skip.includes(href) ||
-				(index < segments.length - 1 && !isPage(href))
-			) {
+			const item = allNavItems.find((other) => other.href === href);
+			const parent = allNavItems.find((other) => other.href === item?.under);
+			if (index === 0 && parent) {
+				out.push({ href: parent.href, label: parent.label });
+			}
+			if (index === segments.length - 1 || !isPage(href)) {
 				continue;
 			}
-			const label =
-				roots.find((r) => r.href === href)?.label ??
-				entityName(segment) ??
-				humanize(segment);
+			const label = item?.label ?? entityName(segment) ?? humanize(segment);
 			out.push({ href, label });
 		}
-		return out;
+		const own = out.findIndex(
+			(crumb, index) => index >= (root?.length ?? 0) && crumb.label === title,
+		);
+		return own === -1 ? out : out.slice(0, own);
 	});
 </script>
 
-<nav aria-label="Breadcrumb" class="min-w-0 flex-1">
-	<ol class="flex min-w-0 items-center gap-1 text-sm">
-		{#each crumbs as crumb, i (crumb.href)}
-			{const last = $derived(i === crumbs.length - 1)}
-			<li
-				class="min-w-0 items-center gap-1 {last
-					? 'flex'
-					: 'hidden shrink-0 sm:flex'}"
-			>
-				{#if i > 0}
-					<ChevronRight
-						class="text-text-subtle hidden size-3.5 shrink-0 sm:block"
-					/>
-				{/if}
-				{#if last}
-					<span
-						aria-current="page"
-						class="text-text truncate text-xl font-semibold tracking-tight sm:text-sm sm:font-medium sm:tracking-normal"
+{#if crumbs.length > 0}
+	{const back = $derived(crumbRoot() ? crumbs[0] : crumbs.at(-1))}
+	<a
+		class="text-text-muted -ml-1 inline-flex min-h-8 items-center gap-1 self-start font-semibold md:hidden"
+		href={back?.href}
+	>
+		<ChevronLeft class="size-4" />
+		{back?.label}
+	</a>
+	<nav class="max-md:hidden" aria-label="Breadcrumb">
+		<ol
+			class="text-text-subtle flex flex-wrap items-center gap-x-1.5 text-xs font-medium"
+		>
+			{#each crumbs as crumb, i (crumb.href)}
+				<li class="flex min-w-0 items-center gap-1.5">
+					{#if i > 0}<span aria-hidden="true">/</span>{/if}
+					<a class="hover:text-text max-w-64 truncate" href={crumb.href}
+						>{crumb.label}</a
 					>
-						{crumb.label}
-					</span>
-				{:else}
-					<a
-						class="text-text-muted hover:text-text max-w-48 truncate transition-colors"
-						href={crumb.href}
-					>
-						{crumb.label}
-					</a>
-				{/if}
-			</li>
-		{/each}
-	</ol>
-</nav>
+				</li>
+			{/each}
+		</ol>
+	</nav>
+{/if}

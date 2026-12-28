@@ -105,14 +105,18 @@ class LogHistoryServiceClass {
 
 	/**
 	 * What a log history page renders for `owner` from its URL: the search
-	 * over the last 24 hours by default (see `search`), the form's values to
+	 * over `defaultRange` unless it says otherwise (see `search`), the form's values to
 	 * fill back in, the instances with stored lines, the oldest line kept and
 	 * the retention.
 	 */
-	async view(owner: LogOwner, url: URL): Promise<LogHistoryView> {
+	async view(
+		owner: LogOwner,
+		url: URL,
+		defaultRange: LogRange = "1h",
+	): Promise<LogHistoryView> {
 		const range = url.searchParams.get("range");
 		const [result, instances, oldest, retentionDays] = await Promise.all([
-			this.search(owner, url.searchParams, "24h"),
+			this.search(owner, url.searchParams, defaultRange),
 			ServiceLogDTO.instances(owner),
 			ServiceLogDTO.oldest(owner),
 			this.retentionDays(),
@@ -121,11 +125,12 @@ class LogHistoryServiceClass {
 			error: result.error,
 			filters: {
 				deploymentId: result.query.deploymentId ?? "",
+				errors: result.query.errors,
 				from: url.searchParams.get("from") ?? "",
 				instance: result.query.instance ?? "",
 				paged: result.query.before !== null,
 				q: result.query.q,
-				range: isLogRange(range) ? range : "24h",
+				range: isLogRange(range) ? range : defaultRange,
 				regex: result.query.regex,
 				stream: result.query.stream ?? "",
 				to: url.searchParams.get("to") ?? "",

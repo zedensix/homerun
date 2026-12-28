@@ -26,22 +26,21 @@ test.describe.serial("list pages render through EntityList", () => {
 
 		await expect(page).toHaveURL(/\/build-cache-registries$/);
 		await expect(page.getByText("Cache one")).toBeVisible();
-		await expect(page.getByText("registry.example.com · robot")).toBeVisible();
+		await expect(page.getByText("registry.example.com")).toBeVisible();
+		await expect(page.getByText("Signed in as robot")).toBeVisible();
 
-		await page.getByTitle("Edit").first().click();
+		await page.getByRole("link", { name: /^Cache one/ }).click();
 		await expect(page.locator("#name")).toHaveValue("Cache one");
 		await expect(page.locator("#password")).toHaveAttribute(
 			"placeholder",
-			"Leave blank to keep current",
+			"Unchanged",
 		);
 		await page.locator("#registryUrl").fill("registry.internal:5000");
 		await page.locator("button[form='build-cache-registry']").click();
 		await expect(page.getByText("Registry saved.")).toBeVisible();
 
 		await page.goto("/build-cache-registries");
-		await expect(
-			page.getByText("registry.internal:5000 · robot"),
-		).toBeVisible();
+		await expect(page.getByText("registry.internal:5000")).toBeVisible();
 	});
 
 	test("a remote host lists with its connection subtitle", async ({ page }) => {
@@ -71,13 +70,13 @@ test.describe.serial("list pages render through EntityList", () => {
 		await expect(page).toHaveURL(/\/s3-destinations\/[0-9a-f-]{36}$/);
 
 		await page.goto("/s3-destinations");
-		const listPanel = page.locator(".panel");
-		await expect(listPanel.getByText("Backups")).toBeVisible();
+		const list = page.getByRole("table", { name: "Backup destinations" });
+		await expect(list.getByRole("link", { name: "Backups" })).toBeVisible();
 		await expect(
 			page.getByText("http://127.0.0.1:9 · homerun · eu-central-1"),
 		).toBeVisible();
 
-		await page.getByTitle("Details").first().click();
+		await list.getByRole("link", { name: "Backups" }).click();
 		await expect(page.locator("#name")).toHaveValue("Backups");
 		await expect(page.locator("#secretAccessKey")).toHaveAttribute(
 			"placeholder",
@@ -131,8 +130,9 @@ test.describe.serial("list pages render through EntityList", () => {
 		await expect(page).toHaveURL(/\/cron-jobs\/[0-9a-f-]{36}$/);
 
 		await page.goto("/cron-jobs");
-		await expect(page.getByText("Nightly")).toBeVisible();
-		await expect(page.getByText(/0 3 \* \* \*/)).toBeVisible();
+		const jobs = page.getByRole("table", { name: "Cron jobs" });
+		await expect(jobs.getByRole("link", { name: "Nightly" })).toBeVisible();
+		await expect(jobs.getByText("Every day at 03:00")).toBeVisible();
 	});
 
 	test("storage volumes bulk-toggle backups and bulk-delete", async ({
@@ -146,6 +146,9 @@ test.describe.serial("list pages render through EntityList", () => {
 			await expect(page).toHaveURL(/\/storage$/);
 		}
 
+		await page.getByRole("button", { name: "Actions for bulk-one" }).click();
+		await page.getByRole("menuitem", { name: "Select" }).click();
+		await expect(page.getByText("1 volume selected")).toBeVisible();
 		await page.getByRole("checkbox", { name: "Select all volumes" }).click();
 		await expect(page.getByText("2 volumes selected")).toBeVisible();
 

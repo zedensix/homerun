@@ -25,6 +25,7 @@ export interface RevisionView {
 	errorMessage: string | null;
 	finishedAt: Date | null;
 	gitCommit: string | null;
+	gitMessage: string | null;
 	gitRef: string | null;
 	hasConfigSnapshot: boolean;
 	health: RevisionHealth | null;
@@ -41,6 +42,7 @@ export interface RevisionView {
 	retained: boolean;
 	startedAt: Date | null;
 	status: Deployment["status"];
+	trigger: Deployment["trigger"];
 }
 
 const MAX_ROOT_DEPTH = 10;
@@ -152,6 +154,7 @@ class RevisionServiceClass {
 				errorMessage: latest.errorMessage,
 				finishedAt: latest.finishedAt,
 				gitCommit: revision.gitCommit,
+				gitMessage: revision.gitMessage,
 				gitRef: revision.gitRef,
 				hasConfigSnapshot: revision.hasConfigSnapshot,
 				health: entry.health,
@@ -173,6 +176,7 @@ class RevisionServiceClass {
 				retained: entry.retained,
 				startedAt: latest.startedAt,
 				status: latest.status,
+				trigger: revision.trigger,
 			};
 		});
 	}

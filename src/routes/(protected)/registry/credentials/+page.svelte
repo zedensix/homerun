@@ -1,101 +1,110 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { KeyRound } from "@lucide/svelte";
+	import { Lock, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import { onMount } from "svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();
+
+	onMount(() => title.set("Registries, credentials"));
+
+	interface Row {
+		address: string | null;
+		href: string;
+		id: string;
+		name: string;
+		username: string | null;
+	}
 </script>
 
-<section class="mb-8">
-	<header class="mb-3 flex flex-wrap items-center justify-between gap-3">
-		<div>
-			<h2 class="text-text text-sm font-medium">Stored credentials</h2>
-			<p class="text-text-muted mt-0.5 text-sm">
-				Credentials for registries Homerun talks to: pushing build cache, and
-				pulling private images during a build.
-			</p>
-		</div>
-		<Button
-			href={resolve("/(protected)/build-cache-registries/new")}
-			variant="outline"
-		>
-			Add credentials
-		</Button>
-	</header>
+{#snippet table(label: string, first: string, rows: Row[])}
+	<TableFrame {label}>
+		<thead>
+			<tr>
+				<th class="w-[38%]" scope="col">{first}</th>
+				<th class="w-[38%]" scope="col">Address</th>
+				<th class="w-[24%]" scope="col">Signs in as</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each rows as row (row.id)}
+				<tr data-row>
+					<th scope="row"><TableName href={row.href} name={row.name} /></th>
+					<td>
+						<span class="text-text font-mono text-[0.8125rem] wrap-anywhere"
+							>{row.address}</span
+						>
+					</td>
+					<td class="wrap-anywhere">{row.username}</td>
+				</tr>
+			{/each}
+		</tbody>
+	</TableFrame>
+{/snippet}
 
+<PageSection
+	action={addCredentials}
+	description="For the build cache, and for private images pulled during a build."
+	title="Stored credentials"
+>
 	{#if data.registries.length === 0}
 		<EmptyState
-			icon={KeyRound}
+			icon={Lock}
 			subtitle="Add one to push build cache to a registry, or to pull from a private one."
 			title="No stored credentials"
 		/>
 	{:else}
-		<ul
-			class="border-border bg-surface-1 divide-border divide-y rounded-lg border"
-		>
-			{#each data.registries as registry (registry.id)}
-				<li class="flex items-center justify-between gap-3 px-4 py-3">
-					<div class="min-w-0">
-						<p class="text-text text-sm font-medium">{registry.name}</p>
-						<p class="text-text-muted mt-0.5 font-mono text-xs break-all">
-							{registry.username}@{registry.registryUrl}
-						</p>
-					</div>
-					<Button
-						href={resolve("/(protected)/build-cache-registries/[registryId]", {
-							registryId: registry.id,
-						})}
-						size="sm"
-						variant="ghost"
-					>
-						Edit
-					</Button>
-				</li>
-			{/each}
-		</ul>
+		{@render table(
+			"Stored credentials",
+			"Registry",
+			data.registries.map((registry) => ({
+				address: registry.registryUrl,
+				href: resolve("/(protected)/build-cache-registries/[registryId]", {
+					registryId: registry.id,
+				}),
+				id: registry.id,
+				name: registry.name,
+				username: registry.username,
+			})),
+		)}
 	{/if}
-</section>
+</PageSection>
 
-<section>
-	<h2 class="text-text text-sm font-medium">
-		Services with their own pull credentials
-	</h2>
-	<p class="text-text-muted mt-0.5 mb-3 text-sm">
-		Set on the service itself, on its Source tab, and used only for that
-		service's own image.
-	</p>
+<PageSection
+	description="Set in the service's own settings, and used only for its own image."
+	title="Services with their own credentials"
+>
 	{#if data.servicesWithOwnCredentials.length === 0}
-		<p class="text-text-muted text-sm">
-			None : every service pulls anonymously.
-		</p>
+		<p class="text-text-muted">None. Every service pulls without signing in.</p>
 	{:else}
-		<ul
-			class="border-border bg-surface-1 divide-border divide-y rounded-lg border"
-		>
-			{#each data.servicesWithOwnCredentials as svc (svc.id)}
-				<li class="flex items-center justify-between gap-3 px-4 py-3">
-					<div class="min-w-0">
-						<p class="text-text text-sm font-medium">{svc.name}</p>
-						<p class="text-text-muted mt-0.5 font-mono text-xs break-all">
-							{svc.username}@{svc.registryUrl}
-						</p>
-					</div>
-					<Button
-						href={resolve(
-							"/(protected)/services/[serviceId]/environments/source",
-							{
-								serviceId: svc.id,
-							},
-						)}
-						size="sm"
-						variant="ghost"
-					>
-						Open
-					</Button>
-				</li>
-			{/each}
-		</ul>
+		{@render table(
+			"Services with their own credentials",
+			"Service",
+			data.servicesWithOwnCredentials.map((svc) => ({
+				address: svc.registryUrl,
+				href: resolve("/(protected)/services/[serviceId]/environments/source", {
+					serviceId: svc.id,
+				}),
+				id: svc.id,
+				name: svc.name,
+				username: svc.username,
+			})),
+		)}
 	{/if}
-</section>
+</PageSection>
+
+{#snippet addCredentials()}
+	<Button
+		href={resolve("/(protected)/build-cache-registries/new")}
+		variant="outline"
+	>
+		<Plus class="size-4" />
+		Add credentials
+	</Button>
+{/snippet}

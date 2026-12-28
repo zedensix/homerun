@@ -210,33 +210,29 @@ skips is hidden in a file, see [Configuration](configuration.md).
 
 ## Your first service
 
-1. **Services → Deploy a Service**, or start from **Templates** and pick
-   something from the built-in catalog, which is the fastest way to see it work
-   end to end. **Quick Deploy** on a template card creates and deploys it with
-   no further input.
-2. The wizard walks six steps: basic info, networking (container port and
-   whether it gets a public subdomain), environment variables, volumes (a new
-   named volume, an existing one, or one already on this machine, mounted at a
-   path), runtime (restart and pull policy, CPU and memory limits, replicas on a
-   swarm, a start command, the user it runs as and a healthcheck), then a review
-   of everything before you create it. What the image, Dockerfile or
-   repository's manifest declares (port, volumes, env, name, limits, domain,
-   build settings) is detected and filled in for you, marked _detected_, and a
-   repository without a Dockerfile gets a build method suggested from its
-   `package.json`, `go.mod` and the like, see
+1. **Services → Deploy**, or start from **Templates** and pick something from
+   the built-in catalog, which is the fastest way to see it work end to end.
+   **Deploy** on a template's page creates and deploys it with no further input.
+2. It's one page: pick an image or a git repository, give the service a name,
+   and open a row under **Already set for you** only if a default is wrong
+   (**Networking** holds the port and public address; then **Environment**,
+   **Volumes**, **Resources**, **Startup** and **Image source** or **Build**).
+   What the image, Dockerfile or repository's manifest declares (port, volumes,
+   env, name, limits, domain, build settings) is detected and filled in for you,
+   marked _detected_, and a repository without a Dockerfile gets a build method
+   suggested from its `package.json`, `go.mod` and the like, see
    [Services](services.md#detected-from-the-image-dockerfile-or-manifest).
-3. **Create and Deploy** drops you on the service's Overview tab with live
-   progress: a stepper through configuration, volumes, clone and build (or
-   pull), the image scan, start, health check, routing and live, with the time
-   each phase took, above the log streaming as it happens. A phase the deploy
-   didn't need (no scan when scanning is off) shows as skipped.
+3. **Deploy** drops you on the service's Overview tab with live progress: the
+   deploy's phases, with the time each took, above the log streaming as it
+   happens. A phase the deploy didn't need (no scan when scanning is off) shows
+   as skipped.
 4. Once it's running, it's reachable at `<slug>.<your base domain>` over TLS,
    with no DNS or reverse-proxy work on your side beyond pointing the domain at
    this host.
 
-![The Deploy a Service wizard](images/deploy.webp)
+![The new service page](images/deploy.webp)
 
-See the [docs index](README.md) for everything the wizard doesn't cover:
+See the [docs index](README.md) for everything that page doesn't cover:
 git-based builds, volumes, logs, the web terminal, scheduled redeploys, and the
 per-app login wall.
 

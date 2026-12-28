@@ -83,3 +83,16 @@ func TestIsCommitSHAAndExtract(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestExtractCommitSubject(t *testing.T) {
+	framed := "\x01\x00\x00\x00\x00\x00\x00\x29homerun-subject:Fix the login page \nmore\n"
+	if got := agent.ExtractCommitSubject(framed); got != "Fix the login page" {
+		t.Errorf("should read through a Docker frame header, got %q", got)
+	}
+	if got := agent.ExtractCommitSubject("homerun-subject:caf\xff\n"); got != "caf" {
+		t.Errorf("invalid UTF-8 is dropped, got %q", got)
+	}
+	if got := agent.ExtractCommitSubject("fatal: not a git repository"); got != "" {
+		t.Errorf("got %q", got)
+	}
+}

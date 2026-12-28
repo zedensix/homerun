@@ -1225,6 +1225,20 @@
       "when": 1798041587772,
       "tag": "0174_small_power_man",
       "breakpoints": true
+    },
+    {
+      "idx": 175,
+      "version": "7",
+      "when": 1798460073470,
+      "tag": "0175_first_excalibur",
+      "breakpoints": true
+    },
+    {
+      "idx": 176,
+      "version": "7",
+      "when": 1798462347428,
+      "tag": "0176_fresh_liz_osborn",
+      "breakpoints": true
     }
   ],
   "version": "7"

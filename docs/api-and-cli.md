@@ -214,7 +214,7 @@ A service's [image scans](image-scanning.md) are readable over the API:
   (top 200, most severe first). `latest` is a 404 until the service has been
   scanned once.
 - `POST /api/v1/services/:id/scans` queues a scan of the deployed image, the
-  same as the Security tab's **Scan now**, and answers `202` with a `jobId`.
+  same as the Security page's **Scan now**, and answers `202` with a `jobId`.
   It's a `400` for a service that was never deployed, and a `409` (with the
   in-flight `jobId`) when a scan of that service is already queued or running.
   Poll `GET /api/v1/jobs/:jobId` until its `status` is `succeeded`, `failed` or
@@ -278,9 +278,9 @@ to create (image-based services) and test against (see
   (an existing preview of it is deleted), the preview's slug is taken or the
   instance is out of capacity.
 - `DELETE /api/v1/services/:id/previews/:prNumber` deletes it, like the Delete
-  button in Environments & Revisions → Previews (`409` when its container
-  couldn't be removed). An image-based service's CI calls it when the pull
-  request closes, since no webhook does.
+  button in Deployments → Previews (`409` when its container couldn't be
+  removed). An image-based service's CI calls it when the pull request closes,
+  since no webhook does.
 - `POST /api/v1/services/:id/previews/:prNumber/promote` deploys the image the
   preview runs to the service itself (an image-based service ends up on the
   preview's tag), the way a rollback redeploys a revision: no build, no pull
@@ -306,8 +306,8 @@ The MCP server exposes the same as `list_errors` and `get_error`, and the CLI as
 `DELETE ?release=` on `/api/v1/services/:id/sourcemaps` list, upload and delete
 a release's [source maps](error-tracking.md#source-maps).
 `GET /api/v1/services/:id/app-errors` (`?limit=`, 1 to 500, default 50) is what
-Homerun itself logged about the service, the Errors tab's Application errors,
-and MCP's `list_app_errors`.
+Homerun itself logged about the service, **Homerun's own errors** under its
+Metrics → Errors, and MCP's `list_app_errors`.
 
 ### Traces
 
@@ -356,7 +356,7 @@ status, attempts, heartbeat, `progressAt` and full log: a running job whose
 as `homerun backups list|volumes|run` and `homerun jobs list|get`;
 `homerun backups run <volume> --wait` follows the backup's log until it ends.
 
-## OpenAPI spec & Swagger UI
+## OpenAPI spec
 
 `GET /api/v1/openapi.json` is a real, generated OpenAPI 3.1 document:
 public/unauthenticated (it describes shapes, not data; every route it documents
@@ -364,13 +364,11 @@ still enforces its own auth). Request bodies come straight from the zod schemas
 that validate each request at runtime, so the spec can't silently drift from
 what the API actually accepts.
 
-The **API Docs** page in the dashboard (own nav item) renders that spec with a
-self-hosted Swagger UI: no outbound internet needed to view it. "Try it out"
-from that page makes its own unauthenticated `fetch` calls (it doesn't share
-your dashboard session), so paste an API key there to actually exercise a
-request.
+The **API docs** page, under **Delivery**, renders that spec: find an endpoint
+on the left, read its parameters, and copy a ready `curl` request with a sample
+response. Requests need an API key in the `x-api-key` header.
 
-![The API Docs page rendering the OpenAPI spec in Swagger UI](images/api-docs.webp)
+![The API docs page showing one endpoint of the OpenAPI spec](images/api-docs.webp)
 
 ## MCP server for AI agents
 
@@ -418,7 +416,7 @@ every later command just works with no flags.
 `homerun logout` revokes that API key on the server, then clears the local file
 regardless of whether the server call succeeded (an unreachable instance or an
 already-invalid key never blocks logging out locally). Approved CLI clients are
-also listed under **Profile → API Keys** in the dashboard, where you can revoke
+also listed under **Profile → API keys** in the dashboard, where you can revoke
 one directly.
 
 If you'd rather not use the device flow, generate an API key from your profile
@@ -699,7 +697,7 @@ a string, and `'--set tag="2024"'` forces a string that looks like a number. A
 dotted key sets a nested field, and on `update` it keeps the rest of that
 object: `homerun services update web --set envVars.MODE=prod` changes one
 variable and leaves the others alone. The field names are the API's: see the
-[OpenAPI spec](#openapi-spec--swagger-ui) or `get --json`.
+[OpenAPI spec](#openapi-spec) or `get --json`.
 
 ```bash
 homerun stacks create --set name=Web --set slug=web

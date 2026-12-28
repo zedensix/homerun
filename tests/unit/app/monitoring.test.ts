@@ -130,6 +130,9 @@ describe("monitoring ranges", () => {
 		expect(rangeStart("today", now, "UTC")?.toISOString()).toBe(
 			"2026-09-28T00:00:00.000Z",
 		);
+		expect(rangeStart("day", now, "UTC")?.toISOString()).toBe(
+			"2026-09-27T22:30:00.000Z",
+		);
 		expect(rangeStart("week", now, "UTC")?.toISOString()).toBe(
 			"2026-09-21T22:30:00.000Z",
 		);
@@ -519,7 +522,7 @@ describe("monitoring formatting and requests", () => {
 		expect(formatMb(2048)).toBe("2.00 GB");
 	});
 
-	test("reads the range and time zone, falling back to a week in UTC", async () => {
+	test("reads the range and time zone, falling back to a day in UTC", async () => {
 		const { monitoringRequest } =
 			await import("../../../src/lib/server/monitoring/request");
 		const cookies = (tz?: string) => ({ get: () => tz });
@@ -534,7 +537,7 @@ describe("monitoring formatting and requests", () => {
 				new URL("http://x/?range=decade"),
 				cookies("Mars/Base"),
 			),
-		).toEqual({ range: "week", zone: "UTC" });
+		).toEqual({ range: "day", zone: "UTC" });
 	});
 });
 

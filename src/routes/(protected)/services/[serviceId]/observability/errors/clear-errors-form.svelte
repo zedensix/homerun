@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Eraser } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -10,7 +9,6 @@
 
 <form
 	action="?/clearErrors"
-	class="mt-2 flex justify-end"
 	method="POST"
 	{@attach enhanced(
 		enhanceToast({
@@ -26,8 +24,7 @@
 		}),
 	)}
 >
-	<Button disabled={clearing} size="sm" type="submit" variant="ghost">
-		<Eraser class="size-3.5" />
+	<Button disabled={clearing} type="submit" variant="outline">
 		Clear errors
 	</Button>
 </form>

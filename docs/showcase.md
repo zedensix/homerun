@@ -64,8 +64,7 @@ table of every service in it, busiest first:
 ## Live logs
 
 `stdout`/`stderr` streamed from the container as it runs, ANSI colours intact,
-in the Observability tab's Logs section. The same viewer backs the tail on the
-overview page.
+on the service's Logs tab.
 
 ![Streaming container logs](images/logs.webp)
 ![Streaming container logs, dark](images/logs-dark.webp)
@@ -104,11 +103,11 @@ every deploy and rollback on the instance with who ran it and how it ended.
 
 ## Deploying something new
 
-Five steps — basic info, networking, environment, volumes, compute — from an
-image or straight from a git repo's Dockerfile.
+One page, from an image or straight from a git repo: a source, a name and a
+button, with everything else already set.
 
-![The deploy wizard](images/deploy.webp)
-![The deploy wizard, dark](images/deploy-dark.webp)
+![The new service page](images/deploy.webp)
+![The new service page, dark](images/deploy-dark.webp)
 
 ## Templates
 

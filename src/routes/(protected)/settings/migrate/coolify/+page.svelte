@@ -1,10 +1,10 @@
 <script lang="ts">
-	import MigratePanel from "#lib/components/migrate-panel.svelte";
+	import MigrateSource from "#lib/components/settings/migrate-source.svelte";
 
 	const { form } = $props();
 </script>
 
-<MigratePanel
+<MigrateSource
 	{form}
 	label="Coolify"
 	tokenHelp="Coolify → Keys & Tokens → API tokens, with read and read:sensitive (without it, env values and database passwords come back hidden). Never stored."

@@ -1,8 +1,8 @@
 # Tracing
 
 Advanced mode: [simple mode](ui-modes.md) hides the Traces section of a
-service's Observability tab and the Traces tab of Monitoring. Everything here
-keeps working either way, and a hidden page still opens from a link.
+service's Metrics tab and the Traces tab of Monitoring. Everything here keeps
+working either way, and a hidden page still opens from a link.
 
 Homerun can collect OpenTelemetry traces from your services and show each one as
 a waterfall: every span of a request, nested under the span that called it, with
@@ -30,8 +30,8 @@ own alike.
 
 ## Tracing a service
 
-Open a service's **Observability → Traces** section, tick **Collect traces** and
-save, then redeploy. On that deploy Homerun adds the standard OpenTelemetry SDK
+Open a service's **Metrics → Traces** section, tick **Collect traces** and save,
+then redeploy. On that deploy Homerun adds the standard OpenTelemetry SDK
 variables to the service's environment:
 
 | Variable                      | Value                                   |
@@ -63,7 +63,7 @@ service is linked.
 
 ## The trace list
 
-The **Traces** section lists the service's traces, newest first: the root span's
+The **Traces** page lists the service's traces, newest first: the root span's
 name, how long the whole trace took, how many spans it has, whether any of them
 failed, and when it started. Search matches any span name or a trace id; tick
 **Errors only** to keep traces with a failed span, and sort by newest, slowest
@@ -101,8 +101,8 @@ These traces are written straight to the database by the worker, so they're
 recorded with or without the collector running. A build server's agent records
 none.
 
-A job's page under **Scheduling** shows its trace too, one per attempt, as the
-same waterfall, with a link to the full trace, and so does each cron job run's
+A job's page in the job queue shows its trace too, one per attempt, as the same
+waterfall, with a link to the full trace, and so does each cron job run's
 **Traces** tab (see [Scheduling](scheduling.md#cron-jobs)).
 
 ## From the API and MCP

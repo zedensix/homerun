@@ -90,10 +90,12 @@ type BuildInput struct {
 	Cache *CacheRegistry `json:"-"`
 }
 
-// BuildResult is POST /v1/build's answer.
+// BuildResult is POST /v1/build's answer. Message is the first line of the
+// built commit's message.
 type BuildResult struct {
 	Commit  *string `json:"commit"`
 	Error   string  `json:"error,omitempty"`
+	Message string  `json:"message,omitempty"`
 	Success bool    `json:"success"`
 }
 
@@ -150,6 +152,7 @@ func (b *Builder) BuildWithProgress(ctx context.Context, input BuildInput, progr
 	ref := valueOr(input.GitRef, "main")
 	volume := "homerun-agent-build-" + b.NewID()
 	var commit *string
+	message := ""
 
 	defer func() {
 		cleanup, cancel := context.WithTimeout(context.Background(), cleanupTimeout)
@@ -158,7 +161,7 @@ func (b *Builder) BuildWithProgress(ctx context.Context, input BuildInput, progr
 	}()
 
 	fail := func(err error) BuildResult {
-		return BuildResult{Commit: commit, Error: RedactCloneURL(err.Error()), Success: false}
+		return BuildResult{Commit: commit, Error: RedactCloneURL(err.Error()), Message: message, Success: false}
 	}
 
 	if err := b.ensureImage(ctx, GitImage, progress); err != nil {
@@ -177,6 +180,7 @@ func (b *Builder) BuildWithProgress(ctx context.Context, input BuildInput, progr
 	if err != nil {
 		return fail(err)
 	}
+	message = b.commitSubject(ctx, volume)
 
 	builderInput := BuilderInput{
 		BakeFile:       valueOr(input.BakeFile, ""),
@@ -211,7 +215,7 @@ func (b *Builder) BuildWithProgress(ctx context.Context, input BuildInput, progr
 			return fail(err)
 		}
 	}
-	return BuildResult{Commit: commit, Success: true}
+	return BuildResult{Commit: commit, Message: message, Success: true}
 }
 
 // ensureImage pulls ref unless it's already on the daemon.
@@ -225,6 +229,16 @@ func (b *Builder) ensureImage(ctx context.Context, ref string, progress func(str
 	}
 	progress(fmt.Sprintf("Pulling %s...", ref))
 	return b.docker.PullImage(ctx, ref, nil, nil)
+}
+
+// commitSubject is the first line of the checked out commit's message, empty
+// when git didn't say.
+func (b *Builder) commitSubject(ctx context.Context, volume string) string {
+	output, code, err := b.RunGit(ctx, []string{"-C", repoDir, "log", "-1", "--format=" + subjectMarker + "%s"}, volume)
+	if err != nil || code != 0 {
+		return ""
+	}
+	return ExtractCommitSubject(output)
 }
 
 // checkout checks ref out into the volume, then pins it to commit when one was

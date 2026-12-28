@@ -105,12 +105,12 @@ feature pages under `docs/`.
 - `backups-destination-new.webp` — `/s3-destinations/new (Preset picker open)`
 - `backups-destination.webp` — `/s3-destinations/:id`
 - `backups-volume.webp` — `/storage/:id (S3 backup)`
-- `backups-history.webp` — `/backups`
+- `backups-history.webp` — `/backups/history`
 - `backups-restore.webp` — `/storage/:id (Restore)`
 - `scheduling-cron-redeploy.webp` —
   `/services/:id/settings/automation (Auto-redeploy schedule)`
 - `scheduling-cron-job.webp` — `/cron-jobs/:id`
-- `scheduling-job-queue.webp` — `/scheduling (Job queue)`
+- `scheduling-job-queue.webp` — `/scheduling/jobs`
 - `scheduling-overview.webp` —
   `/scheduling (cron redeploys, cron jobs and backups)`
 - `docker-cleanup.webp` — `/docker-cleanup`
@@ -121,12 +121,11 @@ feature pages under `docs/`.
 - `observability-errors.webp` —
   `/services/:id/observability/errors/failed-deployments`
 - `observability-terminal.webp` — `/services/:id/terminal`
-- `error-tracking-setup.webp` —
-  `/services/:id/observability/errors (SDK setup open)`
+- `error-tracking-setup.webp` — `/services/:id/observability/errors/setup`
 - `error-tracking-issues.webp` — `/services/:id/observability/errors (issues)`
 - `error-tracking-issue.webp` — `/services/:id/observability/errors/:issueId`
 - `error-tracking-source-maps.webp` —
-  `/services/:id/observability/errors (Source maps)`
+  `/services/:id/observability/errors/setup (Source maps)`
 - `notifications-bell.webp` — `/notifications`
 - `notifications-channels.webp` — `/notifications/settings/channels`
 - `notifications-subscriptions.webp` — `/notifications/settings`
@@ -159,7 +158,8 @@ feature pages under `docs/`.
 - `api-cli-login.webp` — `/cli-auth`
 - `env-vars-link-a-service.webp` —
   `/services/new?stackId= (Environment step, Link a service)`
-- `env-vars-connections.webp` — `/services/:id (Connections)`
+- `env-vars-connections.webp` —
+  `/services/:id/environments/variables (Linked services)`
 - `env-vars-secret.webp` —
   `/services/:id/environments/variables (secret variables)`
 - `env-vars-env-files.webp` — `/services/:id/environments/variables (Env files)`
@@ -170,9 +170,8 @@ feature pages under `docs/`.
 - `networking-instance-certificate.webp` — `/settings/tls`
 - `redirects-list.webp` — `/redirects`
 - `redirects-edit.webp` — `/redirects/:id`
-- `dns-automation-provider-form.webp` —
-  `/dns/providers (Connect a provider, Cloudflare picked)`
-- `dns-automation-domain.webp` — `/dns/domains/:id`
+- `dns-automation-provider-form.webp` — `/dns/providers/new (Cloudflare picked)`
+- `dns-automation-domain.webp` — `/dns/domains/:id/settings`
 - `dns-automation-pangolin.webp` — `/dns/pangolin`
 - `runtime-and-compute-runtime.webp` — `/services/:id/container/runtime`
 - `swarm-mode-orchestration.webp` — `/settings/docker (Orchestration)`
@@ -184,7 +183,7 @@ feature pages under `docs/`.
 - `templates-new.webp` — `/templates/new`
 - `templates-details.webp` — `/templates/:id (WordPress)`
 - `templates-linked-containers.webp` — `/templates/new (Linked containers)`
-- `templates-icons.webp` — `/services/:id/settings (Type & icon)`
+- `templates-icons.webp` — `/services/:id/settings (Type and icon)`
 - `remote-hosts-enroll-command.webp` —
   `/remote-hosts (Add a server, command generated)`
 - `remote-hosts-register-agent.webp` — `/remote-hosts/new (Homerun Agent)`

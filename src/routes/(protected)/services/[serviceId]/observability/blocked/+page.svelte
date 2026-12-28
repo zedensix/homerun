@@ -1,110 +1,118 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { ShieldBan } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import BlockedSummary from "#lib/components/blocked-summary.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import DetailColumns from "#lib/components/operations/detail-columns.svelte";
+	import MobileList from "#lib/components/operations/mobile-list.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
 	import { title } from "#lib/store/title.js";
-	import { timeAgo } from "#lib/ui/formatting.js";
+	import { formatBytes, timeAgo } from "#lib/ui/formatting.js";
+	import type { StateLook } from "#lib/ui/state.js";
 
 	const { data } = $props();
 
 	onMount(() => title.set(`${data.serviceLabel} · Blocked IPs`));
+
+	const securityHref = $derived(
+		`${resolve("/(protected)/services/[serviceId]/security", { serviceId: data.service.id })}#blocked-paths`,
+	);
+	const blocking = $derived(data.blockedPaths.length > 0);
+	const { summary } = $derived(data);
+	const facts = $derived([
+		{ label: "Addresses", value: summary.addresses.toLocaleString("en-US") },
+		{ label: "Requests", value: summary.requests.toLocaleString("en-US") },
+		{
+			label: "Asked for most",
+			mono: true,
+			value: summary.topPattern?.pattern,
+		},
+		{
+			label: "Got a fake answer",
+			value: data.baiting
+				? summary.baitResponses.toLocaleString("en-US")
+				: "Off",
+		},
+		{
+			label: "Fake data served",
+			value: summary.baitBytes > 0 ? formatBytes(summary.baitBytes) : null,
+		},
+	]);
+
+	const look = (banned: boolean): StateLook =>
+		banned
+			? { label: "Banned", tone: "bad" }
+			: { label: "Turned away", tone: "off" };
 </script>
 
-<div class="space-y-6">
-	{#if data.blockedPaths.length === 0}
-		<p class="text-text-muted text-sm">
-			This service blocks no paths, so nothing gets turned away.
-			<a
-				class="text-accent hover:underline"
-				href={`${resolve("/(protected)/services/[serviceId]/security", { serviceId: data.service.id })}#blocked-paths`}
-			>
-				Add blocked paths
-			</a>
-		</p>
-	{/if}
-
-	<BlockedSummary
-		baiting={data.baiting}
-		days={data.statsDays}
-		summary={data.summary}
-	/>
-
-	<section class="panel rounded-md">
-		<PanelHeader
-			description={`Addresses that requested this service's blocked paths in the last ${data.statsDays} days, most recent first.`}
-			icon={ShieldBan}
-			title="Blocked addresses"
-		>
-			{#snippet trailing()}
-				{#if data.canManageBans}
-					<a
-						class="text-accent shrink-0 text-sm hover:underline"
-						href={resolve("/(protected)/monitoring/blocked")}
-					>
-						Manage bans
-					</a>
-				{/if}
-			{/snippet}
-		</PanelHeader>
-		{#if data.addresses.length === 0}
-			<div class="p-5">
-				<EmptyState
-					icon={ShieldBan}
-					subtitle="Scanners poking at this service's blocked paths show up here."
-					title="Nobody blocked yet"
-				/>
-			</div>
-		{:else}
-			<div class="overflow-x-auto">
-				<table class="w-full text-sm">
-					<thead>
-						<tr
-							class="border-border text-text-muted border-b text-left text-xs uppercase"
-						>
-							<th class="px-4 py-3 font-medium">Address</th>
-							<th class="px-4 py-3 font-medium">Requests</th>
-							<th class="hidden px-4 py-3 font-medium md:table-cell"
-								>Last asked for</th
-							>
-							<th class="px-4 py-3 font-medium">Last seen</th>
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.addresses as address (address.ip)}
-							<tr class="border-border/60 border-b last:border-0">
-								<td class="text-text px-4 py-3 font-mono">
-									{address.ip}
-									{#if address.banned}
-										<span
-											class="ml-1.5 rounded-full bg-red-100 px-2 py-0.5 font-sans text-[0.65rem] font-semibold text-red-700 dark:bg-red-900/30 dark:text-red-400"
-										>
-											Banned
-										</span>
-									{/if}
-								</td>
-								<td class="text-text-muted px-4 py-3 tabular-nums"
-									>{address.hits}</td
-								>
-								<td
-									class="text-text-muted hidden px-4 py-3 font-mono text-xs break-all md:table-cell"
-								>
-									{address.path ?? ""}
-								</td>
-								<td
-									class="text-text-muted px-4 py-3"
-									title={new Date(address.lastAt).toLocaleString()}
-								>
-									{timeAgo(address.lastAt)}
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
+{#if data.addresses.length === 0}
+	<EmptyState
+		icon={ShieldBan}
+		subtitle={blocking
+			? "Addresses that ask for this service's blocked paths show up here."
+			: "This service blocks no paths, so everyone gets through."}
+		title="Nobody turned away"
+	>
+		{#if !blocking}
+			<Button href={securityHref} variant="outline">Add blocked paths</Button>
 		{/if}
-	</section>
-</div>
+	</EmptyState>
+{:else}
+	<DetailColumns {facts} title="Last {data.statsDays} days">
+		<div class="flex flex-col gap-5">
+			<p class="text-text-muted">
+				{#if blocking}
+					Who asked for a blocked path, latest first.
+				{:else}
+					This service no longer blocks any path.
+				{/if}
+				<a class="text-accent font-semibold hover:underline" href={securityHref}
+					>Blocked paths</a
+				>{#if data.canManageBans}{" "}and
+					<a
+						class="text-accent font-semibold hover:underline"
+						href={resolve("/(protected)/monitoring/blocked")}>bans</a
+					>{/if}
+			</p>
+			<TableFrame class="max-md:hidden" label="Blocked addresses">
+				<thead>
+					<tr>
+						<th class="w-[26%]" scope="col">Address</th>
+						<th class="w-[18%]" scope="col">Status</th>
+						<th class="w-[12%]" scope="col">Requests</th>
+						<th class="w-[28%]" scope="col">Last asked for</th>
+						<th class="w-[16%]" scope="col">Last seen</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.addresses as address (address.ip)}
+						<tr>
+							<th scope="row"><TableName name={address.ip} /></th>
+							<td><State {...look(address.banned)} /></td>
+							<td class="tabular-nums">{address.hits}</td>
+							<td class="wrap-anywhere">{address.path ?? ""}</td>
+							<td
+								class="whitespace-nowrap"
+								title={new Date(address.lastAt).toLocaleString()}
+								>{timeAgo(address.lastAt)}</td
+							>
+						</tr>
+					{/each}
+				</tbody>
+			</TableFrame>
+			<MobileList
+				items={data.addresses.map((address) => ({
+					detail: address.path,
+					id: address.ip,
+					name: address.ip,
+					note: timeAgo(address.lastAt),
+					state: look(address.banned),
+				}))}
+			/>
+		</div>
+	</DetailColumns>
+{/if}
