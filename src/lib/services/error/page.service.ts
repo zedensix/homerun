@@ -1,4 +1,5 @@
 import { InstanceSettingsDTO } from "#lib/dto/instance-settings/dto.js";
+import { JobDTO } from "#lib/dto/job-dto.js";
 import type { ServiceDTO } from "#lib/dto/service/dto.js";
 import { wakeRedirectTarget } from "#lib/service/scale-to-zero.js";
 import {
@@ -26,14 +27,16 @@ export interface ErrorPageRequest {
  * Serves the branded pages Traefik shows instead of its own errors: the
  * catch-all router's 404 for a host no router claims, and the `errors`
  * middleware's 502, 503 and 504 for a service whose container can't answer.
- * A request for a service scale to zero put to sleep wakes it here.
+ * A request for a service scale to zero put to sleep wakes it here, and one
+ * for a service between two copies during a deploy is told to come back.
  */
 class ErrorPageServiceClass {
 	/**
 	 * The error page for `status` as a response with that status, for the
 	 * request's original host. A 404 on a host one of the services routes
 	 * says the app is on its way rather than that nothing lives there; one
-	 * on a sleeping service's host wakes it (see `#wakeResponse`). `preview`
+	 * on a sleeping service's host wakes it (see `#wakeResponse`), and one on
+	 * a service a deploy is replacing is a 503 (see `#redeploying`). `preview`
 	 * forces a page, for the settings tab's preview links. Every page carries
 	 * `ERROR_PAGE_HEADER`, so a deploy's route check tells Traefik's answer
 	 * apart from the app's own.
@@ -54,6 +57,12 @@ class ErrorPageServiceClass {
 			: null;
 		if (waking) {
 			return waking;
+		}
+		if (owner && status === 404 && (await this.#redeploying(owner))) {
+			return this.#page(settings, "unavailable", 503, {
+				headers: { "Retry-After": "2", [ERROR_PAGE_HEADER]: "404" },
+				refreshSeconds: 2,
+			});
 		}
 		return this.#page(
 			settings,
@@ -112,25 +121,49 @@ class ErrorPageServiceClass {
 				}
 			}
 		}
-		return this.#page(settings, "waking", 503, { "Retry-After": "2" });
+		return this.#page(settings, "waking", 503, {
+			headers: { "Retry-After": "2" },
+		});
 	}
 
-	/** One error page as a response. */
+	/**
+	 * Whether a deploy is replacing a copy this service already had, the only
+	 * one gone because the two can't share a volume. A first deploy has no
+	 * copy to replace, so it stays "not available yet".
+	 */
+	async #redeploying(svc: ServiceDTO): Promise<boolean> {
+		const { containerId, swarmServiceId } = svc.toJSON();
+		if (!(containerId || swarmServiceId)) {
+			return false;
+		}
+		const jobs = await JobDTO.listActiveForServices([svc.id]);
+		return jobs.some(
+			({ status, type }) => status === "running" && type === "deploy",
+		);
+	}
+
+	/** One error page as a response, `refreshSeconds` replacing the page's own reload interval. */
 	#page(
 		settings: ErrorPagesSettings,
 		kind: ErrorPageKind,
 		status: number,
-		headers: Record<string, string> = {},
+		{
+			headers = {},
+			refreshSeconds,
+		}: { headers?: Record<string, string>; refreshSeconds?: number } = {},
 	): Response {
-		return new Response(renderErrorPage(settings, kind, status), {
-			headers: {
-				"Cache-Control": "no-store",
-				"Content-Type": "text/html; charset=utf-8",
-				[ERROR_PAGE_HEADER]: String(status),
-				...headers,
+		return new Response(
+			renderErrorPage(settings, kind, status, refreshSeconds),
+			{
+				headers: {
+					"Cache-Control": "no-store",
+					"Content-Type": "text/html; charset=utf-8",
+					[ERROR_PAGE_HEADER]: String(status),
+					...headers,
+				},
+				status,
 			},
-			status,
-		});
+		);
 	}
 }
 

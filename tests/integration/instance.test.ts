@@ -48,3 +48,20 @@ describe("readiness", () => {
 		expect(await res.json()).toEqual({ status: "ok" });
 	});
 });
+
+describe("remote commands on another address than ORIGIN", () => {
+	const post = (origin: string) =>
+		nativeFetch(`${integrationContext().origin}/_app/remote/none/none`, {
+			body: "{}",
+			headers: { Host: "dashboard.example.com", Origin: origin },
+			method: "POST",
+		});
+
+	test("the address the browser used is accepted, unlike another site's", async () => {
+		const sameHost = await post("https://dashboard.example.com");
+		expect(sameHost.status).toBe(404);
+
+		const crossSite = await post("https://elsewhere.example.net");
+		expect(crossSite.status).toBe(403);
+	});
+});

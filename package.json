@@ -93,7 +93,7 @@
 	"packageManager": "bun@1.4.5",
 	"patchedDependencies": {
 		"cpu-features@0.0.10": "patches/cpu-features@0.0.10.patch",
-		"@sveltejs/adapter-bun@1.0.3": "patches/@sveltejs%2Fadapter-bun@1.0.3.patch"
+		"@sveltejs/adapter-bun@1.0.4": "patches/@sveltejs%2Fadapter-bun@1.0.4.patch"
 	},
 	"private": true,
 	"scripts": {

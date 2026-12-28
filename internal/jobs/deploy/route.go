@@ -52,16 +52,23 @@ const (
 )
 
 // ErrorPageHeader marks a response from Homerun's own error pages, set by the
-// app on every page it serves for Traefik.
+// app on every page it serves for Traefik. Its value is the status Traefik asked
+// a page for, so MissingRouterMarker always means no router claimed the request,
+// even on the 503 a service gets while a deploy replaces its only copy.
 const ErrorPageHeader = "X-Homerun-Error-Page"
+
+// MissingRouterMarker is ErrorPageHeader's value on the catch-all's answers.
+const MissingRouterMarker = "404"
 
 const traefikDefaultCertificate = "TRAEFIK DEFAULT CERT"
 
 // RouteResult is the verdict on one probe. Status is the HTTP status when
-// something answered, ErrorPage whether that answer was Homerun's error page.
+// something answered, ErrorPage whether that answer was Homerun's error page,
+// NoRouter whether it was the catch-all's.
 type RouteResult struct {
 	Detail    string
 	ErrorPage bool
+	NoRouter  bool
 	Outcome   string
 	Status    int
 }
@@ -101,8 +108,8 @@ func TraefikError(status int, header http.Header, body []byte, errorPages bool) 
 	marker := header.Get(ErrorPageHeader) != ""
 	text := strings.TrimSpace(string(body))
 	switch {
-	case status == http.StatusNotFound && marker:
-		return "no Traefik router answers for it (Homerun's catch-all page, 404)"
+	case header.Get(ErrorPageHeader) == MissingRouterMarker:
+		return fmt.Sprintf("no Traefik router answers for it (Homerun's catch-all page, %d)", status)
 	case status == http.StatusNotFound && !errorPages && text == "404 page not found":
 		return "no Traefik router answers for it (404)"
 	case status == http.StatusBadGateway && (marker || text == "Bad Gateway"):
@@ -194,6 +201,7 @@ func ProbeRoute(ctx context.Context, probe RouteProbe, timeout time.Duration) Ro
 	body, _ := io.ReadAll(io.LimitReader(response.Body, 512))
 	result := RouteResult{
 		ErrorPage: response.Header.Get(ErrorPageHeader) != "",
+		NoRouter:  response.Header.Get(ErrorPageHeader) == MissingRouterMarker,
 		Outcome:   RouteOK,
 		Status:    response.StatusCode,
 	}
@@ -429,7 +437,7 @@ func (r *run) checkHost(ctx context.Context, addr string, host RouteHost, timing
 	local := RouteResult{}
 	if addr != "" {
 		local = WaitForRoute(ctx, RouteProbe{Addr: addr, ErrorPages: r.spec.Route.ErrorPages, Target: host}, timing)
-		if local.Outcome == RouteBroken && (local.Status != http.StatusNotFound || !local.ErrorPage) {
+		if local.Outcome == RouteBroken && !local.NoRouter {
 			local = GatewayVerdict(local, r.askContainer(ctx, host))
 		}
 		switch local.Outcome {

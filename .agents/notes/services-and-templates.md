@@ -772,8 +772,8 @@ isn't `url.origin`, before any hook runs, and the adapter pins `url.origin` to
 added later made every command (the sidebar's Update button included) a bare 403
 while the CLI, on the REST API, worked. adapter-bun has no runtime `ORIGIN` of
 its own (kit 3 made it build-time `paths.origin`), so the repo patches it
-(`patches/@sveltejs%2Fadapter-bun@1.0.0.patch`, bun `patchedDependencies`) to
-read `ORIGIN` at runtime and to keep a remote call's own origin when its
+(`patches/@sveltejs%2Fadapter-bun@<version>.patch`, bun `patchedDependencies`)
+to read `ORIGIN` at runtime and to keep a remote call's own origin when its
 `Origin` header names the request's host, the same same-host rule
 `src/lib/server/csrf.ts` applies to forms (svelte-smol's old exemption).
 

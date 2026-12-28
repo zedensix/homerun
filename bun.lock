@@ -85,6 +85,7 @@
     "agnix",
   ],
   "patchedDependencies": {
+    "@sveltejs/adapter-bun@1.0.4": "patches/@sveltejs%2Fadapter-bun@1.0.4.patch",
     "cpu-features@0.0.10": "patches/cpu-features@0.0.10.patch",
   },
   "overrides": {

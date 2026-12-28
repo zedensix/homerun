@@ -34,6 +34,8 @@ func TestTraefikError(t *testing.T) {
 		{"no router", 404, http.Header{}, "404 page not found\n", false, true},
 		{"app's plain 404 behind the catch-all", 404, http.Header{}, "404 page not found\n", true, false},
 		{"catch-all page", 404, marker, "<html>", true, true},
+		{"catch-all page during a deploy", 503, marker, "<html>", true, true},
+		{"app's own 503 behind the error pages", 503, http.Header{deploy.ErrorPageHeader: {"503"}}, "<html>", true, false},
 		{"app's own 404 page", 404, http.Header{}, "<html>Not found</html>", false, false},
 		{"traefik bad gateway", 502, http.Header{}, "Bad Gateway", false, true},
 		{"error page bad gateway", 502, http.Header{deploy.ErrorPageHeader: {"502"}}, "<html>", true, true},
