@@ -13,14 +13,14 @@ test.describe.serial("an admin-created account sets its own password", () => {
 		await expect(page).toHaveURL(/^http:\/\/127\.0\.0\.1:4310\/$/);
 
 		await page.goto("/users");
-		await expect(
-			page.getByText("Setting up SMTP is highly recommended."),
-		).toBeVisible();
-		await page.getByRole("button", { name: "Add user" }).click();
+		await expect(page.getByText("Homerun can't send email")).toBeVisible();
+		await page.getByRole("link", { name: "Add someone" }).click();
+		await expect(page).toHaveURL(/\/users\/new$/);
 		await expect(page.locator("#password")).toHaveCount(0);
 		await page.locator("#name").fill("Grace Hopper");
 		await page.locator("#email").fill(NEW_EMAIL);
 		await page.getByRole("button", { name: "Create user" }).click();
+		await expect(page).toHaveURL(/\/users$/);
 		await expect(page.getByText(NEW_EMAIL)).toBeVisible();
 	});
 

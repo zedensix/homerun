@@ -1,11 +1,11 @@
 # Scheduling and the job queue
 
-Advanced mode: [simple mode](ui-modes.md) hides the Scheduling sidebar entry.
+Advanced mode: [simple mode](ui-modes.md) hides the Schedules sidebar entry.
 Everything here keeps working either way, and a hidden page still opens from a
 link.
 
 Everything that runs on a timer or in the background: scheduled redeploys, cron
-jobs, the Scheduling page that lists them, and the job queue behind all of it.
+jobs, the Schedules page that lists them, and the job queue behind all of it.
 
 ## Scheduled redeploy
 
@@ -19,9 +19,9 @@ waiting its turn is never queued twice.
 
 ## Cron jobs
 
-**Cron Jobs** in the sidebar is the other half of scheduling: a task on a
-schedule, or run on demand, that isn't tied to a service. Each job runs one of
-three ways:
+Cron jobs, listed on **Schedules** with **New schedule** to add one, are the
+other half of scheduling: a task on a schedule, or run on demand, that isn't
+tied to a service. Each job runs one of three ways:
 
 - **Container**: an image (plus optional tag, command override, env vars, and
   private-registry credentials) run as a throwaway container. Homerun pulls the
@@ -131,28 +131,25 @@ job's id to poll on `GET /api/v1/jobs/{jobId}`. Runs go through the same
 [job queue](#the-job-queue) as deploys and backups, so **Run now** returns
 immediately and one job never runs twice concurrently. Each run's exit code,
 captured output (its last 64k characters) and trace are kept on the job's page,
-and enabled jobs also show up on the Scheduling page next to cron redeploys and
+and enabled jobs also show up on the Schedules page next to cron redeploys and
 backups.
 
-## The Scheduling page
+## The Schedules page
 
-`/scheduling` is one instance-wide view of everything that runs on a timer or in
-the background:
+**Schedules** in the sidebar (Operations, `/scheduling`) is one instance-wide
+table of everything that runs on a timer, with when each last ran and runs next:
 
 - **Cron redeploys**, every service with
-  [scheduled redeploy](#scheduled-redeploy) turned on, with its schedule and
-  when it last fired.
-- **Cron jobs**, every enabled [cron job](#cron-jobs).
-- **Backups**, every volume with a [backup schedule](backups.md#backups), and
-  which backup destination it writes to.
-- **The job queue**, what's running right now, what's waiting, and how the last
-  handful of jobs finished, refreshing itself every few seconds while anything
-  is active.
+  [scheduled redeploy](#scheduled-redeploy) turned on.
+- **Cron jobs**, every [cron job](#cron-jobs), paused ones included.
+- **Backups**, every volume with a [backup schedule](backups.md#backups), one
+  row per schedule when several volumes share it.
 
-It's a read-only overview: edit a schedule on the thing that owns it (the
-service's Settings → Automation, the cron job's own page, the volume's page).
+A cron job can be run or deleted from its row's menu. The other schedules are
+edited on the thing that owns it (the service's Settings → Automation, the
+volume's page).
 
-![The Scheduling page's cron redeploys, cron jobs and scheduled backups](images/scheduling-overview.webp)
+![The Schedules page's cron redeploys, cron jobs and scheduled backups](images/scheduling-overview.webp)
 
 ## The job queue
 
@@ -176,16 +173,16 @@ That buys four things worth knowing about as an operator:
   images or build cache out from under a deploy in flight. It does take
   precedence over deploys that are merely queued.
 
-The **Scheduling** page has a Job queue panel showing what's running, what's
-waiting, and how recent jobs finished. Each job shows an icon for its type, how
-long it took and which worker version ran it. Search jobs by name, or filter
-them by type in **Filters** (with how many of each there are). Click a job to
-open its own page: when it was queued, started and finished, its attempt and
-stage, its error, and its log, which keeps filling in while the job runs. Work
-that was still running when the app was restarted is put back on the queue at
-next boot.
+**Job queue**, in the menu of the **Schedules** page, shows what's running,
+what's waiting, and how recent jobs finished. Each job shows an icon for its
+type, how long it took and which worker version ran it. Search jobs by name, or
+filter them by type in **Filters** (with how many of each there are). Click a
+job to open its own page: when it was queued, started and finished, its attempt
+and stage, its error, and its log, which keeps filling in while the job runs.
+Work that was still running when the app was restarted is put back on the queue
+at next boot.
 
-![The job queue on the Scheduling page, with the latest deploys and how they finished](images/scheduling-job-queue.webp)
+![The job queue, with the latest deploys and how they finished](images/scheduling-job-queue.webp)
 
 A failed deploy is not retried automatically, you'll see it fail and decide;
 backups get one retry.

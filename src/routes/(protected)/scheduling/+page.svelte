@@ -1,163 +1,76 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Clock, CloudUpload, Gauge, RefreshCw } from "@lucide/svelte";
+	import { CalendarClock, Clock, ListChecks, Plus } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import ErrorBoundary from "#lib/components/error/boundary.svelte";
-	import JobQueuePanel from "#lib/components/job-queue-panel.svelte";
-	import { describeCronJobTarget } from "#lib/cron/job-script.js";
+	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import SchedulesTable from "#lib/components/scheduling/table.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set("Scheduling"));
-
-	function formatDate(value: Date | string | null): string {
-		if (!value) {
-			return "never";
-		}
-		return new Date(value).toLocaleString();
-	}
+	onMount(() => title.set("Schedules"));
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-8">
-		<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-			Scheduling
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			The job queue plus cron redeploys, cron jobs, and backups activity across
-			every service and volume, in one place.
-		</p>
-	</div>
-
-	<div class="space-y-8">
-		<!-- ═══ Job queue ═══ -->
-		<ErrorBoundary title="The job queue didn't load.">
-			<JobQueuePanel />
-		</ErrorBoundary>
-
-		<!-- ═══ Cron redeploys ═══ -->
-		<section>
-			<div class="mb-3 flex items-center gap-2">
-				<RefreshCw class="text-accent size-4" />
-				<h2 class="eyebrow">Cron redeploys</h2>
-			</div>
-			{#if data.cronServices.length === 0}
-				<EmptyState
-					icon={RefreshCw}
-					subtitle="Turn on scheduled redeploys under a service's Settings → Automation."
-					title="No services have cron redeploy enabled"
-				/>
-			{:else}
-				<div class="space-y-2.5">
-					{#each data.cronServices as { stackName, service } (service.id)}
-						<a
-							class="panel hover:border-accent/40 flex flex-col gap-1 rounded-md p-4 transition-colors sm:flex-row sm:items-center sm:gap-4"
-							href={resolve(
-								"/(protected)/services/[serviceId]/settings/automation",
-								{
-									serviceId: service.id,
-								},
-							)}
-						>
-							<div class="min-w-0 flex-1">
-								<p class="text-text truncate text-sm font-semibold">
-									{service.name}
-									{#if stackName}
-										<span class="text-text-muted font-normal"
-											>· {stackName}</span
-										>
-									{/if}
-								</p>
-								<p class="text-text-muted mt-0.5 truncate text-xs">
-									{service.cronSchedule}
-								</p>
-							</div>
-							<p class="text-text-subtle shrink-0 text-xs">
-								last run: {formatDate(service.cronLastRunAt)}
-							</p>
+<div class="page">
+	<PageHeader description="Everything that runs on a timer." title="Schedules">
+		{#snippet actions()}
+			<RowMenu label="More actions">
+				<DropdownMenu.Item>
+					{#snippet child({ props })}
+						<a {...props} href={resolve("scheduling/jobs")}>
+							<ListChecks class="size-4" />
+							Job queue
 						</a>
-					{/each}
-				</div>
-			{/if}
-		</section>
-
-		<!-- ═══ Cron jobs ═══ -->
-		<section>
-			<div class="mb-3 flex items-center gap-2">
-				<Clock class="text-accent size-4" />
-				<h2 class="eyebrow">Cron jobs</h2>
-			</div>
-			{#if data.cronJobs.length === 0}
-				<EmptyState
-					icon={Clock}
-					subtitle="Create one from the Cron Jobs page to run a container or a host command on a schedule."
-					title="No cron jobs are enabled"
-				/>
-			{:else}
-				<div class="space-y-2.5">
-					{#each data.cronJobs as job (job.id)}
-						<a
-							class="panel hover:border-accent/40 flex flex-col gap-1 rounded-md p-4 transition-colors sm:flex-row sm:items-center sm:gap-4"
-							href="{resolve('cron-jobs')}/{job.id}"
-						>
-							<div class="min-w-0 flex-1">
-								<p class="text-text truncate text-sm font-semibold">
-									{job.name}
-								</p>
-								<p class="text-text-muted mt-0.5 truncate text-xs">
-									{job.schedule}
-									· {job.kind === "exec"
-										? "host command"
-										: describeCronJobTarget(job)}
-								</p>
-							</div>
-							<p class="text-text-subtle shrink-0 text-xs">
-								last run: {formatDate(job.lastRunAt)}
-							</p>
+					{/snippet}
+				</DropdownMenu.Item>
+				<DropdownMenu.Item>
+					{#snippet child({ props })}
+						<a {...props} href={resolve("cron-jobs")}>
+							<Clock class="size-4" />
+							Cron jobs and their runs
 						</a>
-					{/each}
-				</div>
-			{/if}
-		</section>
+					{/snippet}
+				</DropdownMenu.Item>
+			</RowMenu>
+			<Button href={resolve("cron-jobs/new")}
+				><Plus class="size-4" />New schedule</Button
+			>
+		{/snippet}
+	</PageHeader>
 
-		<!-- ═══ Backups ═══ -->
-		<section>
-			<div class="mb-3 flex items-center gap-2">
-				<CloudUpload class="text-accent size-4" />
-				<h2 class="eyebrow">Backups</h2>
-			</div>
-			{#if data.backupVolumes.length === 0}
-				<EmptyState
-					icon={CloudUpload}
-					subtitle="Configure a destination and schedule from a volume's page."
-					title="No volumes have scheduled backups enabled"
-				/>
+	{#if data.total === 0}
+		<EmptyState
+			icon={CalendarClock}
+			subtitle="Cron jobs, volume backups and scheduled redeploys all show up here."
+			title="Nothing on a timer yet"
+		/>
+	{:else}
+		<div class="flex flex-col gap-5">
+			<EntityToolbar
+				placeholder="Filter schedules"
+				quick={{
+					key: "status",
+					label: "Status",
+					options: [
+						{ count: data.counts.total, label: "All", value: "" },
+						{ count: data.counts.failed, label: "Failed", value: "failed" },
+						{ count: data.counts.paused, label: "Paused", value: "paused" },
+					],
+				}}
+			/>
+			{#if data.entries.length === 0}
+				<p class="text-text-muted py-6">
+					Nothing matches. Try another word or show all.
+				</p>
 			{:else}
-				<div class="space-y-2.5">
-					{#each data.backupVolumes as vol (vol.id)}
-						<a
-							class="panel hover:border-accent/40 flex flex-col gap-1 rounded-md p-4 transition-colors sm:flex-row sm:items-center sm:gap-4"
-							href="{resolve('storage')}/{vol.id}"
-						>
-							<div class="min-w-0 flex-1">
-								<p class="text-text truncate text-sm font-semibold">
-									{vol.name}
-								</p>
-								<p class="text-text-muted mt-0.5 truncate text-xs">
-									{vol.backupSchedule}
-									· {vol.destinationName}
-								</p>
-							</div>
-							<p class="text-text-subtle shrink-0 text-xs">
-								last run: {formatDate(vol.backupLastRunAt)}
-							</p>
-						</a>
-					{/each}
-				</div>
+				<SchedulesTable entries={data.entries} label="Schedules" />
 			{/if}
-		</section>
-	</div>
+		</div>
+	{/if}
 </div>

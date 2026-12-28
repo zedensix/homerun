@@ -23,9 +23,9 @@ sidebar entry, tab or section highlighted, so you can see where you are.
   one, including every instance set up before modes existed, is in advanced
   mode.
 - **For your account**: **Profile → Appearance → Interface** picks **Simple**,
-  **Advanced** or **Follow the instance default** (the default). The profile
-  menu in the top right has a **Switch to simple mode** or **Switch to advanced
-  mode** shortcut that saves the same choice in one click.
+  **Advanced** or **Follow the instance default** (the default). The account
+  menu at the bottom of the sidebar has a **Switch to simple mode** or **Switch
+  to advanced mode** shortcut that saves the same choice in one click.
 
 Your own choice wins over the instance default. Read-only accounts can switch
 too: the mode is a personal preference, not a change to the instance.
@@ -34,65 +34,59 @@ too: the mode is a personal preference, not a change to the instance.
 
 ### Sidebar
 
-Simple mode keeps **Overview**, **Services**, **Monitoring**, **Stacks**,
-**Templates**, **Cron Jobs**, **Status Page**, **Volumes**, **Backups**,
-**Backup Destinations**, **Redirects**, **Git Providers**, **Notification
-Channels**, **DNS**, **Users**, **Authentication** and **Settings** (the last
-four for admins, as in advanced mode).
+Simple mode keeps **Overview**, **Services**, **Templates** and
+**Workstations**, and in the groups **Monitoring**, **Pipelines**, **Status
+pages**, **Schedules**, **Volumes**, **Backups**, **Git providers**, **DNS**,
+**Redirects**, **Sites** and **Mail**, plus **Settings**. Each only shows to an
+account allowed to open it.
 
-It hides **Deployments** (the instance-wide history), **Remote Hosts**,
-**Scheduling**, **Terminal**, **Build Cache**, **Object Storage**,
-**Infrastructure as Code**, **IDP**, **API Docs**, **System Logs**, **Docker
-Registry** and **Docker Cleanup**. **Monitoring** stays with its traffic, uptime
-and host charts; its **Traces**, **CrowdSec** and **Settings** tabs are hidden.
+It hides **Deployments** (the instance-wide history), **Terminal**, **Object
+storage**, **Registries**, **Remote hosts**, **Build cache**, **Infrastructure
+as code** and **API docs**. **Schedules** opens on **Cron jobs**, not the
+instance-wide list. **Monitoring** keeps its overview, incidents and blocked
+IPs; its **Traces** tab, the CrowdSec view and its trace and log settings are
+hidden.
 
-### A service's tabs
+### A service's pages
 
-Every tab stays. Inside them, simple mode hides:
+The five tabs stay. Inside them, simple mode hides:
 
-- **Environments & Revisions**: the **Environments** list, **Revisions**,
-  **Previews** and **Channels**. The tab opens on **Source**, and **Environment
-  Variables** stays. On a git service, the build method, build cache and build
-  server sit behind a collapsed **Advanced** section on **Source**.
-- **Overview**: the header's **⋯** menu gains **Roll back to the previous
-  version** once the service has an earlier revision to go back to, in place of
-  the Revisions list.
-- **Observability**: **Traces** and **Pipelines**. **Monitoring**, **Logs**,
-  **Uptime**, **Errors** and **Health** stay, and Health only shows the current
+- **Deployments**: **Environments**, **Previews** and **Channels**. The history
+  stays, and the header's **…** menu gains **Roll back to the previous version**
+  once there's an earlier one to go back to.
+- **Metrics**: **Traces** and **Pipelines**. Health only shows the current
   healthcheck, not the override settings.
-- **Networking**: the **Ports** and **Cache** sections, and on **Network** the
-  network mode sits behind a collapsed **Advanced** section. **Domains** and
-  **Network** stay.
-- **Container**: **Runtime** (entrypoint, command, labels, capabilities,
-  devices…). On a swarm instance, **Replicas** and placement sit behind a
-  collapsed **Advanced** section on **Compute**.
-- **Security**: **Blocked paths** and the login wall's path rules. The login
-  wall itself and image scanning stay.
+- **Settings → Networking**: **Ports** and **Cache**, and on **Network** the
+  network mode sits behind a collapsed **Advanced** section.
+- **Settings → Source**: on a git service, the build method, build cache and
+  build server sit behind a collapsed **Advanced** section.
+- **Settings → Resources**: the link to **Runtime** (entrypoint, command,
+  labels, capabilities, devices…). On a swarm instance, placement sits behind a
+  collapsed **Advanced** section.
+- **Settings → Security**: **Blocked paths** and the login wall's path rules.
+  The login wall itself and image scanning stay.
 
 A setting simple mode tucks away still shows when a service already uses it:
-blocked paths that are set, a response cache, published or exposed ports,
-healthcheck overrides, host network mode or more than one replica.
+blocked paths or login wall paths that are set, a response cache, published or
+exposed ports, healthcheck overrides or a host network mode.
 
 ### Settings
 
-Simple mode keeps **General**, **Networking**, **Email** and **Migrate**, and
-hides **Docker**, **TLS**, **Error pages** and **IP bans**. A hidden tab comes
-back when a setup issue points at one of its fields.
+Simple mode keeps **General**, **People**, **Sign-in**, **Networking**,
+**Email** and **Migration**, and hides **Docker**, **Cleanup**, **System logs**,
+the **Apps using Homerun** tab of Sign-in and, under Networking,
+**Certificate**, **Error pages** and **IP bans**. A hidden page comes back when
+a setup issue points at one of its fields.
 
 ### Creating a service
 
-The wizard keeps all its steps, with the essentials first and the rest behind a
-collapsed **Advanced** section: the build method and cache for a git repo, the
-network mode and protocol, and on the **Runtime** step the restart policy,
-limits, command and healthcheck, summarized above the section so you can see the
-defaults you're getting. The Runtime section opens on its own when detection
-filled any of it in.
+The new service form is the same in both modes.
 
 ## The Overview in simple mode
 
-Simple mode puts a **Deploy an app** strip above the service counts: a handful
-of popular templates (Jellyfin, Immich, Vaultwarden, Home Assistant, Nextcloud,
-Paperless-ngx, AdGuard Home, Uptime Kuma), each with a **Quick Deploy** button
-that creates and deploys it with no further input, plus links to every template
-and to deploying any Docker image. Read-only accounts don't get the strip.
-Everything else on the [dashboard](dashboard.md) stays as in advanced mode.
+Simple mode adds a **Deploy an app** section: a handful of popular templates
+(Jellyfin, Immich, Vaultwarden, Home Assistant, Nextcloud, Paperless-ngx,
+AdGuard Home, Uptime Kuma), each with a **Deploy** button that creates and
+deploys it with no further input, plus a link to every template. Read-only
+accounts don't get it. Everything else on the [Overview](dashboard.md) stays as
+in advanced mode.

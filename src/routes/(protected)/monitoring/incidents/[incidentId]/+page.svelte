@@ -1,10 +1,14 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
-	import { ArrowLeft } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import { formatDuration } from "#lib/resource/incidents.js";
+	import DetailColumns from "#lib/components/operations/detail-columns.svelte";
+	import Facts from "#lib/components/operations/facts.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import { formatTook } from "#lib/operations/time.js";
 	import { RESOURCE_LABELS } from "#lib/resource/thresholds.js";
 	import { title } from "#lib/store/title.js";
 	import {
@@ -27,16 +31,16 @@
 		incident.resolvedAt ? new Date(incident.resolvedAt) : null,
 	);
 	const lasted = $derived(
-		formatDuration((resolvedAt?.getTime() ?? Date.now()) - startedAt.getTime()),
+		formatTook((resolvedAt?.getTime() ?? Date.now()) - startedAt.getTime()),
 	);
 
 	const facts = $derived([
-		["Host", data.hostName ?? "This server"],
-		["Started", startedAt.toLocaleString()],
-		["Ended", resolvedAt ? resolvedAt.toLocaleString() : "Still ongoing"],
-		[resolvedAt ? "Lasted" : "So far", lasted],
-		["Peak", `${incident.peakPercent}%`],
-		["Alerts sent", String(incident.notifications)],
+		{ label: "Machine", value: data.hostName ?? "This server" },
+		{ label: "Started", value: startedAt.toLocaleString() },
+		{ label: "Ended", value: resolvedAt?.toLocaleString() },
+		{ label: resolvedAt ? "Lasted" : "So far", value: lasted },
+		{ label: "Peak", value: `${incident.peakPercent}%` },
+		{ label: "Alerts sent", value: String(incident.notifications) },
 	]);
 
 	const trafficRows = $derived.by(() => {
@@ -85,121 +89,76 @@
 	});
 
 	const CHANGE_CLASSES = {
-		better: "text-green-600 dark:text-green-400",
+		better: "text-ok",
 		same: "text-text-muted",
-		worse: "text-red-600 dark:text-red-400",
+		worse: "text-bad",
 	} as const;
 </script>
 
-<div class="space-y-6">
-	<div class="space-y-3">
-		<a
-			class="text-text-muted hover:text-text inline-flex items-center gap-1 text-sm"
-			href={resolve("/(protected)/monitoring/incidents")}
-		>
-			<ArrowLeft class="size-3.5" />
-			All incidents
-		</a>
-		<div class="flex flex-wrap items-center gap-2">
-			<h2 class="text-text text-base font-semibold">
-				{label} past its {incident.level} limit on {data.hostName ??
-					"this server"}
-			</h2>
-			{#if !resolvedAt}
-				<span
-					class="bg-accent/10 text-accent rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium"
-				>
-					Ongoing
-				</span>
-			{/if}
-		</div>
-		<dl class="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3 lg:grid-cols-6">
-			{#each facts as [name, value] (name)}
-				<div>
-					<dt class="text-text-subtle text-xs">{name}</dt>
-					<dd class="text-text text-sm font-medium">{value}</dd>
-				</div>
-			{/each}
-		</dl>
-	</div>
+<div class="page">
+	<PageHeader title="{label} past its {incident.level} limit">
+		{#snippet aside()}
+			<State
+				label={resolvedAt ? "Over" : "Ongoing"}
+				tone={resolvedAt ? "off" : incident.level === "hard" ? "bad" : "busy"}
+			/>
+		{/snippet}
+	</PageHeader>
 
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="The biggest users of {label.toLowerCase()} when the incident last alerted."
-			title="What triggered it"
-		/>
-		<div class="p-5">
-			{#if incident.causes.length === 0}
-				<p class="text-text-muted text-sm">
-					{incident.kind === "gpu"
-						? "A GPU has no per-container reading to name its users with."
-						: "Its users couldn't be read when it alerted."}
-				</p>
-			{:else}
-				<ul class="divide-border divide-y text-sm">
-					{#each incident.causes as cause, index (index)}
-						<li class="flex items-center justify-between gap-3 py-2">
-							<span class="text-text truncate">{cause.label}</span>
-							<span class="text-text-muted shrink-0 tabular-nums"
-								>{cause.amount}</span
-							>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</div>
-	</section>
-
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="The host's readings every minute the incident lasted, from when the limit was first crossed."
-			title="Resources over the incident"
-		/>
-		<div class="p-5">
+	<DetailColumns {facts}>
+		<PageSection title="Over the incident">
 			<IncidentChart
 				kind={incident.kind}
 				samples={incident.samples}
 				threshold={data.thresholds[incident.kind]}
 			/>
-		</div>
-	</section>
+		</PageSection>
 
-	{#if data.traffic}
-		<section class="panel rounded-md">
-			<PanelHeader
-				description="Every service's requests through Traefik during the incident, against as long a stretch right before it."
-				title="How the services performed"
-			/>
-			<div class="overflow-x-auto p-5">
-				<table class="w-full text-sm">
-					<thead>
-						<tr class="text-text-subtle text-left text-xs">
-							<th class="pb-2 font-medium"></th>
-							<th class="pb-2 font-medium">Before</th>
-							<th class="pb-2 font-medium">During</th>
-							<th class="pb-2 font-medium">Change</th>
+		<PageSection class="gap-2" title="What used the most {label.toLowerCase()}">
+			{#if incident.causes.length === 0}
+				<p class="text-text-muted">
+					{incident.kind === "gpu"
+						? "A GPU has no reading per container."
+						: "Its users couldn't be read."}
+				</p>
+			{:else}
+				<Facts
+					facts={incident.causes.map((cause) => ({
+						label: cause.label,
+						value: cause.amount,
+					}))}
+				/>
+			{/if}
+		</PageSection>
+
+		{#if data.traffic}
+			<TableFrame
+				label="How the services did, before and during"
+				minWidth="28.75rem"
+			>
+				<thead>
+					<tr>
+						<th class="w-[40%]" scope="col">
+							<h2 class="section-title">How the services did</h2>
+						</th>
+						<th class="align-bottom" scope="col">Before</th>
+						<th class="align-bottom" scope="col">During</th>
+						<th class="align-bottom" scope="col">Change</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each trafficRows as row (row.name)}
+						<tr class="tabular-nums">
+							<th scope="row"><TableName name={row.name} /></th>
+							<td>{row.before}</td>
+							<td>{row.after}</td>
+							<td class={row.change ? CHANGE_CLASSES[row.change.direction] : ""}
+								>{row.change?.text ?? ""}</td
+							>
 						</tr>
-					</thead>
-					<tbody class="divide-border divide-y">
-						{#each trafficRows as row (row.name)}
-							<tr>
-								<td class="text-text py-2">{row.name}</td>
-								<td class="text-text-muted py-2 tabular-nums">{row.before}</td>
-								<td class="text-text py-2 font-medium tabular-nums"
-									>{row.after}</td
-								>
-								<td
-									class="py-2 tabular-nums {row.change
-										? CHANGE_CLASSES[row.change.direction]
-										: 'text-text-subtle'}"
-								>
-									{row.change?.text ?? "—"}
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
-	{/if}
+					{/each}
+				</tbody>
+			</TableFrame>
+		{/if}
+	</DetailColumns>
 </div>

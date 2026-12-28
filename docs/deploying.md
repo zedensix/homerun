@@ -1,53 +1,49 @@
 # Deploying
 
-![A service's Overview tab with its header actions, figures, chart and details](images/service.webp)
+![A service's Overview with its header actions, the last 24 hours, recent deployments and details](images/service.webp)
 
-Every tab of a service shares one header: its name, status and environment, the
-image and tag (or repo and ref) it runs, its public address, its internal
-address with a copy button, and when it was last deployed (and by whom, for a
-manual deploy). On the right sit **Restart**, **Deploy** (**Redeploy** once it
-has run, **Rebuild** for a git service) and a **⋯** menu with the rest: **Fresh
-build** (a git rebuild that ignores every cached layer) or **Pull image** (pulls
-the configured image and tag without redeploying, and tells you whether it
-changed), Start/Stop, and **Kill** (SIGKILLs a standalone container with no
-grace period; swarm services only get Stop). While a deploy runs, a **Cancel**
-button joins them and a live progress panel sits at the top of the Overview tab.
-The panel shows six phases, resolving configuration, preparing volumes, fetching
-image, provisioning container, routing traffic, ready, ticking off as they
-complete, with the raw build/pull output streaming underneath. Progress arrives
-over server-sent events (the server pushes each new line and status change; if
-that stream can't be held open, the panel falls back to polling), and it resumes
-correctly if you reload the page mid-deploy, or if the deploy was started
-somewhere else entirely (a template quick-deploy, cron, a git push, a settings
-change such as turning on the login wall): the service's page checks for a new
-deploy every few seconds and opens the panel on its own. On a swarm service, the
-log names every new task as it changes state, and an update that fails or times
-out ends with the task that explains it: its state and exit code, its
-healthcheck's last answer, and its last output. The Overview tab itself opens on
-four figures for the period picked on its chart (today by default, up to all
-time): requests, average response time, error rate, and uptime (public checks
-first, network checks otherwise; average CPU when the service has no uptime
-checks), each with its change against the period before. Below them sit a chart
-of requests, latency, CPU or memory over that period, a **Details** card
-(replicas, current CPU and memory, limits, port, health check, volumes, age), an
-**Activity** card, its latest **Revisions** (each opening its revision), the
-last few lines of its live logs, and a **Connections** card listing the services
-it references through env vars or depends on through a
-[service link](env-vars.md), and the ones that reference or depend on it (same
-detection as a stack's dependency graph, see [Stacks](stacks.md)), each with an
-**Unlink** button (see [Env vars](env-vars.md#unlinking)). Deployment history,
-every attempt with its status, image and full log, is under
-[Environments & Revisions → Revisions](revisions-and-rollback.md).
+A service's page has five tabs: **Overview**, **Deployments**, **Logs**,
+**Metrics** and **Settings**. They share one header with its name, status,
+environment switch (when it has more than one) and public address. On the right
+sit **Restart**, **Deploy** (**Redeploy** once it has run) and a **…** menu with
+the rest: **Open terminal**, **Build again without cache** (a git service) or
+**Pull image** (pulls the configured image and tag without redeploying, and
+tells you whether it changed), Stop or Start, **Kill** (SIGKILLs a standalone
+container with no grace period; swarm services only get Stop) and **Delete**. In
+[simple mode](ui-modes.md) the menu also offers **Roll back to the previous
+version**.
 
-**Activity** draws what happened to the service over the same period as one lane
-each: **Deploys** (queued, succeeded, failed, rolled back), **Config**
-(settings, env vars, dependencies), **Networking** (domains, ports, routing, the
-login wall), **Storage** (volume mounts) and **Lifecycle** (starts, stops,
-restarts, kills and scaling). Hover, tap or tab to a marker for what changed,
-who did it and when; changes close together share one marker with a count. Every
-change counts, whether it came from the dashboard, the
-[REST API](api-and-cli.md), the CLI, the MCP server or Terraform. Env vars are
-named but their values never recorded, and secrets (registry passwords,
+While a deploy runs, **Cancel** joins them and a live progress panel sits at the
+top of the Overview tab: the deploy's phases, with the time each took, over the
+raw build or pull output. Progress arrives over server-sent events (the server
+pushes each new line and status change; if that stream can't be held open, the
+panel falls back to polling), and it resumes correctly if you reload the page
+mid-deploy, or if the deploy was started somewhere else entirely (a template
+deploy, cron, a git push, a settings change such as turning on the login wall):
+the service's page checks for a new deploy every few seconds and opens the panel
+on its own. On a swarm service, the log names every new task as it changes
+state, and an update that fails or times out ends with the task that explains
+it: its state and exit code, its healthcheck's last answer, and its last output.
+
+The Overview tab itself shows the **Last 24 hours** (requests, response time,
+error rate and CPU; click a figure to chart it), the **Recent deployments**, a
+**Details** list (image, internal address, health check, CPU and memory,
+replicas, and what the service **Uses** and is **Used by**, the same detection
+as a stack's diagram, see [Stacks](stacks.md)) and its connection strings. Links
+are removed under **Settings → Environment**, see
+[Env vars](env-vars.md#unlinking). Deployment history, every attempt with its
+status, image and full log, is on the
+[Deployments tab](revisions-and-rollback.md).
+
+**Changes**, on **Metrics → Traffic**, draws what happened to the service over
+the chosen period as one lane each: **Deploys** (queued, succeeded, failed,
+rolled back), **Config** (settings, env vars, dependencies), **Networking**
+(domains, ports, routing, the login wall), **Storage** (volume mounts) and
+**Lifecycle** (starts, stops, restarts, kills and scaling). Hover, tap or tab to
+a marker for what changed, who did it and when; changes close together share one
+marker with a count. Every change counts, whether it came from the dashboard,
+the [REST API](api-and-cli.md), the CLI, the MCP server or Terraform. Env vars
+are named but their values never recorded, and secrets (registry passwords,
 certificates) only show as set, replaced or removed. A change Homerun made on
 its own (scale to zero, a scheduled redeploy) reads as by Homerun. The same
 events are listed by `GET /api/v1/services/{serviceId}/events`.
@@ -139,6 +135,6 @@ can stay in its list; the retry covers that window.
 
 Clicking Deploy **queues** the deploy rather than running it inside the request
 (see [The job queue](scheduling.md#the-job-queue)), so the button comes back
-immediately and the progress panel narrates the rest. Same for "Create and
-Deploy" at the end of the new-service wizard: it creates the service, queues the
-deploy, and drops you straight on the service page watching it come up.
+immediately and the progress panel narrates the rest. Same for **Deploy** on the
+new service form: it creates the service, queues the deploy, and drops you on
+the service page watching it come up.

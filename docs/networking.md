@@ -1,10 +1,10 @@
 # Networking
 
-A service's Networking tab has four sections:
+A service's **Settings → Networking** has four sections:
 
-- **Domains** (the tab's default): the automatic hostname, extra domains, the
-  main domain and the [SSL](#domains--ssl) certificate for domains outside the
-  base domain.
+- **Domains** (the default): the automatic hostname, extra domains, the main
+  domain and the [SSL](#domains--ssl) certificate for domains outside the base
+  domain.
 - **Network**: container port, protocol, network mode and DNS-resolvability.
 - **Ports**: [published](#published-ports) and [exposed](#exposed-ports) ports.
 - **Cache**: the [response cache](#response-cache).
@@ -12,7 +12,7 @@ A service's Networking tab has four sections:
 Everything here is written onto the container as Traefik labels at **create**
 time, so saving a change doesn't affect the container that's already running:
 use the header's **Deploy** button after changing a domain or DNS-resolvability.
-The per-app login wall lives on the [Security tab](login-wall.md).
+The per-app login wall lives on the [Security page](login-wall.md).
 
 - **Container port, protocol, network mode**, `bridge` (default, joins the
   shared `homerun` plus the service's stack network if any) or `host` (shares
@@ -62,7 +62,7 @@ The per-app login wall lives on the [Security tab](login-wall.md).
   search. At least one hostname has to stay routed, otherwise turn public
   routing off in the Network section instead.
 
-![A service's Networking tab, with its automatic hostname and domains](images/networking.webp)
+![A service's Networking page, with its automatic hostname and domains](images/networking.webp)
 
 ## Response cache
 

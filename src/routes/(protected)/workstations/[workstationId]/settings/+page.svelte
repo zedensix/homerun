@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { AlertTriangle, Layers, Stethoscope, Trash2 } from "@lucide/svelte";
+	import { Stethoscope, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { Input } from "@zedensix/ui/input";
-	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount, untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 
 	import Alert from "#lib/components/alert.svelte";
+	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import DevcontainerDetection from "#lib/components/devcontainer-detection.svelte";
-	import { labelClass } from "#lib/components/form-styles.js";
 	import LoginWallSection from "#lib/components/login-wall-section.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import SelfTestChecks from "#lib/components/self-test-checks.svelte";
+	import Field from "#lib/components/settings/field.svelte";
+	import Fields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import WorkstationContainerFields from "#lib/components/workstation/container-fields.svelte";
 	import WorkstationEditorFields from "#lib/components/workstation/editor-fields.svelte";
 	import WorkstationGitFields from "#lib/components/workstation/git-fields.svelte";
@@ -63,8 +63,8 @@
 	let current = $state(untrack(() => ({ ...data.workstation })));
 	let applied = $state(0);
 	let repo = $state({ branch: "", gitUrl: "" });
-	let editorForm = $state<HTMLFormElement | null>(null);
-	let containerForm = $state<HTMLFormElement | null>(null);
+	let editorForm = $state<HTMLFormElement>();
+	let containerForm = $state<HTMLFormElement>();
 	let devcontainerForm = $state<HTMLFormElement | null>(null);
 
 	function applyDevcontainerConfig(config: DevcontainerConfig) {
@@ -109,40 +109,32 @@
 	}
 </script>
 
-<div class="space-y-4">
-	{#if form?.error}
-		<Alert>
-			{form.error}
-		</Alert>
-	{/if}
+<div class="flex flex-col gap-11">
+	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
-	<form
+	<SettingsForm
 		id="ws-general"
 		action="?/general"
-		method="POST"
+		disabled={saving === "general"}
 		{@attach enhanced(sectionToast("general", "the name"))}
 	>
-		<section class="panel rounded-xl">
-			<PanelHeader title="Workstation">
-				{#snippet trailing()}
-					<SaveButton form="ws-general" pending={saving === "general"} />
-				{/snippet}
-			</PanelHeader>
-			<div class="p-5">
-				<label class={labelClass} for="name">Name</label>
-				<Input id="name" name="name" required type="text" value={ws.name} />
-				<p class="text-text-subtle mt-1.5 text-xs">
-					The hostname ({data.hostname}) and where it runs are fixed at
-					creation.
-				</p>
-			</div>
-		</section>
-	</form>
+		<PageSection title="General">
+			<Fields>
+				<Field
+					for="name"
+					hint="Its address, {data.hostname}, and where it runs can't change."
+					label="Name"
+				>
+					<Input id="name" name="name" required type="text" value={ws.name} />
+				</Field>
+			</Fields>
+		</PageSection>
+	</SettingsForm>
 
-	<form
+	<SettingsForm
 		id="ws-repository"
 		action="?/repository"
-		method="POST"
+		disabled={saving === "repository"}
 		{@attach enhanced(sectionToast("repository", "the repository"))}
 	>
 		<WorkstationRepoFields
@@ -151,12 +143,8 @@
 			}}
 			providers={data.gitProviders}
 			values={ws}
-		>
-			{#snippet trailing()}
-				<SaveButton form="ws-repository" pending={saving === "repository"} />
-			{/snippet}
-		</WorkstationRepoFields>
-	</form>
+		/>
+	</SettingsForm>
 
 	<DevcontainerDetection
 		branch={repo.branch}
@@ -180,34 +168,26 @@
 		)}
 	></form>
 
-	<form
+	<SettingsForm
 		id="ws-editor"
-		bind:this={editorForm}
 		action="?/editor"
-		method="POST"
+		disabled={saving === "editor"}
+		bind:ref={editorForm}
 		{@attach enhanced(sectionToast("editor", "the editor"))}
 	>
 		{#key applied}
-			<WorkstationEditorFields values={current}>
-				{#snippet trailing()}
-					<SaveButton form="ws-editor" pending={saving === "editor"} />
-				{/snippet}
-			</WorkstationEditorFields>
+			<WorkstationEditorFields values={current} />
 		{/key}
-	</form>
+	</SettingsForm>
 
-	<form
+	<SettingsForm
 		id="ws-git"
 		action="?/git"
-		method="POST"
+		disabled={saving === "git"}
 		{@attach enhanced(sectionToast("git", "the git setup"))}
 	>
-		<WorkstationGitFields providers={data.gitProviders} values={ws}>
-			{#snippet trailing()}
-				<SaveButton form="ws-git" pending={saving === "git"} />
-			{/snippet}
-		</WorkstationGitFields>
-	</form>
+		<WorkstationGitFields providers={data.gitProviders} values={ws} />
+	</SettingsForm>
 
 	<LoginWallSection
 		action="?/loginWall"
@@ -221,26 +201,23 @@
 		users={data.wall.users}
 	/>
 
-	<form
+	<SettingsForm
 		id="ws-container"
-		bind:this={containerForm}
 		action="?/container"
-		method="POST"
+		disabled={saving === "container"}
+		bind:ref={containerForm}
 		{@attach enhanced(sectionToast("container", "the container"))}
 	>
 		{#key applied}
-			<WorkstationContainerFields values={current}>
-				{#snippet trailing()}
-					<SaveButton form="ws-container" pending={saving === "container"} />
-				{/snippet}
-			</WorkstationContainerFields>
+			<WorkstationContainerFields values={current} />
 		{/key}
-	</form>
+	</SettingsForm>
 
-	<form
+	<SettingsForm
 		id="ws-preset"
 		action="?/savePreset"
-		method="POST"
+		disabled={saving === "preset"}
+		submitLabel="Save as preset"
 		{@attach enhanced(
 			enhanceToast({
 				action: {
@@ -271,31 +248,12 @@
 			}),
 		)}
 	>
-		<section class="panel rounded-xl">
-			<PanelHeader
-				description="Keeps this workstation's saved settings to start new ones from."
-				title="Save as preset"
-			>
-				{#snippet trailing()}
-					<Button
-						disabled={saving === "preset"}
-						form="ws-preset"
-						size="sm"
-						type="submit"
-						variant="outline"
-					>
-						{#if saving === "preset"}
-							<Spinner />
-						{:else}
-							<Layers class="size-4" />
-						{/if}
-						Save as preset
-					</Button>
-				{/snippet}
-			</PanelHeader>
-			<div class="grid gap-3 p-5 sm:grid-cols-2">
-				<div>
-					<label class={labelClass} for="presetName">Preset name</label>
+		<PageSection
+			description="Keeps this workstation's saved settings to start new ones from."
+			title="Preset"
+		>
+			<Fields>
+				<Field for="presetName" label="Preset name">
 					<Input
 						id="presetName"
 						name="presetName"
@@ -303,120 +261,74 @@
 						type="text"
 						value={ws.name}
 					/>
-				</div>
-				<div>
-					<label class={labelClass} for="presetDescription"
-						>Description (optional)</label
-					>
+				</Field>
+				<Field for="presetDescription" label="Description">
 					<Input id="presetDescription" name="presetDescription" type="text" />
-				</div>
-			</div>
-		</section>
-	</form>
+				</Field>
+			</Fields>
+		</PageSection>
+	</SettingsForm>
 
-	<section class="panel rounded-xl">
-		<div class="panel-head">
-			<h2 class="eyebrow">Self-test</h2>
-			<Button
-				disabled={testing}
-				onclick={handleSelfTest}
-				size="sm"
-				variant="outline"
-			>
-				{#if testing}
-					<Spinner />
-				{:else}
-					<Stethoscope class="size-4" />
-				{/if}
-				Run self-test
+	<PageSection
+		description="Checks that it runs, that its address resolves and that the proxy reaches the IDE with a valid certificate."
+		title="Self-test"
+	>
+		{#if checks}<SelfTestChecks {checks} />{/if}
+		<div>
+			<Button disabled={testing} onclick={handleSelfTest} variant="outline">
+				<Stethoscope class="size-4" />Run self-test
 			</Button>
 		</div>
-		<div class="p-4">
-			{#if checks}
-				<SelfTestChecks {checks} />
-			{:else}
-				<p class="text-text-subtle text-xs">
-					Checks the container runs, an agent host's published port answers,
-					{data.hostname} resolves, and Traefik routes it to the IDE with a valid
-					certificate.
-				</p>
-			{/if}
-		</div>
-	</section>
+	</PageSection>
 
-	<section class="rounded-xl border border-red-300/60 dark:border-red-900/50">
-		<div
-			class="flex items-center gap-3 border-b border-red-300/40 px-4 py-3 dark:border-red-900/40"
+	<PageSection
+		description="Deleting it removes the container. The home directory stays unless you ask."
+		title="Danger zone"
+	>
+		<div class="border-border border-t">
+			<CheckBox
+				helperText="Everything under {ws.homePath}, uncommitted work included."
+				id="deleteVolume"
+				label="Also delete the home directory"
+				name="deleteVolume"
+				bind:checked={deleteVolume}
+			/>
+		</div>
+		<form
+			action="?/delete"
+			method="POST"
+			bind:this={deleteForm}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't delete the workstation.",
+					loading: "Deleting the workstation",
+					onSettled: () => {
+						deleting = false;
+					},
+					onStart: () => {
+						deleting = true;
+					},
+					success: "Workstation deleted.",
+				}),
+			)}
 		>
-			<span
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
+			<input
+				name="volume"
+				type="hidden"
+				value={deleteVolume ? "true" : "false"}
+			/>
+			<Button
+				disabled={deleting}
+				onclick={() => {
+					deleteDialogOpen = true;
+				}}
+				type="button"
+				variant="destructive"
 			>
-				<AlertTriangle class="size-4" />
-			</span>
-			<div>
-				<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-					Danger zone
-				</h2>
-				<p class="text-text-muted text-xs">
-					Removes the container. The home volume goes too only when you ask.
-				</p>
-			</div>
-		</div>
-		<div class="space-y-4 p-4">
-			<label class="flex items-start gap-3">
-				<Checkbox bind:checked={deleteVolume} class="mt-0.5" />
-				<span>
-					<span class="text-text text-sm font-medium"
-						>Also delete the home volume</span
-					>
-					<span class="text-text-subtle block text-xs">
-						Everything under {ws.homePath}, the cloned repository and any
-						uncommitted work included.
-					</span>
-				</span>
-			</label>
-			<form
-				action="?/delete"
-				method="POST"
-				bind:this={deleteForm}
-				{@attach enhanced(
-					enhanceToast({
-						error: "Couldn't delete the workstation.",
-						loading: "Deleting the workstation",
-						onSettled: () => {
-							deleting = false;
-						},
-						onStart: () => {
-							deleting = true;
-						},
-						success: "Workstation deleted.",
-					}),
-				)}
-			>
-				<input
-					name="volume"
-					type="hidden"
-					value={deleteVolume ? "true" : "false"}
-				/>
-				<Button
-					class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
-					disabled={deleting}
-					onclick={() => {
-						deleteDialogOpen = true;
-					}}
-					type="button"
-					variant="outline"
-				>
-					{#if deleting}
-						<Spinner />
-					{:else}
-						<Trash2 class="size-4" />
-					{/if}
-					Delete this workstation
-				</Button>
-			</form>
-		</div>
-	</section>
+				<Trash2 class="size-4" />Delete workstation
+			</Button>
+		</form>
+	</PageSection>
 </div>
 
 <ConfirmDialog

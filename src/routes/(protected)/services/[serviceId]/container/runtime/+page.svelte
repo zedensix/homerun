@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { TerminalSquare } from "@lucide/svelte";
+	import { resolve } from "$app/paths";
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import RuntimeFields from "#lib/components/runtime-fields.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -34,22 +34,25 @@
 	let submitting = $state(false);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="How the container starts and what it can reach on the host. Changes take effect on the next deploy."
-		icon={TerminalSquare}
-		title="Runtime"
+{#snippet back()}
+	<a
+		class="text-text-muted hover:text-text font-semibold"
+		href={resolve("/(protected)/services/[serviceId]/container", {
+			serviceId: svc.id,
+		})}>Back to resources</a
 	>
-		{#snippet trailing()}
-			<SaveButton form="runtime-settings" pending={submitting} />
-		{/snippet}
-	</PanelHeader>
+{/snippet}
 
-	<form
+<PageSection
+	action={back}
+	class="gap-7"
+	description="How the container starts and what it can reach on the host. Changes apply on the next deploy."
+	title="Runtime"
+>
+	<SettingsForm
 		id="runtime-settings"
 		action="?/updateRuntime"
-		class="space-y-5 p-5"
-		method="POST"
+		disabled={submitting}
 		{@attach enhanced(
 			enhanceToast({
 				error: "Check the form for errors.",
@@ -74,5 +77,5 @@
 			swarm={data.orchestrationMode === "swarm"}
 			{values}
 		/>
-	</form>
-</section>
+	</SettingsForm>
+</PageSection>

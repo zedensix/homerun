@@ -1,4 +1,5 @@
 import { serviceDomain } from "#lib/config.js";
+import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { ServiceGitDTO } from "#lib/dto/service/git-dto.js";
@@ -42,7 +43,11 @@ export async function loadServiceListing(query: ListQuery, treeView: boolean) {
 	const roots = (everything ?? []).filter(
 		(svc) => !svc.toJSON().previewParentId,
 	);
+	const deployed = await DeploymentDTO.lastDeployedAt(
+		everything ? roots.map((svc) => svc.id) : services.map((svc) => svc.id),
+	);
 	return {
+		lastDeploy: Object.fromEntries(deployed),
 		stacks: stacks.map((p) => ({
 			id: p.id,
 			name: p.name,

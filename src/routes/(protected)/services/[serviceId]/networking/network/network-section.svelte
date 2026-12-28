@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Network, Server } from "@lucide/svelte";
 	import { Input } from "@zedensix/ui/input";
 	import {
 		Select as SelectRoot,
@@ -9,19 +8,21 @@
 	} from "@zedensix/ui/select";
 
 	import AdvancedDisclosure from "#lib/components/advanced-disclosure.svelte";
-	import CheckBox from "#lib/components/check-box.svelte";
 	import CopyButton from "#lib/components/copy/button.svelte";
-	import { labelClass as label } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsChoice from "#lib/components/service/settings/choice.svelte";
+	import SettingsField from "#lib/components/settings/field.svelte";
+	import SettingsFields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import SettingsToggle from "#lib/components/settings/toggle.svelte";
+	import SettingsToggles from "#lib/components/settings/toggles.svelte";
 	import { internalUrl, maskUrlPassword } from "#lib/service/link.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	interface Props {
-		collapseNetworkMode: boolean;
 		errors?: Record<string, string[]>;
-		serviceDomain: string;
+		publicHost: string;
 		submittedValues?: Record<string, string>;
 		svc: {
 			command: string[] | null;
@@ -39,9 +40,8 @@
 	}
 
 	const {
-		collapseNetworkMode,
 		errors: portsErrors,
-		serviceDomain,
+		publicHost,
 		submittedValues,
 		svc,
 	}: Props = $props();
@@ -60,9 +60,7 @@
 	);
 	let submittingPorts = $state(false);
 
-	let networkMode = $derived<"bridge" | "host">(
-		(portsValues.networkMode as "bridge" | "host" | undefined) ?? "bridge",
-	);
+	let networkMode = $derived<string>(portsValues.networkMode || "bridge");
 
 	let portProtocol = $derived<"tcp" | "udp" | "both">(
 		(portsValues.portProtocol as "tcp" | "udp" | "both" | undefined) ?? "tcp",
@@ -77,36 +75,28 @@
 	);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader icon={Network} title="Network">
-		{#snippet description()}
-			{#if networkMode === "host"}
-				Runs on the host's own network : reachable directly on this machine at
-				its own port, not through Traefik or the shared network.
-			{:else if svc.containerId || svc.swarmServiceId}
-				Reachable from other services at
-				<span class="text-text-subtle">{maskUrlPassword(internal)}</span>
-				<CopyButton
-					class="p-0.5 align-middle"
-					label="internal URL"
-					value={internal}
-				/>
-			{:else}
-				Container port
-				<span class="text-text-subtle">{svc.containerPort}</span>
-				(deploy to make it reachable).
-			{/if}
-		{/snippet}
-		{#snippet trailing()}
-			<SaveButton form="service-network" pending={submittingPorts} />
-		{/snippet}
-	</PanelHeader>
+{#snippet description()}
+	{#if networkMode === "host"}
+		Runs on the host's own network, reached at this machine's address and its
+		own port.
+	{:else if svc.containerId || svc.swarmServiceId}
+		Other services reach it at
+		<code class="wrap-anywhere">{maskUrlPassword(internal)}</code>
+		<CopyButton
+			class="p-0.5 align-middle"
+			label="internal URL"
+			value={internal}
+		/>
+	{:else}
+		Deploy the service to make it reachable. Changes apply on the next deploy.
+	{/if}
+{/snippet}
 
-	<form
+<PageSection class="gap-7" {description} title="Network">
+	<SettingsForm
 		id="service-network"
 		action="?/updatePorts"
-		class="space-y-4 p-5"
-		method="POST"
+		disabled={submittingPorts}
 		{@attach enhanced(
 			enhanceToast({
 				error: "Check the form for errors.",
@@ -121,65 +111,12 @@
 			}),
 		)}
 	>
-		<AdvancedDisclosure
-			collapsible={collapseNetworkMode}
-			description="Network mode"
-		>
-			<div>
-				<div class={label}>Network mode</div>
-				<div class="grid grid-cols-2 gap-3">
-					<button
-						class="
-              flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-all {networkMode ===
-						'bridge'
-							? 'border-accent bg-accent-light text-accent'
-							: 'border-border text-text-muted hover:bg-surface-2'}
-           "
-						onclick={() => {
-							networkMode = "bridge";
-						}}
-						type="button"
-					>
-						<Network class="size-3.5 shrink-0" />
-						Bridge (default)
-					</button>
-					<button
-						class="
-              flex items-center justify-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-all {networkMode ===
-						'host'
-							? 'border-accent bg-accent-light text-accent'
-							: 'border-border text-text-muted hover:bg-surface-2'}
-           "
-						onclick={() => {
-							networkMode = "host";
-						}}
-						type="button"
-					>
-						<Server class="size-3.5 shrink-0" />
-						Host
-					</button>
-				</div>
-				<input name="networkMode" type="hidden" value={networkMode} />
-				<p class="text-text-subtle mt-1.5 text-xs">
-					{#if networkMode === "host"}
-						Shares this machine's network namespace directly : for apps that
-						need real host-network access (mDNS/SSDP discovery, e.g. Home
-						Assistant). No shared/stack network, no Traefik routing, no public
-						DNS route regardless of the setting below.
-					{:else}
-						Joins the shared Traefik network (plus its stack's network, if any)
-						: the normal mode for anything that doesn't specifically need host
-						networking.
-					{/if}
-				</p>
-			</div>
-		</AdvancedDisclosure>
-
-		<div class="grid grid-cols-2 gap-3">
-			<div>
-				<label class={label} for="containerPort">
-					Container port <span class="text-red-500">*</span>
-				</label>
+		<SettingsFields>
+			<SettingsField
+				error={portsErrors?.containerPort?.[0]}
+				for="containerPort"
+				label="Container port"
+			>
 				<Input
 					id="containerPort"
 					max="65535"
@@ -189,14 +126,8 @@
 					type="number"
 					value={portsValues.containerPort}
 				/>
-				{#if portsErrors?.containerPort}
-					<p class="mt-1.5 text-xs text-red-500">
-						{portsErrors.containerPort[0]}
-					</p>
-				{/if}
-			</div>
-			<div>
-				<label class={label} for="portProtocol">Protocol</label>
+			</SettingsField>
+			<SettingsField for="portProtocol" label="Protocol">
 				<SelectRoot name="portProtocol" type="single" bind:value={portProtocol}>
 					<SelectTrigger class="w-full" id="portProtocol">
 						{portProtocolLabel}
@@ -207,19 +138,37 @@
 						{/each}
 					</SelectContent>
 				</SelectRoot>
-			</div>
-		</div>
+			</SettingsField>
+		</SettingsFields>
 
 		{#if networkMode === "bridge"}
-			<CheckBox
-				checked={portsValues.dnsResolvable === "on"}
-				helperText="Get a public {svc.slug}.{serviceDomain} route. Turn off to keep this service reachable only from other services on the same network."
-				id="dnsResolvable"
-				label="DNS-resolvable"
-				name="dnsResolvable"
-			/>
+			<SettingsToggles>
+				<SettingsToggle
+					checked={portsValues.dnsResolvable === "on"}
+					hint="Gets a public address at {publicHost}. Off, only other services on the same network reach it."
+					id="dnsResolvable"
+					label="DNS-resolvable"
+					name="dnsResolvable"
+				/>
+			</SettingsToggles>
 		{/if}
 
-		<p class="text-text-subtle text-xs">Redeploy for changes to take effect.</p>
-	</form>
-</section>
+		<AdvancedDisclosure
+			collapsible={svc.networkMode === "bridge"}
+			description="Network mode"
+		>
+			<SettingsChoice
+				hint={networkMode === "host"
+					? "Shares this machine's network, for apps that discover devices on it. No stack network and no public address."
+					: "The normal mode: the shared network, plus its stack's."}
+				label="Network mode"
+				name="networkMode"
+				options={[
+					{ id: "bridge", label: "Bridge" },
+					{ id: "host", label: "Host" },
+				]}
+				bind:value={networkMode}
+			/>
+		</AdvancedDisclosure>
+	</SettingsForm>
+</PageSection>

@@ -1,11 +1,16 @@
 <script lang="ts">
-	import { UserRound, Users, UserX } from "@lucide/svelte";
+	import { UserRound } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { tick } from "svelte";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import SettingsHeading from "#lib/components/settings/heading.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatDate, timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -29,73 +34,63 @@
 	}
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="Everyone who has let {data.app
-			.name} use their Homerun account. Revoking signs them out of it: their tokens stop working and the next sign-in asks for consent again."
-		icon={Users}
-		title="Authorized users"
-	>
-		{#snippet trailing()}
-			{#if data.grantees.length > 1}
-				<Button onclick={() => askRevoke(null)} size="sm" variant="outline">
-					<UserX class="size-4" />
-					Revoke everyone
-				</Button>
-			{/if}
-		{/snippet}
-	</PanelHeader>
+<SettingsHeading
+	description="Revoking signs someone out of {data.app
+		.name}, and their next sign-in asks for consent again."
+	title="People"
+>
+	{#snippet action()}
+		{#if data.grantees.length > 1}
+			<Button onclick={() => askRevoke(null)} variant="outline"
+				>Revoke everyone</Button
+			>
+		{/if}
+	{/snippet}
+</SettingsHeading>
 
-	{#if data.grantees.length === 0}
-		<div class="p-5">
-			<EmptyState
-				icon={UserRound}
-				subtitle="People show up here once they sign in to {data.app
-					.name} with Homerun."
-				title="Nobody yet"
-			/>
-		</div>
-	{:else}
-		<ul class="divide-border divide-y">
+{#if data.grantees.length === 0}
+	<EmptyState
+		icon={UserRound}
+		subtitle="People show up here once they sign in to {data.app.name}."
+		title="Nobody yet"
+	/>
+{:else}
+	<TableFrame label="People" minWidth="36rem">
+		<thead>
+			<tr>
+				<th class="w-[40%]">Person</th>
+				<th class="w-[30%]">Shares</th>
+				<th class="w-[20%]">Last sign-in</th>
+				<th class="w-[10%]"><span class="sr-only">Actions</span></th>
+			</tr>
+		</thead>
+		<tbody>
 			{#each data.grantees as grantee (grantee.userId)}
-				<li class="flex flex-wrap items-center gap-3 px-5 py-3">
-					<span
-						class="bg-accent/10 text-accent flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold uppercase"
-					>
-						{grantee.name.slice(0, 1) || "?"}
-					</span>
-					<div class="min-w-0 flex-1">
-						<p class="text-text truncate text-sm font-medium">{grantee.name}</p>
-						<p class="text-text-subtle truncate text-xs">{grantee.email}</p>
-					</div>
-					<div class="hidden min-w-0 flex-wrap gap-1 md:flex">
-						{#each grantee.scopes as scope (scope)}
-							<span
-								class="bg-surface-2 text-text-muted rounded px-1.5 py-0.5 font-mono text-[0.6875rem]"
+				<tr data-row>
+					<th scope="row">
+						<TableName detail={grantee.email} name={grantee.name}>
+							{#snippet mark()}<Mark name={grantee.name} />{/snippet}
+						</TableName>
+					</th>
+					<td>{grantee.scopes.join(", ")}</td>
+					<td title={formatDate(grantee.lastAuthorizedAt)}>
+						{grantee.lastAuthorizedAt
+							? timeAgo(grantee.lastAuthorizedAt)
+							: "Unknown"}
+					</td>
+					<td class="text-right">
+						<RowMenu label="Actions for {grantee.name}">
+							<DropdownMenu.Item
+								onclick={() => askRevoke(grantee)}
+								variant="destructive">Revoke</DropdownMenu.Item
 							>
-								{scope}
-							</span>
-						{/each}
-					</div>
-					<span
-						class="text-text-subtle w-24 shrink-0 text-right text-xs"
-						title={formatDate(grantee.lastAuthorizedAt)}
-					>
-						{grantee.lastAuthorizedAt ? timeAgo(grantee.lastAuthorizedAt) : "—"}
-					</span>
-					<Button
-						class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
-						onclick={() => askRevoke(grantee)}
-						size="sm"
-						variant="ghost"
-					>
-						Revoke
-					</Button>
-				</li>
+						</RowMenu>
+					</td>
+				</tr>
 			{/each}
-		</ul>
-	{/if}
-</section>
+		</tbody>
+	</TableFrame>
+{/if}
 
 <form
 	action="?/revoke"

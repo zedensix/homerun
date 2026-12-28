@@ -4,7 +4,7 @@ import { error, fail, redirect } from "@sveltejs/kit";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
 import { StatusPageDTO } from "#lib/dto/status-page-dto.js";
-import { BEAT_WINDOW, UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
+import { UptimeCheckDTO } from "#lib/dto/uptime-check-dto.js";
 import { dashboardOrigin } from "#lib/server/canonical-origin.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { statusPageSchema } from "#lib/server/validation/status-page.js";
@@ -12,6 +12,7 @@ import {
 	StatusPageSettingsError,
 	StatusPageSettingsService,
 } from "#lib/services/status/page-settings.service.js";
+import { historyStart, serviceHistories } from "#lib/status/history.js";
 import {
 	picksFromForm,
 	statusPageServiceOptions,
@@ -31,29 +32,28 @@ export const load = async ({ params, parent, request, url }) => {
 		ServiceDTO.list(),
 		page.members(picks),
 	]);
-	const beats = await Promise.all(
-		shown.map(async (member) => ({
-			beats: (await UptimeCheckDTO.beats(member.id, "internal")).map(
-				(beat) => ({
-					checkedAt: beat.checkedAt,
-					detail: beat.detail,
-					ok: beat.ok,
-				}),
-			),
-			childOf: member.childOf,
-			id: member.id,
-			name: member.name,
-		})),
-	);
+	const ids = shown.map((member) => member.id);
+	const latest = await UptimeCheckDTO.latestByProbe(ids);
+	const now = new Date();
 
 	return {
 		dashboardOrigin: dashboardOrigin(request, url),
-		beatWindow: BEAT_WINDOW,
+		histories: UptimeCheckDTO.daily(ids, historyStart(now)).then((rows) =>
+			serviceHistories(ids, rows, now),
+		),
 		picks,
 		stacks: stacks.map((p) => ({ id: p.id, name: p.name })),
 		services: statusPageServiceOptions(allServices.map((svc) => svc.toJSON())),
 		statusPage: page.toJSON(),
-		tracked: beats,
+		tracked: shown.map((member) => {
+			const beats = (["internal", "external"] as const).flatMap(
+				(kind) => latest.get(`${member.id}:${kind}`) ?? [],
+			);
+			return {
+				...member,
+				healthy: beats.length ? beats.every((beat) => beat.ok) : undefined,
+			};
+		}),
 	};
 };
 

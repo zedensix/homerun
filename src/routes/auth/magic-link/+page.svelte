@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ArrowRight, MailX } from "@lucide/svelte";
+	import { ArrowRight } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
@@ -63,24 +63,13 @@
 
 {#if !data.email}
 	<AuthShell
-		eyebrow="Sign-in link"
-		heading="This link doesn't work any more"
+		heading="This link no longer works"
 		subheading="Sign-in links work once and expire after 10 minutes. Ask for a new one from the sign-in page."
 	>
-		<div class="flex flex-col items-center gap-4 py-2 text-center">
-			<span
-				class="flex size-12 items-center justify-center rounded-md bg-amber-500/10 text-amber-500"
-				><MailX class="size-6" /></span
-			>
-
-			<Button href={resolve("auth/sign-in")} variant="outline"
-				>Back to sign in</Button
-			>
-		</div>
+		<Button href={resolve("auth/sign-in")}>Back to sign in</Button>
 	</AuthShell>
 {:else}
 	<AuthShell
-		eyebrow="Sign-in link"
 		heading={data.appName ? `Sign in to ${data.appName}` : "Finish signing in"}
 		subheading="You opened a sign-in link sent to {data.email}."
 	>

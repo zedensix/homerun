@@ -6,7 +6,9 @@
 	import { toast } from "svelte-sonner";
 
 	import { authClient } from "#lib/auth/client.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import { providerBrand } from "#lib/components/settings/provider-brand.js";
 	import { toastError } from "#lib/ui/toast.js";
 
 	interface Provider {
@@ -69,54 +71,45 @@
 	}
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="Single sign-on providers you can use to reach this dashboard, and any app behind the login wall that accepts them. Connecting one here is what proves the two accounts are yours : signing in through a provider alone can't, so it's refused until you've done this."
-		title="Connected accounts"
-	/>
-	<div class="divide-border divide-y">
+<PageSection
+	description="Connecting one is what lets you sign in with it, here and in the protected apps that accept it."
+	title="Connected accounts"
+>
+	<ul class="border-border border-t" aria-label="Connected accounts">
 		{#each providers as provider (provider.name)}
-			<div class="flex items-center gap-3 px-5 py-3">
-				<div
-					class="flex size-8 shrink-0 items-center justify-center rounded-lg {provider.linked
-						? 'bg-accent/10 text-accent'
-						: 'bg-surface-3 text-text-subtle'}"
-				>
-					<KeyRound class="size-4" />
-				</div>
-				<div class="min-w-0 flex-1">
-					<p class="text-text text-sm font-medium">{provider.name}</p>
-					<p class="text-text-subtle text-xs">
-						{provider.linked ? "Connected" : "Not connected"}
-					</p>
+			<li class="border-border flex items-center gap-3 border-b py-3">
+				<Mark
+					brand={providerBrand(provider.name)}
+					glyph={KeyRound}
+					name={provider.name}
+				/>
+				<div class="flex min-w-0 flex-1 flex-col">
+					<span class="text-text font-semibold">{provider.name}</span>
+					<span class="text-text-subtle text-xs"
+						>{provider.linked ? "Connected" : "Not connected"}</span
+					>
 				</div>
 				{#if provider.linked}
 					<Button
 						disabled={linking === provider.name || !hasPassword}
 						onclick={() =>
 							handleDisconnect(provider.name, provider.accountId ?? "")}
-						size="sm"
-						variant="outline"
+						variant="outline">Disconnect</Button
 					>
-						Disconnect
-					</Button>
 				{:else}
 					<Button
 						disabled={linking === provider.name}
 						onclick={() => handleConnect(provider.name)}
-						size="sm"
-						variant="outline"
+						variant="outline">Connect</Button
 					>
-						Connect
-					</Button>
 				{/if}
-			</div>
+			</li>
 		{/each}
-	</div>
+	</ul>
 	{#if !hasPassword}
-		<p class="text-text-subtle border-border border-t px-5 py-3 text-xs">
-			Set a password above before disconnecting a provider, otherwise you'd have
-			no way left to sign in.
+		<p class="text-text-subtle text-xs">
+			Add a password before disconnecting one, or you'd have no way left to sign
+			in.
 		</p>
 	{/if}
-</section>
+</PageSection>

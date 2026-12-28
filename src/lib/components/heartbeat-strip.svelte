@@ -75,7 +75,7 @@
 		{#each beats as beat, i (i)}
 			<span
 				class="h-5 w-1.25 shrink-0 rounded-[2px] transition-opacity {beat.ok
-					? 'bg-emerald-500'
+					? 'bg-ok'
 					: 'bg-destructive'} {hover.index !== null && hover.index !== i
 					? 'opacity-35'
 					: ''}"

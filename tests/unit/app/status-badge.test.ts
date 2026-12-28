@@ -16,9 +16,9 @@ describe("StatusBadge", () => {
 		const cases: Array<[ContainerStatus, string]> = [
 			["running", "Running"],
 			["stopped", "Stopped"],
-			["failed", "Failed"],
-			["pending", "Pending"],
-			["pulling", "Pulling"],
+			["failed", "Failing"],
+			["pending", "Not deployed"],
+			["pulling", "Deploying"],
 			["starting", "Starting"],
 		];
 
@@ -29,29 +29,26 @@ describe("StatusBadge", () => {
 		}
 	});
 
-	test("spins the icon while pulling or starting, not for a settled status", () => {
-		const { container: pulling, unmount: unmountPulling } = render(
-			StatusBadge,
-			{
-				status: "pulling",
-			},
-		);
-		expect(pulling.querySelector(".animate-spin")).not.toBeNull();
-		unmountPulling();
+	test("tells a settled status from one in progress or failed by its tone", () => {
+		const cases: Array<[ContainerStatus, string]> = [
+			["pulling", "busy"],
+			["running", "ok"],
+			["stopped", "off"],
+			["failed", "bad"],
+		];
 
-		const { container: running, unmount: unmountRunning } = render(
-			StatusBadge,
-			{
-				status: "running",
-			},
-		);
-		expect(running.querySelector(".animate-spin")).toBeNull();
-		unmountRunning();
+		for (const [status, tone] of cases) {
+			const { container, unmount } = render(StatusBadge, { status });
+			expect(
+				container.querySelector("[data-tone]")?.getAttribute("data-tone"),
+			).toBe(tone);
+			unmount();
+		}
 	});
 
 	test("refines a running badge with the revision's health", () => {
 		const cases: Array<[RevisionHealth | null, string]> = [
-			["healthy", "Healthy"],
+			["healthy", "Running"],
 			["watching", "Checking"],
 			["unhealthy", "Unhealthy"],
 			["rolled_back", "Unhealthy"],

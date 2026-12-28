@@ -126,11 +126,11 @@
 	function circleClass(state: DeployPhaseState): string {
 		switch (state) {
 			case "done":
-				return "border-emerald-500/40 bg-emerald-500/10 text-emerald-500";
+				return "border-ok/40 bg-ok/10 text-ok";
 			case "active":
 				return "border-accent bg-accent-light text-accent ring-4 ring-accent/15";
 			case "failed":
-				return "border-red-500/50 bg-red-500/10 text-red-500 ring-4 ring-red-500/15";
+				return "border-bad/50 bg-bad/10 text-bad ring-4 ring-bad/15";
 			case "skipped":
 				return "border-dashed border-border text-text-subtle";
 			default:
@@ -141,13 +141,13 @@
 	/** The colour of the line leading into a phase in `state`. */
 	function connectorClass(state: DeployPhaseState): string {
 		if (state === "done" || state === "skipped") {
-			return "bg-emerald-500/50";
+			return "bg-ok/50";
 		}
 		if (state === "active") {
 			return "bg-accent/60";
 		}
 		if (state === "failed") {
-			return "bg-red-500/50";
+			return "bg-bad/50";
 		}
 		return "bg-border";
 	}
@@ -158,7 +158,7 @@
 			case "active":
 				return "text-text font-medium";
 			case "failed":
-				return "text-red-500 font-medium";
+				return "text-bad font-medium";
 			case "done":
 				return "text-text";
 			case "skipped":
@@ -173,12 +173,12 @@
 	<div class="mb-3 flex items-center justify-between gap-3">
 		<div class="flex min-w-0 items-center gap-2 text-sm">
 			{#if failed}
-				<XCircle class="size-4 shrink-0 text-red-500" />
+				<XCircle class="size-4 shrink-0 text-bad" />
 				<span class="text-text font-medium">
 					{noun} failed{active ? ` at ${active.phase.label.toLowerCase()}` : ""}
 				</span>
 			{:else if finished}
-				<CheckCircle2 class="size-4 shrink-0 text-emerald-500" />
+				<CheckCircle2 class="size-4 shrink-0 text-ok" />
 				<span class="text-text font-medium">{successLabel}</span>
 			{:else if active}
 				<Spinner class="size-4 shrink-0" />
@@ -201,9 +201,9 @@
 		<div
 			style:width="{finished ? 100 : percent}%"
 			class="h-full rounded-full transition-[width] duration-500 {failed
-				? 'bg-red-500'
+				? 'bg-bad'
 				: finished
-					? 'bg-emerald-500'
+					? 'bg-ok'
 					: 'bg-accent'}"
 		></div>
 	</div>

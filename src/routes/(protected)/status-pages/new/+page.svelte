@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import Alert from "#lib/components/alert.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import StatusPageFields from "#lib/components/status/page-fields.svelte";
 	import type { StatusPagePick } from "#lib/status/page-members.js";
 	import { title } from "#lib/store/title.js";
@@ -37,18 +37,13 @@
 	});
 </script>
 
-<div class="p-5 md:p-6">
-	<h1 class="text-text mb-6 text-lg font-semibold tracking-tight">
-		New status page
-	</h1>
+<div class="page">
+	<PageHeader title="New status page" />
 
-	{#if form?.errors?.slug}
-		<Alert class="mb-6">{form.errors.slug[0]}</Alert>
-	{/if}
-
-	<form
-		class="panel space-y-6 rounded-md p-5"
-		method="POST"
+	<SettingsForm
+		id="new-status-page"
+		disabled={saving}
+		submitLabel="Create status page"
 		{@attach enhanced(
 			enhanceToast({
 				error: "Couldn't create the status page.",
@@ -76,14 +71,10 @@
 			stacks={data.stacks}
 			services={data.services}
 		/>
-
-		<div class="flex justify-end gap-3">
+		{#snippet actions()}
 			<Button href={resolve("status-pages")} variant="outline">Cancel</Button>
-			<Button disabled={saving} type="submit"
-				><Plus class="size-4" />Create status page</Button
-			>
-		</div>
-	</form>
+		{/snippet}
+	</SettingsForm>
 </div>
 
 <svelte:window

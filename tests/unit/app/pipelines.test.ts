@@ -7,10 +7,7 @@ import {
 	parseRates,
 	rateFor,
 } from "../../../src/lib/pipelines/cost";
-import {
-	formatCompactDuration,
-	formatUsd,
-} from "../../../src/lib/pipelines/list";
+import { formatUsd } from "../../../src/lib/pipelines/list";
 import {
 	buildPipelineTrace,
 	pipelineTraceId,
@@ -346,14 +343,6 @@ describe("cost", () => {
 		expect(parseRates(formatRates(rules))).toEqual(rules);
 		expect(() => parseRates("ubuntu = cheap")).toThrow("Line 1");
 		expect(() => parseRates("= 1")).toThrow("Line 1");
-	});
-
-	test("formats a duration short enough for a stat tile", () => {
-		expect(formatCompactDuration(null)).toBe("—");
-		expect(formatCompactDuration(850)).toBe("850ms");
-		expect(formatCompactDuration(42_400)).toBe("42s");
-		expect(formatCompactDuration(150_000)).toBe("2m 30s");
-		expect(formatCompactDuration(3_900_000)).toBe("1h 5m");
 	});
 
 	test("formats dollars", () => {

@@ -9,14 +9,6 @@ import {
 
 const logger = new Logger("MachineTerminal");
 
-export const load = async () => {
-	const [machines, publicKey] = await Promise.all([
-		MachineTerminalService.machines(),
-		MachineTerminalService.publicKey(),
-	]);
-	return { machines, publicKey };
-};
-
 export const actions = {
 	configure: async ({ request, locals }) => {
 		if (!locals.user) {

@@ -189,6 +189,7 @@ type Result struct {
 	Digest         string       `json:"digest,omitempty"`
 	Failure        string       `json:"failure,omitempty"`
 	GitCommit      string       `json:"gitCommit,omitempty"`
+	GitMessage     string       `json:"gitMessage,omitempty"`
 	GitRef         string       `json:"gitRef,omitempty"`
 	Image          string       `json:"image,omitempty"`
 	ImageID        string       `json:"imageId,omitempty"`

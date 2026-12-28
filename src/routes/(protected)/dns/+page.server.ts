@@ -1,9 +1,7 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { config } from "#lib/config.js";
 import { DnsConnectionDTO } from "#lib/dto/dns/connection-dto.js";
-import { DnsManagedRecordDTO } from "#lib/dto/dns/managed-record-dto.js";
 import { DomainDTO } from "#lib/dto/domain-dto.js";
 import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
@@ -15,28 +13,18 @@ import {
 
 const logger = new Logger("DNS");
 
-export const load = async () => {
-	const [domains, connections] = await Promise.all([
-		DomainDTO.list(),
-		DnsConnectionDTO.list(),
-	]);
-	const names = new Map(
-		connections.map((connection) => [connection.id, connection.summary()]),
-	);
-	return {
-		baseDomain: config.baseDomain,
-		connections: connections.map((connection) => connection.summary()),
-		domains: await Promise.all(
-			domains.map(async (domain) => ({
-				...domain.toJSON(),
-				connection: domain.connectionId
-					? (names.get(domain.connectionId) ?? null)
-					: null,
-				managedRecords: (await DnsManagedRecordDTO.listForDomain(domain.id))
-					.length,
-			})),
-		),
-	};
+export const load = async ({ parent }) => {
+	await parent();
+	const [first] = await DomainDTO.list();
+	if (first) {
+		redirect(
+			302,
+			resolve("/(protected)/dns/domains/[domainId]", {
+				domainId: first.toJSON().id,
+			}),
+		);
+	}
+	return { hasProvider: (await DnsConnectionDTO.list()).length > 0 };
 };
 
 export const actions = {

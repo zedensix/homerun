@@ -1,8 +1,8 @@
 import { fail } from "@sveltejs/kit";
 
+import { latestTag } from "#lib/registry/ref.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import { DashboardIconsService } from "#lib/services/dashboard-icons.service.js";
 import { enqueueCleanup } from "#lib/services/docker/cleanup-queue.js";
 import { ImageMirrorGcService } from "#lib/services/image/mirror-gc.service.js";
 import { RegistryService } from "#lib/services/registry.service.js";
@@ -18,10 +18,16 @@ export const load = async ({ parent, url }) => {
 		.then(async (result) => ({
 			...result,
 			items: await Promise.all(
-				result.items.map(async (item) => ({
-					...item,
-					icon: await DashboardIconsService.matchRepository(item.repository),
-				})),
+				result.items.map(async (item) => {
+					const latest = latestTag(item.tags.map((tag) => tag.tag));
+					return {
+						...item,
+						latest,
+						sizeBytes: latest
+							? await RegistryService.imageBytes(item.repository, latest)
+							: null,
+					};
+				}),
 			),
 			unreachable: null,
 		}))

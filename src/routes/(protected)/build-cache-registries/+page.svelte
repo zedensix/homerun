@@ -1,137 +1,135 @@
 <script lang="ts">
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { Container, Pencil, Plus, Trash2 } from "@lucide/svelte";
+	import { Pencil, Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
 
-	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity/list.svelte";
+	import ConfirmForm from "#lib/components/delivery/confirm-form.svelte";
 	import EntityToolbar from "#lib/components/entity/toolbar.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import { BASE_SORTS } from "#lib/list/sorts.js";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanced } from "#lib/ui/enhance.js";
-	import { enhanceToast } from "#lib/ui/toast.js";
-	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set("Build Cache Registries"));
+	onMount(() => title.set("Build cache"));
 
-	const view = new ViewMode("build-cache-registries");
+	const TOOLBAR_FROM = 9;
 
-	const rows = $derived(
-		data.registries.map((reg) => ({
-			href: resolve("/(protected)/build-cache-registries/[registryId]", {
-				registryId: reg.id,
-			}),
-			id: reg.id,
-			name: reg.name,
-			subtitle: `${reg.registryUrl} · ${reg.username}`,
-			title: reg.name,
-		})),
-	);
-	type RegistryRow = (typeof rows)[number];
+	let deleteRegistry = $state<ReturnType<typeof ConfirmForm>>();
 
-	let deleteDialogOpen = $state(false);
-	let pendingDeleteName = $state("");
-	let pendingDeleteForm: HTMLFormElement | null = null;
+	function registryHref(registryId: string): string {
+		return resolve("/(protected)/build-cache-registries/[registryId]", {
+			registryId,
+		});
+	}
 
-	function requestDelete(e: MouseEvent, name: string) {
-		pendingDeleteForm = (e.currentTarget as HTMLElement).closest("form");
-		pendingDeleteName = name;
-		deleteDialogOpen = true;
+	function usedBy(services: string[]): string {
+		if (services.length === 0) {
+			return "Nothing yet";
+		}
+		return services.length === 1 ? "1 service" : `${services.length} services`;
 	}
 </script>
 
-{#snippet media(_reg: RegistryRow)}
-	<div
-		class="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-md"
+<div class="page">
+	<PageHeader
+		description="Where builds keep their layers, so the next one only redoes what changed."
+		title="Build cache"
 	>
-		<Container class="size-5" />
-	</div>
-{/snippet}
+		{#snippet actions()}
+			<Button href={resolve("build-cache-registries/new")}>
+				<Plus class="size-4" />
+				Add a registry
+			</Button>
+		{/snippet}
+	</PageHeader>
 
-{#snippet actions(reg: RegistryRow)}
-	<Button href={reg.href} size="icon-sm" title="Edit" variant="ghost">
-		<Pencil class="size-4" />
-	</Button>
-	<form
-		action="?/delete"
-		method="POST"
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't delete : make sure no service still uses it.",
-				loading: "Deleting the registry",
-				success: "Registry deleted.",
-			}),
-		)}
-	>
-		<input name="registryId" type="hidden" value={reg.id} />
-		<Button
-			class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
-			onclick={(e) => requestDelete(e, reg.name)}
-			size="icon-sm"
-			title="Delete"
-			type="button"
-			variant="ghost"
-		>
-			<Trash2 class="size-4" />
-		</Button>
-	</form>
-{/snippet}
-
-<div class="p-5 md:p-6">
-	<div
-		class="mb-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between"
-	>
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-				Build Cache Registries
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				Docker registries used to cache layers between git builds. Pick one from
-				a git-based service's Source tab so a rebuild reuses unchanged layers
-				instead of starting from scratch.
+	<div class="flex flex-col gap-5">
+		{#if data.filtered || data.total >= TOOLBAR_FROM}
+			<EntityToolbar placeholder="Filter registries" />
+		{/if}
+		{#if data.filtered && data.registries.length === 0}
+			<p class="text-text-muted py-6">
+				Nothing matches. Try another word or show all.
 			</p>
-		</div>
-
-		<Button href={resolve("build-cache-registries/new")}
-			><Plus class="size-4" />Add Registry</Button
-		>
-	</div>
-
-	{#if data.total === 0 && !data.filtered}
-		<EmptyState
-			icon={Container}
-			subtitle="Add one, then pick it from a git-based service's Source tab."
-			title="No build cache registries yet"
-		>
-			<Button href={resolve("build-cache-registries/new")}
-				><Plus class="size-4" />Add your first registry</Button
-			>
-		</EmptyState>
-	{:else}
-		<EntityToolbar
-			sorts={BASE_SORTS}
-			placeholder="Search registries by name, URL or username…"
-		>
-			{#snippet trailing()}
-				<ViewModeToggle {view} />
-			{/snippet}
-		</EntityToolbar>
-
-		{#if data.registries.length === 0}
-			<div
-				class="border-border/70 rounded-md border border-dashed py-16 text-center"
-			>
-				<p class="text-text-muted text-sm">No registries match your search.</p>
-			</div>
 		{:else}
-			<EntityList {actions} items={rows} {media} {view} />
-
+			<TableFrame label="Build cache registries">
+				<thead>
+					<tr>
+						<th class="w-[36%]" scope="col">Registry</th>
+						<th class="w-[32%]" scope="col">Address</th>
+						<th class="w-[24%]" scope="col">Used by</th>
+						<th class="w-[8%]" scope="col"
+							><span class="sr-only">Actions</span></th
+						>
+					</tr>
+				</thead>
+				<tbody>
+					{#if !data.filtered}
+						<tr data-row>
+							<th scope="row">
+								<TableName
+									detail="No setup needed"
+									href={resolve("registry")}
+									name="Built-in registry"
+								/>
+							</th>
+							<td>
+								<span class="font-mono text-[0.8125rem] wrap-anywhere"
+									>{data.builtin.address}</span
+								>
+							</td>
+							<td title={data.builtin.services.join(", ")}>
+								{usedBy(data.builtin.services)}
+							</td>
+							<td></td>
+						</tr>
+					{/if}
+					{#each data.registries as registry (registry.id)}
+						<tr data-row>
+							<th scope="row">
+								<TableName
+									detail="Signed in as {registry.username}"
+									href={registryHref(registry.id)}
+									name={registry.name}
+								/>
+							</th>
+							<td>
+								<span class="font-mono text-[0.8125rem] wrap-anywhere"
+									>{registry.registryUrl}</span
+								>
+							</td>
+							<td title={registry.services.join(", ")}>
+								{usedBy(registry.services)}
+							</td>
+							<td class="text-right!">
+								<RowMenu label="Actions for {registry.name}">
+									<DropdownMenu.Item
+										onSelect={() => goto(registryHref(registry.id))}
+									>
+										<Pencil class="size-4" />
+										Edit
+									</DropdownMenu.Item>
+									<DropdownMenu.Item
+										onSelect={() =>
+											deleteRegistry?.ask(registry.id, registry.name)}
+										variant="destructive"
+									>
+										<Trash2 class="size-4" />
+										Delete
+									</DropdownMenu.Item>
+								</RowMenu>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</TableFrame>
 			<Pagination
 				label="registries"
 				page={data.page}
@@ -139,13 +137,17 @@
 				total={data.total}
 			/>
 		{/if}
-	{/if}
+	</div>
 </div>
 
-<ConfirmDialog
-	bind:open={deleteDialogOpen}
+<ConfirmForm
+	bind:this={deleteRegistry}
+	action="?/delete"
 	confirmLabel="Delete"
-	description={`Delete "${pendingDeleteName}"? Any service still picking it will fall back to no build cache.`}
-	onConfirm={() => pendingDeleteForm?.requestSubmit()}
-	title="Delete build cache registry"
+	description={() => "Services using it go back to building without a cache."}
+	error="Couldn't delete the registry."
+	field="registryId"
+	loading={(name) => `Deleting ${name}`}
+	success="Registry deleted."
+	title={(name) => `Delete ${name}?`}
 />

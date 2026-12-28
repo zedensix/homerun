@@ -5,7 +5,7 @@ machine builds it.
 
 ## Deploy source: image or git repo
 
-![Environments & Revisions → Source for a service built from a git repository](images/source-git.webp)
+![Settings → Source for a service built from a git repository](images/source-git.webp)
 
 Every service is either:
 
@@ -30,8 +30,8 @@ environment, resources, health check, domains, login wall and previews.
 
 ## Version pinning and update checks
 
-An image-built service's **Environments & Revisions → Source** tab has a
-**Version** panel below the source form.
+An image-built service's **Settings → Source** tab has a **Version** panel below
+the source form.
 
 **Pin version** finds the tags the running image is published under in its
 registry (the same digest as the revision that's live) and swaps the floating
@@ -139,8 +139,8 @@ switches on `homerun_service`, what a check found in the
 
 ![The Source section's build method picker, open on the six methods](images/source-build-methods.webp)
 
-A git-based service picks how it's built in its **Environments & Revisions →
-Source** section (and in the wizard):
+A git-based service picks how it's built in its **Settings → Source** section
+(and on the new service form):
 
 - **Dockerfile** (the default): the repo's `Dockerfile`, or the path you set,
   relative to the build context, built with BuildKit
@@ -188,12 +188,12 @@ Homerun Agent, as long as a Docker connection's socket lives at
 read a build cache registry's layer cache; buildpacks keep theirs in
 `pack-cache-*` volumes on the build host.
 
-Toggle between the two in the **Source** section (also available on the New
-Service wizard). Any git-clone-able HTTPS URL works, GitHub, GitLab, a
-self-hosted Gitea, anywhere, since cloning doesn't need a provider-specific API.
-If you've connected a git provider account (`/git-providers`, OAuth), the Source
-section gets a repo-browsing picker instead of pasting a raw URL; a private repo
-can also fall back to a token embedded directly in the URL
+Toggle between the two in the **Source** section (also on the new service form).
+Any git-clone-able HTTPS URL works, GitHub, GitLab, a self-hosted Gitea,
+anywhere, since cloning doesn't need a provider-specific API. If you've
+connected a git provider account (`/git-providers`, OAuth), the Source section
+gets a repo-browsing picker instead of pasting a raw URL; a private repo can
+also fall back to a token embedded directly in the URL
 (`https://TOKEN@host/...`) without connecting a provider at all.
 
 ## Build servers and build cache

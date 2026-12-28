@@ -1,8 +1,8 @@
 # Connecting a git provider
 
-`Git Providers` in the sidebar is what turns "paste a clone URL" into "browse my
-repos", and it's how a private repo works without putting a token in the URL. It
-takes two steps, done by different people:
+**Delivery → Git providers** in the sidebar is what turns "paste a clone URL"
+into "browse my repos", and it's how a private repo works without putting a
+token in the URL. It takes two steps, done by different people:
 
 1. **Someone with write access to Git providers registers the provider**, once,
    from **New provider**, which opens its own page. For **GitHub**, give the app
@@ -34,13 +34,13 @@ takes two steps, done by different people:
 
 ![Git Providers, listing a registered provider with its Connect button](images/git-providers.webp)
 
-Once connected, a service's **Environments & Revisions → Source** section (and
-the new-service wizard) picks the repository and branch from that account
-instead of asking for a clone URL, and checks the repo for a `Dockerfile`.
-Picking one also turns on [Deploy on push](deploy-on-push.md), with the webhook
-added for you. **Use a clone URL instead** is still there for any other repo.
-Tokens are stored encrypted, refreshed automatically when the provider issues
-short-lived ones, and disconnecting removes them.
+Once connected, a service's **Settings → Source** section (and the new service
+form) picks the repository and branch from that account instead of asking for a
+clone URL, and checks the repo for a `Dockerfile`. Picking one also turns on
+[Deploy on push](deploy-on-push.md), with the webhook added for you. **Use a
+clone URL instead** is still there for any other repo. Tokens are stored
+encrypted, refreshed automatically when the provider issues short-lived ones,
+and disconnecting removes them.
 
 ## A provider's own page
 

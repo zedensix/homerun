@@ -1,13 +1,11 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { ChevronLeft } from "@lucide/svelte";
-	import { Button } from "@zedensix/ui/button";
 	import * as Select from "@zedensix/ui/select";
 	import { onMount } from "svelte";
 
-	import { labelClass } from "#lib/components/form-styles.js";
-	import LogHistoryView from "#lib/components/log/history-view.svelte";
+	import LogExplorer from "#lib/components/log/explorer.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();
@@ -30,25 +28,10 @@
 	}
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight">
-				{data.system}
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				One of this instance's own containers, by the name its history is kept
-				under.
-			</p>
-		</div>
-		<Button href={resolve("system-logs")} size="sm" variant="outline">
-			<ChevronLeft class="size-3.5" />
-			System Logs
-		</Button>
-	</div>
+<div class="page">
+	<PageHeader title={data.system} />
 
-	<LogHistoryView
-		description="Every line this container wrote, across restarts and recreates."
+	<LogExplorer
 		downloadHref={resolve(
 			"/(protected)/system-logs/history/[system]/download",
 			{
@@ -59,9 +42,8 @@
 		instanceLabel="Container"
 	>
 		{#snippet picker()}
-			<label class={labelClass} for="log-system">Container</label>
 			<Select.Root type="single" value={data.system} onValueChange={open}>
-				<Select.Trigger id="log-system" class="w-full md:w-80">
+				<Select.Trigger class="w-full sm:w-56" aria-label="Container">
 					<span class="truncate">{data.system}</span>
 				</Select.Trigger>
 				<Select.Content>
@@ -71,5 +53,5 @@
 				</Select.Content>
 			</Select.Root>
 		{/snippet}
-	</LogHistoryView>
+	</LogExplorer>
 </div>

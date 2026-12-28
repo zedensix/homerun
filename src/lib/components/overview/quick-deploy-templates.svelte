@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Plus, Rocket } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 
-	import TemplateIcon from "#lib/components/template-icon.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -37,36 +37,29 @@
 	}
 </script>
 
-<section class="panel mb-8 rounded-xl">
-	<div class="panel-head">
-		<h2 class="eyebrow flex items-center gap-1.5">
-			<Rocket class="size-3.5" />
-			Deploy an app
-		</h2>
+<PageSection title="Deploy an app">
+	{#snippet action()}
 		<a
-			class="text-accent ml-auto text-xs font-medium hover:underline"
-			href={resolve("templates")}>Browse all templates</a
+			class="text-accent font-semibold hover:underline"
+			href={resolve("templates")}>All templates</a
 		>
-	</div>
-	<div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+	{/snippet}
+	<ul
+		class="grid grid-cols-1 gap-x-14 md:grid-cols-2"
+		aria-label="One-click templates"
+	>
 		{#each templates as template (template.id)}
-			<div class="border-border flex flex-col gap-3 rounded-lg border p-3">
+			<li class="border-border flex items-center gap-4 border-b py-4">
 				<a
-					class="flex min-w-0 flex-1 items-start gap-3"
+					class="flex min-w-0 flex-1 items-center gap-3"
 					href={resolve("/(protected)/templates/[templateId]", {
 						templateId: template.id,
 					})}
 				>
-					<TemplateIcon
-						category={template.category}
-						class="size-9 shrink-0"
-						icon={template.icon}
-					/>
-					<span class="min-w-0">
-						<span class="text-text block truncate text-sm font-medium"
-							>{template.name}</span
-						>
-						<span class="text-text-muted line-clamp-2 text-xs"
+					<Mark icon={template.icon} name={template.name} />
+					<span class="flex min-w-0 flex-col">
+						<span class="truncate font-semibold">{template.name}</span>
+						<span class="text-text-subtle truncate text-xs"
 							>{template.description}</span
 						>
 					</span>
@@ -78,32 +71,18 @@
 				>
 					<input name="templateId" type="hidden" value={template.id} />
 					<Button
-						class="w-full"
+						aria-label="Quick deploy {template.name}"
 						disabled={quickDeploying !== null}
-						size="sm"
 						type="submit"
+						variant="outline"
 					>
 						{#if quickDeploying === template.id}
 							<Spinner />
-							Deploying…
-						{:else}
-							<Rocket class="size-3.5" />
-							Quick Deploy
 						{/if}
+						Deploy
 					</Button>
 				</form>
-			</div>
+			</li>
 		{/each}
-	</div>
-	<div
-		class="border-border flex flex-wrap items-center gap-2 border-t px-4 py-3"
-	>
-		<p class="text-text-muted flex-1 text-xs">
-			Not in the list? Browse all templates, or point at any Docker image.
-		</p>
-		<Button href={resolve("services/new")} size="sm" variant="outline">
-			<Plus class="size-3.5" />
-			Deploy an image
-		</Button>
-	</div>
-</section>
+	</ul>
+</PageSection>

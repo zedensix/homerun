@@ -1,15 +1,17 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, FileCode2 } from "@lucide/svelte";
+	import { FileCode2 } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
+	import { Input } from "@zedensix/ui/input";
 	import { onMount } from "svelte";
 
-	import { inputClass, labelClass } from "#lib/components/form-styles.js";
+	import Field from "#lib/components/delivery/field.svelte";
+	import EmptyState from "#lib/components/empty-state.svelte";
 	import IacScopePicker from "#lib/components/iac/scope-picker.svelte";
 	import IacToolPicker from "#lib/components/iac/tool-picker.svelte";
 	import ObjectStoreSelect from "#lib/components/object-store/select.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import type { IacTool } from "#lib/iac/tools.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -17,7 +19,7 @@
 
 	const { data } = $props();
 
-	onMount(() => title.set("New IaC project"));
+	onMount(() => title.set("New project"));
 
 	let tool = $state<IacTool>("terraform");
 	let scope = $state("");
@@ -32,136 +34,109 @@
 	const shownName = $derived(nameEdited ? name : scopeName);
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="space-y-5">
-		<a
-			class="text-text-muted hover:text-text inline-flex items-center gap-1 text-sm"
-			href={resolve("iac")}
-		>
-			<ArrowLeft class="size-4" />
-			All IaC projects
-		</a>
+<div class="page">
+	<PageHeader
+		description="It keeps the state here and compares it with what runs."
+		title="New project"
+	/>
 
-		<section class="panel rounded-md">
-			<PanelHeader
-				description="A project picks a tool, keeps its state in a bucket you choose (created if it doesn't exist) and covers a stack or a service."
-				icon={FileCode2}
-				title="New IaC project"
+	{#if data.stores.length === 0}
+		<EmptyState
+			icon={FileCode2}
+			subtitle="A project keeps its state in a bucket, so turn on object storage first."
+			title="No object storage yet"
+		>
+			<Button href={resolve("object-storage/built-in")} variant="outline"
+				>Set up object storage</Button
 			>
-				{#snippet trailing()}
-					<SaveButton
-						disabled={data.stores.length === 0}
-						form="new-iac-project"
-						saveUnchanged
-						label="Create"
-						pending={creating}
+		</EmptyState>
+	{:else}
+		<form
+			action="?/create"
+			class="flex flex-col gap-6"
+			method="POST"
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't create the project.",
+					loading: "Creating the project",
+					onSettled: () => {
+						creating = false;
+					},
+					onStart: () => {
+						creating = true;
+					},
+					onSuccess: (result) => {
+						if (typeof result?.projectId === "string") {
+							void goto(
+								resolve("/(protected)/iac/[projectId]", {
+									projectId: result.projectId,
+								}),
+							);
+						}
+					},
+					success: "Project created.",
+				}),
+			)}
+		>
+			<IacToolPicker name="tool" bind:value={tool} />
+			<div class="grid gap-6 sm:grid-cols-2">
+				<Field for="iac-scope" label="What it manages">
+					<IacScopePicker
+						id="iac-scope"
+						allowNone
+						name="scope"
+						scopes={data.scopes}
+						bind:value={scope}
 					/>
-				{/snippet}
-			</PanelHeader>
-			{#if data.stores.length === 0}
-				<p class="text-text-muted px-5 py-4 text-sm">
-					<a
-						class="text-accent hover:underline"
-						href={resolve("object-storage/built-in")}
-						>Turn on the built-in store or connect one</a
-					>
-					first: the state lives in one of its buckets.
-				</p>
-			{:else}
-				<form
-					id="new-iac-project"
-					class="space-y-5 px-5 py-4"
-					action="?/create"
-					method="POST"
-					{@attach enhanced(
-						enhanceToast({
-							error: "Couldn't create the project.",
-							loading: "Creating the project",
-							onSettled: () => {
-								creating = false;
-							},
-							onStart: () => {
-								creating = true;
-							},
-							onSuccess: (result) => {
-								if (typeof result?.projectId === "string") {
-									void goto(
-										resolve("/(protected)/iac/[projectId]", {
-											projectId: result.projectId,
-										}),
-									);
-								}
-							},
-							success: "Project created.",
-						}),
-					)}
+				</Field>
+				<Field for="iac-name" label="Name">
+					<Input
+						id="iac-name"
+						autocomplete="off"
+						name="name"
+						oninput={(event) => {
+							name = event.currentTarget.value;
+							nameEdited = true;
+						}}
+						placeholder="homelab"
+						required
+						value={shownName}
+					/>
+				</Field>
+				<Field for="iac-store" label="Store">
+					<ObjectStoreSelect
+						id="iac-store"
+						name="storeId"
+						stores={data.stores}
+						bind:value={storeId}
+					/>
+				</Field>
+				<Field
+					for="iac-bucket"
+					hint="Created if it doesn't exist."
+					label="Bucket"
 				>
-					<div>
-						<p class={labelClass}>Tool</p>
-						<IacToolPicker name="tool" bind:value={tool} />
-					</div>
-					<div class="grid gap-4 sm:grid-cols-2">
-						<div>
-							<label class={labelClass} for="iac-scope">What it manages</label>
-							<IacScopePicker
-								id="iac-scope"
-								allowNone
-								name="scope"
-								scopes={data.scopes}
-								bind:value={scope}
-							/>
-						</div>
-						<div>
-							<label class={labelClass} for="iac-name">Name</label>
-							<input
-								id="iac-name"
-								class={inputClass}
-								autocomplete="off"
-								name="name"
-								oninput={(event) => {
-									name = event.currentTarget.value;
-									nameEdited = true;
-								}}
-								placeholder="homelab"
-								required
-								value={shownName}
-							/>
-						</div>
-						<div>
-							<label class={labelClass} for="iac-store">Store</label>
-							<ObjectStoreSelect
-								id="iac-store"
-								name="storeId"
-								stores={data.stores}
-								bind:value={storeId}
-							/>
-						</div>
-						<div>
-							<label class={labelClass} for="iac-bucket">Bucket</label>
-							<input
-								id="iac-bucket"
-								class={inputClass}
-								autocomplete="off"
-								name="bucket"
-								placeholder={tool === "pulumi" ? "pulumi-state" : "tfstate"}
-								required
-							/>
-						</div>
-						<div>
-							<label class={labelClass} for="iac-prefix"
-								>Folder in the bucket</label
-							>
-							<input
-								id="iac-prefix"
-								class={inputClass}
-								autocomplete="off"
-								name="prefix"
-								placeholder="Optional, e.g. iac"
-							/>
-						</div>
-					</div>
-				</form>
-			{/if}
-		</section>
-	</div>
+					<Input
+						id="iac-bucket"
+						autocomplete="off"
+						name="bucket"
+						placeholder={tool === "pulumi" ? "pulumi-state" : "tfstate"}
+						required
+					/>
+				</Field>
+				<Field for="iac-prefix" label="Folder in the bucket" optional>
+					<Input
+						id="iac-prefix"
+						autocomplete="off"
+						name="prefix"
+						placeholder="iac"
+					/>
+				</Field>
+			</div>
+			<div class="flex gap-2">
+				<Button disabled={creating} type="submit">Create project</Button>
+				<Button href={resolve("iac")} variant="ghost">Cancel</Button>
+			</div>
+		</form>
+	{/if}
 </div>

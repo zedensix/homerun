@@ -10,15 +10,15 @@ to push tags.
 Create the service from the repo, picked from a
 [connected git provider](git-providers.md) so Homerun registers the webhook
 itself. Point its branch at `main` and give it its real domain
-(`app.example.com`) on the Networking tab. This service becomes **stable**.
+(`app.example.com`) on the Networking page. This service becomes **stable**.
 
 ## 2. Turn release channels on
 
-![Environments & Revisions → Channels with release channels ticked and a canary domain filled in](images/release-channels-tab.webp)
+![Deployments → Channels with release channels ticked and a canary domain filled in](images/release-channels-tab.webp)
 
-In the service's **Environments & Revisions → Channels** section: tick **Enable
-release channels**, keep the canary branch `main` and the tag pattern `v*`, set
-the canary domain to `canary.example.com`, save. Or from a terminal:
+In the service's **Deployments → Channels** section: tick **Enable release
+channels**, keep the canary branch `main` and the tag pattern `v*`, set the
+canary domain to `canary.example.com`, save. Or from a terminal:
 
 ```bash
 homerun services channels enable app --branch main --tags 'v*' --canary-domain canary.example.com
@@ -94,16 +94,16 @@ homerun deploy app --environment stable
 ```
 
 Stable builds the ref it last deployed, so in that setup set the service's
-branch to the new tag first (Environments & Revisions → Source, or
-`PATCH /api/v1/services/{id}` with `gitRef`).
+branch to the new tag first (Settings → Source, or `PATCH /api/v1/services/{id}`
+with `gitRef`).
 
 ## 4. Rolling back
 
-![A service's Environments & Revisions → Revisions](images/revisions.webp)
+![A service's Deployments → History](images/revisions.webp)
 
 Stable and canary are separate services with their own revisions. To roll stable
-back, open the stable service's **Revisions** section and **Deploy this
-revision** on the previous one, or:
+back, open the stable service's **Deployments** tab and **Roll back** on the
+previous one, or:
 
 ```bash
 homerun services rollback app

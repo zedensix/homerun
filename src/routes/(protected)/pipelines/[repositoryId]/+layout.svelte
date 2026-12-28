@@ -1,16 +1,12 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import {
-		ExternalLink,
-		LayoutGrid,
-		RefreshCw,
-		Settings,
-	} from "@lucide/svelte";
+	import { ExternalLink, RefreshCw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 
 	import Alert from "#lib/components/alert.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import TabNav from "#lib/components/tab-nav.svelte";
 	import { GIT_PROVIDER_KIND_LABELS } from "#lib/git/provider-kinds.js";
 	import { title } from "#lib/store/title.js";
@@ -30,100 +26,83 @@
 	);
 
 	const tabs = $derived([
-		{
-			description: "CI runs, durations and success rates",
-			href: overviewHref,
-			icon: LayoutGrid,
-			id: "overview",
-			label: "Overview",
-			summary: repo.pipelinesSyncedAt
-				? `Synced ${timeAgo(repo.pipelinesSyncedAt)}`
-				: "Not synced yet",
-		},
+		{ href: overviewHref, id: "overview", label: "Runs" },
 		{
 			href: resolve("/(protected)/pipelines/[repositoryId]/settings", {
 				repositoryId: repo.id,
 			}),
-			description: "Linked services, the CI webhook and danger zone",
-			icon: Settings,
 			id: "settings",
 			label: "Settings",
-			summary: `${data.linkedServices.length} linked ${data.linkedServices.length === 1 ? "service" : "services"}`,
 		},
 	]);
 
-	const activeTabId = $derived(
-		tabs.findLast((tab) => page.url.pathname.startsWith(tab.href))?.id ?? "",
+	const summary = $derived(
+		[
+			!repo.pipelinesEnabled
+				? "Sync is off."
+				: repo.pipelinesSyncedAt
+					? `Synced ${timeAgo(repo.pipelinesSyncedAt)}.`
+					: "Not synced yet.",
+			data.linkedServices.length
+				? `Linked to ${data.linkedServices.map((linked) => linked.name).join(", ")}.`
+				: null,
+		]
+			.filter(Boolean)
+			.join(" "),
 	);
 
 	let syncing = $state(false);
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-		<div class="min-w-0">
-			<h1
-				class="text-text flex items-center gap-2 text-lg font-semibold tracking-tight"
-			>
-				<span class="truncate">{repo.fullName}</span>
-				<a
-					class="text-text-subtle hover:text-accent"
-					aria-label="Open on {GIT_PROVIDER_KIND_LABELS[repo.providerKind]}"
+{#if page.params.runId}
+	{@render children()}
+{:else}
+	<div class="page">
+		<PageHeader description={summary} title={repo.fullName}>
+			{#snippet actions()}
+				<Button
 					href={repo.webUrl}
 					rel="noopener noreferrer"
 					target="_blank"
+					variant="outline"
 				>
 					<ExternalLink class="size-4" />
-				</a>
-			</h1>
-			<p class="text-text-muted mt-0.5 text-sm">
-				{GIT_PROVIDER_KIND_LABELS[repo.providerKind]}
-				· {repo.pipelinesEnabled ? "synced every five minutes" : "sync off"}
-				{#if repo.pipelinesSyncedAt}
-					· last {timeAgo(repo.pipelinesSyncedAt)}
-				{/if}
-				{#if data.linkedServices.length}
-					· linked to {data.linkedServices
-						.map((linked) => linked.name)
-						.join(", ")}
-				{/if}
-			</p>
-		</div>
-		<form
-			action="{overviewHref}?/sync"
-			method="POST"
-			{@attach enhanced(
-				queuedJobToast({
-					error: "Couldn't queue the sync.",
-					loading: "Queueing the sync",
-					onSettled: () => {
-						syncing = false;
-					},
-					onStart: () => {
-						syncing = true;
-					},
-					success: "Sync queued: its log follows under Scheduling.",
-				}),
-			)}
+					Open on {GIT_PROVIDER_KIND_LABELS[repo.providerKind]}
+				</Button>
+				<form
+					action="{overviewHref}?/sync"
+					method="POST"
+					{@attach enhanced(
+						queuedJobToast({
+							error: "Couldn't queue the sync.",
+							loading: "Queueing the sync",
+							onSettled: () => {
+								syncing = false;
+							},
+							onStart: () => {
+								syncing = true;
+							},
+							success: "Sync queued.",
+						}),
+					)}
+				>
+					<Button disabled={syncing} type="submit">
+						{#if syncing}<Spinner />{:else}<RefreshCw class="size-4" />{/if}
+						Sync now
+					</Button>
+				</form>
+			{/snippet}
+		</PageHeader>
+
+		{#if repo.pipelinesError}
+			<Alert title="The last sync failed.">{repo.pipelinesError}</Alert>
+		{/if}
+
+		<TabNav
+			active={page.url.pathname.endsWith("/settings") ? "settings" : "overview"}
+			{tabs}
 		>
-			<Button disabled={syncing} size="sm" type="submit" variant="outline">
-				{#if syncing}
-					<Spinner />
-				{:else}
-					<RefreshCw class="size-4" />
-				{/if}
-				Sync now
-			</Button>
-		</form>
+			{@render children()}
+		</TabNav>
 	</div>
-
-	{#if repo.pipelinesError}
-		<Alert class="mb-5" title="The last sync failed."
-			>{repo.pipelinesError}</Alert
-		>
-	{/if}
-
-	<TabNav active={activeTabId} {tabs}>
-		{@render children()}
-	</TabNav>
-</div>
+{/if}

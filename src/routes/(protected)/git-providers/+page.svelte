@@ -1,24 +1,43 @@
 <script lang="ts">
-	import { refreshAll } from "$app/navigation";
+	import { goto, refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { GitBranch, Link2, Plus, RefreshCw, Unlink } from "@lucide/svelte";
+	import {
+		GitBranch,
+		Link2,
+		Plus,
+		RefreshCw,
+		Settings,
+		Unlink,
+	} from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 
-	import CopyBox from "#lib/components/copy/box.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity/list.svelte";
+	import RepoCount from "#lib/components/git/repo-count.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { disconnectGitProvider } from "#lib/remote/git-repos.remote.js";
 	import { title } from "#lib/store/title.js";
 	import { toastError } from "#lib/ui/toast.js";
-	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set("Git Providers"));
+	onMount(() => title.set("Git providers"));
 
-	const view = new ViewMode("git-providers");
+	type Provider = (typeof data.providers)[number];
+
+	const PUBLIC_HOSTS: Record<Provider["kind"], string> = {
+		bitbucket: "bitbucket.org",
+		gitea: "",
+		github: "github.com",
+		gitlab: "gitlab.com",
+	};
 
 	async function disconnectCallback(providerId: string) {
 		await disconnectGitProvider(providerId);
@@ -33,130 +52,128 @@
 		});
 	}
 
-	const rows = $derived(
-		data.providers.map((provider) => ({
-			connected: data.connectedProviderIds.includes(provider.id),
-			callbackUrl:
-				data.canWrite &&
-				provider.kind !== "github" &&
-				!data.connectedProviderIds.includes(provider.id)
-					? callbackUrlFor(provider.id)
-					: null,
-			enabled: provider.enabled,
-			href: resolve("/(protected)/git-providers/[providerId]", {
-				providerId: provider.id,
-			}),
-			id: provider.id,
-			name: provider.name,
-			subtitle: `${provider.kind}${provider.baseUrl ? ` · ${provider.baseUrl}` : ""}`,
-			title: provider.name,
-		})),
-	);
-	type ProviderRow = (typeof rows)[number];
+	/** The line under a provider's name: its server, or the account on it when that is the public one. */
+	function detailOf(provider: Provider): string {
+		const host = provider.baseUrl?.replace(/^https?:\/\//, "");
+		return host || provider.account || PUBLIC_HOSTS[provider.kind];
+	}
 
-	function callbackUrlFor(providerId: string): string {
-		if (typeof window === "undefined") {
-			return "";
-		}
-		return `${window.location.origin}/api/v1/git-providers/${providerId}/callback`;
+	/** Leaves for the provider's own site, to authorize this account. */
+	function connect(providerId: string) {
+		window.location.assign(`/api/v1/git-providers/${providerId}/connect`);
 	}
 </script>
 
-{#snippet media(_provider: ProviderRow)}
-	<div
-		class="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-md"
-	>
-		<GitBranch class="size-5" />
-	</div>
-{/snippet}
-
-{#snippet details(provider: ProviderRow)}
-	{#if provider.callbackUrl}
-		<div class="flex flex-col gap-1">
-			<p class="text-text-muted text-xs">
-				Callback URL for this provider's OAuth App
-			</p>
-			<CopyBox
-				class="bg-surface-3"
-				label="the callback URL"
-				value={provider.callbackUrl}
-			/>
-		</div>
-	{/if}
-{/snippet}
-
-{#snippet badge(provider: ProviderRow)}
-	{#if !provider.enabled}
-		<span
-			class="bg-surface-2 text-text-subtle shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold"
-		>
-			Disabled
-		</span>
-	{:else if provider.connected}
-		<span
-			class="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[0.65rem] font-semibold text-emerald-600 dark:text-emerald-400"
-		>
-			Connected
-		</span>
-	{/if}
-{/snippet}
-
-{#snippet actions(provider: ProviderRow)}
-	{#if provider.connected}
-		{#if provider.enabled}
-			<Button
-				href={`/api/v1/git-providers/${provider.id}/connect`}
-				size="sm"
-				variant="outline"
-			>
-				<RefreshCw class="size-4" />
-				Reconnect
-			</Button>
-		{/if}
+{#snippet actions(provider: Provider)}
+	{#if provider.enabled && !provider.account}
 		<Button
-			onclick={() => handleDisconnect(provider.id)}
-			size="sm"
-			type="button"
+			href={`/api/v1/git-providers/${provider.id}/connect`}
 			variant="outline"
 		>
-			<Unlink class="size-4" />
-			Disconnect
-		</Button>
-	{:else if provider.enabled}
-		<Button href={`/api/v1/git-providers/${provider.id}/connect`} size="sm">
 			<Link2 class="size-4" />
 			Connect
 		</Button>
+	{:else if provider.account || data.canWrite}
+		<RowMenu label="Actions for {provider.name}">
+			{#if provider.enabled}
+				<DropdownMenu.Item onSelect={() => connect(provider.id)}>
+					<RefreshCw class="size-4" />
+					Reconnect
+				</DropdownMenu.Item>
+			{/if}
+			{#if data.canWrite}
+				<DropdownMenu.Item
+					onSelect={() =>
+						goto(
+							resolve("/(protected)/git-providers/[providerId]/settings", {
+								providerId: provider.id,
+							}),
+						)}
+				>
+					<Settings class="size-4" />
+					Settings
+				</DropdownMenu.Item>
+			{/if}
+			{#if provider.account}
+				<DropdownMenu.Item
+					onSelect={() => handleDisconnect(provider.id)}
+					variant="destructive"
+				>
+					<Unlink class="size-4" />
+					Disconnect
+				</DropdownMenu.Item>
+			{/if}
+		</RowMenu>
 	{/if}
 {/snippet}
 
-<div class="p-5 md:p-6">
-	<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-				Git Providers
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				Connect a git hosting account (GitHub, GitLab, self-hosted Gitea,
-				Bitbucket) so a git-based service's Source tab can browse your repos
-				instead of pasting a raw URL : no personal access token needed.
-			</p>
-		</div>
-		{#if data.canWrite}
-			<Button href={resolve("git-providers/new")}>
-				<Plus class="size-4" />
-				New provider
-			</Button>
-		{/if}
-	</div>
+<div class="page">
+	<PageHeader
+		description="Connect an account to pick repositories instead of pasting URLs."
+		title="Git providers"
+	>
+		{#snippet actions()}
+			{#if data.canWrite}
+				<Button href={resolve("git-providers/new")}>
+					<Plus class="size-4" />
+					Add a provider
+				</Button>
+			{/if}
+		{/snippet}
+	</PageHeader>
 
 	{#if data.providers.length === 0}
 		<EmptyState
 			icon={GitBranch}
-			subtitle="Add one to browse repos when creating a git-based service."
-			title="No git providers configured"
+			subtitle="Add one to pick a repository when you deploy from git."
+			title="No git providers yet"
 		/>
 	{:else}
-		<EntityList {actions} {badge} {details} items={rows} {media} {view} />
+		<TableFrame label="Git providers">
+			<thead>
+				<tr>
+					<th class="w-[38%]" scope="col">Provider</th>
+					<th class="w-[20%]" scope="col">Repositories</th>
+					<th class="w-[26%]" scope="col">Status</th>
+					<th class="w-[16%]" scope="col"
+						><span class="sr-only">Actions</span></th
+					>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.providers as provider (provider.id)}
+					<tr data-row>
+						<th scope="row">
+							<TableName
+								detail={detailOf(provider)}
+								href={resolve("/(protected)/git-providers/[providerId]", {
+									providerId: provider.id,
+								})}
+								name={provider.name}
+							>
+								{#snippet mark()}
+									<Mark brand={provider.kind} name={provider.name} />
+								{/snippet}
+							</TableName>
+						</th>
+						<td>
+							{#if provider.account}
+								<RepoCount providerId={provider.id} />
+							{/if}
+						</td>
+						<td>
+							{#if !provider.enabled}
+								<State label="Disabled" tone="off" />
+							{:else if provider.account}
+								<State label="Connected" tone="ok" />
+							{:else}
+								<State label="Not connected" tone="off" />
+							{/if}
+						</td>
+						<td class="text-right!">{@render actions(provider)}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</TableFrame>
 	{/if}
 </div>

@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { Clock } from "@lucide/svelte";
-
-	import CheckBox from "#lib/components/check-box.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import ScheduleField from "#lib/components/schedule-field.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import SettingsToggle from "#lib/components/settings/toggle.svelte";
+	import SettingsToggles from "#lib/components/settings/toggles.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -20,26 +19,21 @@
 
 	const { cronError, svc }: Props = $props();
 
+	let enabled = $derived(svc.cronEnabled);
 	let submitting = $state(false);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader icon={Clock} title="Auto-redeploy schedule">
-		{#snippet description()}
-			Periodically repull the image and redeploy : useful for tracking a
-			<code>:latest</code>
-			tag. Disabled by default.
-		{/snippet}
-		{#snippet trailing()}
-			<SaveButton form="auto-redeploy" pending={submitting} />
-		{/snippet}
-	</PanelHeader>
+{#snippet description()}
+	Pulls the image again and redeploys, for a tag that moves like
+	<code>latest</code>.
+	{#if svc.cronLastRunAt}Last run {timeAgo(svc.cronLastRunAt)}.{/if}
+{/snippet}
 
-	<form
+<PageSection class="gap-7" {description} title="Auto-redeploy schedule">
+	<SettingsForm
 		id="auto-redeploy"
 		action="?/updateCron"
-		class="space-y-3 p-5"
-		method="POST"
+		disabled={submitting}
 		{@attach enhanced(
 			enhanceToast({
 				error: "Check the schedule for errors.",
@@ -54,26 +48,23 @@
 			}),
 		)}
 	>
+		<SettingsToggles>
+			<SettingsToggle
+				id="cronEnabled"
+				label="Redeploy on a schedule"
+				name="cronEnabled"
+				bind:checked={enabled}
+			/>
+		</SettingsToggles>
+		<div hidden={!enabled}>
+			<ScheduleField
+				id="cronSchedule"
+				name="cronSchedule"
+				value={svc.cronSchedule}
+			/>
+		</div>
 		{#if cronError}
-			<p class="mt-1.5 text-xs text-red-500">{cronError}</p>
+			<p class="text-bad text-xs">{cronError}</p>
 		{/if}
-
-		<CheckBox
-			checked={svc.cronEnabled}
-			helperText="Automatically re-deploy this app"
-			id="cronEnabled"
-			label="Enable auto-redeploy"
-			name="cronEnabled"
-		/>
-		<ScheduleField
-			id="cronSchedule"
-			name="cronSchedule"
-			value={svc.cronSchedule}
-		/>
-		{#if svc.cronLastRunAt}
-			<p class="text-text-subtle text-xs">
-				Last run {timeAgo(svc.cronLastRunAt)}.
-			</p>
-		{/if}
-	</form>
-</section>
+	</SettingsForm>
+</PageSection>

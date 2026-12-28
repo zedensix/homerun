@@ -4,7 +4,7 @@
 
 	import AsyncBlock from "#lib/components/async-block.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { getOrphanBackups } from "#lib/remote/backups.remote.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -27,16 +27,14 @@
 	}
 </script>
 
-<section class="panel mb-6 rounded-md">
-	<PanelHeader
-		description="Backups of volumes that were deleted without them. No cleanup reaches them: they stay here until deleted."
-		icon={Ghost}
-		title="Orphaned backups"
-	/>
-	<div class="p-5">
+<PageSection
+	description="Left behind by volumes deleted without their backups. Nothing cleans them up."
+	title="Orphaned backups"
+>
+	<div>
 		{#if !orphans}
-			<Button onclick={() => (looking = true)} size="sm" variant="outline">
-				<Ghost class="size-3.5" />
+			<Button onclick={() => (looking = true)} variant="outline">
+				<Ghost class="size-4" />
 				Look for orphaned backups
 			</Button>
 		{:else}
@@ -51,11 +49,11 @@
 						),
 					)}
 					{#if repositories.length === 0}
-						<p class="text-text-muted text-sm">
+						<p class="text-text-muted">
 							None: every backup here belongs to a volume that still exists.
 						</p>
 					{:else}
-						<ul class="divide-border divide-y text-sm">
+						<ul class="border-border divide-border divide-y border-y">
 							{#each repositories as repository (repository.path)}
 								<li class="flex items-center justify-between gap-3 py-2">
 									<span class="text-text min-w-0 truncate font-mono text-xs">
@@ -67,7 +65,7 @@
 										</span>
 									{:else}
 										<Button
-											class="shrink-0 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+											class="shrink-0 text-bad"
 											disabled={deleting}
 											onclick={() => requestDelete([repository.path])}
 											size="sm"
@@ -127,7 +125,7 @@
 			{/each}
 		</form>
 	</div>
-</section>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={confirmOpen}

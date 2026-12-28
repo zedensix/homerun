@@ -1,72 +1,64 @@
 <script lang="ts">
-	import { AlertTriangle } from "@lucide/svelte";
+	import { CircleCheck } from "@lucide/svelte";
 	import { onMount } from "svelte";
 
+	import EmptyState from "#lib/components/empty-state.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
 	import { title } from "#lib/store/title.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
 
-	import ClearErrorsForm from "../clear-errors-form.svelte";
-	import DismissedErrorsBar from "../dismissed-errors-bar.svelte";
+	import LogToolbar from "../log-toolbar.svelte";
 
 	const { data } = $props();
 
-	onMount(() => title.set(`${data.serviceLabel} · Application errors`));
+	onMount(() => title.set(`${data.serviceLabel} · Homerun's own errors`));
 </script>
 
-<DismissedErrorsBar dismissal={data.dismissal} serviceId={data.service.id} />
-
-<section class="panel rounded-md">
-	<div class="border-border flex items-center gap-2 border-b px-5 py-4">
-		<AlertTriangle class="text-text-muted size-4" />
-		<h2 class="eyebrow">
-			Application errors
-			{#if data.appLogs.length > 0}
-				<span class="text-text-muted ml-1 text-xs font-normal"
-					>({data.appLogs.length})</span
-				>
-			{/if}
-		</h2>
-	</div>
+<div class="flex flex-col gap-5">
+	<LogToolbar
+		clearable={data.appLogs.length > 0}
+		dismissal={data.dismissal}
+		serviceId={data.service.id}
+	/>
 
 	{#if data.appLogs.length === 0}
-		<div class="flex flex-col items-center justify-center py-12 text-center">
-			<p class="text-text-muted text-sm font-medium">
-				No app-level errors logged for this service 🎉
-			</p>
-		</div>
+		<EmptyState
+			icon={CircleCheck}
+			subtitle="What Homerun itself couldn't do for this service shows up here."
+			title="No errors"
+		/>
 	{:else}
-		<div class="divide-border divide-y">
-			{#each data.appLogs as log (log.id)}
-				<div class="px-5 py-3">
-					<div class="flex items-center gap-2">
-						<span
-							class="
-                rounded px-1.5 py-0.5 text-[0.65rem] font-semibold uppercase {log.level ===
-							'error'
-								? 'bg-red-500/10 text-red-500'
-								: 'bg-yellow-500/10 text-yellow-600'}
-              "
+		<TableFrame label="Homerun's errors about this service, newest first">
+			<thead>
+				<tr>
+					<th class="w-[60%]" scope="col">Message</th>
+					<th class="w-[14%]" scope="col">Level</th>
+					<th class="w-[13%]" scope="col">From</th>
+					<th class="w-[13%]" scope="col">When</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.appLogs as log (log.id)}
+					<tr>
+						<th class="font-mono text-xs wrap-anywhere" scope="row"
+							>{log.message}</th
 						>
-							{log.level}
-						</span>
-						{#if log.scope}
-							<span class="text-text-muted text-xs font-medium"
-								>{log.scope}</span
-							>
-						{/if}
-						<span class="text-text-subtle text-xs"
-							>{timeAgo(log.createdAt)}</span
+						<td>
+							<State
+								label={log.level === "error" ? "Error" : "Warning"}
+								tone={log.level === "error" ? "bad" : "busy"}
+							/>
+						</td>
+						<td>{log.scope ?? ""}</td>
+						<td
+							class="whitespace-nowrap"
+							title={new Date(log.createdAt).toLocaleString()}
+							>{timeAgo(log.createdAt)}</td
 						>
-					</div>
-					<p class="text-text mt-1 font-mono text-xs break-all">
-						{log.message}
-					</p>
-				</div>
-			{/each}
-		</div>
+					</tr>
+				{/each}
+			</tbody>
+		</TableFrame>
 	{/if}
-</section>
-
-{#if data.appLogs.length > 0}
-	<ClearErrorsForm />
-{/if}
+</div>

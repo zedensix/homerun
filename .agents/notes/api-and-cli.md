@@ -370,23 +370,14 @@ rather than only ever clearing the local file; verified live in that same suite,
 which re-uses the revoked key against `GET /services` afterwards and asserts
 `401`.
 
-## API Docs page (`(protected)/api-docs/`)
+## API docs page (`(protected)/api-docs/`)
 
-A dashboard page (own nav item, "API Docs", not admin-only) rendering the live
-`/api/v1/openapi.json` spec via `swagger-ui-dist` (npm dependency, not a CDN
-script, this is a self-hosted app, so the docs UI shouldn't need outbound
-internet to render). `swagger-ui-bundle.js` is dynamically imported inside
-`onMount()`, not at module scope, it touches `window`/`document` at call time,
-which would crash SvelteKit's SSR pass otherwise. "Try it out" requests aren't
-authenticated by the dashboard's own cookie session (Swagger UI makes its own
-`fetch` calls, doesn't share credentials with the page), the page's own copy
-says so; a real request there needs a pasted `x-api-key`. **Verified live**: the
-page server-renders 200 (not a crash/error boundary) for a real signed-in user,
-with the expected `swagger-ui` CSS/container markup present, client-side widget
-initialization itself wasn't verified in a real browser (the Playwright suite
-that now exists, see below, doesn't cover this page), just that nothing crashes
-and the wiring (dynamic import location, CSS import, container ref) matches
-Swagger UI's own documented embed pattern.
+A dashboard page rendering the live `/api/v1/openapi.json` spec with the app's
+own components, no Swagger UI. `src/lib/openapi/reference.ts` turns the document
+into the grouped endpoint list and one endpoint's reference (parameters, a
+`curl` request, a sample response built from the schemas). The page's `load`
+picks the endpoint from `?endpoint=<operationId>`, `get_services` by default, so
+only one endpoint's reference is sent at a time.
 
 ## Infrastructure as code (`src/lib/iac/`, `terraform/provider/`, `(protected)/iac/`)
 

@@ -1,9 +1,7 @@
 <script lang="ts">
-	import { Plug } from "@lucide/svelte";
-
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import PublishedPortsFields from "#lib/components/published-ports-fields.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import type { PublishedPort } from "#lib/service/published-ports.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -21,30 +19,20 @@
 	let submitting = $state(false);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="Bind a port on this machine straight to the container, for what Traefik can't route by domain : UDP (VPN, game servers, DNS) or raw TCP (SSH, databases). Clients reach it at any hostname pointing at this machine, on the host port."
-		icon={Plug}
-		title="Published ports"
-	>
-		{#snippet trailing()}
-			{#if svc.networkMode !== "host"}
-				<SaveButton form="service-published-ports" pending={submitting} />
-			{/if}
-		{/snippet}
-	</PanelHeader>
-
+<PageSection
+	class="gap-7"
+	description="Opens a port of this machine straight to the container, for what Traefik can't route by domain: a VPN, a game server, SSH or a database. A service with published ports stops its old container before starting the new one."
+	title="Published ports"
+>
 	{#if svc.networkMode === "host"}
-		<p class="text-text-muted p-5 text-sm">
-			Host networking already exposes every port the container listens on :
-			there's nothing to publish.
+		<p class="text-text-muted">
+			Host networking already opens every port the container listens on.
 		</p>
 	{:else}
-		<form
+		<SettingsForm
 			id="service-published-ports"
 			action="?/updatePublishedPorts"
-			class="space-y-3 p-5"
-			method="POST"
+			disabled={submitting}
 			{@attach enhanced(
 				enhanceToast({
 					error: "Couldn't save the published ports.",
@@ -63,11 +51,6 @@
 				defaultContainerPort={svc.containerPort}
 				ports={svc.publishedPorts}
 			/>
-
-			<p class="text-text-subtle text-xs">
-				Redeploy for changes to take effect. A service with published ports
-				stops its old container before starting the new one.
-			</p>
-		</form>
+		</SettingsForm>
 	{/if}
-</section>
+</PageSection>

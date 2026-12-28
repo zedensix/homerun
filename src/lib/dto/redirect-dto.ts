@@ -53,7 +53,7 @@ export class RedirectDTO extends BaseDTO<Redirect> {
 		return rows.map((row) => new RedirectDTO(row));
 	}
 
-	/** One page of `list`, searched server-side, plus the unpaged total. */
+	/** One page of `list`, searched server-side and narrowed to the ones turned off by the `state` filter, plus the unpaged total. */
 	static async listPaged(query: ListQuery): Promise<PagedResult<RedirectDTO>> {
 		const conditions: SQL[] = [];
 		const search = searchCondition(query.q, [
@@ -62,6 +62,9 @@ export class RedirectDTO extends BaseDTO<Redirect> {
 		]);
 		if (search) {
 			conditions.push(search);
+		}
+		if (query.filters.state?.includes("off")) {
+			conditions.push(eq(redirect.enabled, false));
 		}
 		const where = and(...conditions);
 

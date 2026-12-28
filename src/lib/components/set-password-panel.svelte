@@ -140,7 +140,7 @@
 						bind:value={confirm}
 					/>
 					{#if mismatch}
-						<p class="mt-1 text-xs text-red-500">Passwords don't match.</p>
+						<p class="mt-1 text-xs text-bad">Passwords don't match.</p>
 					{/if}
 				</div>
 				<div class="flex justify-end">

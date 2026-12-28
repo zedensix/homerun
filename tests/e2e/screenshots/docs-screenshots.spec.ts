@@ -20,6 +20,7 @@ const PASSWORD = "a-real-strong-password-123";
 const BASE_DOMAIN = "example.com";
 
 const seeded: Seeded = {
+	domainPath: "/dns",
 	stackId: null,
 	serviceIds: {},
 };
@@ -73,18 +74,16 @@ const SEEDS: Seed[] = [
 const SHOTS: Shot[] = [
 	{
 		doc: "/",
-		expect: /Good (morning|afternoon|evening)/,
+		expect: /Everything is fine|needs? you/,
 		name: "hero",
 		path: () => "/",
 		prepare: async (page) => {
-			await expect(
-				page.getByRole("heading", { name: "Traffic" }),
-			).toBeVisible();
+			await expect(page.getByText("Recent deployments").first()).toBeVisible();
 		},
 	},
 	{
 		doc: "/ (Ctrl+K)",
-		expect: /Good (morning|afternoon|evening)/,
+		expect: /Everything is fine|needs? you/,
 		name: "search",
 		path: () => "/",
 		prepare: async (page) => {
@@ -107,13 +106,13 @@ const SHOTS: Shot[] = [
 	},
 	{
 		doc: "/services/:id/observability/logs",
-		expect: /Reconnect/i,
+		expect: /Last hour/,
 		name: "logs",
 		path: () => `/services/${seeded.serviceIds.web}/observability/logs`,
 	},
 	{
 		doc: "/services/:id/environments/revisions",
-		expect: /Revisions/i,
+		expect: /Took/,
 		name: "revisions",
 		path: () => `/services/${seeded.serviceIds.web}/environments/revisions`,
 	},
@@ -143,7 +142,7 @@ const SHOTS: Shot[] = [
 	},
 	{
 		doc: "/services/new",
-		expect: /Deploy a Service/i,
+		expect: /Deploy a service/i,
 		name: "deploy",
 		path: () => "/services/new",
 	},
@@ -163,7 +162,7 @@ const SHOTS: Shot[] = [
 		doc: "/dns",
 		expect: /example\.com/i,
 		name: "dns",
-		path: () => "/dns",
+		path: () => seeded.domainPath,
 	},
 	{
 		doc: "/dns/providers",
@@ -183,7 +182,7 @@ const SHOTS: Shot[] = [
 	},
 	{
 		doc: "/api-docs",
-		expect: /API Docs/i,
+		expect: /API docs/i,
 		name: "api-docs",
 		path: () => "/api-docs",
 	},
@@ -221,20 +220,20 @@ const SHOTS: Shot[] = [
 	},
 	{
 		doc: "/services/:id/observability",
-		expect: /Avg response time/i,
+		expect: /Response time/,
 		name: "monitoring",
 		path: () => `/services/${seeded.serviceIds.web}/observability`,
 		prepare: waitForMonitoring,
 	},
 	{
 		doc: "/stacks/:id/monitoring",
-		expect: /By service/i,
+		expect: /Busiest services/,
 		name: "stack-monitoring",
 		path: () => `/stacks/${seeded.stackId}/monitoring`,
 	},
 	{
 		doc: "/monitoring",
-		expect: /By service/i,
+		expect: /Busiest services/,
 		name: "instance-monitoring",
 		path: () => "/monitoring",
 	},
@@ -318,11 +317,9 @@ function pick(form: string, name: string): (page: Page) => Promise<void> {
 async function waitForMonitoring(page: Page): Promise<void> {
 	await expect(async () => {
 		await page.reload();
-		await expect(page.getByText("Avg CPU").first()).toBeVisible();
-		await expect(page.getByText("No samples in this range")).toHaveCount(0);
-		await expect(
-			page.getByText("No requests recorded in this range"),
-		).toHaveCount(0);
+		await expect(page.getByRole("heading", { name: "CPU" })).toBeVisible();
+		await expect(page.getByText("No readings in this range.")).toHaveCount(0);
+		await expect(page.getByText("No requests in this range.")).toHaveCount(0);
 	}).toPass({ intervals: [5000], timeout: 150_000 });
 }
 
@@ -441,6 +438,9 @@ test.describe("signed in", () => {
 			headers: { origin: E2E_BASE_URL, "x-sveltekit-action": "true" },
 		});
 		expect(added.ok(), `adding ${BASE_DOMAIN}: ${added.status()}`).toBeTruthy();
+		await page.goto("/dns");
+		await expect(page).toHaveURL(/\/dns\/domains\//);
+		seeded.domainPath = new URL(page.url()).pathname;
 	});
 
 	test("deploys the ones that should be running", async ({ page }) => {

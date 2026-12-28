@@ -20,7 +20,7 @@ for people who'd rather manage settings as code.
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **General**    | Base domain, Services subdomain, Use HTTPS, Dashboard URL, the login wall's auth-check URL, cross-subdomain cookies, the default [interface mode](ui-modes.md), [resource limits](dashboard.md), and the [release channel](upgrading.md#release-channels) |
 | **Docker**     | Docker socket path, the shared network name, [image scanning](image-scanning.md) and its block policy, orchestration mode ([swarm](swarm-mode.md) or standalone)                                                                                          |
-| **Networking** | Traefik entrypoint, cert resolver, ACME email, the dynamic-config directory, and the [HTTP cache](networking.md#response-cache). [DNS automation](dns-automation.md) (Cloudflare or Pangolin) has its own DNS page under Integrations                     |
+| **Networking** | Traefik entrypoint, cert resolver, ACME email, the dynamic-config directory, and the [HTTP cache](networking.md#response-cache). [DNS automation](dns-automation.md) (Cloudflare or Pangolin) has its own DNS page under Networking                       |
 | **TLS**        | One certificate for the base domain and its subdomains, served instead of Let's Encrypt (a Cloudflare origin certificate, say), see [One certificate for the whole instance](networking.md#one-certificate-for-the-whole-instance)                        |
 | **Email**      | SMTP host/port/user/password/TLS/from address, used for invite emails and email-change confirmations, with a "Send test email" button once saved                                                                                                          |
 | **Migrate**    | Import applications, compose stacks and databases from Dokploy or Coolify, see [Migrating from Dokploy or Coolify](migrating-from-dokploy-or-coolify.md)                                                                                                  |
@@ -36,11 +36,10 @@ and the helper text under it shows the resulting origin.
 Sign-in methods, and the instance-wide two-factor and passkey requirements, live
 on their own **Authentication** page rather than a `/settings` tab, see
 [Authentication providers](authentication-providers.md). Git hosting accounts
-live on **Git Providers**, see [Connecting a git provider](git-providers.md).
+live on **Git providers**, see [Connecting a git provider](git-providers.md).
 The built-in registry's own auth toggle and public hostname live on its own
-**Docker Registry** page's Settings tab, see
-[Docker Registry](registry.md#settings). Per-account preferences (theme, accent
-colour) live on your profile, not here.
+**Registries** page's Settings, see [Docker Registry](registry.md#settings).
+Per-account preferences (theme, accent colour) live on your profile, not here.
 
 Secrets you enter here, SMTP passwords, OAuth client secrets, DNS provider and
 Pangolin tokens, are encrypted at rest with a key derived from `AUTH_SECRET`.
@@ -210,7 +209,7 @@ mode, DNS automation (Cloudflare and Pangolin), and OAuth/OIDC sign-in
 providers. They hold secrets or live state that belongs in the encrypted
 database row rather than a plaintext file on disk. An `auth.oauthProviders` key
 left in `homerun.yaml` from an older version is ignored; add those providers on
-the Authentication page instead. A brand new instance starts in swarm mode when
+**Settings → Sign-in** instead. A brand new instance starts in swarm mode when
 its Docker daemon is already a rootful swarm manager (what the installer sets
 up) and in standalone mode otherwise; after that the mode only changes from
 Settings → Docker.
@@ -231,11 +230,11 @@ change afterwards, and nothing it leaves out that you have to go find in a file.
 Saving a broken OAuth provider (an unreachable or invalid discovery URL) used to
 be able to lock the entire instance out, the auth layer validates every
 configured provider on every request that touches auth, including a plain page
-load. The Authentication page now validates a discovery URL before saving
-anything, and session lookups degrade to "signed out" rather than a hard error
-on any other auth failure, so `/settings` stays reachable to fix whatever's
-wrong. If you're editing the database by hand rather than going through the UI,
-keep this in mind.
+load. The provider pages validate a discovery URL before saving anything, and
+session lookups degrade to "signed out" rather than a hard error on any other
+auth failure, so `/settings` stays reachable to fix whatever's wrong. If you're
+editing the database by hand rather than going through the UI, keep this in
+mind.
 
 ## Next steps
 

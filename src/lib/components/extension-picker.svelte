@@ -73,7 +73,7 @@
 				>
 					<span class="text-text-muted flex min-w-0 items-center gap-2">
 						<Puzzle class="size-4 shrink-0" />
-						<span class="truncate">Search Open VSX…</span>
+						<span class="truncate">Search Open VSX</span>
 					</span>
 					<Plus class="size-4 shrink-0 opacity-50" />
 				</Button>
@@ -142,7 +142,7 @@
 								</Command.Group>
 							{/if}
 						{:catch}
-							<p class="px-2 py-3 text-xs text-red-600 dark:text-red-400">
+							<p class="px-2 py-3 text-bad text-xs">
 								Couldn't reach Open VSX. Type an exact publisher.name id
 								instead.
 							</p>
@@ -161,7 +161,7 @@
 		<ul class="flex flex-wrap gap-1.5">
 			{#each value as extId (extId)}
 				<li
-					class="border-border bg-surface-2 flex items-center gap-1 rounded-md border py-0.5 pr-1 pl-2 font-mono text-xs"
+					class="border-border-light flex items-center gap-1 rounded-md border py-1 pr-1 pl-2.5 font-mono text-xs"
 				>
 					{extId}
 					<button

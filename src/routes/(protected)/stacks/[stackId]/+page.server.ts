@@ -1,6 +1,9 @@
+import { serviceDomain } from "#lib/config.js";
+import { DeploymentDTO } from "#lib/dto/deployment-dto.js";
 import { ServiceDependencyDTO } from "#lib/dto/service/dependency-dto.js";
 import { ServiceDTO } from "#lib/dto/service/dto.js";
 import { StackDTO } from "#lib/dto/stack-dto.js";
+import { primaryHostname } from "#lib/service/domains.js";
 import {
 	dependencyMap,
 	linkKeys,
@@ -10,7 +13,7 @@ import {
 } from "#lib/service/graph.js";
 import { descendantIds } from "#lib/service/stack-tree.js";
 
-export const load = async ({ params, parent }) => {
+export const load = async ({ params, parent, url }) => {
 	await parent();
 	const [everything, stacks, recorded] = await Promise.all([
 		ServiceDTO.list(),
@@ -46,7 +49,22 @@ export const load = async ({ params, parent }) => {
 	const referenced = new Set(members.flatMap((svc) => deps.get(svc.id) ?? []));
 	const graphServices = services
 		.filter((svc) => members.includes(svc) || referenced.has(svc.id))
-		.map((svc) => toGraphService(svc.toJSON()));
+		.map((svc) => {
+			const row = svc.toJSON();
+			return {
+				...toGraphService(row),
+				containerPort: row.containerPort,
+				deployed: Boolean(row.containerId ?? row.swarmServiceId),
+				domain: primaryHostname(
+					row,
+					stacks.find((stack) => stack.id === row.stackId)?.slug,
+					serviceDomain(),
+				),
+			};
+		});
+	const lastDeploy = await DeploymentDTO.lastDeployedAt(
+		members.map((svc) => svc.id),
+	);
 
 	return {
 		allServices: services.map((svc) => ({
@@ -87,6 +105,8 @@ export const load = async ({ params, parent }) => {
 			services: graphServices,
 			stacks: stackNodes.filter((s) => inTree.has(s.id)),
 		},
+		lastDeploy: Object.fromEntries(lastDeploy),
 		stacks: stackNodes,
+		view: url.searchParams.get("view") === "diagram" ? "diagram" : "list",
 	};
 };

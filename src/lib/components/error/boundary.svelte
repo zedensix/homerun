@@ -40,7 +40,7 @@
 	{#snippet failed(error: unknown, reset: () => void)}
 		{#if compact}
 			<Button
-				class="text-red-500"
+				class="text-bad"
 				onclick={reset}
 				size="sm"
 				title={messageOf(error)}

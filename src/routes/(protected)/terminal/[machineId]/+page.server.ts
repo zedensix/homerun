@@ -1,9 +1,8 @@
 import { error } from "@sveltejs/kit";
 
-import { MachineTerminalService } from "#lib/services/machine-terminal.service.js";
-
-export const load = async ({ params }) => {
-	const machine = await MachineTerminalService.machine(params.machineId);
+export const load = async ({ params, parent }) => {
+	const { machines } = await parent();
+	const machine = machines.find(({ id }) => id === params.machineId);
 	if (!machine) {
 		error(404, "Machine not found");
 	}

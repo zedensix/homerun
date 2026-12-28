@@ -27,13 +27,13 @@ it:
 
 1. Add the domain on the [DNS page](dns-automation.md) if it isn't there yet:
    mail domains are picked from that list, not typed in.
-2. **Domains → New domain**: pick it. Homerun generates a DKIM key for it and a
-   `postmaster@` alias forwarding to your account's email.
+2. **Domains → Add a domain**: pick it. Homerun generates a DKIM key for it and
+   a `postmaster@` alias forwarding to your account's email.
 3. On the domain's page, add the records it lists at your DNS provider: an MX
    pointing at the mail hostname, SPF, the DKIM key and DMARC. Each one shows
    whether public resolvers (Cloudflare's and Google's) already see it; **Check
-   again** re-reads them. When the domain is linked to a DNS provider,
-   **Publish** creates or fixes them for you.
+   again** re-reads them. When the domain is linked to a DNS provider, **Add
+   them for me** creates or fixes them for you.
 4. **Mailboxes → New address**: a **Mailbox** people read, or a **Noreply**
    address for apps sending transactional mail (see
    [Noreply addresses](#noreply-addresses)), with a password (10 to 72
@@ -42,8 +42,8 @@ it:
 6. **Server → Run self-test** to see that everything is reachable.
 
 docker-mailserver won't start without a mailbox, so the container only runs once
-the server is on, has a hostname and at least one enabled mailbox. The banner at
-the top of the page says which is missing.
+the server is on, has a hostname and at least one enabled mailbox. The line
+under the page's title says which is missing.
 
 ## The Server tab
 
@@ -64,9 +64,9 @@ the top of the page says which is missing.
   within five minutes of the certificate appearing.
 - **Outbound relay**: see [Outbound relay](#outbound-relay).
 - **Backups**: see [Backing up the mail](#backing-up-the-mail).
-- **Client settings**: IMAP on port 993 (SSL/TLS) and SMTP on port 465 (SSL/TLS)
-  or 587 (STARTTLS), both at the mail hostname. The username is always the full
-  address.
+- **Mail app settings**: IMAP on port 993 (SSL/TLS) and SMTP on port 465
+  (SSL/TLS) or 587 (STARTTLS), both at the mail hostname. The username is always
+  the full address.
 
 Spam filtering and DKIM signing are rspamd's; mail rspamd flags lands in the
 mailbox's Junk folder. ClamAV, SpamAssassin and Fail2ban are off to keep the
@@ -88,10 +88,10 @@ host to deliver directly again.
 Receivers check SPF against the relay's servers, not this host, so each domain's
 SPF record must include the relay. For the well-known relay services (Amazon
 SES, SendGrid, Mailgun, Postmark and a few others), Homerun knows the `include:`
-from the relay's host: the domain's required SPF names it, and **Publish** on
-its page adds it to the SPF already there, keeping what that one allows. For any
-other relay, add its `include:` by hand, as its own documentation says. The DKIM
-signature stays this server's.
+from the relay's host: the domain's required SPF names it, and **Add them for
+me** on its page adds it to the SPF already there, keeping what that one allows.
+For any other relay, add its `include:` by hand, as its own documentation says.
+The DKIM signature stays this server's.
 
 ## Backing up the mail
 
@@ -154,12 +154,12 @@ exit code and a link to the logs.
 **Server → Deploy Roundcube** creates a [Roundcube](https://roundcube.net)
 service from the built-in template, already set to this mail server's IMAP (993)
 and SMTP (465) at the mail hostname, and deploys it. It's an ordinary service:
-give it a domain of its own on its Networking tab, see its logs, back its volume
-up. The tab lists every Roundcube service with a link to open it. Changing the
-mail hostname updates and redeploys every Roundcube service still pointed at the
-old one; one you pointed elsewhere by hand is left alone. The mail container
-answers to the mail hostname on Homerun's network, so Roundcube reaches it there
-with a matching certificate.
+give it a domain of its own on its Networking page, see its logs, back its
+volume up. The tab lists every Roundcube service with a link to open it.
+Changing the mail hostname updates and redeploys every Roundcube service still
+pointed at the old one; one you pointed elsewhere by hand is left alone. The
+mail container answers to the mail hostname on Homerun's network, so Roundcube
+reaches it there with a matching certificate.
 
 ## Mailboxes and aliases
 

@@ -27,7 +27,7 @@
 {#snippet swarmCheck(ok: boolean, yes: string, no: string)}
 	<li class="flex items-start gap-2">
 		{#if ok}
-			<Check class="mt-0.5 size-3.5 shrink-0 text-emerald-500" />
+			<Check class="mt-0.5 size-3.5 shrink-0 text-ok" />
 			<span>{yes}</span>
 		{:else}
 			<Minus class="text-text-subtle mt-0.5 size-3.5 shrink-0" />
@@ -86,12 +86,8 @@
 					readiness.overlayReady &&
 					readiness.traefikSwarmProvider,
 			)}
-			<div
-				class="rounded-md border p-3 text-xs {ready
-					? 'border-emerald-500/30 bg-emerald-500/5'
-					: 'border-border bg-surface-2'}"
-			>
-				<p class="text-text font-medium">
+			<div class="border-border border-t pt-4">
+				<p class="text-text font-semibold">
 					Swarm mode {ready ? "is ready on this host" : "isn't set up"}
 				</p>
 				<ul class="text-text-muted mt-2 space-y-1">
@@ -113,7 +109,7 @@
 							: "No Traefik container found on this host",
 					)}
 				</ul>
-				<p class="text-text-subtle mt-2">
+				<p class="text-text-subtle mt-2 text-xs">
 					Standalone containers don't need any of this. Switching to swarm later
 					from Settings → Docker sets up whatever's missing above.
 				</p>

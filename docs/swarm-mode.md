@@ -5,7 +5,7 @@ installer sets up: the installer makes the system Docker daemon a swarm manager,
 and a brand new instance on a rootful swarm manager starts in swarm mode (an
 existing instance keeps whatever mode it has, and a rootless or non-swarm daemon
 starts in standalone). In swarm mode every **local** deploy creates a real
-Docker Swarm Service instead of a plain container, and **Container → Compute**
+Docker Swarm Service instead of a plain container, and **Settings → Resources**
 gets a **replicas** field (default 1) controlling how many copies Docker runs
 and load-balances across via its own routing mesh. Start/ stop map to scaling to
 0/back up rather than a real container stop/start, and restart force-updates
@@ -81,13 +81,13 @@ mode doesn't do, and the Docker settings tab lists too:
   git build without a build cache registry) can't be pulled by other nodes. The
   deploy log warns about both once the swarm has a second node.
 
-The service's Overview tab lists every replica with its node, state and live CPU
-and memory use. A replica scheduled on another node shows its state but no
-usage, since Homerun only talks to this host's Docker daemon. The resource graph
-below the list records the sum over the replicas running here.
+**Metrics → Traffic** lists every replica with its node, state and live CPU and
+memory use. A replica scheduled on another node shows its state but no usage,
+since Homerun only talks to this host's Docker daemon. The resource graph below
+the list records the sum over the replicas running here.
 
 **Placement**: with more than one node, the same **Replicas** section on
-**Container → Compute** controls where a service's replicas may run, following
+**Settings → Resources** controls where a service's replicas may run, following
 Docker's
 [service placement](https://docs.docker.com/engine/swarm/services/#control-service-placement):
 

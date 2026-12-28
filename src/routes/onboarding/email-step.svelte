@@ -19,7 +19,7 @@
 </script>
 
 <StepPanel
-	description="Optional : used for verification links and invitations."
+	description="Optional. Used for verification links and invitations."
 	{hidden}
 	title="Email"
 >
@@ -31,7 +31,7 @@
 		bind:checked={wizard.smtpEnabled}
 	/>
 	{#if wizard.smtpEnabled}
-		<div class="grid gap-5 sm:grid-cols-2">
+		<div class="grid gap-6 sm:grid-cols-2">
 			<div>
 				<label class={label} for="smtpHost">Host</label>
 				<input
@@ -109,8 +109,8 @@
 		</div>
 	{:else}
 		<p class="text-xs text-text-subtle">
-			Skippable : email verification just won't send until this is configured,
-			here or later on Settings.
+			You can skip this: email verification just won't send until this is
+			configured, here or later on Settings.
 		</p>
 	{/if}
 </StepPanel>

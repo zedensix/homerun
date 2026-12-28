@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, Plug, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import DangerRow from "#lib/components/data/danger-row.svelte";
 	import ObjectStoreFields from "#lib/components/object-store/fields.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -15,49 +16,39 @@
 
 	const { data } = $props();
 
-	onMount(() => title.set(`Object Storage · ${data.store.name}`));
+	onMount(() => title.set(`Object storage · ${data.store.name}`));
 
 	let saving = $state(false);
 	let confirmOpen = $state(false);
 	let deleteForm: HTMLFormElement | undefined = $state();
 </script>
 
-<div class="space-y-5">
-	<a
-		class="text-text-muted hover:text-text inline-flex items-center gap-1 text-sm"
-		href={resolve("/(protected)/object-storage/stores")}
-	>
-		<ArrowLeft class="size-4" />
-		All stores
-	</a>
+<div class="page">
+	<PageHeader description={data.store.endpoint} title={data.store.name}>
+		{#snippet actions()}
+			<form
+				action="?/test"
+				method="POST"
+				{@attach enhanced(
+					enhanceToast({
+						error: "The store didn't answer.",
+						loading: "Testing the store",
+						success: (result) =>
+							`It answers: ${String(result?.buckets ?? 0)} buckets visible.`,
+					}),
+				)}
+			>
+				<Button type="submit" variant="outline">Test</Button>
+			</form>
+		{/snippet}
+	</PageHeader>
 
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Saving lists buckets with the new settings first, so a typo can't land."
-			icon={Plug}
-			title={data.store.name}
-		>
-			{#snippet trailing()}
-				<form
-					action="?/test"
-					method="POST"
-					{@attach enhanced(
-						enhanceToast({
-							error: "The store didn't answer.",
-							loading: "Testing the store",
-							success: (result) =>
-								`It answers: ${String(result?.buckets ?? 0)} buckets visible.`,
-						}),
-					)}
-				>
-					<Button size="sm" type="submit" variant="outline">Test</Button>
-				</form>
-				<SaveButton form="edit-store" pending={saving} />
-			{/snippet}
-		</PanelHeader>
+	<PageSection
+		description="The connection is checked before it's saved."
+		title="Connection"
+	>
 		<form
 			id="edit-store"
-			class="px-5 py-4"
 			action="?/update"
 			method="POST"
 			{@attach enhanced(
@@ -82,32 +73,42 @@
 				region={data.store.region}
 			/>
 		</form>
-	</section>
+		<div><SaveButton form="edit-store" pending={saving} /></div>
+	</PageSection>
 
-	<form
-		bind:this={deleteForm}
-		action="?/delete"
-		method="POST"
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't remove the store.",
-				loading: "Removing the store",
-				onSuccess: () => goto(resolve("/(protected)/object-storage/stores")),
-				success: "Store removed.",
-			}),
-		)}
-	>
-		<Button
-			onclick={() => {
-				confirmOpen = true;
-			}}
-			type="button"
-			variant="outline"
-		>
-			<Trash2 class="size-3.5" />
-			Remove store
-		</Button>
-	</form>
+	<PageSection title="Danger zone">
+		<div>
+			<DangerRow
+				description="Its buckets and files stay on the provider."
+				title="Remove this store"
+			>
+				<form
+					bind:this={deleteForm}
+					action="?/delete"
+					method="POST"
+					{@attach enhanced(
+						enhanceToast({
+							error: "Couldn't remove the store.",
+							loading: "Removing the store",
+							onSuccess: () =>
+								goto(resolve("/(protected)/object-storage/stores")),
+							success: "Store removed.",
+						}),
+					)}
+				>
+					<Button
+						onclick={() => {
+							confirmOpen = true;
+						}}
+						type="button"
+						variant="destructive"
+					>
+						Remove store
+					</Button>
+				</form>
+			</DangerRow>
+		</div>
+	</PageSection>
 </div>
 
 <ConfirmDialog

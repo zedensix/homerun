@@ -21,53 +21,41 @@
 
 <div class="mx-auto max-w-3xl px-4 py-12 md:py-20">
 	<header class="mb-10">
-		<h1 class="text-text text-2xl font-semibold tracking-tight">{data.name}</h1>
+		<h1 class="text-text text-[1.75rem] leading-tight font-bold tracking-tight">
+			{data.name}
+		</h1>
 		{#if data.description}
-			<p class="text-text-muted mt-2 text-sm">{data.description}</p>
+			<p class="text-text-muted mt-2">{data.description}</p>
 		{/if}
 	</header>
 
-	<div
-		class="mb-8 flex items-center gap-3 rounded-md border p-4 {allUp
-			? 'border-emerald-500/30 bg-emerald-500/10'
-			: 'border-red-500/30 bg-red-500/10'}"
-	>
+	<p class="section-title mb-8 flex items-center gap-2.5">
 		{#if allUp}
-			<CircleCheck class="size-5 shrink-0 text-emerald-500" />
-			<p class="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-				All systems operational
-			</p>
+			<CircleCheck class="text-ok size-5 shrink-0" />
+			All systems operational
 		{:else}
-			<CircleX class="size-5 shrink-0 text-red-500" />
-			<p class="text-sm font-medium text-red-700 dark:text-red-400">
-				{downCount}
-				{downCount === 1 ? "service is" : "services are"} down
-			</p>
+			<CircleX class="text-bad size-5 shrink-0" />
+			{downCount}
+			{downCount === 1 ? "service is" : "services are"} down
 		{/if}
-	</div>
+	</p>
 
 	{#if data.services.length === 0}
-		<p class="text-text-muted text-sm">
-			Nothing is being tracked on this page yet.
-		</p>
+		<p class="text-text-muted">Nothing is being tracked on this page yet.</p>
 	{:else}
-		<div class="panel divide-border divide-y rounded-md">
+		<div class="border-border divide-border divide-y border-y">
 			{#each data.services as svc (svc.id)}
-				<div
-					class="flex items-center gap-4 py-4 pr-5 {svc.childOf
-						? 'pl-10'
-						: 'pl-5'}"
-				>
+				<div class="flex items-center gap-4 py-4 {svc.childOf ? 'pl-6' : ''}">
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center gap-2">
 							{#if svc.status === "up"}
-								<CircleCheck class="size-4 shrink-0 text-emerald-500" />
+								<CircleCheck class="size-4 shrink-0 text-ok" />
 							{:else if svc.status === "down"}
-								<CircleX class="size-4 shrink-0 text-red-500" />
+								<CircleX class="size-4 shrink-0 text-bad" />
 							{:else}
 								<MinusCircle class="text-text-subtle size-4 shrink-0" />
 							{/if}
-							<p class="text-text truncate text-sm font-medium">{svc.name}</p>
+							<p class="text-text truncate font-semibold">{svc.name}</p>
 						</div>
 						<HeartbeatStrip
 							beats={svc.beats}

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { refreshAll } from "$app/navigation";
-	import { Pencil } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import * as Dialog from "@zedensix/ui/dialog";
 	import { Input } from "@zedensix/ui/input";
@@ -17,25 +16,13 @@
 			readOnly: boolean;
 			volumeName: string;
 		};
+		open: boolean;
 	}
 
-	const { mount }: Props = $props();
+	let { mount, open = $bindable() }: Props = $props();
 
-	let open = $state(false);
 	let duplicate = $state(false);
 </script>
-
-<Button
-	onclick={() => {
-		duplicate = false;
-		open = true;
-	}}
-	size="icon-sm"
-	title="Edit the mount"
-	variant="ghost"
->
-	<Pencil class="size-4" />
-</Button>
 
 <Dialog.Root bind:open>
 	<Dialog.Content>

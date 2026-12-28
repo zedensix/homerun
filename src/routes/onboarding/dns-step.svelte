@@ -21,7 +21,7 @@
 </script>
 
 <StepPanel
-	description="Optional : create a DNS record or tunnel route for every service you deploy."
+	description="Optional. Create a DNS record or tunnel route for every service you deploy."
 	{hidden}
 	title="DNS"
 >
@@ -33,7 +33,7 @@
 		bind:checked={wizard.cloudflareEnabled}
 	/>
 	{#if wizard.cloudflareEnabled}
-		<div class="grid gap-5 sm:grid-cols-2">
+		<div class="grid gap-6 sm:grid-cols-2">
 			<div>
 				<label class={label} for="cloudflareZoneId">Zone ID</label>
 				<input
@@ -77,7 +77,7 @@
 		bind:checked={wizard.pangolinEnabled}
 	/>
 	{#if wizard.pangolinEnabled}
-		<div class="grid gap-5 sm:grid-cols-2">
+		<div class="grid gap-6 sm:grid-cols-2">
 			<div class="sm:col-span-2">
 				<label class={label} for="pangolinApiBaseUrl">API base URL</label>
 				<input
@@ -139,7 +139,7 @@
 				{/if}
 			</div>
 		</div>
-		<div class="grid gap-5 sm:grid-cols-2">
+		<div class="grid gap-6 sm:grid-cols-2">
 			<div class="sm:col-span-2">
 				<label class={label} for="pangolinNewtEndpoint">Newt endpoint</label>
 				<input
@@ -202,8 +202,8 @@
 
 	{#if !(wizard.cloudflareEnabled || wizard.pangolinEnabled)}
 		<p class="text-xs text-text-subtle">
-			Skippable : add DNS records by hand, or turn either integration on later
-			from Settings → Networking.
+			You can skip this: add DNS records by hand, or turn either integration on
+			later from Settings → Networking.
 		</p>
 	{/if}
 </StepPanel>

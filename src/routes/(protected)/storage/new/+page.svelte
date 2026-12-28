@@ -1,35 +1,33 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Check } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
 	import NewVolumeFields from "#lib/components/new-volume-fields.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { form } = $props();
 
-	onMount(() => title.set("New Volume"));
+	onMount(() => title.set("New volume"));
 
 	let submitting = $state(false);
 	let kind = $state<"bind" | "volume">("volume");
 </script>
 
-<div class="space-y-6 p-6 md:p-8">
-	<div>
-		<h1 class="text-text text-lg font-semibold tracking-tight">New Volume</h1>
-		<p class="text-text-muted mt-0.5 text-sm">
-			A local storage source services can mount for persistent or shared data.
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="Files your services keep between deploys."
+		title="New volume"
+	/>
 
 	<form
 		action="?/create"
-		class="panel space-y-5 rounded-md p-5"
+		class="flex flex-col gap-6"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -53,17 +51,12 @@
 
 		<NewVolumeFields bind:kind />
 
-		<div class="flex justify-end gap-3">
-			<Button href={resolve("storage")} variant="outline">Cancel</Button>
+		<div class="flex gap-2">
 			<Button disabled={submitting} type="submit">
-				{#if submitting}
-					<Spinner />
-					Creating…
-				{:else}
-					<Check class="size-4" />
-					Create volume
-				{/if}
+				{#if submitting}<Spinner />{/if}
+				Create volume
 			</Button>
+			<Button href={resolve("storage")} variant="ghost">Cancel</Button>
 		</div>
 	</form>
 </div>

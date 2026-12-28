@@ -9,6 +9,8 @@
 		class?: string;
 		/** CSS colour of the line and its fill. */
 		color?: string;
+		/** The tinted area under the line. */
+		filled?: boolean;
 		/** Where the hover tooltip opens. */
 		placement?: "above" | "below";
 		/** What the hovered value means, given its index; without it the sparkline is decoration only. */
@@ -19,6 +21,7 @@
 	const {
 		class: className = "",
 		color = "var(--primary)",
+		filled = true,
 		placement = "above",
 		tip,
 		values,
@@ -70,17 +73,19 @@
 		viewBox="0 0 {WIDTH} {HEIGHT}"
 	>
 		{#if line}
-			<path
-				d="{line} L{WIDTH},{HEIGHT} L0,{HEIGHT}Z"
-				fill={color}
-				opacity="0.1"
-			/>
+			{#if filled}
+				<path
+					d="{line} L{WIDTH},{HEIGHT} L0,{HEIGHT}Z"
+					fill={color}
+					opacity="0.1"
+				/>
+			{/if}
 			<path
 				d={line}
 				fill="none"
 				stroke={color}
 				stroke-linecap="round"
-				stroke-width="1.6"
+				stroke-width="1.5"
 				vector-effect="non-scaling-stroke"
 			/>
 			{#if hovered !== null}

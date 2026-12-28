@@ -21,7 +21,13 @@
 	} from "#lib/remote/self-update.remote.js";
 	import { toastError } from "#lib/ui/toast.js";
 
-	const { admin }: { admin: boolean } = $props();
+	interface Props {
+		admin: boolean;
+		/** `row` spells the version out with a button, for a settings page; the default only shows up when there's an update. */
+		variant?: "nav" | "row";
+	}
+
+	const { admin, variant = "nav" }: Props = $props();
 
 	const RELEASE_POLL_MS = 10 * 60 * 1000;
 
@@ -119,44 +125,38 @@
 	}
 </script>
 
-<div class="space-y-1.5 px-3 py-2">
-	{#if latest}
-		<button
-			class="border-accent/30 bg-accent-light text-accent hover:bg-accent-light/70 flex w-full items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors"
-			onclick={() => {
-				open = true;
-			}}
-			type="button"
-		>
-			<ArrowUpCircle class="size-4 shrink-0" />
-			<span class="truncate">v{latest.version} is available</span>
-		</button>
-	{/if}
-	{#if admin}
-		<button
-			class="text-text-subtle hover:text-text font-mono text-[0.6875rem] transition-colors"
-			onclick={() => {
-				open = true;
-			}}
-			title="Update status"
-			type="button"
-		>
-			{#if version.current}
-				v{version.current}
-			{:else}
-				&nbsp;
-			{/if}
-		</button>
-	{:else}
-		<p class="text-text-subtle font-mono text-[0.6875rem]">
-			{#if version.current}
-				v{version.current}
-			{:else}
-				&nbsp;
-			{/if}
-		</p>
-	{/if}
-</div>
+{#if variant === "row"}
+	<div class="flex flex-wrap items-center justify-between gap-4">
+		<div class="flex flex-col gap-0.5">
+			<span class="font-semibold"
+				>{latest
+					? `Version ${latest.version} is available`
+					: `Version ${version.current ?? ""}`}</span
+			>
+			<span class="text-text-subtle text-xs"
+				>{latest
+					? `You run ${version.current ?? ""}. Updating restarts Homerun, not your services.`
+					: "Homerun looks for updates on its own."}</span
+			>
+		</div>
+		{#if admin}
+			<Button onclick={() => (open = true)} variant="outline">
+				{#if latest}<ArrowUpCircle class="size-4" />{/if}
+				{latest ? "Update" : "Check for updates"}
+			</Button>
+		{/if}
+	</div>
+{:else if latest}
+	<button
+		class="text-accent hover:bg-surface-2 flex h-9 items-center gap-2.5 rounded-md px-2.5 text-left font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+		onclick={() => (open = true)}
+		title="Version {latest.version}"
+		type="button"
+	>
+		<ArrowUpCircle class="size-4 shrink-0" />
+		Update available
+	</button>
+{/if}
 
 {#if admin}
 	<Dialog.Root bind:open>

@@ -22,7 +22,7 @@
 	}: Props = $props();
 
 	const label = "block mb-1.5 text-sm font-medium text-text";
-	const errorClass = "mt-1.5 text-xs text-red-500";
+	const errorClass = "mt-1.5 text-xs text-bad";
 	const helpClass = "text-text-subtle mt-1.5 text-xs";
 
 	let privileged = $derived(values.privileged === "on");

@@ -1,70 +1,57 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { Database, HardDrive, Plug } from "@lucide/svelte";
+	import { Plus } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import TabNav, { type NavTab } from "#lib/components/tab-nav.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import TabNav from "#lib/components/tab-nav.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { children, data } = $props();
 
-	onMount(() => {
-		title.set("Object Storage");
-	});
+	onMount(() => title.set("Object storage"));
 
-	interface RouteTab extends NavTab {
-		href: string;
-	}
-
-	const tabs = $derived<RouteTab[]>([
+	const tabs = [
+		{ href: resolve("object-storage"), id: "buckets", label: "Buckets" },
+		{ href: resolve("object-storage/stores"), id: "stores", label: "Stores" },
 		{
-			href: resolve("/(protected)/object-storage"),
-			icon: Database,
-			description: "Every bucket on every store, with expiry and public access",
-			id: "buckets",
-			label: "Buckets",
-		},
-		{
-			href: resolve("/(protected)/object-storage/stores"),
-			icon: Plug,
-			description: "S3-compatible providers connected to this instance",
-			id: "stores",
-			label: "Stores",
-			summary: `${data.stores.length} ${data.stores.length === 1 ? "store" : "stores"}`,
-		},
-		{
-			href: resolve("/(protected)/object-storage/built-in"),
-			icon: HardDrive,
-			description: "Homerun's own S3 store, run on this server",
+			href: resolve("object-storage/built-in"),
 			id: "built-in",
-			label: "Built-in",
-			summary: data.builtinEnabled ? "On" : "Off",
+			label: "Built-in store",
 		},
-	]);
+	];
 
-	const activeTabId = $derived(
-		tabs.find((tab) =>
-			tab.id === "buckets"
-				? page.url.pathname === tab.href ||
-					/\/object-storage\/[^/]+\/buckets\//.test(page.url.pathname)
-				: page.url.pathname.startsWith(tab.href),
-		)?.id ?? "",
-	);
+	const tabByRoute: Record<string, string> = {
+		"/(protected)/object-storage": "buckets",
+		"/(protected)/object-storage/built-in": "built-in",
+		"/(protected)/object-storage/stores": "stores",
+	};
+
+	const active = $derived(tabByRoute[page.route.id ?? ""]);
 </script>
 
-<div class="p-5 md:p-6">
-	<header class="mb-6">
-		<h1 class="text-text text-2xl font-semibold max-md:hidden">
-			Object Storage
-		</h1>
-		<p class="text-text-muted mt-1 text-sm">
-			S3 buckets on the built-in store and on any S3-compatible provider you
-			connect.
-		</p>
-	</header>
-
-	<TabNav active={activeTabId} {tabs}>
-		{@render children()}
-	</TabNav>
-</div>
+{#if active}
+	<div class="page">
+		<PageHeader
+			description="S3 buckets, on this server or a provider you connect."
+			title="Object storage"
+		>
+			{#snippet actions()}
+				{#if active === "stores"}
+					<Button href={resolve("object-storage/stores/new")}
+						><Plus class="size-4" />Connect a store</Button
+					>
+				{:else if active === "buckets" && data.stores.length > 0}
+					<Button href={resolve("object-storage/new")}
+						><Plus class="size-4" />New bucket</Button
+					>
+				{/if}
+			{/snippet}
+		</PageHeader>
+		<TabNav {active} {tabs}>{@render children()}</TabNav>
+	</div>
+{:else}
+	{@render children()}
+{/if}

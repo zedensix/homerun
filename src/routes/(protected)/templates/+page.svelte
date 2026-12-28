@@ -1,24 +1,18 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { LayoutGrid, Plus, Rocket, SettingsIcon, Tags } from "@lucide/svelte";
+	import { ChevronRight, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
-	import EntityList from "#lib/components/entity/list.svelte";
 	import EntityToolbar, {
 		type FilterGroup,
 	} from "#lib/components/entity/toolbar.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
 	import Pagination from "#lib/components/pagination.svelte";
-	import TemplateIcon from "#lib/components/template-icon.svelte";
-	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
 	import { templateCategoryIcon } from "#lib/constants.js";
-	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
 	import { templateCategoryLabel } from "#lib/template/categories.js";
-	import { enhanced } from "#lib/ui/enhance.js";
-	import { enhanceToast } from "#lib/ui/toast.js";
-	import { ViewMode } from "#lib/view/mode.svelte.js";
 
 	const { data } = $props();
 
@@ -26,15 +20,20 @@
 
 	onMount(() => title.set("Templates"));
 
-	const view = new ViewMode("templates", "card");
-
-	let quickDeploying = $state<string | null>(null);
-
-	const CARD_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4";
+	const quick = {
+		key: "category",
+		label: "Show",
+		options: [
+			{ label: "All", value: "" },
+			{ label: "Analytics", value: "analytics" },
+			{ label: "Databases", value: "database" },
+			{ label: "Developer tools", value: "development" },
+			{ label: "Media", value: "media" },
+		],
+	};
 
 	const filters = $derived<FilterGroup[]>([
 		{
-			icon: Tags,
 			key: "category",
 			label: "Category",
 			options: data.categories.map(({ category, count }) => ({
@@ -46,224 +45,125 @@
 		},
 	]);
 
-	const stackQuery = $derived(data.stack ? `?stackId=${data.stack.id}` : "");
-
-	function detailsHref(tmpl: Template): string {
-		return `${resolve("/(protected)/templates/[templateId]", {
-			templateId: tmpl.id,
-		})}${stackQuery}`;
-	}
-
-	function configureHref(tmpl: Template): string {
-		return `${resolve("services/new")}?templateId=${tmpl.id}${data.stack ? `&stackId=${data.stack.id}` : ""}`;
-	}
-
-	function quickDeployEnhance(tmpl: Template) {
-		return enhanceToast({
-			error: "Couldn't prepare deployment.",
-			loading: `Preparing "${tmpl.name}" for deployment`,
-			onSettled: () => {
-				quickDeploying = null;
-			},
-			onStart: () => {
-				quickDeploying = tmpl.id;
-			},
-			reset: false,
-			success: `"${tmpl.name}" deploying`,
-		});
-	}
-
-	function byId(id: string): Template | undefined {
-		return [...data.builtins, ...data.custom].find((tmpl) => tmpl.id === id);
-	}
+	const query = $derived(data.stack ? `?stackId=${data.stack.id}` : "");
 </script>
 
-{#snippet templateActions(tmpl: Template)}
-	<form
-		action="?/quickDeploy"
-		class="flex-1"
-		method="POST"
-		{@attach enhanced(quickDeployEnhance(tmpl))}
+{#snippet list(templates: Template[], label: string)}
+	<ul
+		class="grid grid-cols-[repeat(auto-fill,minmax(min(18.75rem,100%),1fr))] gap-x-10"
+		aria-label={label}
 	>
-		<input name="templateId" type="hidden" value={tmpl.id} />
-		{#if data.stack}
-			<input name="stackId" type="hidden" value={data.stack.id} />
-		{/if}
-		<Button
-			class="w-full"
-			disabled={quickDeploying !== null}
-			size="sm"
-			type="submit"
-			variant="outline"
-		>
-			{#if quickDeploying === tmpl.id}
-				<Spinner />
-				Deploying…
-			{:else}
-				<Rocket class="size-3.5" />
-				Quick Deploy
-			{/if}
-		</Button>
-	</form>
-	<Button href={configureHref(tmpl)} size="sm" variant="ghost">
-		<SettingsIcon class="size-3.5" />
-		Configure
-	</Button>
+		{#each templates as tmpl (tmpl.id)}
+			<li class="border-border border-b">
+				<a
+					class="group text-text flex min-h-18 items-center gap-3.5 py-3"
+					href="{resolve('/(protected)/templates/[templateId]', {
+						templateId: tmpl.id,
+					})}{query}"
+				>
+					<Mark
+						glyph={templateCategoryIcon(tmpl.category)}
+						icon={tmpl.icon}
+						name={tmpl.name}
+					/>
+					<span class="flex min-w-0 flex-1 flex-col">
+						<span class="font-bold group-hover:underline">{tmpl.name}</span>
+						{#if tmpl.description}
+							<span
+								class="text-text-subtle line-clamp-2 text-[0.8125rem] leading-4.5"
+								title={tmpl.description}>{tmpl.description}</span
+							>
+						{/if}
+					</span>
+					<ChevronRight class="text-text-subtle size-4 shrink-0" />
+				</a>
+			</li>
+		{/each}
+	</ul>
 {/snippet}
 
-{#snippet media(item: { id: string })}
-	{const tmpl = $derived(byId(item.id))}
-	{#if tmpl}
-		<TemplateIcon category={tmpl.category} icon={tmpl.icon} />
-	{/if}
-{/snippet}
-
-{#snippet meta(item: { id: string })}
-	{const tmpl = $derived(byId(item.id))}
-	{#if tmpl?.linkedNames && tmpl.linkedNames.length > 0}
-		<span class="text-accent truncate text-xs">
-			+ {tmpl.linkedNames.join(", ")}
-		</span>
-	{/if}
-	{#if tmpl?.tags && tmpl.tags.length > 0}
-		<span class="text-text-subtle truncate text-xs">
-			{tmpl.tags.join(" · ")}
-		</span>
-	{/if}
-{/snippet}
-
-{#snippet actions(item: { id: string })}
-	{const tmpl = $derived(byId(item.id))}
-	{#if tmpl}
-		{@render templateActions(tmpl)}
-	{/if}
-{/snippet}
-
-<div class="p-5 md:p-6">
-	<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
-		<div>
-			<h1
-				class="text-text flex items-baseline gap-2 text-lg font-semibold tracking-tight max-md:hidden"
-			>
-				Templates
-				<span class="text-text-muted text-sm font-medium tabular-nums">
-					{data.builtinsTotal + data.customTotal}
-				</span>
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				One-click configs for common services.
-			</p>
-		</div>
-
-		<Button href={resolve("templates/new")} size="sm"
-			><Plus class="size-4" />New Template</Button
-		>
-	</div>
-
-	<EntityToolbar
-		sorts={BASE_SORTS}
-		{filters}
-		pageParams={["bpage", "cpage"]}
-		placeholder="Search templates by name or image…"
+<div class="page">
+	<PageHeader
+		description={data.stack
+			? `Pick an app to add to ${data.stack.name}.`
+			: "Pick an app, give it a name, it runs."}
+		title="Templates"
 	>
-		{#snippet trailing()}
-			<ViewModeToggle {view} />
+		{#snippet actions()}
+			<Button href={resolve("templates/new")}>
+				<Plus class="size-4" />
+				New template
+			</Button>
 		{/snippet}
-	</EntityToolbar>
+	</PageHeader>
 
-	<div class="mb-8">
-		<h2 class="eyebrow mb-3">Built-in</h2>
-		{#if data.builtins.length === 0}
-			<p class="text-text-subtle text-sm">No built-in templates match.</p>
-		{:else}
-			<EntityList
-				{actions}
-				cardGridClass={CARD_GRID}
-				items={data.builtins.map((tmpl) => ({
-					description: tmpl.description,
-					href: detailsHref(tmpl),
-					id: tmpl.id,
-					subtitle: `${tmpl.image}:${tmpl.tag}`,
-					title: tmpl.name,
-				}))}
-				{media}
-				{meta}
-				{view}
-			/>
-			<Pagination
-				label="built-in templates"
-				page={data.builtinsPage}
-				pageParam="bpage"
-				perPage={data.builtinsPerPage}
-				total={data.builtinsTotal}
-			/>
+	<div class="flex flex-col gap-5">
+		<EntityToolbar
+			{filters}
+			pageParams={["bpage", "cpage"]}
+			placeholder="Find an app"
+			{quick}
+		/>
+
+		{#if data.builtins.length + data.custom.length === 0}
+			<p class="text-text-muted py-6">
+				Nothing matches. Try another word or show all.
+			</p>
+		{/if}
+
+		{#if data.custom.length > 0}
+			<section class="flex flex-col gap-2">
+				<h2 class="section-title">Yours</h2>
+				{@render list(data.custom, "Your templates")}
+				<Pagination
+					label="custom templates"
+					page={data.customPage}
+					pageParam="cpage"
+					perPage={data.customPerPage}
+					total={data.customTotal}
+				/>
+			</section>
+		{/if}
+
+		{#if data.builtins.length > 0}
+			<section class="flex flex-col gap-2">
+				{#if data.custom.length > 0}
+					<h2 class="section-title">Built in</h2>
+				{/if}
+				{@render list(data.builtins, "Built-in templates")}
+				<Pagination
+					label="built-in templates"
+					page={data.builtinsPage}
+					pageParam="bpage"
+					perPage={data.builtinsPerPage}
+					total={data.builtinsTotal}
+				/>
+			</section>
 		{/if}
 	</div>
 
-	<div>
-		<h2 class="eyebrow mb-3">Custom</h2>
-		{#if data.customTotal === 0 && !data.filtered}
-			<div
-				class="border-border flex flex-col items-center justify-center rounded-md border border-dashed py-12 text-center"
-			>
-				<LayoutGrid class="text-text-muted mb-3 size-8 opacity-40" />
-				<p class="text-text-muted text-sm font-medium">
-					No custom templates yet
-				</p>
-				<p class="text-text-subtle mt-1 text-xs">
-					Build one from scratch, or save an existing service as a template from
-					its Settings tab.
-				</p>
-			</div>
-		{:else if data.custom.length === 0}
-			<p class="text-text-subtle text-sm">No custom templates match.</p>
-		{:else}
-			<EntityList
-				{actions}
-				cardGridClass={CARD_GRID}
-				items={data.custom.map((tmpl) => ({
-					description: tmpl.description,
-					href: detailsHref(tmpl),
-					id: tmpl.id,
-					subtitle: `${tmpl.image}:${tmpl.tag}`,
-					title: tmpl.name,
-				}))}
-				{media}
-				{meta}
-				{view}
-			/>
-			<Pagination
-				label="custom templates"
-				page={data.customPage}
-				pageParam="cpage"
-				perPage={data.customPerPage}
-				total={data.customTotal}
-			/>
-		{/if}
-	</div>
-
-	<p class="text-text-subtle mt-10 text-center text-xs">
-		App icons by <a
-			class="hover:text-text-muted underline"
+	<p class="text-text-subtle text-xs">
+		Icons by <a
+			class="underline"
 			href="https://dashboardicons.com"
 			rel="noopener noreferrer"
 			target="_blank">Dashboard Icons</a
-		>, licensed under
-		<a
-			class="hover:text-text-muted underline"
+		>
+		(<a
+			class="underline"
 			href="https://www.apache.org/licenses/LICENSE-2.0"
 			rel="noopener noreferrer"
 			target="_blank">Apache 2.0</a
-		>; language and framework logos from
+		>),
 		<a
-			class="hover:text-text-muted underline"
+			class="underline"
 			href="https://devicon.dev"
 			rel="noopener noreferrer"
 			target="_blank">Devicon</a
 		>
 		(MIT) and
 		<a
-			class="hover:text-text-muted underline"
+			class="underline"
 			href="https://simpleicons.org"
 			rel="noopener noreferrer"
 			target="_blank">Simple Icons</a

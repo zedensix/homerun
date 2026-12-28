@@ -36,6 +36,7 @@ function toActivity(
 		errorMessage: row.errorMessage,
 		finishedAt: row.finishedAt?.toISOString() ?? null,
 		gitCommit: row.gitCommit,
+		gitMessage: row.gitMessage,
 		id: row.id,
 		imageRef: row.imageRef,
 		lastLine: lastLogLine(row.log ?? null),

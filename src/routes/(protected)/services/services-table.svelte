@@ -8,9 +8,10 @@
 	};
 
 	export interface TableRow {
-		last: boolean;
-		level: number;
-		rails: boolean[];
+		/** What it uses that has its own row elsewhere, by name. */
+		mentions: TableService[];
+		/** What only it uses, folded under its row. */
+		nested: TableService[];
 		service: TableService;
 	}
 
@@ -21,6 +22,8 @@
 
 	export interface TableGroup {
 		depth: number;
+		/** The stack's page. */
+		href?: string;
 		key: string;
 		label: string;
 		rows: TableRow[];
@@ -29,348 +32,318 @@
 
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { Layers, Server } from "@lucide/svelte";
+	import { ArrowDown, ChevronRight } from "@lucide/svelte";
 	import { Checkbox } from "@zedensix/ui/checkbox";
 	import type { Snippet } from "svelte";
+	import { SvelteSet } from "svelte/reactivity";
 
-	import ChartHoverTarget from "#lib/components/chart/hover-target.svelte";
+	import Mark from "#lib/components/mark.svelte";
 	import PreviewRows from "#lib/components/preview-rows.svelte";
-	import RingGauge from "#lib/components/ring-gauge.svelte";
+	import ServiceName from "#lib/components/service/name.svelte";
 	import Sparkline from "#lib/components/sparkline.svelte";
 	import StatusBadge from "#lib/components/status/badge.svelte";
-	import TemplateIcon from "#lib/components/template-icon.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
 	import type { ListSelection } from "#lib/list/selection.svelte.js";
 	import { type Lane, laneBucketRange } from "#lib/monitoring/lanes.js";
-	import type { ServiceUsage } from "#lib/remote/stats.remote.js";
+	import { engineOf, serviceBrand } from "#lib/service/engine.js";
 	import type { PreviewRow } from "#lib/service/graph.js";
-	import { hasIconImage } from "#lib/service/icon.js";
 	import type { ContainerStatus } from "#lib/types.js";
 	import { clockLabel } from "#lib/ui/chart-hover.js";
-	import { formatBytes } from "#lib/ui/formatting.js";
-	import { formatCount, formatPercent } from "#lib/ui/metrics-format.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { formatCount } from "#lib/ui/metrics-format.js";
 
 	interface Props {
 		actions: Snippet<[TableService]>;
 		groups: TableGroup[];
 		health: (svc: TableService) => ServiceHealth;
 		lanes: Record<string, Lane> | null;
+		lastDeploy: Record<string, Date>;
+		/** Flat list: the second column names the stack instead of what a service uses. */
+		flat: boolean;
+		/** Every folded row opened, while a filter is on. */
+		openAll: boolean;
 		previews: Map<string, PreviewRow[]>;
+		selecting: boolean;
 		selection: ListSelection;
-		showGroups: boolean;
+		stackName: (svc: TableService) => string;
 		status: (svc: TableService) => ContainerStatus;
-		usage: Map<string, ServiceUsage>;
-		wrapper: Snippet<[TableService, Snippet]>;
+		wrapper: Snippet<[TableService, Snippet<[Record<string, unknown>]>]>;
 	}
 
 	const {
 		actions,
+		flat,
 		groups,
 		health,
 		lanes,
+		lastDeploy,
+		openAll,
 		previews,
+		selecting,
 		selection,
-		showGroups,
+		stackName,
 		status,
-		usage,
 		wrapper,
 	}: Props = $props();
 
-	const GRID =
-		"grid grid-cols-[1.125rem_minmax(0,1fr)_auto_1.75rem] items-center gap-3.5 px-4 sm:grid-cols-[1.125rem_minmax(0,1fr)_7.5rem_auto_1.75rem] md:px-5.5 lg:grid-cols-[1.125rem_minmax(0,1.5fr)_minmax(0,1.3fr)_7.5rem_7.5rem_7.5rem_1.75rem] xl:grid-cols-[1.125rem_minmax(0,1.5fr)_minmax(0,1.3fr)_minmax(0,1.2fr)_9.375rem_7.5rem_7.5rem_1.75rem]";
+	const opened = new SvelteSet<string>();
 
-	/** Splits an image reference into its repository's last segment and its tag. */
-	function imageParts(image: string): { name: string; tag: string } {
-		const at = image.lastIndexOf(":");
-		const tagged = at > image.lastIndexOf("/");
-		const ref = tagged ? image.slice(0, at) : image;
-		return {
-			name: ref.split("/").pop() ?? ref,
-			tag: tagged ? image.slice(at + 1) : "latest",
-		};
-	}
-
-	/** A stable hue for a service's letter tile, from its slug. */
-	function hueOf(slug: string): number {
-		let hash = 0;
-		for (const char of slug) {
-			hash = (hash * 31 + char.charCodeAt(0)) % 360;
-		}
-		return hash;
-	}
-
-	/** A lane's half-hour counts summed into hours, so the sparkline reads as a trend rather than noise. */
-	function hourly(counts: number[]): number[] {
-		return counts.flatMap((value, i, all) =>
-			i % 2 === 0 ? [value + (all[i + 1] ?? 0)] : [],
+	/** A lane's half-hour counts summed into two-hour steps, so the sparkline reads as a trend rather than noise. */
+	function steps(counts: number[]): number[] {
+		return Array.from({ length: Math.ceil(counts.length / 4) }, (_, i) =>
+			counts.slice(i * 4, i * 4 + 4).reduce((sum, n) => sum + n, 0),
 		);
 	}
 
-	/** Whether a quarter or more of a lane's requests errored. */
-	function erroring(lane: Lane): boolean {
-		const requests = lane.requests.reduce((sum, n) => sum + n, 0);
-		const errors = lane.errors.reduce((sum, n) => sum + n, 0);
-		return requests > 0 && errors / requests >= 0.25;
+	/** Names for a row's "Uses" button: the engines or services behind it, or how many there are past two. */
+	function usesLabel(row: TableRow, extra: number): string {
+		const total = row.nested.length + extra;
+		if (row.nested.length === 0) {
+			return `${extra} ${extra === 1 ? "copy" : "copies"}`;
+		}
+		return total > 2
+			? `${total} services`
+			: [
+					...row.nested.map((svc) => engineOf(svc) ?? svc.name),
+					...(extra > 0 ? [`${extra} ${extra === 1 ? "copy" : "copies"}`] : []),
+				].join(", ");
 	}
 
-	const STATUS_DETAIL: Record<ContainerStatus, string> = {
-		failed: "The container exited or keeps crashing. Its logs say why.",
-		missing:
-			"The container is gone from the host, likely removed outside Homerun.",
-		pending: "Not deployed yet.",
-		pulling: "Pulling the image for a deploy.",
-		running: "Up. No health check result for this revision.",
-		starting: "The container is starting.",
-		stopped: "Stopped. Start it to bring it back.",
-	};
-
-	const HEALTH_DETAIL: Record<RevisionHealth, string> = {
-		healthy: "Up and passing its health check.",
-		rolled_back: "This revision failed its health check and was rolled back.",
-		unhealthy: "Up, but failing its health check.",
-		watching: "Up. The health check is still watching this revision.",
-	};
-
-	/** What the status badge's tooltip says about a service's state. */
-	function statusDetail(
-		current: ContainerStatus,
-		check: ServiceHealth,
-	): string {
-		return current === "running" && check.health
-			? HEALTH_DETAIL[check.health]
-			: STATUS_DETAIL[current];
-	}
-
-	function runningIn(group: TableGroup): number {
-		return group.rows.filter((row) => status(row.service) === "running").length;
+	function toggle(id: string) {
+		if (!opened.delete(id)) {
+			opened.add(id);
+		}
 	}
 </script>
 
-<div class="panel overflow-hidden rounded-2xl py-1.5">
-	<div
-		class="{GRID} border-border text-text-subtle h-9 border-b text-xs font-semibold"
-	>
-		<Checkbox
-			aria-label="Select all services"
-			checked={selection.allVisible}
-			indeterminate={selection.count > 0 && !selection.allVisible}
-			onCheckedChange={() => selection.toggleAllVisible()}
-		/>
-		<span>Service</span>
-		<span class="max-lg:hidden">Domain</span>
-		<span class="max-xl:hidden">Image</span>
-		<span class="max-sm:hidden">Requests · 24h</span>
-		<span class="max-lg:hidden">CPU · Memory</span>
-		<span>Status</span>
-		<span></span>
-	</div>
+{#snippet deployed(svc: TableService)}
+	{const at = $derived(lastDeploy[svc.id])}
+	{#if at}
+		<time datetime={new Date(at).toISOString()} title={at.toLocaleString()}
+			>{timeAgo(at)}</time
+		>
+	{:else}
+		Never
+	{/if}
+{/snippet}
 
-	{#each groups as group, g (group.key)}
-		{#if showGroups}
-			<div
-				class="border-border bg-surface-2 text-text-muted flex h-10 items-center gap-2 border-b px-4 text-xs font-bold md:px-5.5 {g >
-				0
-					? 'border-t'
-					: ''}"
-			>
-				<span style:padding-left="{group.depth * 1.25}rem"></span>
-				<Layers class="size-3.5" />
-				{group.label}
-				<small class="text-text-subtle font-semibold">{group.rows.length}</small
-				>
-				<span class="text-text-subtle ml-auto font-semibold">
-					{runningIn(group)} running
-				</span>
-			</div>
-		{/if}
-		{#each group.rows as row, i (`${group.key}:${row.service.id}`)}
-			{const svc = $derived(row.service)}
-			{const image = $derived(imageParts(svc.image))}
-			{const lane = $derived(lanes?.[svc.id])}
-			{const sample = $derived(usage.get(svc.id))}
-			{const current = $derived(status(svc))}
-			{const check = $derived(health(svc))}
-			{const kids = $derived(previews.get(svc.id) ?? [])}
-			{#snippet body()}
-				<div
-					class="{GRID} hover:bg-surface-2 relative h-13.5 text-sm transition-colors {i >
-					0
-						? 'border-border border-t'
-						: ''} {selection.has(svc.id) ? 'bg-surface-2' : ''}"
-					data-service-row={svc.id}
-				>
-					<Checkbox
-						class="relative z-10"
-						aria-label="Select {svc.name}"
-						checked={selection.has(svc.id)}
-						onCheckedChange={() => selection.toggle(svc.id)}
-					/>
-
-					<div class="flex min-w-0 items-center gap-2.5 self-stretch">
-						{#each row.rails as rail, r (r)}
-							<span class="relative w-4 shrink-0 self-stretch">
-								{#if rail}
-									<span
-										class="border-border-light absolute inset-y-0 left-1 border-l-[1.5px]"
-									></span>
-								{/if}
-							</span>
-						{/each}
-						{#if row.level > 0}
-							<span class="relative w-4 shrink-0 self-stretch">
-								<span
-									class="border-border-light absolute -top-px left-1 h-[calc(50%+1px)] w-2.5 rounded-bl-lg border-b-[1.5px] border-l-[1.5px]"
-								></span>
-								{#if !row.last}
-									<span
-										class="border-border-light absolute top-1/2 bottom-0 left-1 border-l-[1.5px]"
-									></span>
-								{/if}
-							</span>
-						{/if}
-						{#if hasIconImage(svc.icon)}
-							<TemplateIcon
-								category={svc.category}
-								class="size-7 rounded-[9px] p-1"
-								fallback={Server}
-								icon={svc.icon}
-							/>
-						{:else}
-							<span
-								class="grid size-7 shrink-0 place-items-center rounded-[9px] bg-[oklch(0.62_0.1_var(--tile-hue)/0.13)] text-[11px] font-extrabold text-[oklch(0.48_0.12_var(--tile-hue))] dark:bg-[oklch(0.62_0.1_var(--tile-hue)/0.2)] dark:text-[oklch(0.8_0.12_var(--tile-hue))]"
-								style:--tile-hue={hueOf(svc.slug)}
-							>
-								{svc.name.charAt(0).toUpperCase()}
-							</span>
-						{/if}
-						<a
-							class="min-w-0 leading-tight outline-none after:absolute after:inset-0 focus-visible:underline"
-							href={`${resolve("services")}/${svc.id}`}
-						>
-							<span class="text-text block truncate font-bold">{svc.name}</span>
-							<small class="text-text-subtle block truncate font-mono text-xs"
-								>{svc.slug}</small
-							>
-						</a>
-					</div>
-
-					<span class="min-w-0 truncate max-lg:hidden">
-						{#if svc.domain}
-							<span class="text-text font-semibold">{svc.domain}</span>
-						{:else}
-							<span class="text-text-subtle">internal only</span>
-						{/if}
-					</span>
-
-					<span
-						class="text-text-muted flex min-w-0 items-center gap-1.5 font-mono text-xs max-xl:hidden"
-					>
-						<span class="truncate">{image.name}</span><span class="sr-only"
-							>:</span
-						><span
-							class="bg-surface-2 text-text shrink-0 truncate rounded-full px-1.75 py-0.5 font-semibold"
-							>{image.tag}</span
-						>
-					</span>
-
-					<span class="max-sm:hidden">
-						{#if !svc.domain}
-							<span class="text-text-subtle">–</span>
-						{:else if lane}
-							<Sparkline
-								class="relative z-10 max-w-30"
-								color={erroring(lane) ? "var(--destructive)" : "var(--primary)"}
-								placement={g === 0 && i === 0 ? "below" : "above"}
-								values={hourly(lane.requests)}
-							>
-								{#snippet tip(hour)}
-									{const requests = $derived(hourly(lane.requests)[hour] ?? 0)}
-									{const errors = $derived(hourly(lane.errors)[hour] ?? 0)}
-									<p class="opacity-75">
-										{clockLabel(
-											laneBucketRange(lane.start, hour * 2).from,
-										)}–{clockLabel(
-											laneBucketRange(lane.start, hour * 2 + 1).to,
-										)}
-									</p>
-									<p>
-										<b class="text-sm font-bold">{formatCount(requests)}</b>
-										{requests === 1 ? "request" : "requests"}
-									</p>
-									{#if requests > 0}
-										<p class="opacity-75">
-											{formatPercent(errors, requests, 0)} errored
-										</p>
-									{/if}
-								{/snippet}
-							</Sparkline>
-						{/if}
-					</span>
-
-					<span class="flex items-center gap-2.5 max-lg:hidden">
-						{#if sample && current === "running"}
-							<ChartHoverTarget
-								class="relative z-10 flex w-auto items-center gap-2.5 rounded-md"
-								label="CPU {sample.cpuPercent.toFixed(1)}%, memory {formatBytes(
-									sample.memUsedMb * 1024 * 1024,
-								)}"
-								placement={g === 0 && i === 0 ? "below" : "above"}
-							>
-								{#snippet tip()}
-									<p class="opacity-75">Latest sample</p>
-									<p>
-										<b class="text-sm font-bold"
-											>{sample.cpuPercent.toFixed(1)}%</b
-										> CPU
-									</p>
-									<p>{formatBytes(sample.memUsedMb * 1024 * 1024)} memory</p>
-								{/snippet}
-								<RingGauge percent={sample.cpuPercent} size={22} stroke={3.5} />
-								<span class="leading-tight">
-									<span class="text-text block font-semibold tabular-nums"
-										>{Math.round(sample.cpuPercent)}%</span
-									>
-									<small class="text-text-subtle block text-xs"
-										>{formatBytes(sample.memUsedMb * 1024 * 1024)}</small
-									>
-								</span>
-							</ChartHoverTarget>
-						{:else}
-							<span class="text-text-subtle">–</span>
-						{/if}
-					</span>
-
-					<span>
-						<ChartHoverTarget
-							class="relative z-10 w-auto rounded-full"
-							label={statusDetail(current, check)}
-							placement={g === 0 && i === 0 ? "below" : "above"}
-						>
-							{#snippet tip()}
-								<p class="w-64 whitespace-normal">
-									{statusDetail(current, check)}
-								</p>
-								{#if current === "running" && check.reason}
-									<p class="mt-1 w-64 whitespace-normal opacity-75">
-										{check.reason}
-									</p>
-								{/if}
-							{/snippet}
-							<StatusBadge health={check.health} status={current} />
-						</ChartHoverTarget>
-					</span>
-
-					{@render actions(svc)}
-				</div>
+{#snippet requests(svc: TableService)}
+	{const lane = $derived(lanes?.[svc.id])}
+	{#if svc.domain && lane}
+		<Sparkline
+			class="relative z-10 w-27.5"
+			color="var(--color-text-muted)"
+			filled={false}
+			placement="below"
+			values={steps(lane.requests)}
+		>
+			{#snippet tip(step)}
+				{clockLabel(laneBucketRange(lane.start, step * 4).from)}, {formatCount(
+					steps(lane.requests)[step] ?? 0,
+				)}
 			{/snippet}
-			{@render wrapper(svc, body)}
-			{#if kids.length > 0}
-				<div class="px-4 pb-2 md:px-5.5">
-					<PreviewRows
-						class="ml-[calc(1.125rem+0.875rem+2.375rem)]"
-						previews={kids}
-					/>
+		</Sparkline>
+	{/if}
+{/snippet}
+
+{#snippet serviceRow(row: TableRow)}
+	{const svc = $derived(row.service)}
+	{const kids = $derived(previews.get(svc.id) ?? [])}
+	{const open = $derived(openAll || opened.has(svc.id))}
+	{const foldable = $derived(row.nested.length + kids.length > 0)}
+	{const check = $derived(health(svc))}
+	{const canary = $derived(kids.some((kid) => kid.kind === "canary"))}
+	{#snippet main(props: Record<string, unknown>)}
+		<tr
+			{...props}
+			class={flat ? "*:py-2!" : "*:py-2.5!"}
+			data-row
+			data-selected={selection.has(svc.id) || undefined}
+			data-service-row={svc.id}
+		>
+			<th scope="row">
+				<div class="flex items-center gap-3">
+					{#if selecting}
+						<Checkbox
+							aria-label="Select {svc.name}"
+							checked={selection.has(svc.id)}
+							onCheckedChange={() => selection.toggle(svc.id)}
+						/>
+					{/if}
+					<ServiceName {canary} service={svc} />
 				</div>
-			{/if}
+			</th>
+			<td>
+				{#if flat}
+					{stackName(svc)}
+				{:else if foldable}
+					<button
+						class="flex h-9 cursor-pointer items-center gap-2"
+						aria-expanded={open}
+						aria-label="Services used by {svc.name}"
+						onclick={() => toggle(svc.id)}
+						type="button"
+					>
+						{#each row.nested
+							.filter((dep) => serviceBrand(dep))
+							.slice(0, 2) as dep (dep.id)}
+							<Mark
+								bare
+								brand={serviceBrand(dep)}
+								class="size-4"
+								name={dep.name}
+							/>
+						{/each}
+						<span class="whitespace-nowrap">{usesLabel(row, kids.length)}</span>
+						<ChevronRight
+							class="text-text-subtle size-3.5 {open ? 'rotate-90' : ''}"
+						/>
+					</button>
+				{:else if row.mentions.length > 2}
+					{row.mentions.length} services
+				{:else}
+					{row.mentions.map((dep) => dep.name).join(", ")}
+				{/if}
+			</td>
+			<td title={check.reason ?? undefined}>
+				<StatusBadge health={check.health} status={status(svc)} />
+			</td>
+			<td>{@render requests(svc)}</td>
+			<td class="whitespace-nowrap">{@render deployed(svc)}</td>
+			<td class="text-right">{@render actions(svc)}</td>
+		</tr>
+	{/snippet}
+	{@render wrapper(svc, main)}
+	{#if foldable && open && !flat}
+		{#each row.nested as dep (dep.id)}
+			{#snippet child(props: Record<string, unknown>)}
+				<tr
+					{...props}
+					class="*:py-1!"
+					data-row
+					data-selected={selection.has(dep.id) || undefined}
+					data-service-row={dep.id}
+				>
+					<th scope="row">
+						<div class="flex items-center gap-3 pl-12">
+							{#if selecting}
+								<Checkbox
+									aria-label="Select {dep.name}"
+									checked={selection.has(dep.id)}
+									onCheckedChange={() => selection.toggle(dep.id)}
+								/>
+							{/if}
+							<a
+								class="text-text flex h-9 items-center gap-3 font-medium"
+								href="{resolve('services')}/{dep.id}"
+							>
+								<Mark
+									bare
+									brand={serviceBrand(dep)}
+									class="size-4.5"
+									icon={dep.icon}
+									name={dep.name}
+								/>
+								{dep.name}
+							</a>
+						</div>
+					</th>
+					<td></td>
+					<td>
+						<StatusBadge health={health(dep).health} status={status(dep)} />
+					</td>
+					<td></td>
+					<td class="whitespace-nowrap">{@render deployed(dep)}</td>
+					<td class="text-right">{@render actions(dep)}</td>
+				</tr>
+			{/snippet}
+			{@render wrapper(dep, child)}
 		{/each}
+		{#if kids.length > 0}
+			<tr>
+				<td class="py-1!" colspan="6">
+					<PreviewRows class="pl-12" previews={kids} />
+				</td>
+			</tr>
+		{/if}
+	{/if}
+{/snippet}
+
+<TableFrame
+	class="max-md:hidden"
+	label={flat ? "All services, latest deploy first" : "Services by stack"}
+	minWidth="53.75rem"
+>
+	<thead>
+		<tr class={flat ? "" : "[&>th]:pb-0!"}>
+			<th class="w-[36%]" scope="col">
+				{#if selecting}
+					<label class="inline-flex items-center gap-3">
+						<Checkbox
+							aria-label="Select all services"
+							checked={selection.allVisible}
+							indeterminate={selection.count > 0 && !selection.allVisible}
+							onCheckedChange={() => selection.toggleAllVisible()}
+						/>
+						Service
+					</label>
+				{:else}
+					Service
+				{/if}
+			</th>
+			<th class="w-[20%]" scope="col">{flat ? "Stack" : "Uses"}</th>
+			<th class="w-[14%]" scope="col">Status</th>
+			<th class="w-[14%]" scope="col">Requests, 24 h</th>
+			<th class="w-[10%]" scope="col">
+				{#if flat}
+					<span class="text-text inline-flex items-center gap-1"
+						>Last deploy<ArrowDown class="size-3.5" /></span
+					>
+				{:else}
+					Last deploy
+				{/if}
+			</th>
+			<th class="w-[6%]" scope="col"><span class="sr-only">Actions</span></th>
+		</tr>
+	</thead>
+	{#each groups as group (group.key)}
+		<tbody>
+			{#if !flat}
+				<tr>
+					<th class="border-0! pt-6.5! pb-1.5!" colspan="6" scope="rowgroup">
+						<h2
+							class="section-title"
+							style:padding-left="{group.depth * 1.5}rem"
+						>
+							{#if group.href}
+								<a class="hover:underline" href={group.href}>{group.label}</a>
+							{:else}
+								{group.label}
+							{/if}
+						</h2>
+					</th>
+				</tr>
+			{/if}
+			{#each group.rows as row (row.service.id)}{@render serviceRow(row)}{/each}
+		</tbody>
+	{/each}
+</TableFrame>
+
+<div class="flex flex-col gap-5 md:hidden" data-slot="services-mobile">
+	{#each groups as group (group.key)}
+		<section>
+			{#if !flat}<h2 class="section-title">{group.label}</h2>{/if}
+			<ul>
+				{#each group.rows as row (row.service.id)}
+					{const svc = $derived(row.service)}
+					<li
+						class="border-border flex items-center justify-between gap-3 border-b py-2.5"
+					>
+						<ServiceName service={svc} />
+						<StatusBadge health={health(svc).health} status={status(svc)} />
+					</li>
+				{/each}
+			</ul>
+		</section>
 	{/each}
 </div>

@@ -14,15 +14,18 @@
 
 	interface Props {
 		item: NotificationFeedItem;
-		onDelete?: (id: string) => void;
-		showDetail?: boolean;
+		onDelete: (id: string) => void;
 	}
 
-	const { item, onDelete, showDetail = false }: Props = $props();
+	const { item, onDelete }: Props = $props();
 
 	const href = $derived(notificationHref(item));
 	const failed = $derived(isFailureNotification(item.type));
+	const messageClass = $derived(
+		`text-left wrap-anywhere ${item.readAt ? "text-text font-medium" : "text-text font-bold"}`,
+	);
 
+	/** Marks the notification read when it isn't yet. */
 	function markRead() {
 		if (!item.readAt) {
 			void markNotificationRead(item.id);
@@ -30,54 +33,45 @@
 	}
 </script>
 
-<div
-	class="group flex items-start gap-3 px-4 py-3 {item.readAt
-		? ''
-		: 'bg-accent-light/40'}"
->
+<li class="border-border flex items-start gap-3 border-b py-3.5">
 	<span
 		class="mt-1.5 size-2 shrink-0 rounded-full {failed
-			? 'bg-red-500'
+			? 'bg-bad'
 			: item.readAt
-				? 'bg-border'
+				? 'border-text-subtle border-[1.5px]'
 				: 'bg-accent'}"
 	></span>
-	<div class="min-w-0 flex-1">
-		{#if item.stackName}
-			<p class="text-text-subtle text-xs font-medium">{item.stackName}</p>
-		{/if}
+	<div class="flex min-w-0 flex-1 flex-col items-start gap-0.5">
 		{#if href}
-			<a
-				class="text-text text-sm wrap-break-word hover:underline"
-				{href}
-				onclick={markRead}>{item.message}</a
+			<a class="{messageClass} hover:underline" {href} onclick={markRead}
+				>{item.message}</a
 			>
 		{:else}
-			<button
-				class="text-text text-left text-sm wrap-break-word"
-				onclick={markRead}
-				type="button"
+			<button class={messageClass} onclick={markRead} type="button"
+				>{item.message}</button
 			>
-				{item.message}
-			</button>
 		{/if}
-		{#if showDetail && item.detail}
-			<p
-				class="text-text-muted mt-1.5 text-xs wrap-break-word whitespace-pre-line"
-			>
+		{#if item.detail}
+			<p class="text-text-muted text-xs wrap-anywhere whitespace-pre-line">
 				{item.detail}
 			</p>
 		{/if}
-		<p class="text-text-subtle mt-0.5 text-xs">{timeAgo(item.createdAt)}</p>
+		{#if item.stackName}
+			<p class="text-text-subtle text-xs">{item.stackName}</p>
+		{/if}
 	</div>
-	{#if onDelete}
-		<Button
-			aria-label="Delete notification"
-			onclick={() => onDelete(item.id)}
-			size="icon-sm"
-			variant="ghost"
-		>
-			<X class="size-3.5" />
-		</Button>
-	{/if}
-</div>
+	<time
+		class="text-text-subtle shrink-0 text-xs leading-5"
+		datetime={new Date(item.createdAt).toISOString()}
+		>{timeAgo(item.createdAt)}</time
+	>
+	<Button
+		class="text-text-muted -my-1"
+		aria-label="Delete notification"
+		onclick={() => onDelete(item.id)}
+		size="icon-sm"
+		variant="ghost"
+	>
+		<X class="size-4" />
+	</Button>
+</li>

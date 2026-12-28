@@ -1,18 +1,14 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import {
-		ArrowRight,
-		KeyRound,
-		Mail,
-		MailX,
-		TriangleAlert,
-	} from "@lucide/svelte";
+	import { ArrowRight, KeyRound, Mail } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
 	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import AuthShell from "#lib/components/auth-shell.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import PasswordStrength from "#lib/components/password/strength.svelte";
 	import { title } from "#lib/store/title.js";
@@ -32,47 +28,29 @@
 
 {#if data.invalid}
 	<AuthShell
-		eyebrow="Invitation"
 		heading="Invite not found"
 		subheading="This invite link is invalid, expired, or has already been used. Ask whoever invited you for a new one."
 	>
-		<div class="flex flex-col items-center gap-4 py-2 text-center">
-			<span
-				class="flex size-12 items-center justify-center rounded-md bg-amber-500/10 text-amber-500"
-				><MailX class="size-6" /></span
-			>
-
-			<Button href={resolve("auth/sign-in")} variant="outline"
-				>Back to sign in</Button
-			>
-		</div>
+		<Button href={resolve("auth/sign-in")}>Back to sign in</Button>
 	</AuthShell>
 {:else}
 	<AuthShell
-		eyebrow="Invitation"
 		heading="Set up your account"
 		subheading={data.codesAvailable
 			? "Pick a password, or sign in with codes we email you."
 			: "Pick a password and you're in."}
 	>
-		<div
-			class="mb-5 flex items-center justify-between gap-3 rounded-md border border-border bg-surface-2 px-3 py-2.5"
-		>
-			<span class="text-text truncate text-xs">{data.email}</span>
-			<span class="eyebrow shrink-0">{data.role}</span>
-		</div>
+		<p class="text-text-muted mb-6">
+			<span class="text-text font-semibold wrap-anywhere">{data.email}</span>,
+			as {data.role}
+		</p>
 
 		{#if form?.error}
-			<p
-				class="mb-4 flex items-start gap-2 rounded-md border border-red-500/30 bg-red-500/5 p-3 text-xs text-red-500"
-			>
-				<TriangleAlert class="mt-0.5 size-3.5 shrink-0" />
-				{form.error}
-			</p>
+			<Alert class="mb-6">{form.error}</Alert>
 		{/if}
 
 		{#if data.codesAvailable}
-			<div class="mb-5 grid grid-cols-2 gap-2" role="radiogroup">
+			<div class="mb-6 grid grid-cols-2 gap-2" role="radiogroup">
 				<Button
 					aria-checked={!withCodes}
 					disabled={submitting}
@@ -102,7 +80,7 @@
 
 		<form
 			action={withCodes ? "?/acceptWithCodes" : "?/accept"}
-			class="space-y-4"
+			class="flex flex-col gap-6"
 			method="POST"
 			{@attach enhanced(
 				enhanceToast({
@@ -120,10 +98,7 @@
 				}),
 			)}
 		>
-			<div>
-				<label class="text-text mb-1.5 block text-sm font-medium" for="name">
-					Full name
-				</label>
+			<Field for="name" label="Full name">
 				<Input
 					autocomplete="name"
 					class="h-10"
@@ -135,10 +110,10 @@
 					type="text"
 					bind:value={name}
 				/>
-			</div>
+			</Field>
 
 			{#if withCodes}
-				<p class="text-text-muted text-sm">
+				<p class="text-text-muted">
 					No password to remember: each time you sign in, enter your email and
 					we'll send a one-time code to {data.email}.
 				</p>
@@ -169,13 +144,13 @@
 						bind:value={confirm}
 					/>
 					{#if confirm && confirm !== password}
-						<p class="mt-1.5 text-xs text-red-500">Passwords don't match.</p>
+						<p class="mt-1.5 text-xs text-bad">Passwords don't match.</p>
 					{/if}
 				</div>
 			{/if}
 
 			<Button
-				class="mt-2 h-10 w-full"
+				class="h-10 w-full"
 				disabled={submitting ||
 					!name ||
 					(!withCodes && (password.length < 12 || password !== confirm))}

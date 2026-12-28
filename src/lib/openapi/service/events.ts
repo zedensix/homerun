@@ -1,14 +1,10 @@
 import { z } from "zod";
 
+import { isoTimestamp } from "#lib/openapi/timestamp.js";
 import { SERVICE_EVENT_LANES } from "#lib/service/events.js";
 
 import type { RouteDef } from "../registry";
 import { errorResponse } from "../schemas";
-
-const isoTimestamp = z.string().meta({
-	description: "ISO 8601 timestamp",
-	example: "2026-08-20T12:00:00.000Z",
-});
 
 export const serviceEventResponse = z.object({
 	actorName: z.string().nullable().meta({

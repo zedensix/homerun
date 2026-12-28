@@ -1,21 +1,26 @@
 <script lang="ts">
-	import { Globe } from "@lucide/svelte";
-
 	import CheckBox from "#lib/components/check-box.svelte";
+	import PangolinSection from "#lib/components/dns/pangolin-section.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import Skeleton from "#lib/components/skeleton.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
-
-	import PangolinSection from "./pangolin-section.svelte";
 
 	const { data } = $props();
 
 	let form = $state<HTMLFormElement | undefined>();
 </script>
 
-<div class="space-y-6">
+<div class="page">
+	<PageHeader
+		description="Reach your services when this server has no public address."
+		title="Pangolin"
+	/>
+
 	<form
 		action="?/setEnabled"
+		class="border-border border-t"
 		method="POST"
 		bind:this={form}
 		{@attach enhanced(
@@ -31,7 +36,7 @@
 	>
 		<CheckBox
 			checked={data.enabled}
-			helperText="Publish every routed service through a self-hosted Pangolin tunnel instead of pointing DNS at this server. Your domains' records under Domains keep being managed either way."
+			helperText="Sends traffic through a self-hosted Pangolin tunnel instead of straight to this server. Your DNS records keep being managed either way."
 			id="pangolinEnabled"
 			label="Use Pangolin"
 			name="enabled"
@@ -42,37 +47,26 @@
 	</form>
 
 	{#if data.enabled}
-		<section class="panel rounded-md">
-			<div class="border-border border-b px-5 py-4">
-				<h2 class="eyebrow">Pangolin domains</h2>
-				<p class="text-text-muted text-xs">
-					The domains registered to your Pangolin org. A service's domain has to
-					sit under one of these for Homerun to publish it.
-				</p>
-			</div>
-			<div class="p-5">
-				{#await data.domains}
-					<Skeleton class="h-6 w-64" />
-				{:then result}
-					{#if result.error}
-						<p class="text-text-muted text-sm">{result.error}</p>
-					{:else if result.domains.length === 0}
-						<p class="text-text-muted text-sm">No domains found.</p>
-					{:else}
-						<ul class="flex flex-wrap gap-2">
-							{#each result.domains as domain (domain)}
-								<li
-									class="border-border flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs"
-								>
-									<Globe class="text-accent size-3.5" />
-									{domain}
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				{/await}
-			</div>
-		</section>
 		<PangolinSection settings={data.settings} />
+		<PageSection
+			description="A service's address has to be under one of these."
+			title="Domains in Pangolin"
+		>
+			{#await data.domains}
+				<Skeleton class="h-6 w-64" />
+			{:then result}
+				{#if result.error}
+					<p class="text-text-muted">{result.error}</p>
+				{:else if result.domains.length === 0}
+					<p class="text-text-muted">No domains found.</p>
+				{:else}
+					<ul class="border-border divide-border divide-y border-y">
+						{#each result.domains as domain (domain)}
+							<li class="text-text py-3 font-semibold">{domain}</li>
+						{/each}
+					</ul>
+				{/if}
+			{/await}
+		</PageSection>
 	{/if}
 </div>

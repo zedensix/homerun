@@ -35,16 +35,20 @@ test.describe.serial("service environments", () => {
 		await page.getByLabel("Deploy it now").click();
 		await page.getByRole("button", { exact: true, name: "Create" }).click();
 		await expect(page.getByText("staging created.")).toBeVisible();
-		await expect(page.getByText("Env shop (staging)")).toBeVisible();
-		await expect(page.getByText("Image tag 1.27-alpine")).toBeVisible();
+		const staging = page.getByRole("row", { name: "Env shop (staging)" });
+		await expect(staging).toBeVisible();
+		await expect(staging).toContainText("1.27-alpine");
 
-		await page.getByRole("button", { name: "Edit staging" }).click();
+		const menu = staging.getByRole("button", { name: "Actions for staging" });
+		await menu.click();
+		await page.getByRole("menuitem", { name: "Edit" }).click();
 		await page.locator("#editRef").fill("1.28-alpine");
 		await page.getByRole("button", { exact: true, name: "Save" }).click();
 		await expect(page.getByText("Environment saved.")).toBeVisible();
-		await expect(page.getByText("Image tag 1.28-alpine")).toBeVisible();
+		await expect(staging).toContainText("1.28-alpine");
 
-		await page.getByRole("button", { name: "Delete staging" }).click();
+		await menu.click();
+		await page.getByRole("menuitem", { name: "Delete" }).click();
 		await page.getByRole("button", { exact: true, name: "Delete" }).click();
 		await expect(page.getByText("Environment deleted.")).toBeVisible();
 		await expect(page.getByText("Env shop (staging)")).toHaveCount(0);

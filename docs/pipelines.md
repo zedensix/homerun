@@ -1,6 +1,6 @@
 # Pipelines
 
-**Pipelines**, under **Observability** in the sidebar, brings the CI runs of the
+**Pipelines**, under **Operations** in the sidebar, brings the CI runs of the
 repositories you choose into Homerun: GitHub Actions workflow runs, GitLab CI
 pipelines and Gitea Actions runs (Gitea 1.24 or later, the first version with an
 Actions API). Each run lands with its jobs, timings and an estimated cost, the
@@ -8,13 +8,13 @@ pages add them up, and every finished run becomes a [trace](tracing.md) you can
 open as a waterfall. Bitbucket Pipelines isn't supported.
 
 A watched repository can be linked to any service, built from it or not: the
-service then shows the repository's runs under its own **Observability →
-Pipelines**, and [error tracking](error-tracking.md#back-to-the-source) links
-its stack frames to that repository's source.
+service then shows the repository's runs under its own **Metrics → Pipelines**,
+and [error tracking](error-tracking.md#back-to-the-source) links its stack
+frames to that repository's source.
 
 ## Watching repositories
 
-Open **Pipelines** and click **Watch repositories**, pick one of your connected
+Open **Pipelines** and click **Watch a repository**, pick one of your connected
 [git providers](git-providers.md), filter its repositories and tick as many as
 you want, then click **Watch**. Repositories already watched are marked and
 can't be ticked again; come back to this page any time to add more. Homerun
@@ -25,8 +25,8 @@ repository's first sync is queued.
 
 Each sync reads the latest 50 runs and fetches the jobs of every run that's new,
 still running, or was re-run since the last one, so a quiet repository costs one
-API call per sync. **Sync now** on a repository's page, or **Sync all now** on
-the Pipelines page, queues a sync as a background job on the
+API call per sync. **Sync now** on a repository's page, or **Sync all now** in
+the Pipelines page's menu, queues a sync as a background job on the
 [job queue](scheduling.md); the toast's **View task** opens its log.
 
 ## Webhooks and polling
@@ -58,14 +58,13 @@ Over the last 30 days, across every watched repository: how many runs, the share
 that passed (of the runs that passed or failed; cancelled and skipped runs don't
 count), the median duration and the duration only one run in twenty exceeds
 (p95), the mean time a run waited before its first job started, billable minutes
-and cost, plus the cost of every stored run. Below it, each repository with the
-services linked to it, its own 30-day numbers and when it last synced, then
-every run of every repository, newest first: repository, workflow and run
-number, commit title, branch, commit and trigger, status, duration, time queued,
-job count and cost. Search matches the repository, workflow, branch, commit
-title or SHA; filter by status, and sort by newest, slowest, most expensive or
-workflow. Each run opens its own page (see below) and links to its page on the
-provider.
+and cost, plus the cost of every stored run. Below it, every run of every
+repository, newest first, with its commit, branch, status, duration and when it
+started. The **Repositories** tab lists each repository with the services linked
+to it, its own 30-day numbers and when it last synced. Search matches the
+repository, workflow, branch, commit title or SHA; filter by status, and sort by
+newest, slowest, most expensive or workflow. Each run opens its own page (see
+below) and links to its page on the provider.
 
 A repository's own page has the same numbers for it alone, broken down per
 workflow, and its runs.

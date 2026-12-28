@@ -59,23 +59,23 @@
 		const status = container.status.toLowerCase();
 		if (container.state === "running") {
 			if (status.includes("starting") || status.includes("unhealthy")) {
-				return "bg-amber-500";
+				return "bg-warn";
 			}
-			return "bg-emerald-500";
+			return "bg-ok";
 		}
 		if (container.state === "restarting" || container.state === "created") {
-			return "bg-amber-500";
+			return "bg-warn";
 		}
 		if (container.service === "updater" && status.includes("(0)")) {
 			return "bg-text-subtle";
 		}
-		return "bg-red-500";
+		return "bg-bad";
 	}
 
 	/** Whether a container's dot pulses: it's doing something right now. */
 	function busy(container: UpdateContainer): boolean {
 		return (
-			dotClass(container) === "bg-amber-500" ||
+			dotClass(container) === "bg-warn" ||
 			(container.service === "updater" && container.state === "running") ||
 			container.name.includes("candidate")
 		);
@@ -88,13 +88,11 @@
 			<span class="relative inline-flex size-2 shrink-0">
 				{#if !reachable}
 					<span
-						class="absolute inset-0 animate-ping rounded-full bg-red-500 opacity-60"
+						class="absolute inset-0 animate-ping rounded-full bg-bad opacity-60"
 					></span>
 				{/if}
 				<span
-					class="relative size-2 rounded-full {reachable
-						? 'bg-emerald-500'
-						: 'bg-red-500'}"
+					class="relative size-2 rounded-full {reachable ? 'bg-ok' : 'bg-bad'}"
 				></span>
 			</span>
 			<span class="text-text truncate text-xs font-medium">Dashboard</span>
@@ -104,7 +102,7 @@
 		</div>
 		<Sparkline
 			class="mt-1 h-5 w-full"
-			color={reachable ? "var(--color-emerald-500)" : "var(--color-red-500)"}
+			color={reachable ? "var(--color-ok)" : "var(--color-bad)"}
 			values={pings}
 		/>
 	</li>

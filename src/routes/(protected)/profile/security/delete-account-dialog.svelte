@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import * as Dialog from "@zedensix/ui/dialog";
 	import { Spinner } from "@zedensix/ui/spinner";
@@ -44,16 +43,12 @@
 </script>
 
 <Button
-	class="shrink-0 border-red-300 text-red-600 hover:bg-red-500 hover:text-white dark:border-red-700/60"
 	onclick={() => {
 		password = "";
 		open = true;
 	}}
-	variant="outline"
+	variant="destructive">Delete account</Button
 >
-	<Trash2 class="size-4" />
-	Delete account
-</Button>
 
 <Dialog.Root bind:open>
 	<Dialog.Content>
@@ -65,7 +60,7 @@
 				admin. It cannot be undone.
 			</Dialog.Description>
 		</Dialog.Header>
-		<form class="space-y-4" onsubmit={deleteAccount}>
+		<form class="flex flex-col gap-6" onsubmit={deleteAccount}>
 			<PasswordField
 				id="deletePassword"
 				label="Password"
@@ -92,7 +87,6 @@
 						<Spinner />
 						Deleting…
 					{:else}
-						<Trash2 class="size-4" />
 						Delete my account
 					{/if}
 				</Button>

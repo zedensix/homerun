@@ -31,7 +31,7 @@
 	});
 </script>
 
-<div class="grid gap-4 sm:grid-cols-3">
+<div class="grid gap-6 sm:grid-cols-3">
 	<div>
 		<label class={labelClass} for="mailDisplayName">Display name</label>
 		<input
@@ -63,8 +63,8 @@
 				{/each}
 			</Select.Content>
 		</Select.Root>
-		<p class="text-text-muted mt-1 text-xs">
-			Can change its password from their own account settings.
+		<p class="text-text-subtle mt-1.5 text-xs">
+			Can change its password from their account.
 		</p>
 	</div>
 	{#if kind === "mailbox"}
@@ -83,12 +83,14 @@
 		</div>
 	{/if}
 </div>
-<CheckBox
-	helperText={kind === "noreply"
-		? "A disabled noreply address can't sign in, so apps can't send from it."
-		: "A disabled mailbox can't sign in and its address stops receiving mail. What it holds is kept."}
-	id="mailEnabled"
-	label="Enabled"
-	name="enabled"
-	bind:checked={enabled}
-/>
+<div class="border-border border-t">
+	<CheckBox
+		helperText={kind === "noreply"
+			? "Off, apps can't send from it."
+			: "Off, it can't sign in or receive mail. What it holds is kept."}
+		id="mailEnabled"
+		label="Enabled"
+		name="enabled"
+		bind:checked={enabled}
+	/>
+</div>

@@ -70,3 +70,21 @@ export function formatChange(
 		text,
 	};
 }
+
+/** A count as short as a chart's scale needs it: `950`, `2k`, `1.5m`. */
+export function shortCount(value: number): string {
+	const short = (scaled: number, unit: string) =>
+		`${Number(scaled.toFixed(1))}${unit}`;
+	if (value >= 1_000_000) {
+		return short(value / 1_000_000, "m");
+	}
+	return value >= 1000 ? short(value / 1000, "k") : short(value, "");
+}
+
+/** A moment as `16:00`, in the viewer's time zone. */
+export function clockTime(at: number): string {
+	return new Date(at).toLocaleTimeString("en-GB", {
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+}

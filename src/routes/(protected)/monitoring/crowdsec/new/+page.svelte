@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Check } from "@lucide/svelte";
-	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
-	import { Spinner } from "@zedensix/ui/spinner";
 
 	import Alert from "#lib/components/alert.svelte";
-	import { labelClass as label } from "#lib/components/form-styles.js";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import Field from "#lib/components/settings/field.svelte";
+	import Fields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -14,27 +14,19 @@
 	let submitting = $state(false);
 </script>
 
-<div class="space-y-6">
-	<div>
-		<h2 class="text-text text-base font-semibold tracking-tight">
-			New decision
-		</h2>
-		<p class="text-text-muted mt-0.5 text-sm">
-			Bans an address through CrowdSec, so its bouncers drop it. Homerun's own
-			Traefik isn't told: this is CrowdSec's ban, not one of Homerun's IP bans.
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="Bans an address through CrowdSec, for its bouncers to drop."
+		title="New decision"
+	/>
 
-	{#if form?.error}
-		<Alert>
-			{form.error}
-		</Alert>
-	{/if}
+	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
-	<form
+	<SettingsForm
+		id="new-decision"
 		action="?/create"
-		class="space-y-4"
-		method="POST"
+		disabled={submitting}
+		submitLabel="Add decision"
 		{@attach enhanced(
 			enhanceToast({
 				error: "Couldn't add that decision.",
@@ -49,13 +41,15 @@
 			}),
 		)}
 	>
-		<div class="grid gap-4 sm:grid-cols-3">
-			<div>
-				<label class={label} for="ip">IP address</label>
+		<Fields>
+			<Field for="ip" label="IP address">
 				<Input id="ip" name="ip" placeholder="203.0.113.9" required />
-			</div>
-			<div>
-				<label class={label} for="durationHours">Ban for (hours)</label>
+			</Field>
+			<Field
+				for="durationHours"
+				hint="0 bans for ten years."
+				label="Ban for (hours)"
+			>
 				<Input
 					id="durationHours"
 					max="8760"
@@ -65,21 +59,10 @@
 					type="number"
 					value="24"
 				/>
-			</div>
-			<div>
-				<label class={label} for="reason">Reason</label>
+			</Field>
+			<Field for="reason" label="Reason">
 				<Input id="reason" name="reason" placeholder="manual ban" />
-			</div>
-		</div>
-		<p class="text-text-subtle text-xs">0 hours bans for ten years.</p>
-
-		<Button disabled={submitting} type="submit">
-			{#if submitting}
-				<Spinner />
-			{:else}
-				<Check class="size-4" />
-			{/if}
-			Add decision
-		</Button>
-	</form>
+			</Field>
+		</Fields>
+	</SettingsForm>
 </div>

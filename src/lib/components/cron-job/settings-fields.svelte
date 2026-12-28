@@ -2,8 +2,9 @@
 	import { Input } from "@zedensix/ui/input";
 
 	import CheckBox from "#lib/components/check-box.svelte";
-	import { labelClass } from "#lib/components/form-styles.js";
 	import ScheduleField from "#lib/components/schedule-field.svelte";
+	import Field from "#lib/components/settings/field.svelte";
+	import Fields from "#lib/components/settings/fields.svelte";
 
 	interface CronJobSettingsValues {
 		description: string | null;
@@ -16,34 +17,29 @@
 	const { values }: { values: CronJobSettingsValues } = $props();
 </script>
 
-<section class="panel space-y-4 rounded-md p-5">
-	<div class="grid gap-3 sm:grid-cols-2">
-		<div>
-			<label class={labelClass} for="name">Name</label>
-			<Input
-				id="name"
-				name="name"
-				placeholder="Nightly database dump"
-				type="text"
-				value={values.name}
-			/>
-		</div>
-		<ScheduleField id="schedule" name="schedule" value={values.schedule} />
-	</div>
-
-	<div>
-		<label class={labelClass} for="description">Description (optional)</label>
+<Fields>
+	<Field for="name" label="Name">
+		<Input
+			id="name"
+			name="name"
+			placeholder="Nightly database dump"
+			type="text"
+			value={values.name}
+		/>
+	</Field>
+	<Field for="description" label="Description">
 		<Input
 			id="description"
 			name="description"
-			placeholder="What this job does"
 			type="text"
 			value={values.description ?? ""}
 		/>
-	</div>
-
-	<div>
-		<label class={labelClass} for="timeoutSeconds">Timeout (seconds)</label>
+	</Field>
+	<Field
+		for="timeoutSeconds"
+		hint="Seconds before a run is stopped."
+		label="Timeout"
+	>
 		<Input
 			id="timeoutSeconds"
 			name="timeoutSeconds"
@@ -51,13 +47,17 @@
 			type="number"
 			value={String(values.timeoutSeconds)}
 		/>
-	</div>
+	</Field>
+</Fields>
 
+<ScheduleField id="schedule" name="schedule" value={values.schedule} />
+
+<div class="border-border border-t">
 	<CheckBox
 		checked={values.enabled}
-		helperText="Run this job on its schedule. Off, it only runs when you press Run now or call the API, for a one-off task."
+		helperText="Off, it only runs when you press Run now or call the API."
 		id="enabled"
 		label="Enable schedule"
 		name="enabled"
 	/>
-</section>
+</div>

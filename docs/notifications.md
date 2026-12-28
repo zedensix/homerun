@@ -1,13 +1,13 @@
 # Notifications
 
-The bell in the header opens **Notifications**, a per-account feed of lifecycle
-events on every service, whoever created it (each account gets its own copy to
-read and clear): deploy succeeded or failed, a build stopped by status checks,
-an unhealthy or rolled back revision, service created, started, stopped, an
-image scan finding a critical vulnerability, and runtime errors attributed to a
-service, plus the server crossing a resource limit. The bell shows how many are
-unread. Click an entry to jump to its service and mark it read, use **Mark all
-read**, drop one with its `x`, or **Clear all**.
+The bell at the top of the sidebar opens **Notifications**, a per-account feed
+of lifecycle events on every service, whoever created it (each account gets its
+own copy to read and clear): deploy succeeded or failed, a build stopped by
+status checks, an unhealthy or rolled back revision, service created, started,
+stopped, an image scan finding a critical vulnerability, and runtime errors
+attributed to a service, plus the server crossing a resource limit. The bell
+shows how many are unread. Click an entry to jump to its service and mark it
+read, use **Mark all read**, drop one with its `x`, or **Clear all**.
 
 ![The Notifications page](images/notifications-bell.webp)
 
@@ -41,7 +41,7 @@ adds no channel, and says so.
 
 It's deliberately a short curated list, not a log: everything Homerun logs at
 warn or error level is persisted separately and shown on the relevant service's
-[Observability → Events](observability.md#errors). Old notifications are trimmed
+[Metrics → Errors](observability.md#errors). Old notifications are trimmed
 automatically, so the feed doesn't grow without bound.
 
 **Notification channels** send the same kind of events outside the dashboard.
@@ -93,10 +93,10 @@ A **Send test** button on each channel fires a sample notification so you can
 check the destination actually works before relying on it. A delivery failure is
 shown right on the channel rather than failing silently, and retried in the
 background through the job queue: first after 30 seconds, then after 20, 40 and
-80 more, four tries in all, visible as **Notification** jobs in the Scheduling
-page's job queue. A retry is dropped once the channel is removed, disabled or
-unsubscribed from that event, and a successful one clears the error. The test
-button isn't retried. Email channels need SMTP configured first, see
+80 more, four tries in all, visible as **Notification** jobs in the job queue. A
+retry is dropped once the channel is removed, disabled or unsubscribed from that
+event, and a successful one clears the error. The test button isn't retried.
+Email channels need SMTP configured first, see
 [Configuration](configuration.md).
 
 The pencil button on a channel edits its name and destination, and turns it off

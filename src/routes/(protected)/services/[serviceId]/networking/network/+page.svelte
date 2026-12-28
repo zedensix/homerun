@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 
+	import { defaultHostname } from "#lib/service/domains.js";
 	import { title } from "#lib/store/title.js";
-	import { visibleIn } from "#lib/ui/mode.js";
 
 	import NetworkSection from "./network-section.svelte";
 
@@ -13,12 +13,8 @@
 </script>
 
 <NetworkSection
-	collapseNetworkMode={!visibleIn(
-		data.uiMode,
-		"service/networking#network-mode",
-	) && svc.networkMode === "bridge"}
 	errors={form?.errors as Record<string, string[]> | undefined}
-	serviceDomain={data.serviceDomain}
+	publicHost={defaultHostname(svc.slug, data.stackSlug, data.serviceDomain)}
 	submittedValues={form?.portsValues as Record<string, string> | undefined}
 	{svc}
 />

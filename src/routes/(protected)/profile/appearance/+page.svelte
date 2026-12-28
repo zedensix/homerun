@@ -8,14 +8,14 @@
 	import { setMode } from "mode-watcher";
 	import { onMount, untrack } from "svelte";
 
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsChoice from "#lib/components/settings/choice.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import SurfacePreview from "#lib/components/surface-preview.svelte";
-	import UiModePicker from "#lib/components/ui-mode-picker.svelte";
 	import { PER_PAGE_OPTIONS } from "#lib/list/sorts.js";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
-	import { UI_MODE_LABELS } from "#lib/ui/mode.js";
+	import { UI_MODE_DESCRIPTIONS, UI_MODE_LABELS } from "#lib/ui/mode.js";
 	import { PALETTES } from "#lib/ui/palettes.js";
 	import { DEFAULT_SURFACE, PRESETS } from "#lib/ui/surfaces.js";
 	import { TAB_LAYOUT_LABELS, TAB_LAYOUTS } from "#lib/ui/tab-layout.js";
@@ -73,259 +73,207 @@
 		system: "Match system",
 	};
 
+	/** A picker tile's classes: the picked one has the accent's outline. */
+	function tileClass(picked: boolean): string {
+		return `flex flex-col gap-3 rounded-md border p-3 text-left ${
+			picked
+				? "border-accent ring-accent ring-1"
+				: "border-border-light hover:bg-surface-2"
+		}`;
+	}
+
 	onMount(() => title.set("Appearance"));
 </script>
 
 {#snippet overridden()}
 	{#if presetName}
-		<span class="text-accent mt-1 block text-xs font-medium">
+		<p class="text-warn text-xs">
 			The {presetName} preset overrides this while it's on. It's kept for when you
 			pick None.
-		</span>
+		</p>
 	{/if}
 {/snippet}
 
-<div class="space-y-6">
-	<section class="panel rounded-md">
-		<PanelHeader title="Interface">
-			{#snippet description()}
-				How much of Homerun the dashboard shows you. Simple mode hides the
-				engineering features from the sidebar and the tabs; they keep working
-				and their pages stay reachable. The profile menu switches it too.
-			{/snippet}
-			{#snippet trailing()}
-				<SaveButton form="appearance-ui-mode" />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="appearance-ui-mode"
-			action="?/updateUiMode"
-			class="space-y-4 p-5"
-			method="POST"
-			{@attach enhanced(saveToast("Interface mode"))}
-		>
-			<UiModePicker
-				follow={{
-					description: `Whatever an admin set for this instance, ${UI_MODE_LABELS[data.instanceUiMode].toLowerCase()} today.`,
-					label: "Follow the instance default",
-				}}
-				name="uiMode"
-				bind:value={uiMode}
-			/>
-		</form>
-	</section>
+<PageSection
+	description="Simple hides the engineering features. They keep working, and their pages stay reachable."
+	title="Interface"
+>
+	<SettingsForm
+		id="appearance-ui-mode"
+		action="?/updateUiMode"
+		{@attach enhanced(saveToast("Interface mode"))}
+	>
+		<SettingsChoice
+			label="Interface"
+			name="uiMode"
+			options={[
+				{
+					hint: UI_MODE_DESCRIPTIONS.simple,
+					label: UI_MODE_LABELS.simple,
+					value: "simple",
+				},
+				{
+					hint: UI_MODE_DESCRIPTIONS.advanced,
+					label: UI_MODE_LABELS.advanced,
+					value: "advanced",
+				},
+				{
+					hint: `Whatever an admin set for everyone, ${UI_MODE_LABELS[data.instanceUiMode].toLowerCase()} today`,
+					label: "Follow this Homerun",
+					value: "",
+				},
+			]}
+			bind:value={uiMode}
+		/>
+	</SettingsForm>
+</PageSection>
 
-	<section class="panel rounded-md">
-		<PanelHeader title="Presets">
-			{#snippet description()}
-				A complete look from another era: its own theme and colors, overriding
-				the ones below while it's on. Picking one previews it on this page; save
-				to keep it.
-			{/snippet}
-			{#snippet trailing()}
-				<SaveButton form="appearance-preset" />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="appearance-preset"
-			action="?/updatePreset"
-			class="space-y-4 p-5"
-			method="POST"
-			{@attach enhanced(saveToast("Preset"))}
+<PageSection title="Theme">
+	{@render overridden()}
+	<SettingsForm
+		id="appearance-theme"
+		action="?/updateTheme"
+		{@attach enhanced(saveToast("Theme"))}
+	>
+		<SelectRoot
+			name="theme"
+			type="single"
+			bind:value={theme}
+			onValueChange={() => setMode(theme)}
 		>
-			<input name="preset" type="hidden" value={preset} />
-			<div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
-				{#each [{ description: "Your own theme and colors below.", id: "", name: "None" }, ...PRESETS] as option (option.id)}
-					<button
-						aria-pressed={preset === option.id}
-						class="flex flex-col gap-3 rounded-md border p-3 text-left transition-colors {preset ===
-						option.id
-							? 'border-accent bg-accent-light'
-							: 'border-border hover:bg-surface-2'}"
-						onclick={() => {
-							preset = option.id;
-							preview();
-						}}
-						type="button"
-					>
-						<SurfacePreview surface={option.id || DEFAULT_SURFACE} />
-						<span>
-							<span class="text-text block text-sm font-medium">
-								{option.name}
-							</span>
-							<span class="text-text-muted block text-xs">
-								{option.description}
-							</span>
-						</span>
-					</button>
-				{/each}
-			</div>
-		</form>
-	</section>
+			<SelectTrigger class="w-64 max-w-full" id="theme" aria-label="Theme">
+				{themeLabels[theme]}
+			</SelectTrigger>
+			<SelectContent>
+				<SelectItem label="Match system" value="system" />
+				<SelectItem label="Light" value="light" />
+				<SelectItem label="Dark" value="dark" />
+			</SelectContent>
+		</SelectRoot>
+	</SettingsForm>
+</PageSection>
 
-	<!-- ═══ Theme ═══ -->
-	<section class="panel rounded-md">
-		<PanelHeader title="Theme">
-			{#snippet description()}
-				"Match system" follows your OS's own light/dark setting and updates live
-				if it changes.
-				{@render overridden()}
-			{/snippet}
-			{#snippet trailing()}
-				<SaveButton form="appearance-theme" />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="appearance-theme"
-			action="?/updateTheme"
-			class="space-y-4 p-5"
-			method="POST"
-			{@attach enhanced(saveToast("Theme"))}
-		>
-			<SelectRoot
-				name="theme"
-				type="single"
-				bind:value={theme}
-				onValueChange={(e) => setMode(theme)}
-			>
-				<SelectTrigger id="theme">
-					{themeLabels[theme]}
-				</SelectTrigger>
-				<SelectContent>
-					<SelectItem label="Match system" value="system" />
-					<SelectItem label="Light" value="light" />
-					<SelectItem label="Dark" value="dark" />
-				</SelectContent>
-			</SelectRoot>
-		</form>
-	</section>
-
-	<!-- ═══ Colors ═══ -->
-	<section class="panel rounded-md">
-		<PanelHeader title="Colors">
-			{#snippet description()}
-				A palette sets the accent (buttons, links, tab icons) and the hues
-				charts, category tiles and the background use, all picked to go
-				together. Custom sets the accent alone.
-				{@render overridden()}
-			{/snippet}
-			{#snippet trailing()}
-				<SaveButton form="appearance-colors" />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="appearance-colors"
-			action="?/updateColors"
-			class="space-y-4 p-5"
-			method="POST"
-			{@attach enhanced(saveToast("Colors"))}
-		>
-			<input name="palette" type="hidden" value={palette} />
-			<input name="accentColor" type="hidden" value={accentColor} />
-			<div class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-				{#each choices as choice (choice.id)}
-					<button
-						class="flex flex-col gap-2 rounded-md border p-3 text-left transition-colors {palette ===
-						choice.id
-							? 'border-accent bg-accent-light'
-							: 'border-border hover:bg-surface-2'}"
-						onclick={() => {
-							palette = choice.id;
-						}}
-						type="button"
-					>
-						<span class="text-text text-sm font-medium">
-							{choice.name}{choice.id === "" ? " (default)" : ""}
-						</span>
-						<span class="flex gap-1">
+<PageSection description="The accent, and the hues charts use." title="Colors">
+	{@render overridden()}
+	<SettingsForm
+		id="appearance-colors"
+		action="?/updateColors"
+		{@attach enhanced(saveToast("Colors"))}
+	>
+		<input name="palette" type="hidden" value={palette} />
+		<input name="accentColor" type="hidden" value={accentColor} />
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+			{#each choices as choice (choice.id)}
+				<button
+					class={tileClass(palette === choice.id)}
+					aria-pressed={palette === choice.id}
+					onclick={() => {
+						palette = choice.id;
+					}}
+					type="button"
+				>
+					<span class="text-text font-semibold">
+						{choice.name}{choice.id === "" ? " (default)" : ""}
+					</span>
+					<span class="flex gap-1">
+						<span
+							style="background-color: {choice.accent}"
+							class="size-5 rounded-full"
+						></span>
+						{#each choice.charts as hue, index (index)}
 							<span
-								class="size-5 rounded-full"
-								style="background-color: {choice.accent}"
+								style="background-color: {hue}"
+								class="size-5 rounded-full opacity-80"
 							></span>
-							{#each choice.charts as hue, index (index)}
-								<span
-									class="size-5 rounded-full opacity-80"
-									style="background-color: {hue}"
-								></span>
-							{/each}
-						</span>
-					</button>
+						{/each}
+					</span>
+				</button>
+			{/each}
+			<label class="cursor-pointer {tileClass(palette === 'custom')}">
+				<span class="text-text font-semibold">Custom</span>
+				<input
+					class="border-border h-5 w-16 cursor-pointer rounded border p-0"
+					aria-label="Custom accent color"
+					oninput={() => {
+						palette = "custom";
+					}}
+					type="color"
+					bind:value={accentColor}
+				/>
+			</label>
+		</div>
+	</SettingsForm>
+</PageSection>
+
+<PageSection
+	description="A complete look from another era, with its own theme and colors. Picking one previews it on this page."
+	title="Presets"
+>
+	<SettingsForm
+		id="appearance-preset"
+		action="?/updatePreset"
+		{@attach enhanced(saveToast("Preset"))}
+	>
+		<input name="preset" type="hidden" value={preset} />
+		<div class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">
+			{#each [{ description: "Your own theme and colors.", id: "", name: "None" }, ...PRESETS] as option (option.id)}
+				<button
+					class={tileClass(preset === option.id)}
+					aria-pressed={preset === option.id}
+					onclick={() => {
+						preset = option.id;
+						preview();
+					}}
+					type="button"
+				>
+					<SurfacePreview surface={option.id || DEFAULT_SURFACE} />
+					<span class="flex flex-col gap-0.5">
+						<span class="text-text font-semibold">{option.name}</span>
+						<span class="text-text-subtle text-xs">{option.description}</span>
+					</span>
+				</button>
+			{/each}
+		</div>
+	</SettingsForm>
+</PageSection>
+
+<PageSection
+	description="Above the page, or in a column beside it on wide screens."
+	title="Tabs"
+>
+	<SettingsForm
+		id="appearance-tabs"
+		action="?/updateTabLayout"
+		{@attach enhanced(saveToast("Tab layout"))}
+	>
+		<SelectRoot name="tabLayout" type="single" bind:value={tabLayout}>
+			<SelectTrigger class="w-64 max-w-full" id="tabLayout" aria-label="Tabs"
+				>{TAB_LAYOUT_LABELS[tabLayout]}</SelectTrigger
+			>
+			<SelectContent>
+				{#each TAB_LAYOUTS as option (option)}
+					<SelectItem label={TAB_LAYOUT_LABELS[option]} value={option} />
 				{/each}
-				<label
-					class="flex cursor-pointer flex-col gap-2 rounded-md border p-3 transition-colors {palette ===
-					'custom'
-						? 'border-accent bg-accent-light'
-						: 'border-border hover:bg-surface-2'}"
-				>
-					<span class="text-text text-sm font-medium">Custom</span>
-					<input
-						aria-label="Custom accent color"
-						class="border-border h-5 w-16 cursor-pointer rounded border p-0"
-						oninput={() => {
-							palette = "custom";
-						}}
-						type="color"
-						bind:value={accentColor}
-					/>
-				</label>
-			</div>
-		</form>
-	</section>
+			</SelectContent>
+		</SelectRoot>
+	</SettingsForm>
+</PageSection>
 
-	<section class="panel rounded-md">
-		<PanelHeader title="Tabs">
-			{#snippet description()}
-				Where a page's tabs go. Beside the page, they become a column of their
-				own next to the content, on screens wide enough for it.
-			{/snippet}
-			{#snippet trailing()}
-				<SaveButton form="appearance-tabs" />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="appearance-tabs"
-			action="?/updateTabLayout"
-			class="space-y-4 p-5"
-			method="POST"
-			{@attach enhanced(saveToast("Tab layout"))}
-		>
-			<SelectRoot name="tabLayout" type="single" bind:value={tabLayout}>
-				<SelectTrigger id="tabLayout"
-					>{TAB_LAYOUT_LABELS[tabLayout]}</SelectTrigger
-				>
-				<SelectContent>
-					{#each TAB_LAYOUTS as option (option)}
-						<SelectItem label={TAB_LAYOUT_LABELS[option]} value={option} />
-					{/each}
-				</SelectContent>
-			</SelectRoot>
-		</form>
-	</section>
-
-	<section class="panel rounded-md">
-		<PanelHeader title="Lists">
-			{#snippet description()}
-				How many rows every paginated list shows per page by default.
-			{/snippet}
-			{#snippet trailing()}
-				<SaveButton form="appearance-lists" />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="appearance-lists"
-			action="?/updatePerPage"
-			class="space-y-4 p-5"
-			method="POST"
-			{@attach enhanced(saveToast("Page size"))}
-		>
-			<SelectRoot name="perPage" type="single" bind:value={perPage}>
-				<SelectTrigger id="perPage">{perPage} per page</SelectTrigger>
-				<SelectContent>
-					{#each PER_PAGE_OPTIONS as option (option)}
-						<SelectItem label="{option} per page" value={String(option)} />
-					{/each}
-				</SelectContent>
-			</SelectRoot>
-		</form>
-	</section>
-</div>
+<PageSection title="Lists">
+	<SettingsForm
+		id="appearance-lists"
+		action="?/updatePerPage"
+		{@attach enhanced(saveToast("Page size"))}
+	>
+		<SelectRoot name="perPage" type="single" bind:value={perPage}>
+			<SelectTrigger class="w-64 max-w-full" id="perPage" aria-label="Rows"
+				>{perPage} per page</SelectTrigger
+			>
+			<SelectContent>
+				{#each PER_PAGE_OPTIONS as option (option)}
+					<SelectItem label="{option} per page" value={String(option)} />
+				{/each}
+			</SelectContent>
+		</SelectRoot>
+	</SettingsForm>
+</PageSection>

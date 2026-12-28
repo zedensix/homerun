@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { goto, refreshAll } from "$app/navigation";
 	import { page } from "$app/state";
-	import { RefreshCw, ScrollText, TriangleAlert } from "@lucide/svelte";
+	import { RefreshCw } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { toast } from "svelte-sonner";
 
 	import { inputClass } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import Segmented from "#lib/components/segmented.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import { timeAgo } from "#lib/ui/formatting.js";
 	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
@@ -17,21 +20,19 @@
 	});
 
 	const views = [
-		{ id: "all", label: "Everything" },
-		{ id: "problems", label: "Warnings and errors" },
+		{ id: "all", label: "All" },
+		{ id: "problems", label: "Problems" },
 		{ id: "deliveries", label: "Deliveries" },
 	] as const;
 
-	const tiles = $derived([
-		{ label: "Bounced", tone: "text-red-500", value: data.summary.bounced },
-		{ label: "Deferred", tone: "text-amber-500", value: data.summary.deferred },
-		{
-			label: "Failed sign-ins",
-			tone: "text-amber-500",
-			value: data.summary.failedSignIns,
-		},
-		{ label: "Other errors", tone: "text-red-500", value: data.summary.errors },
-	]);
+	const counts = $derived(
+		[
+			{ label: "bounced", value: data.summary.bounced },
+			{ label: "delayed", value: data.summary.deferred },
+			{ label: "failed sign-ins", value: data.summary.failedSignIns },
+			{ label: "other errors", value: data.summary.errors },
+		].filter((count) => count.value > 0),
+	);
 
 	function withParam(key: string, value: string): string {
 		const url = new URL(page.url.href);
@@ -57,109 +58,90 @@
 	}
 </script>
 
-<div class="mb-6 grid gap-3 sm:grid-cols-4">
-	{#each tiles as tile (tile.label)}
-		<div class="panel rounded-md px-4 py-3">
-			<p class="text-text-muted text-xs">{tile.label}</p>
-			<p
-				class="mt-1 text-2xl font-semibold {tile.value > 0
-					? tile.tone
-					: 'text-text'}"
-			>
-				{tile.value}
-			</p>
-		</div>
-	{/each}
-</div>
-
 {#if data.failures.length > 0}
-	<section class="panel mb-6 rounded-md">
-		<PanelHeader
-			description="The receiving server's own answer, newest first. A deferred message is retried for five days before it bounces."
-			icon={TriangleAlert}
-			title="Delivery failures"
-		/>
-		<ul class="divide-border divide-y">
+	<PageSection
+		description="Delayed mail is retried for five days before it bounces."
+		title="Mail that wasn't delivered"
+	>
+		<ul class="border-border divide-border divide-y border-y">
 			{#each data.failures as failure, index (index)}
-				<li class="px-5 py-3 text-sm">
-					<p class="text-text">
-						<span
-							class="mr-2 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold {failure.status ===
-							'bounced'
-								? 'bg-red-500/10 text-red-600'
-								: 'bg-amber-500/10 text-amber-600'}">{failure.status}</span
-						>{failure.recipient}
-						{#if failure.time}
-							<span class="text-text-subtle ml-2 text-xs"
-								>{new Date(failure.time).toLocaleString()}</span
-							>
-						{/if}
-					</p>
-					<p class="text-text-muted mt-1 font-mono text-xs break-all">
+				<li class="flex flex-col gap-1 py-3">
+					<div class="flex flex-wrap items-center justify-between gap-x-6">
+						<span class="text-text font-semibold wrap-anywhere"
+							>{failure.recipient}</span
+						>
+						<span class="flex items-center gap-4">
+							{#if failure.time}
+								<span class="text-text-muted">{timeAgo(failure.time)}</span>
+							{/if}
+							<State
+								label={failure.status === "bounced" ? "Bounced" : "Delayed"}
+								tone={failure.status === "bounced" ? "bad" : "busy"}
+							/>
+						</span>
+					</div>
+					<p class="text-text-muted font-mono text-xs break-all">
 						{failure.reason}
 					</p>
 				</li>
 			{/each}
 		</ul>
-	</section>
+	</PageSection>
 {/if}
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="What Postfix, Dovecot and rspamd printed, from the mail container's output. {data
-			.lines.length} of the last {data.total} lines shown."
-		icon={ScrollText}
-		title="Logs"
-	>
-		{#snippet trailing()}
-			<Button onclick={handleRefresh} size="sm" variant="outline"
-				><RefreshCw class="size-4" />Reload</Button
-			>
-		{/snippet}
-	</PanelHeader>
-	<div
-		class="border-border flex flex-wrap items-center gap-2 border-b px-5 py-3"
-	>
-		{#each views as view (view.id)}
-			<Button
-				href={withParam("view", view.id === "all" ? "" : view.id)}
-				size="sm"
-				variant={data.view === view.id ? "default" : "ghost"}
-				>{view.label}</Button
-			>
-		{/each}
-		<span class="text-text-subtle ml-2 text-xs">Last</span>
-		{#each data.tailChoices as choice (choice)}
-			<Button
-				href={withParam("tail", String(choice))}
-				size="sm"
-				variant={data.tail === choice ? "secondary" : "ghost"}>{choice}</Button
-			>
-		{/each}
-		<form class="ml-auto w-full sm:w-64" onsubmit={search}>
+<div class="flex flex-col gap-5">
+	<div class="flex flex-wrap items-center gap-2">
+		<form class="w-full sm:w-64" onsubmit={search}>
 			<input
 				class={inputClass}
 				aria-label="Search the logs"
-				placeholder="Search, e.g. an address or a queue id"
+				placeholder="Filter by address or word"
 				type="search"
 				bind:value={query}
 			/>
 		</form>
+		<Segmented
+			active={data.view}
+			label="Filter lines"
+			segments={views.map((view) => ({
+				href: withParam("view", view.id === "all" ? "" : view.id),
+				id: view.id,
+				label: view.label,
+			}))}
+		/>
+		<Segmented
+			active={String(data.tail)}
+			label="How many lines to read"
+			segments={data.tailChoices.map((choice) => ({
+				href: withParam("tail", String(choice)),
+				id: String(choice),
+				label: `Last ${choice}`,
+			}))}
+		/>
+		<Button class="sm:ml-auto" onclick={handleRefresh} variant="outline"
+			><RefreshCw class="size-4" />Reload</Button
+		>
 	</div>
+
 	{#if data.lines.length === 0}
-		<p class="text-text-muted px-5 py-8 text-center text-sm">
+		<p class="text-text-muted py-6">
 			{data.total === 0
-				? "Nothing logged: the mail server isn't running, or hasn't printed anything yet."
-				: "No line matches."}
+				? "Nothing logged yet. The mail server may not be running."
+				: "Nothing matches. Try another word or show all."}
 		</p>
 	{:else}
+		<p class="text-text-muted">
+			{data.lines.length} of the last {data.total} lines{counts.length > 0
+				? `, with ${counts.map((count) => `${count.value} ${count.label}`).join(", ")}`
+				: ""}.
+		</p>
 		<pre
-			class="bg-surface-2 max-h-[70vh] overflow-auto px-5 py-3 font-mono text-xs leading-relaxed">{#each data.lines as line, index (index)}<span
+			class="border-border max-h-[70vh] overflow-auto border-y py-3 font-mono text-xs leading-relaxed">{#each data.lines as line, index (index)}<span
 				class="block whitespace-pre-wrap {line.level === 'error'
-					? 'text-red-600 dark:text-red-400'
+					? 'text-bad'
 					: line.level === 'warn'
-						? 'text-amber-600 dark:text-amber-400'
+						? 'text-warn'
 						: 'text-text'}">{line.raw}</span
 			>{/each}</pre>
 	{/if}
-</section>
+</div>

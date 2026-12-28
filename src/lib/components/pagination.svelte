@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { page as appPage } from "$app/state";
-	import { ChevronLeft, ChevronRight } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	interface Props {
@@ -39,32 +38,25 @@
 </script>
 
 {#if total > perPage}
-	<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-		<p class="text-text-subtle tabular-nums text-xs">
-			{first}–{last} of {total}
-			{label}
-		</p>
+	<div
+		class="flex flex-wrap items-center justify-between gap-4"
+		data-slot="pagination"
+	>
+		<p class="text-text-muted">{first} to {last} of {total} {label}</p>
 		<div class="flex items-center gap-2">
 			<Button
 				disabled={page <= 1}
 				onclick={() => goToPage(page - 1)}
-				size="sm"
 				variant="outline"
 			>
-				<ChevronLeft class="size-4" />
 				Previous
 			</Button>
-			<span class="text-text-muted tabular-nums text-xs">
-				Page {page} of {lastPage}
-			</span>
 			<Button
 				disabled={page >= lastPage}
 				onclick={() => goToPage(page + 1)}
-				size="sm"
 				variant="outline"
 			>
 				Next
-				<ChevronRight class="size-4" />
 			</Button>
 		</div>
 	</div>

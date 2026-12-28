@@ -17,7 +17,7 @@ export const load = async ({ parent, url }) => {
 	const { preferences } = await parent();
 	const query = parseListQuery(
 		url,
-		{ sortKeys: sortKeysOf(BASE_SORTS) },
+		{ filterKeys: ["state"], sortKeys: sortKeysOf(BASE_SORTS) },
 		preferences.perPage,
 	);
 	const [paged, sites] = await Promise.all([

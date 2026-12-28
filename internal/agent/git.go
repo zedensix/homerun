@@ -78,6 +78,21 @@ func GitCheckoutSteps(cloneURL, ref, repoDir string) [][]string {
 	}
 }
 
+// subjectMarker comes before a commit's subject in `git log`'s output, so it is
+// found whatever Docker's log framing puts in front of it.
+const subjectMarker = "homerun-subject:"
+
+// ExtractCommitSubject is the first line of a commit's message in a
+// `git log -1 --format=homerun-subject:%s` output, or the empty string.
+func ExtractCommitSubject(output string) string {
+	_, subject, found := strings.Cut(output, subjectMarker)
+	if !found {
+		return ""
+	}
+	line, _, _ := strings.Cut(subject, "\n")
+	return strings.TrimSpace(strings.ToValidUTF8(line, ""))
+}
+
 // ExtractCommitSHA is the first full commit SHA in a git command's output,
 // such as `rev-parse HEAD`, or the empty string.
 func ExtractCommitSHA(output string) string {

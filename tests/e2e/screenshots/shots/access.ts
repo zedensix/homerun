@@ -33,11 +33,11 @@ async function removeProvider(page: Page): Promise<void> {
 async function gateApi(page: Page, serviceId: string): Promise<void> {
 	await page.goto(`/services/${serviceId}/security`);
 	await page
-		.getByRole("checkbox", { name: /Require login to access this app/ })
+		.getByRole("switch", { name: /Require login to access this app/ })
 		.click();
-	await page.getByRole("checkbox", { name: /Built-in Homerun login/ }).click();
-	await page.getByRole("checkbox", { name: /^Google/ }).click();
-	await page.getByRole("checkbox", { name: /Cleo Client/ }).click();
+	await page.getByRole("switch", { name: /Built-in Homerun login/ }).click();
+	await page.getByRole("switch", { name: /^Google/ }).click();
+	await page.getByRole("switch", { name: /Cleo Client/ }).click();
 	await page.locator("#authAllowedEmails").fill("ops@example.com");
 	await page.locator("#authAllowedGroups").fill("admin");
 	await page.locator("button[form='login-wall-app']").click();
@@ -57,12 +57,12 @@ async function registerIdpApp(page: Page): Promise<void> {
 	});
 	await page.goto("/idp");
 	const href = await page
-		.locator("a[href^='/idp/']")
+		.locator("a[href*='/idp/']")
 		.filter({ hasText: "Grafana" })
 		.first()
 		.getAttribute("href");
 	expect(href, "the registered app's link on /idp").toBeTruthy();
-	idpAppPath = href ?? idpAppPath;
+	idpAppPath = new URL(href ?? idpAppPath, page.url()).pathname;
 }
 
 export const shots: ShotModule = {
@@ -97,19 +97,19 @@ export const shots: ShotModule = {
 	shots: [
 		{
 			doc: "/authentication",
-			expect: /Preferred sign-in methods/,
+			expect: /Preferred methods/,
 			name: "auth-sign-in",
 			path: () => "/authentication",
 		},
 		{
-			doc: "/authentication/providers",
+			doc: "/authentication (providers)",
 			expect: /accounts\.google\.com/,
 			name: "auth-providers",
-			path: () => "/authentication/providers",
+			path: () => "/authentication",
 		},
 		{
 			doc: "/authentication/:providerId",
-			expect: /Saving rebuilds the auth backend live/,
+			expect: /Danger zone/,
 			name: "auth-provider",
 			path: () => `/authentication/${PROVIDER}`,
 		},
@@ -138,14 +138,14 @@ export const shots: ShotModule = {
 			path: (seeded) => `/services/${seeded.serviceIds.api}/security`,
 			prepare: async (page) => {
 				await page
-					.getByRole("checkbox", { name: /Cleo Client/ })
+					.getByRole("switch", { name: /Cleo Client/ })
 					.scrollIntoViewIfNeeded();
 				await page.locator("#authAllowedGroups").scrollIntoViewIfNeeded();
 			},
 		},
 		{
 			doc: "/authentication/protected",
-			expect: /password, oauth:google/,
+			expect: /Password, Google/,
 			name: "login-wall-protected-apps",
 			path: () => "/authentication/protected",
 		},
@@ -197,14 +197,10 @@ export const shots: ShotModule = {
 			},
 		},
 		{
-			doc: "/users (Add user)",
-			expect: /Cleo Client/,
+			doc: "/users/new",
+			expect: /Email them an invite/,
 			name: "users-add",
-			path: () => "/users",
-			prepare: async (page) => {
-				await page.getByRole("button", { name: "Add user" }).click();
-				await expect(page.getByText("Direct create")).toBeVisible();
-			},
+			path: () => "/users/new",
 		},
 		{
 			doc: "/users",
@@ -238,7 +234,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/idp",
-			expect: /Signs in on grafana\.example\.com/,
+			expect: /grafana\.example\.com/,
 			name: "idp-apps",
 			path: () => "/idp",
 		},
@@ -256,19 +252,19 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/idp/:appId/settings",
-			expect: /App settings/,
+			expect: /Delete this app/,
 			name: "idp-settings",
 			path: () => `${idpAppPath}/settings`,
 		},
 		{
 			doc: "/profile",
-			expect: /Display name/,
+			expect: /Avatar/,
 			name: "profile-personal",
 			path: () => "/profile",
 		},
 		{
 			doc: "/profile/sessions",
-			expect: /Every device currently signed in/,
+			expect: /Every device signed in/,
 			name: "profile-sessions",
 			path: () => "/profile/sessions",
 		},
@@ -279,12 +275,14 @@ export const shots: ShotModule = {
 			path: () => "/profile/api-keys",
 		},
 		{
-			doc: "/ (update status dialog)",
-			expect: /Good (morning|afternoon|evening)/,
+			doc: "/settings (update status dialog)",
+			expect: /Check for updates|is available/,
 			name: "upgrading-dialog",
-			path: () => "/",
+			path: () => "/settings",
 			prepare: async (page) => {
-				await page.getByTitle("Update status").click();
+				await page
+					.getByRole("button", { name: /^(Check for updates|Update)$/ })
+					.click();
 				await expect(
 					page
 						.getByRole("dialog")

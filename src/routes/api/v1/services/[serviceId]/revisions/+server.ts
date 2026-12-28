@@ -17,6 +17,7 @@ export const GET = async ({ params, locals }) => {
 			current: revision.current,
 			environment: revision.environment,
 			gitCommit: revision.gitCommit,
+			gitMessage: revision.gitMessage,
 			gitRef: revision.gitRef,
 			health: revision.health,
 			healthReason: revision.healthReason,

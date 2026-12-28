@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { Button } from "@zedensix/ui/button";
-	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { Input } from "@zedensix/ui/input";
 	import { untrack } from "svelte";
 
 	import CopyBox from "#lib/components/copy/box.svelte";
-	import { labelClass as label } from "#lib/components/form-styles.js";
+	import Field from "#lib/components/delivery/field.svelte";
+	import SwitchRow from "#lib/components/delivery/switch-row.svelte";
 	import ResponsiveDialog from "#lib/components/responsive-dialog.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -29,28 +29,26 @@
 </script>
 
 <ResponsiveDialog
-	description="Run one command on a fresh Linux server and it joins this instance: it installs Docker, then the Homerun worker in agent mode, the swarm join, or both."
+	description="One command on a fresh Linux server, and it joins this one."
 	size="md"
 	title="Add a server"
 	bind:open
 >
 	{#if command}
-		<div class="space-y-3">
-			<p class="text-text-muted text-sm">
-				Run this as root on the server. The token works once and expires in an
-				hour. The server has to reach this instance, and for a build server this
-				instance has to reach port 7420 on it.
+		<div class="flex flex-col gap-4">
+			<p class="text-text-muted">
+				Run this as root on the server. It works once and expires in an hour.
 			</p>
 			<CopyBox label="Copy command" value={command} />
 			<p class="text-text-subtle text-xs">
-				Pass <code>--address=&lt;ip&gt;</code> when the server has several interfaces
-				and the default route's isn't the one to use.
+				The two servers have to reach each other, on port 7420 for builds. Add
+				<code>--address=&lt;ip&gt;</code> if the server has several addresses.
 			</p>
 		</div>
 	{:else}
 		<form
 			action="?/enroll"
-			class="space-y-4"
+			class="flex flex-col gap-5"
 			method="POST"
 			{@attach enhanced(
 				enhanceToast({
@@ -64,44 +62,32 @@
 				}),
 			)}
 		>
-			<div>
-				<label class={label} for="enroll-name">Name</label>
+			<Field for="enroll-name" label="Name" optional>
 				<Input
 					id="enroll-name"
 					name="name"
-					placeholder="Defaults to the server's hostname"
+					placeholder="The server's hostname"
 				/>
-			</div>
-			<div class="space-y-3">
-				<label class="flex items-start gap-3">
-					<Checkbox
-						name="buildServer"
-						bind:checked={buildServer}
-						class="mt-0.5"
-					/>
-					<span>
-						<span class="text-text text-sm font-medium">Build server</span>
-						<span class="text-text-subtle block text-xs">
-							Git builds can run here instead of on this host.
-						</span>
-					</span>
-				</label>
-				<label class="flex items-start gap-3">
-					<Checkbox
-						name="swarmNode"
-						bind:checked={swarmNode}
-						class="mt-0.5"
-						disabled={!swarmMode}
-					/>
-					<span>
-						<span class="text-text text-sm font-medium">Swarm node</span>
-						<span class="text-text-subtle block text-xs">
-							{swarmMode
-								? "Joins this instance's swarm as a worker, so swarm services' replicas can be scheduled on it."
-								: "Needs swarm mode: switch Settings → Docker to Swarm first."}
-						</span>
-					</span>
-				</label>
+			</Field>
+			<div>
+				<SwitchRow
+					class="border-y py-4"
+					hint="Git builds and workstations can run on it."
+					id="enroll-build-server"
+					label="Build server"
+					name="buildServer"
+					bind:checked={buildServer}
+				/>
+				<SwitchRow
+					disabled={!swarmMode}
+					hint={swarmMode
+						? "Services with replicas can run on it."
+						: "Turn on swarm mode in Settings, Docker first."}
+					id="enroll-swarm-node"
+					label="Swarm node"
+					name="swarmNode"
+					bind:checked={swarmNode}
+				/>
 			</div>
 			<div class="flex justify-end">
 				<Button disabled={!(buildServer || swarmNode)} type="submit">

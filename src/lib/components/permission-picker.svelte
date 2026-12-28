@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { Ban, Eye, PencilLine } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import type { Component } from "svelte";
 
 	import {
 		allPermissions,
@@ -28,13 +26,12 @@
 	}: Props = $props();
 
 	const LEVELS: {
-		icon: Component;
 		label: string;
 		level: PermissionLevel | "none";
 	}[] = [
-		{ icon: Ban, label: "None", level: "none" },
-		{ icon: Eye, label: "Read", level: "read" },
-		{ icon: PencilLine, label: "Write", level: "write" },
+		{ label: "None", level: "none" },
+		{ label: "Read", level: "read" },
+		{ label: "Write", level: "write" },
 	];
 
 	const areas = $derived(
@@ -71,12 +68,12 @@
 	/>
 {/each}
 
-<div class="space-y-2">
+<div class="flex flex-col gap-3">
 	<div class="flex flex-wrap items-center gap-2">
-		<span class="text-xs text-text-muted">Presets</span>
 		{#each presets as preset (preset.id)}
 			{const active = $derived(samePermissions(value, preset.permissions))}
 			<Button
+				class={active ? "bg-surface-2" : ""}
 				aria-pressed={active}
 				{disabled}
 				onclick={() => {
@@ -85,13 +82,12 @@
 				size="sm"
 				title={preset.description}
 				type="button"
-				variant={active ? "default" : "outline"}
+				variant="outline"
 			>
 				{preset.label}
 			</Button>
 		{/each}
 		<Button
-			class="ml-auto"
 			{disabled}
 			onclick={() => {
 				value = {};
@@ -103,37 +99,33 @@
 			Clear
 		</Button>
 	</div>
-	<div class="divide-y divide-border rounded-md border border-border">
+	<div class="border-border divide-border divide-y border-y">
 		{#each areas as area (area.key)}
 			{const current = $derived(value[area.key] ?? "none")}
-			<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-				<div class="min-w-0 flex-1">
-					<p class="text-sm font-medium text-text">{area.label}</p>
-					<p class="text-xs text-text-muted">{area.description}</p>
+			<div
+				class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3"
+			>
+				<div class="flex min-w-0 flex-1 basis-60 flex-col gap-0.5">
+					<span class="text-text font-semibold">{area.label}</span>
+					<span class="text-text-subtle text-xs">{area.description}</span>
 				</div>
 				<div
+					class="border-border-light flex shrink-0 gap-0.5 rounded-md border p-0.5"
 					aria-label="{area.label} access"
-					class="panel inline-flex shrink-0 rounded-lg p-0.5"
 					role="radiogroup"
 				>
 					{#each LEVELS as option (option.level)}
-						<Button
-							aria-checked={current === option.level}
-							class="h-auto px-2.5 py-1 text-xs"
+						{const picked = $derived(current === option.level)}
+						<button
+							class="h-7.5 rounded-sm px-2.5 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 {picked
+								? 'bg-surface-3 text-text font-bold'
+								: 'text-text-muted hover:text-text font-medium'}"
+							aria-checked={picked}
 							disabled={disabled || !selectable(area.key, option.level)}
 							onclick={() => select(area.key, option.level)}
 							role="radio"
-							size="sm"
-							type="button"
-							variant={current !== option.level
-								? "ghost"
-								: option.level === "none"
-									? "secondary"
-									: "default"}
+							type="button">{option.label}</button
 						>
-							<option.icon class="size-3.5 shrink-0" />
-							{option.label}
-						</Button>
 					{/each}
 				</div>
 			</div>

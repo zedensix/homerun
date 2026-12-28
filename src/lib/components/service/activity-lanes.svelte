@@ -7,38 +7,17 @@
 		type ActivityWindow,
 	} from "#lib/activity/lanes.js";
 	import ChartTooltip from "#lib/components/chart/tooltip.svelte";
-	import type { ServiceEventLane } from "#lib/service/events.js";
 
 	interface Props {
 		events: ActivityEvent[];
-		/** The period's name, as the Requests chart's picker shows it. */
-		period: string;
 		window: ActivityWindow;
 	}
 
-	const { events, period, window }: Props = $props();
+	const { events, window }: Props = $props();
 
-	const HUES: Record<ServiceEventLane, string> = {
-		config: "var(--chart-2)",
-		deploys: "var(--chart-1)",
-		lifecycle: "var(--chart-5)",
-		networking: "var(--chart-3)",
-		storage: "var(--chart-4)",
-	};
 	const LISTED = 5;
 
 	const lanes = $derived(activityLanes(events, window));
-	const total = $derived(
-		lanes.reduce(
-			(sum, lane) =>
-				sum +
-				lane.clusters.reduce(
-					(count, cluster) => count + cluster.events.length,
-					0,
-				),
-			0,
-		),
-	);
 	const spanDays = $derived((window.to - window.from) / 86_400_000);
 	const ticks = $derived(activityTicks(window));
 
@@ -76,42 +55,24 @@
 	}
 </script>
 
-<section
-	class="panel flex min-w-0 flex-col rounded-[1.125rem] px-5.5 pt-5 pb-4"
-	data-slot="service-activity-lanes"
->
-	<header class="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-		<h2 class="text-text text-[1.0625rem] font-[650] tracking-tight">
-			Activity
-		</h2>
-		<span class="text-text-subtle ml-auto text-xs font-semibold">
-			{total}
-			{total === 1 ? "event" : "events"} · {period}
-		</span>
-	</header>
+<section class="flex min-w-0 flex-col gap-4" data-slot="service-activity-lanes">
+	<h2 class="section-title">Changes</h2>
 
 	<div
-		class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2"
+		class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1"
 	>
 		{#each lanes as lane (lane.id)}
-			<span class="text-text-muted truncate text-xs font-semibold"
-				>{lane.label}</span
-			>
-			<div class="relative h-6">
-				<span
-					class="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full"
-					style="background: color-mix(in oklch, {HUES[
-						lane.id
-					]} 14%, transparent)"
-				></span>
+			<span class="text-text-muted truncate">{lane.label}</span>
+			<div class="relative h-8">
+				<span class="bg-border absolute inset-x-0 top-1/2 h-px"></span>
 				{#each lane.clusters as cluster, index (index)}
 					{const key = $derived(`${lane.id}:${index}`)}
 					{const count = $derived(cluster.events.length)}
 					<button
-						class="text-surface absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[0.625rem] font-bold tabular-nums ring-2 ring-surface transition-transform outline-none hover:scale-110 focus-visible:scale-110 focus-visible:ring-(--ring) {count >
+						class="text-surface absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full text-[0.625rem] font-bold tabular-nums ring-2 ring-bg transition-transform outline-none hover:scale-110 focus-visible:scale-110 focus-visible:ring-(--ring) {count >
 						1
 							? 'h-4.5 min-w-4.5 px-1'
-							: 'size-3'}"
+							: 'size-2.5'} {cluster.failed ? 'bg-bad' : 'bg-accent'}"
 						aria-label={describe(lane.label, cluster)}
 						onblur={() => (active = null)}
 						onclick={() => (active = key)}
@@ -122,9 +83,7 @@
 								active = null;
 							}
 						}}
-						style="left: {cluster.position * 100}%; background: {cluster.failed
-							? 'var(--destructive)'
-							: HUES[lane.id]}"
+						style="left: {cluster.position * 100}%"
 						type="button"
 					>
 						{#if count > 1}{count}{/if}
@@ -167,9 +126,7 @@
 			</div>
 		{/each}
 		<span></span>
-		<div
-			class="text-text-subtle flex justify-between text-[0.72rem] font-semibold tabular-nums"
-		>
+		<div class="text-text-subtle flex justify-between text-xs tabular-nums">
 			{#each ticks as tick, i (i)}
 				<span>{i === ticks.length - 1 ? "now" : when(tick, false)}</span>
 			{/each}

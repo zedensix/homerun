@@ -17,9 +17,9 @@
 	{#each checks as check (check.label)}
 		<li class="flex items-start gap-2 text-sm">
 			{#if check.ok}
-				<CircleCheck class="mt-0.5 size-4 shrink-0 text-green-500" />
+				<CircleCheck class="mt-0.5 size-4 shrink-0 text-ok" />
 			{:else}
-				<CircleX class="mt-0.5 size-4 shrink-0 text-red-500" />
+				<CircleX class="mt-0.5 size-4 shrink-0 text-bad" />
 			{/if}
 			<span>
 				<span class="text-text font-medium">{check.label}</span>

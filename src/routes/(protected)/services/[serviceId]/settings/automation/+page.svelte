@@ -13,7 +13,7 @@
 	onMount(() => title.set(`${data.serviceLabel} · Automation`));
 </script>
 
-<div class="space-y-6">
+<div class="flex flex-col gap-12">
 	<AutoRollbackSection {svc} />
 	<ImageScanSection {svc} />
 	<AutoRedeploySection cronError={form?.cronError} {svc} />

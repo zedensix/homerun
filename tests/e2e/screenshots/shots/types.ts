@@ -4,6 +4,8 @@ import { E2E_BASE_URL } from "../../support/config";
 
 /** What the screenshot run seeded before any feature shot: the Acme stack and its services by slug (`web`, `cache`, `api`). */
 export interface Seeded {
+	/** The page of the seeded `example.com` domain. */
+	domainPath: string;
 	serviceIds: Record<string, string>;
 	stackId: string | null;
 }

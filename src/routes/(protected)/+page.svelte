@@ -1,14 +1,20 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
+	import { Plus } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
 	import { onMount, untrack } from "svelte";
 
 	import { ActivityFeedClient } from "#lib/activity/feed.svelte.js";
+	import { can } from "#lib/auth/permissions.js";
 	import ErrorBoundary from "#lib/components/error/boundary.svelte";
-	import DeploymentsCard from "#lib/components/overview/deployments-card.svelte";
-	import HostCard from "#lib/components/overview/host-card.svelte";
-	import KpiRow from "#lib/components/overview/kpi-row.svelte";
-	import NeedsYouCard from "#lib/components/overview/needs-you-card.svelte";
+	import Host from "#lib/components/overview/host.svelte";
+	import Needs from "#lib/components/overview/needs.svelte";
 	import QuickDeployTemplates from "#lib/components/overview/quick-deploy-templates.svelte";
-	import TrafficCard from "#lib/components/overview/traffic-card.svelte";
+	import RecentDeployments from "#lib/components/overview/recent-deployments.svelte";
+	import Traffic from "#lib/components/overview/traffic.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import { needsList, needsTitle } from "#lib/overview/needs.js";
+	import { getSetupStatus } from "#lib/remote/setup.remote.js";
 	import { title } from "#lib/store/title.js";
 	import { Streamed } from "#lib/ui/streamed.svelte.js";
 
@@ -38,61 +44,88 @@
 		() => `dashboard:updates:${data.user.id}`,
 		() => data.availableUpdates,
 	);
-	const iconsData = new Streamed(
-		() => `dashboard:icons:${data.user.id}`,
-		() => data.serviceIcons,
+	const failingData = new Streamed(
+		() => `dashboard:failing:${data.user.id}`,
+		() => data.failing,
 	);
+	const unprotectedData = new Streamed(
+		() => `dashboard:unprotected:${data.user.id}`,
+		() => data.unprotected,
+	);
+	const setup = getSetupStatus();
 	const feed = untrack(() => data.readsServices)
 		? new ActivityFeedClient()
 		: null;
 
+	const needs = $derived(
+		needsList({
+			alerts: feed?.snapshot?.alerts,
+			canWriteServices: can(data.permissions, "services", "write"),
+			canWriteSettings: can(data.permissions, "settings", "write"),
+			failing: failingData.current,
+			overCapacity: overCapacityData.current,
+			readsSettings: data.readsSettings,
+			setup: setup.current,
+			unprotected: unprotectedData.current,
+			updates: updatesData.current,
+			uptimeDown: uptimeData.current,
+		}),
+	);
+	const checking = $derived(
+		statsData.pending || failingData.pending || unprotectedData.pending,
+	);
+	const running = $derived.by(() => {
+		const stats = statsData.current;
+		if (!stats) {
+			return "Checking your services";
+		}
+		if (stats.totalServices === 0) {
+			return "Nothing is deployed yet.";
+		}
+		return stats.running === stats.totalServices
+			? `All ${stats.totalServices} services are running normally.`
+			: `${stats.running} of ${stats.totalServices} services are running normally.`;
+	});
+
 	onMount(() => {
-		title.set("Dashboard");
+		title.set("Overview");
 	});
 </script>
 
-<div class="p-5 md:p-6">
-	<h1 class="mb-5 text-2xl font-semibold tracking-[-0.03em]">
-		{data.greeting}, {data.user?.name?.split(" ")[0]}
-	</h1>
-
-	<KpiRow
-		failed={monitoringData.failed}
-		monitoring={monitoringData.current}
-		stats={statsData.current}
-	/>
-
-	<div class="mb-3 grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_22rem]">
-		<TrafficCard
-			failed={monitoringData.failed}
-			monitoring={monitoringData.current}
-		/>
-		<NeedsYouCard
-			alerts={feed ? feed.snapshot?.alerts : []}
-			overCapacity={overCapacityData.current}
-			permissions={data.permissions}
-			readsSettings={data.readsSettings}
-			updates={updatesData.current}
-			uptimeDown={uptimeData.current}
-		/>
-	</div>
-
-	<div class="mb-3 grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_22rem]">
-		{#if feed}
-			<DeploymentsCard
-				now={feed.now}
-				serviceIcons={iconsData.current ?? {}}
-				snapshot={feed.snapshot}
-			/>
+<div class="page gap-10">
+	<div class="flex flex-col gap-8">
+		<PageHeader
+			description={running}
+			title={checking ? "Overview" : needsTitle(needs.length)}
+		>
+			{#snippet actions()}
+				{#if can(data.permissions, "services", "write")}
+					<Button class="max-md:hidden" href={resolve("services/new")}>
+						<Plus />
+						Deploy
+					</Button>
+				{/if}
+			{/snippet}
+		</PageHeader>
+		{#if needs.length}
+			<Needs {needs} />
 		{/if}
-		<ErrorBoundary title="Host resources didn't load.">
-			<HostCard />
-		</ErrorBoundary>
 	</div>
 
 	{#if templatesData.current?.length}
-		<div class="mt-8">
-			<QuickDeployTemplates templates={templatesData.current} />
-		</div>
+		<QuickDeployTemplates templates={templatesData.current} />
 	{/if}
+
+	<Traffic failed={monitoringData.failed} monitoring={monitoringData.current} />
+
+	<div
+		class="grid grid-cols-1 gap-x-16 gap-y-10 xl:grid-cols-[minmax(0,1fr)_17.5rem]"
+	>
+		{#if feed}
+			<RecentDeployments snapshot={feed.snapshot} />
+		{/if}
+		<ErrorBoundary title="The host's usage didn't load.">
+			<Host />
+		</ErrorBoundary>
+	</div>
 </div>

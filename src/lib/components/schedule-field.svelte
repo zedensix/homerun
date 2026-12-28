@@ -10,12 +10,12 @@
 
 	import { labelClass } from "#lib/components/form-styles.js";
 	import {
-		describeSchedule,
 		scheduleFromCron,
 		type ScheduleMode,
 		scheduleToCron,
 		WEEKDAYS,
 	} from "#lib/cron/schedule.js";
+	import { scheduleWords } from "#lib/scheduling/entries.js";
 
 	interface Props {
 		id: string;
@@ -120,7 +120,7 @@
 		{/if}
 	</div>
 	<p class="text-text-subtle mt-1.5 text-xs">
-		{describeSchedule(schedule)}, server time.
+		{cron ? `${scheduleWords(cron)}, server time.` : "No schedule."}
 		{#if schedule.mode === "custom"}
 			Five fields: minute hour day month weekday.
 		{/if}

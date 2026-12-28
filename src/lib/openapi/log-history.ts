@@ -72,6 +72,11 @@ export const logHistoryRoutes: RouteDef[] = [
 				name: "instance",
 			},
 			{ description: "stdout or stderr", name: "stream" },
+			{
+				description:
+					"error for only the lines that read as errors, everything by default",
+				name: "level",
+			},
 			{ description: "Lines per page, 1 to 1000 (default 200)", name: "limit" },
 			{
 				description: "The nextCursor of the previous page, for older lines",

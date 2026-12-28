@@ -10,22 +10,23 @@ const box = (left: number, top: number): Box => ({
 });
 
 describe("edgePaths", () => {
-	test("arrows sharing a side are spread along it in order", () => {
+	test("a service's arrows fan out from the middle of one side", () => {
 		const boxes = new Map([
 			["server", box(100, 0)],
-			["db", box(0, 100)],
-			["redis", box(200, 100)],
+			["db", box(300, 0)],
+			["redis", box(300, 100)],
 		]);
 		const [toDb, toRedis] = edgePaths(
 			[
-				{ from: "server", to: "redis" },
 				{ from: "server", to: "db" },
-			].reverse(),
+				{ from: "server", to: "redis" },
+			],
 			boxes,
 		);
-		expect(toDb?.d.startsWith("M 133.33333333333331 40 ")).toBe(true);
-		expect(toDb?.d.endsWith(", 50 100")).toBe(true);
-		expect(toRedis?.d.startsWith("M 166.66666666666666 40 ")).toBe(true);
+		expect(toDb?.d.startsWith("M 200 20 ")).toBe(true);
+		expect(toDb?.d.endsWith(", 300 20")).toBe(true);
+		expect(toRedis?.d.startsWith("M 200 20 ")).toBe(true);
+		expect(toRedis?.d.endsWith(", 300 120")).toBe(true);
 	});
 
 	test("an arrow to a card above leaves from the top", () => {
@@ -36,6 +37,16 @@ describe("edgePaths", () => {
 		const [edge] = edgePaths([{ from: "stremthru", to: "server" }], boxes);
 		expect(edge?.d.startsWith("M 50 200 C 50 ")).toBe(true);
 		expect(edge?.d.endsWith(", 50 40")).toBe(true);
+	});
+
+	test("an arrow goes around the card standing between its ends", () => {
+		const boxes = new Map([
+			["worker", box(30, 200)],
+			["site", box(30, 100)],
+			["cache", box(30, 0)],
+		]);
+		const [edge] = edgePaths([{ from: "worker", to: "cache" }], boxes);
+		expect(edge?.d).toBe("M 30 220 C 6 220, 6 20, 30 20");
 	});
 
 	test("cards on one row connect sideways, missing cards are dropped", () => {

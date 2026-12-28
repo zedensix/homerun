@@ -32,7 +32,7 @@ export const load = async ({ params, parent }) => {
 
 	return {
 		crumbRoot: [
-			{ href: resolve("stacks"), label: "Stacks" },
+			{ href: resolve("services"), label: "Services" },
 			...ancestors.map((a) => ({
 				href: resolve("/(protected)/stacks/[stackId]", { stackId: a.id }),
 				label: a.name,

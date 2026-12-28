@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { Route } from "@lucide/svelte";
 	import * as Select from "@zedensix/ui/select";
 	import { Textarea } from "@zedensix/ui/textarea";
 
 	import type { AuthPathsMode } from "#lib/auth/path-patterns.js";
-	import { labelClass as label } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsField from "#lib/components/settings/field.svelte";
+	import SettingsFields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -46,24 +46,17 @@
 	);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description={authRequired
-			? "Which paths of this app the login wall covers."
-			: "Applies once the login wall above is on."}
-		icon={Route}
-		title="Login wall paths"
-	>
-		{#snippet trailing()}
-			<SaveButton form="login-wall-paths" pending={saving} />
-		{/snippet}
-	</PanelHeader>
-
-	<form
+<PageSection
+	class="gap-7"
+	description={authRequired
+		? "Which paths of this app the login wall covers."
+		: "Applies once the login wall above is on."}
+	title="Login wall paths"
+>
+	<SettingsForm
 		id="login-wall-paths"
 		action="?/updateAuthPaths"
-		class="space-y-4 p-5"
-		method="POST"
+		disabled={saving}
 		{@attach enhanced(
 			enhanceToast({
 				error: "Couldn't save the login wall paths.",
@@ -81,36 +74,46 @@
 			}),
 		)}
 	>
-		<div>
-			<div class={label}>Covers</div>
-			<Select.Root name="authPathsMode" type="single" bind:value={mode}>
-				<Select.Trigger class="w-full sm:w-72">
-					{selected.label}
-				</Select.Trigger>
-				<Select.Content>
-					{#each MODES as entry (entry.value)}
-						<Select.Item label={entry.label} value={entry.value} />
-					{/each}
-				</Select.Content>
-			</Select.Root>
-			<p class="text-text-subtle mt-1.5 text-xs">{selected.description}</p>
-		</div>
-
-		<div hidden={mode === "all"}>
-			<label class={label} for="authPaths">Patterns</label>
-			<Textarea
-				id="authPaths"
-				name="authPaths"
-				placeholder={mode === "only" ? "/admin\n/dashboard" : "/api\n/health"}
-				rows={5}
-				value={authPaths.join("\n")}
-			/>
-			<p class="text-text-subtle mt-1.5 text-xs">
-				One per line, same syntax as blocked paths: a pattern matches whole path
-				segments anywhere in the path, a leading <code>/</code>
-				anchors it at the root, <code>*</code> matches anything. The login wall's
-				own sign-in callback always stays behind it.
-			</p>
-		</div>
-	</form>
-</section>
+		<SettingsFields>
+			<SettingsField
+				for="authPathsMode"
+				hint={selected.description}
+				label="Covers"
+			>
+				<Select.Root name="authPathsMode" type="single" bind:value={mode}>
+					<Select.Trigger class="w-full" id="authPathsMode">
+						{selected.label}
+					</Select.Trigger>
+					<Select.Content>
+						{#each MODES as entry (entry.value)}
+							<Select.Item label={entry.label} value={entry.value} />
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</SettingsField>
+			<div
+				class={mode === "all"
+					? "invisible h-0 overflow-hidden max-sm:hidden"
+					: ""}
+			>
+				<SettingsField for="authPaths" label="Patterns">
+					{#snippet hint()}
+						One per line, <code>*</code> matches anything and a leading
+						<code>/</code> starts at the root. The sign-in callback always stays behind
+						the wall.
+					{/snippet}
+					<Textarea
+						class="font-mono"
+						id="authPaths"
+						name="authPaths"
+						placeholder={mode === "only"
+							? "/admin\n/dashboard"
+							: "/api\n/health"}
+						rows={4}
+						value={authPaths.join("\n")}
+					/>
+				</SettingsField>
+			</div>
+		</SettingsFields>
+	</SettingsForm>
+</PageSection>

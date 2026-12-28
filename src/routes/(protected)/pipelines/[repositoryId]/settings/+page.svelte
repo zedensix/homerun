@@ -9,8 +9,11 @@
 	import CheckBox from "#lib/components/check-box.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import CopyBox from "#lib/components/copy/box.svelte";
-	import { labelClass } from "#lib/components/form-styles.js";
+	import PageSection from "#lib/components/page/section.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
+	import Field from "#lib/components/settings/field.svelte";
+	import Fields from "#lib/components/settings/fields.svelte";
+	import State from "#lib/components/status/state.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -22,42 +25,42 @@
 	let deleteForm: HTMLFormElement | undefined = $state();
 </script>
 
-<div class="space-y-6">
-	{#if form?.error}
-		<Alert>{form.error}</Alert>
-	{/if}
+{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
-	<form
-		id="repository-settings"
-		action="?/save"
-		class="space-y-6"
-		method="POST"
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't save the settings.",
-				loading: "Saving the settings",
-				onSettled: () => {
-					saving = false;
-				},
-				onStart: () => {
-					saving = true;
-				},
-				success: "Settings saved.",
-			}),
-		)}
-	>
-		<section class="panel space-y-4 rounded-md p-5">
+<form
+	id="repository-settings"
+	action="?/save"
+	class="flex min-w-0 flex-col gap-10"
+	method="POST"
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't save the settings.",
+			loading: "Saving the settings",
+			onSettled: () => {
+				saving = false;
+			},
+			onStart: () => {
+				saving = true;
+			},
+			success: "Settings saved.",
+		}),
+	)}
+>
+	<PageSection title="Sync">
+		<div class="border-border flex flex-col gap-6 border-t">
 			<CheckBox
 				checked={repo.pipelinesEnabled}
-				helperText="Reads its runs with the connection of whoever added it: on every CI event its webhook delivers, and every five minutes without one. Sync now works either way."
+				helperText="On every CI event with the webhook in place, every five minutes without it."
 				id="pipelinesEnabled"
 				label="Sync CI runs"
 				name="pipelinesEnabled"
 			/>
-			<div>
-				<label class={labelClass} for="rates"
-					>Runner rates, dollars per minute</label
-				>
+			<Field for="rates" label="Runner rates, dollars per minute">
+				{#snippet hint()}
+					One <span class="font-mono">label = rate</span> per line, matched on the
+					start of a runner's label. Empty uses GitHub's prices on GitHub and nothing
+					elsewhere. Saving works out every stored run's cost again.
+				{/snippet}
 				<Textarea
 					class="font-mono"
 					value={repo.pipelineRates ? data.defaultRates : ""}
@@ -66,110 +69,89 @@
 					placeholder={data.defaultRates || "self-hosted = 0"}
 					rows={4}
 				/>
-				<p class="text-text-subtle mt-1.5 text-xs">
-					One <span class="font-mono">label = rate</span> per line. A job costs its
-					minutes, rounded up, times the rate of the first line whose label starts
-					one of its runner labels; no match costs nothing. Leave it empty for the
-					defaults: GitHub's hosted runner prices on GitHub, nothing elsewhere. Saving
-					re-costs every stored run.
-				</p>
-			</div>
-		</section>
+			</Field>
+		</div>
+	</PageSection>
 
-		<section class="panel rounded-md p-5">
-			<h2 class={labelClass}>Linked services</h2>
-			<p class="text-text-subtle mb-3 text-xs">
-				A linked service shows this repository's runs under its Observability →
-				Pipelines, files its CI traces, and links its errors' stack frames to
-				this repository's source, whether it's built from it or runs an image. A
-				service links to one repository; ticking it here moves it.
-			</p>
-			{#if data.services.length === 0}
-				<p class="text-text-muted text-sm">No service yet.</p>
-			{:else}
-				<div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-					{#each data.services as svc (svc.id)}
-						<Label
-							class="has-aria-checked:border-accent has-aria-checked:bg-accent-light flex items-start gap-3 rounded-md border p-3 hover:bg-muted/50"
-						>
+	<PageSection
+		class="gap-4"
+		description="They show these runs, and their errors link to this source. A service links to one repository."
+		title="Linked services"
+	>
+		{#if data.services.length === 0}
+			<p class="text-text-muted">No service yet.</p>
+		{:else}
+			<ul
+				class="border-border grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-x-14 border-t"
+			>
+				{#each data.services as svc (svc.id)}
+					<li class="border-border border-b">
+						<Label class="flex min-h-12 items-center gap-3 text-sm">
 							<Checkbox
 								checked={svc.linkedHere}
 								name="serviceIds"
 								value={svc.id}
 							/>
-							<span class="grid min-w-0 gap-1 font-normal">
-								<span class="truncate text-sm leading-none font-medium"
-									>{svc.name}</span
+							<span class="text-text min-w-0 flex-1 truncate font-semibold"
+								>{svc.name}</span
+							>
+							{#if svc.linkedElsewhere}
+								<span class="text-text-subtle shrink-0 text-xs font-normal"
+									>Linked to another</span
 								>
-								{#if svc.linkedElsewhere}
-									<span class="text-text-subtle text-xs"
-										>Linked to another repository</span
-									>
-								{/if}
-							</span>
+							{/if}
 						</Label>
-					{/each}
-				</div>
-			{/if}
-		</section>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</PageSection>
 
-		<div class="flex justify-end">
-			<SaveButton form="repository-settings" pending={saving} />
-		</div>
-	</form>
+	<div><SaveButton form="repository-settings" pending={saving} /></div>
+</form>
 
-	<section class="panel space-y-3 rounded-md p-5">
-		<h2 class={labelClass}>CI webhook</h2>
-		{#if data.webhook.registered}
-			<p class="text-sm text-emerald-600">
-				Webhook registered: every workflow run and job syncs this repository
-				right away. It's still read once an hour in case a delivery is lost.
-			</p>
-		{:else}
-			{#if data.webhook.error}
-				<p class="text-xs text-amber-600">{data.webhook.error}</p>
-			{/if}
-			<p class="text-text-muted text-xs">
-				Until a webhook is in place, Homerun reads the runs every five minutes.
-				Saving the settings tries registering it again, or add it in the
-				repository's settings with this URL and secret, sending workflow run and
-				workflow job events (GitLab: pipeline and job events) as JSON. GitLab
-				calls the secret a "secret token".
-			</p>
+<PageSection title="CI webhook">
+	{#if data.webhook.registered}
+		<State label="In place, every run syncs right away" tone="ok" />
+	{:else}
+		{#if data.webhook.error}<p class="text-warn">{data.webhook.error}</p>{/if}
+		<p class="text-text-muted">
+			Not in place, so runs are read every five minutes. Saving tries again, or
+			add it on the provider yourself: workflow run and job events, sent as
+			JSON.
+		</p>
+		<Fields>
 			{#if data.webhook.url}
-				<div>
-					<p class={labelClass}>Payload URL</p>
+				<div class="flex min-w-0 flex-col gap-1.5">
+					<p class="text-text font-semibold">Payload URL</p>
 					<CopyBox label="webhook URL" value={data.webhook.url} />
 				</div>
 			{/if}
-			<div>
-				<p class={labelClass}>Secret</p>
+			<div class="flex min-w-0 flex-col gap-1.5">
+				<p class="text-text font-semibold">Secret</p>
 				<CopyBox label="webhook secret" value={data.webhook.secret} />
 			</div>
-		{/if}
-	</section>
+		</Fields>
+	{/if}
+</PageSection>
 
-	<section class="rounded-md border border-red-200 p-5 dark:border-red-900/40">
-		<h2 class="eyebrow text-red-500">Danger zone</h2>
-		<p class="text-text-muted mt-1 text-sm">
-			Stop watching this repository: its stored runs are deleted and its
-			services unlinked. Traces already exported stay until they expire.
-		</p>
-		<form action="?/delete" bind:this={deleteForm} class="mt-3" method="POST">
-			<Button
-				class="border-red-200 bg-red-600/10 text-red-600 dark:border-red-600"
-				onclick={() => {
-					deleteDialogOpen = true;
-				}}
-				type="button"
-				variant="outline"
-			>
-				<Trash2 class="size-4" />
-				Stop watching
-			</Button>
-		</form>
-	</section>
-</div>
+<PageSection
+	description="Deletes its stored runs and unlinks its services."
+	title="Danger zone"
+>
+	<form action="?/delete" bind:this={deleteForm} method="POST">
+		<Button
+			onclick={() => {
+				deleteDialogOpen = true;
+			}}
+			type="button"
+			variant="destructive"
+		>
+			<Trash2 class="size-4" />
+			Stop watching
+		</Button>
+	</form>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={deleteDialogOpen}

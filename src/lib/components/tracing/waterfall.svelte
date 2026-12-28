@@ -51,9 +51,9 @@
 
 	function barTone(code: number): string {
 		if (code === STATUS_ERROR) {
-			return "bg-red-500";
+			return "bg-bad";
 		}
-		return code === STATUS_OK ? "bg-green-500" : "bg-accent";
+		return code === STATUS_OK ? "bg-text-subtle" : "bg-accent";
 	}
 
 	function shown(value: unknown): string {
@@ -78,17 +78,17 @@
 	</dl>
 {/snippet}
 
-<div class="space-y-4">
-	<section class="panel overflow-x-auto rounded-md">
+<div class="flex flex-col gap-9">
+	<section class="overflow-x-auto">
 		<div class="min-w-160">
 			<div
-				class="border-border text-text-subtle grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-b px-4 py-2 text-xs"
+				class="border-border text-text-subtle grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 border-b pb-2 text-xs font-semibold"
 			>
 				<span>Span</span>
 				<span class="relative mr-16 h-4">
 					{#each ticks as tick (tick.share)}
 						<span
-							class="absolute top-0 font-mono whitespace-nowrap"
+							class="absolute top-0 whitespace-nowrap tabular-nums"
 							style:left="{tick.share * 100}%"
 							style:transform="translateX(-{tick.share * 100}%)"
 						>
@@ -99,9 +99,9 @@
 			</div>
 			<ol>
 				{#each waterfall.rows as row (row.span.spanId)}
-					<li class="border-border/60 border-b last:border-0">
+					<li class="border-border border-b">
 						<button
-							class="hover:bg-surface-2 grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-4 py-2 text-left {selectedId ===
+							class="hover:bg-surface-2 grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 py-2.5 text-left {selectedId ===
 							row.span.spanId
 								? 'bg-surface-2'
 								: ''}"
@@ -120,7 +120,7 @@
 										row.span.statusCode,
 									)}"
 								></span>
-								<span class="text-text truncate text-sm"
+								<span class="text-text truncate font-semibold"
 									>{row.span.name || "(unnamed span)"}</span
 								>
 								<span class="text-text-subtle hidden truncate text-xs lg:inline"
@@ -136,7 +136,7 @@
 									style:width="max({row.widthPercent}%, 2px)"
 								></span>
 								<span
-									class="text-text-muted absolute top-0 font-mono text-[0.6875rem] whitespace-nowrap"
+									class="text-text-muted absolute top-0 text-xs whitespace-nowrap tabular-nums"
 									style:left="calc({Math.min(
 										row.offsetPercent + row.widthPercent,
 										100,
@@ -153,12 +153,10 @@
 	</section>
 
 	{#if selected}
-		<section class="panel rounded-md">
-			<div
-				class="border-border flex items-start justify-between gap-3 border-b px-4 py-3"
-			>
+		<section class="flex flex-col gap-5">
+			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
-					<h3 class="text-text truncate text-sm font-medium">
+					<h3 class="section-title truncate">
 						{selected.name || "(unnamed span)"}
 					</h3>
 					<p class="text-text-subtle font-mono text-xs break-all">
@@ -168,36 +166,36 @@
 				<Button
 					aria-label="Close span details"
 					onclick={() => (selectedId = null)}
-					size="sm"
+					size="icon-sm"
 					type="button"
 					variant="ghost"
 				>
 					<X class="size-4" />
 				</Button>
 			</div>
-			<div class="space-y-4 p-4">
-				<dl class="grid grid-cols-2 gap-3 text-xs md:grid-cols-4">
+			<div class="flex flex-col gap-6">
+				<dl class="grid grid-cols-2 gap-4 md:grid-cols-4">
 					<div>
-						<dt class="text-text-subtle">Duration</dt>
-						<dd class="text-text font-mono">
+						<dt class="text-text-subtle text-xs font-semibold">Duration</dt>
+						<dd class="text-text tabular-nums">
 							{formatSpanDuration(selected.durationMs)}
 						</dd>
 					</div>
 					<div>
-						<dt class="text-text-subtle">Started</dt>
-						<dd class="text-text font-mono">
+						<dt class="text-text-subtle text-xs font-semibold">Started</dt>
+						<dd class="text-text tabular-nums">
 							{sinceStart(selected.startTime)}
 						</dd>
 					</div>
 					<div>
-						<dt class="text-text-subtle">Kind</dt>
+						<dt class="text-text-subtle text-xs font-semibold">Kind</dt>
 						<dd class="text-text">{kindLabel(selected.kind)}</dd>
 					</div>
 					<div>
-						<dt class="text-text-subtle">Status</dt>
+						<dt class="text-text-subtle text-xs font-semibold">Status</dt>
 						<dd
 							class={selected.statusCode === STATUS_ERROR
-								? "text-red-500"
+								? "text-bad"
 								: "text-text"}
 						>
 							{statusLabel(selected.statusCode)}{selected.statusMessage
@@ -209,14 +207,16 @@
 
 				{#if Object.keys(selected.attributes).length > 0}
 					<div>
-						<h4 class="eyebrow mb-1.5">Attributes</h4>
+						<h4 class="text-text mb-2 font-bold">Attributes</h4>
 						{@render keyValues(selected.attributes)}
 					</div>
 				{/if}
 
 				{#if selected.events.length > 0}
 					<div>
-						<h4 class="eyebrow mb-1.5">Events ({selected.events.length})</h4>
+						<h4 class="text-text mb-2 font-bold">
+							Events ({selected.events.length})
+						</h4>
 						<ol
 							class="border-border bg-surface-2 max-h-96 overflow-y-auto rounded-md border p-2 font-mono text-xs"
 						>
@@ -243,7 +243,7 @@
 
 				{#if Object.keys(selected.resourceAttributes).length > 0}
 					<details>
-						<summary class="text-text cursor-pointer text-xs font-medium"
+						<summary class="text-text cursor-pointer font-bold"
 							>Resource</summary
 						>
 						<div class="mt-1.5">
@@ -254,8 +254,6 @@
 			</div>
 		</section>
 	{:else}
-		<p class="text-text-subtle text-xs">
-			Pick a span to see its attributes and events.
-		</p>
+		<p class="text-text-muted">Pick a span to see its attributes and events.</p>
 	{/if}
 </div>

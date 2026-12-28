@@ -133,6 +133,7 @@ describe("presets", () => {
 		expect(ids).toEqual([
 			"authelia",
 			"authentik",
+			"google",
 			"kanidm",
 			"keycloak",
 			"logto",

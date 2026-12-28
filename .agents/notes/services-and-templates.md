@@ -11,24 +11,25 @@ than in this one.
 A right-click on a service row offers **Link to…** and **group/ungroup**
 (`services/+page.server.ts`'s `link` and `group` actions). Linking writes the
 provider's connection variables into the consumer's env — the same
-`buildLinkEnv` output the wizard's link picker produces, so a URL, a JDBC URL or
-separate vars depending on the provider's image. Which side is which isn't just
-"the one you right-clicked": `src/lib/service/link.ts`'s `linkRoles` makes a
-database or cache (`isDatabaseImage`) the provider whenever the other side isn't
-one too, whichever service you started from, so linking an app to a database
-from the app's own menu writes the database's vars into the app the same as
-doing it from the database's menu would. Linking also optionally puts both on
-one stack network, since two services only reach each other by slug once they
-share one, and moves them into whichever stack either is already in, creating
-one named after the source (not necessarily the consumer) when neither has one.
+`buildLinkEnv` output the new service form's link picker produces, so a URL, a
+JDBC URL or separate vars depending on the provider's image. Which side is which
+isn't just "the one you right-clicked": `src/lib/service/link.ts`'s `linkRoles`
+makes a database or cache (`isDatabaseImage`) the provider whenever the other
+side isn't one too, whichever service you started from, so linking an app to a
+database from the app's own menu writes the database's vars into the app the
+same as doing it from the database's menu would. Linking also optionally puts
+both on one stack network, since two services only reach each other by slug once
+they share one, and moves them into whichever stack either is already in,
+creating one named after the source (not necessarily the consumer) when neither
+has one.
 
 **Unlinking** is the reverse, and lives in `src/lib/service/graph.ts` rather
 than `service/link.ts`: `linkKeys(envVars, slug)` finds which of a consumer's
 own env vars point at a given provider's slug (via `hostsIn`, see A service's
 tabs in `routing.md` for the detection rule), and the `unlink` form action — on
-a service's own Overview tab, or a stack page's right-click **Unlink from** —
-deletes exactly those keys plus any of them marked in `secretEnvKeys`. It only
-ever touches the consumer, and only takes effect on its next deploy.
+a service's Settings → Environment page, or a stack page's right-click **Unlink
+from** — deletes exactly those keys plus any of them marked in `secretEnvKeys`.
+It only ever touches the consumer, and only takes effect on its next deploy.
 
 **Explicit dependencies** (`service_dependency` table, `ServiceDependencyDTO`)
 sit next to the env-inferred ones: every `link` action records a
@@ -93,8 +94,8 @@ moment a search is on, so a nested stack is still findable) with each row's
 `substackCount`; a stack's own page shows a **New Substack** button
 (`/stacks/new?parentId=`).
 
-A service created inside a stack — from the wizard or from a template, including
-a template's linked companions — gets that stack's slug as a prefix:
+A service created inside a stack — from the new service form or from a template,
+including a template's linked companions — gets that stack's slug as a prefix:
 `src/lib/util/slug.ts`'s `stackScopedSlug(stackSlug, slug)` is
 `${stackSlug}-${slug}`, unless `slug` already is or already starts with
 `${stackSlug}-` (so resubmitting a form, or a template link building on an
@@ -108,14 +109,14 @@ service resolves at.
 
 ## Where creating something lands you
 
-Every create path ends on the thing it just made, not on a list: the wizard's
+Every create path ends on the thing it just made, not on a list: the form's
 **Create service** and **Create and deploy** both redirect to `/services/<id>`,
-and a template's **Quick Deploy** does the same from both the catalog and the
+and a template's **Deploy** does the same from both the catalog and the
 template's own detail page. The one exception is a create that produced
 _companions_ (a template pulling in its linked services, see Template links
 below): those land on `/stacks/<id>`, where all of them are visible together,
 which is the only view that shows the whole thing that was just created. The
-catalog's Quick Deploy used to return an `href` and offer a "View" button on its
+catalog's quick deploy used to return an `href` and offer a "View" button on its
 toast instead; the redirect now happens server-side, the same way the detail
 page always did.
 
@@ -322,16 +323,16 @@ or fails, returning the built commit for the deployment row. An agent older than
 that ignores the unrecognized field (Go's `encoding/json` default) and builds
 the branch head.
 
-The Environments & Deployments → Source picker (`status/check-picker.svelte`)
-loads names through `listStatusCheckNames`
-(`src/lib/remote/status-checks.remote.ts`, distinct names over the last 5
-commits of the branch) as a one-shot `$state` promise and posts the selection as
-repeated `requiredStatusChecks` hidden inputs, read with `formData.getAll` since
-the route's zod parse goes through `Object.fromEntries`. **Verified live**,
-read-only: github.com/zedensix/homerun unauthenticated (real check-run names, a
-HEAD commit with no checks yet) and a Forgejo instance answering 403 without a
-token (a permanent error). **Not verified**: GitLab and Bitbucket against real
-instances, and a full deploy blocked by a real failing check.
+The Settings → Source picker (`status/check-picker.svelte`) loads names through
+`listStatusCheckNames` (`src/lib/remote/status-checks.remote.ts`, distinct names
+over the last 5 commits of the branch) as a one-shot `$state` promise and posts
+the selection as repeated `requiredStatusChecks` hidden inputs, read with
+`formData.getAll` since the route's zod parse goes through `Object.fromEntries`.
+**Verified live**, read-only: github.com/zedensix/homerun unauthenticated (real
+check-run names, a HEAD commit with no checks yet) and a Forgejo instance
+answering 403 without a token (a permanent error). **Not verified**: GitLab and
+Bitbucket against real instances, and a full deploy blocked by a real failing
+check.
 
 ## Revisions and rollback (`src/lib/deploy/revisions.ts`, `RevisionService`, `RevisionHealthService`, `deploy/revision-step.ts`)
 
@@ -425,13 +426,13 @@ latest attempt's, `lastDeployedAt` and health its latest successful run's, and
 included) and `list` (the API/CLI: the last 50 revisions) load any root that
 fell outside that window.
 
-UI: Environments & Deployments → Revisions (`RevisionService.annotate` builds
-`RevisionView`s with `current`/`previous`/`retained`), each row linking to the
-revision's own page (`revisions/[revisionId]`: its facts, health reason, latest
-log, the deployments folded into it, and **Deploy this revision** through
-`ConfirmDialog`, a hidden form, the `deployRevision` action with `enhanceToast`,
-then Overview for the progress panel), and **Auto-rollback** on the Settings
-tab. API: `GET /services/{id}/revisions` and
+UI: the Deployments tab (`RevisionService.annotate` builds `RevisionView`s with
+`current`/`previous`/`retained`), each row linking to the revision's own page
+(`revisions/[revisionId]`: its facts, health reason, latest log, the deployments
+folded into it, and **Deploy this revision** through `ConfirmDialog`, a hidden
+form, the `deployRevision` action with `enhanceToast`, then Overview for the
+progress panel), and **Auto-rollback** on the Settings tab. API:
+`GET /services/{id}/revisions` and
 `POST /services/{id}/revisions/{revisionId}/deploy` (`previous` accepted, waits
 like `deploy`); CLI `services revisions` and `services rollback`.
 `tests/integration/revisions.test.ts` covers two image deploys plus a rollback
@@ -684,8 +685,8 @@ a `StorageVolumeDTO` named `<slug>-data` (`kind: "volume"`,
 `source: <slug>-data`) and `ServiceVolumeDTO.attach`es it read-write at that
 path. Called from `POST /api/v1/services` and both of `template-links.ts`'s
 creators (`createServiceFromTemplate` and `createLinkedServices`, so a linked
-companion like WordPress's MySQL gets one too). The deploy wizard doesn't call
-it: its Volumes step (`services/new/volumes-step.svelte`) pre-fills a "New
+companion like WordPress's MySQL gets one too). The new service form doesn't
+call it: its Volumes step (`services/new/volumes-step.svelte`) pre-fills a "New
 volume" row at `dataPathFor(image, tag)` instead, so the operator sees the mount
 before creating and can remove it; the row follows image/tag edits until the
 operator changes its path. An existing service is never touched, mounting a
@@ -751,8 +752,8 @@ learn about phases. The `health` phase is only entered when the rollout actually
 waits on readiness (a blue-green container rollout or a swarm update);
 everywhere else it shows as skipped rather than passing instantly, the same for
 `scan` with scanning off. Longer-term health is watched _after_ the deploy
-finishes (see Revisions and rollback above) and shows on Environments &
-Deployments → Revisions.
+finishes (see Revisions and rollback above) and shows on Deployments →
+Revisions.
 
 ## Remote functions (`src/lib/remote/*.remote.ts`, `src/lib/server/remote-auth.ts`)
 
@@ -937,9 +938,10 @@ them through.
 
 Applied on every create-from-template path: `createServiceFromTemplate` (Quick
 Deploy) passes `runtime` for the primary and `createLinkedServices` for each
-companion (`ResolvedTemplateLink.runtime`); the wizard (`services/new`) passes
-the template's options on create, since the wizard itself has no runtime fields
-and only shows them as a `runtimeOptionsSummary` line in its template banner.
+companion (`ResolvedTemplateLink.runtime`); the new service form
+(`services/new`) passes the template's options on create, since the form itself
+has no runtime fields and only shows them as a `runtimeOptionsSummary` line in
+its template banner.
 
 **Host access needs write access to System.** Without it a caller can't set
 privileged, devices, capAdd or envFiles on `templates/new` (403,
@@ -951,9 +953,9 @@ deploy when the primary **or any linked companion** needs it. It runs after
 `buildTemplateLinkContext` but before a stack or any service is created, so a
 refusal leaves nothing behind: `quickDeployFromTemplate` returns a 403,
 `services/new`'s `prepareLinkedStack` returns a 403 `fail`. The details page and
-the wizard compute the same refusal in `load` to warn up front (Quick Deploy is
-disabled on the details page). `saveAsTemplate` doesn't check: it only copies
-values an admin already set on the service.
+the new service form compute the same refusal in `load` to warn up front (quick
+deploy is disabled on the details page). `saveAsTemplate` doesn't check: it only
+copies values an admin already set on the service.
 
 ## Built-in template catalog and gallery (`templates/<category>/*.json`, `builtin-templates.ts`, `template-icon.svelte`, `templates/[templateId]/`)
 
@@ -968,7 +970,7 @@ services' `templateId`). Links are declared inline
 
 Generated secrets (`src/lib/template/secrets.ts`): `{{secret}}` is one 48-hex
 value per created service, shared by every env var and command arg that uses it
-(the wizard's submitted value wins, so the command matches an edited password).
+(the form's submitted value wins, so the command matches an edited password).
 `{{secret:hex<N>}}` is for apps that validate a key's format (AIOStreams refuses
 to boot without a 64-hex `SECRET_KEY`): each occurrence is its own fresh N hex
 chars, and both mark their env var secret. `parseBuiltinTemplates` rejects any
@@ -977,18 +979,18 @@ a literal token.
 
 `{{url}}` (`src/lib/template/url.ts`) is the service's public URL,
 `https://<defaultHostname>`, filled by `createServiceFromTemplate` (Quick
-Deploy) and by the wizard's create action (which prefers the custom domain it
-was given); the wizard's form shows the raw token. `{{host}}` is the same URL's
-bare hostname, for apps that take a domain rather than a URL (Continuwuity's
-server name, Shlink's default domain); it survives link resolution because
+Deploy) and by the form's create action (which prefers the custom domain it was
+given); the form's form shows the raw token. `{{host}}` is the same URL's bare
+hostname, for apps that take a domain rather than a URL (Continuwuity's server
+name, Shlink's default domain); it survives link resolution because
 `resolveLinkTokens` leaves an alias it doesn't know as is. A built-in template's
 `volumes` (container paths, `template.volumes`) get one named volume each
-through `default-volume.ts`'s `attachTemplateVolumes`, named like the wizard's
-new volumes (`<slug>-data`, `<slug>-data-1`), before `attachDefaultDataVolume`
-runs (which then sees a mount and bails); the wizard pre-fills them as "New
-volume" rows instead. Both exist because the templates E2E suite showed ten
-templates crash-looping or 500ing on a fresh deploy for want of a data volume, a
-generated key or their own URL.
+through `default-volume.ts`'s `attachTemplateVolumes`, named like the form's new
+volumes (`<slug>-data`, `<slug>-data-1`), before `attachDefaultDataVolume` runs
+(which then sees a mount and bails); the form pre-fills them as "New volume"
+rows instead. Both exist because the templates E2E suite showed ten templates
+crash-looping or 500ing on a fresh deploy for want of a data volume, a generated
+key or their own URL.
 
 `seed.ts` loads them with Vite's `import.meta.glob(..., { eager: true })`, so
 they're bundled into the compiled binary at build time, nothing reads the disk
@@ -1105,35 +1107,27 @@ distinguishable at a glance from its neighbors. `templateIcon()`/
 
 The gallery (`templates/+page.svelte`) uses the shared list-page toolkit (see
 Shared UI components above) for its search (matches name/description/image) and
-category filter (pills built from whatever categories are actually present
-rather than a hardcoded list, `TemplateDTO.listCategories`), plus a list/card
-`ViewModeToggle` (`new ViewMode("templates", "card")`, card is the default here,
-unlike every other list page). This replaced the page's own earlier bespoke
-search-input-plus-`Drawer` implementation (the `drawer` primitive, vaul-svelte's
-`direction` prop), now generalized into `entity/toolbar.svelte` and shared with
-every other list page instead of being templates-only. The built-in and custom
+category filter (a few quick categories plus the full list, built from the
+categories present, `TemplateDTO.listCategories`). The built-in and custom
 sections paginate **independently**, 24 per page each,
 `TemplateDTO.listPaged("builtin" | "custom", query)` called twice with two
 separate `ListQuery`s (`pageParam: "bpage"` / `"cpage"`, see Server-side list
 pagination above), one shared search/category toolbar filtering both, two
-`<Pagination>` footers reading their own param. Each card/row links to
+`<Pagination>` footers reading their own param. Each entry links to
 `templates/[templateId]/`, a details page (`+page.server.ts` guards via
 `TemplateDTO.get`, same lookup every deploy-from-template path uses) showing the
 full description, container port/CPU/memory/env vars, the source/website links,
 any linked companion templates (below), and the GitHub repo panel/readme
-(below). Every card and the details page carry two actions instead of one:
-**Quick Deploy** (primary) calls a `quickDeploy` form action
-(`src/lib/services/template-links.ts`'s `quickDeployFromTemplate()`, shared by
-both routes) that creates the service straight from the template's defaults
-(name/slug auto-generated via `slugify`) and deploys it immediately, no wizard;
-**Configure** (secondary) is the old single "Deploy" button, renamed since it
-only navigates into `services/new` (carrying `templateId`, and `stackId` when
-arrived at from a stack) to let the user tweak first. The gallery's
-`quickDeploy` action returns a plain success object (not a redirect) so
-`use:enhance` can show a `toast.success` with a "View" button instead of yanking
-the user out of the grid mid-browse, letting several templates get
-quick-deployed back to back; the details page's own action still `redirect()`s
-straight to the new service, no grid to lose there.
+(below). The details page has two actions: **Deploy** calls a `quickDeploy` form
+action (`src/lib/services/template-links.ts`'s `quickDeployFromTemplate()`,
+shared by both routes) that creates the service straight from the template's
+defaults (name/slug auto-generated via `slugify`) and deploys it immediately,
+without the form; **Change it first** only navigates into `services/new`
+(carrying `templateId`, and `stackId` when arrived at from a stack). The gallery
+page's `quickDeploy` action (also what the Overview's simple-mode "Deploy an
+app" posts to) returns a plain success object rather than a redirect; the
+details page's own action still `redirect()`s straight to the new service, no
+grid to lose there.
 
 **GitHub repo enrichment** (`src/lib/services/github/repo.service.ts`): when a
 template's `sourceUrl` is a `github.com` URL, the details page's `load` calls
@@ -1214,12 +1208,12 @@ transition logic itself.
 ## Git-based builds (`internal/agent/build.go`, `internal/agent/builders.go`, `internal/jobs/deploy/build.go`)
 
 A service's `buildSource` is `"image"` (bring-your-own, the default) or `"git"`,
-set on the new-service form or edited later in Environments & Deployments →
-Source, both share the same "Deploy from" toggle UI. **The whole clone-and-build
-pipeline now lives in one place, `internal/agent`** : the SvelteKit app's own
-copy (`docker/git-build.ts`, `docker/builder-run.ts`) was deleted once the
-`deploy` job type moved to the Go worker (see "Deploys run in the Go worker"
-above). `internal/jobs/deploy/build.go`'s `dockerBuild` calls
+set on the new-service form or edited later in Settings → Source, both share the
+same "Deploy from" toggle UI. **The whole clone-and-build pipeline now lives in
+one place, `internal/agent`** : the SvelteKit app's own copy
+(`docker/git-build.ts`, `docker/builder-run.ts`) was deleted once the `deploy`
+job type moved to the Go worker (see "Deploys run in the Go worker" above).
+`internal/jobs/deploy/build.go`'s `dockerBuild` calls
 `agent.NewBuilder(docker, socket).BuildWithProgress` directly (a local build or
 a `"docker"` build server), and `agentBuild` calls the exact same code over HTTP
 on a registered Homerun Agent build server (`POST /v1/build`) — the same package
@@ -1545,20 +1539,20 @@ verify the first real connect by hand once an OAuth App exists.
 A git service picked from a connected account stores `gitProviderId` + `gitRepo`
 (the provider's `owner/name`, or a GitLab group path) next to `gitUrl`;
 `GitSourceFields` (`src/lib/components/git/source-fields.svelte`, used by the
-wizard and the Source section) submits them as hidden fields, with the clone URL
-only shown behind "Use a clone URL instead" and a branch `<select>` fed by
-`listRepoBranches`. Picking a repo turns `autoDeployOnPush` on.
+new service form and the Source section) submits them as hidden fields, with the
+clone URL only shown behind "Use a clone URL instead" and a branch `<select>`
+fed by `listRepoBranches`. Picking a repo turns `autoDeployOnPush` on.
 
 `GitWebhookService.sync(svc, previous)` runs after every save that can change
-the source (wizard create, Source section, REST POST/PATCH), with the pre-save
-`{gitProviderId, gitRepo, gitWebhookId}`: a hook on a repo the service no longer
-builds from (or with deploy-on-push off) is deleted from the provider, a 48-hex
-secret is kept encrypted in `gitWebhookSecretEnc` whenever deploy-on-push is on
-(so a hook can always be added by hand), and a new hook is registered via
-`GitProviderService.createPushWebhook` as the **service owner's** connection.
-Any reason it couldn't (no Dashboard URL, a pasted URL, no connection, a
-provider refusal) lands in `gitWebhookError` and the Source section shows the
-URL + secret instead; `sync` never throws.
+the source (new service create, Source section, REST POST/PATCH), with the
+pre-save `{gitProviderId, gitRepo, gitWebhookId}`: a hook on a repo the service
+no longer builds from (or with deploy-on-push off) is deleted from the provider,
+a 48-hex secret is kept encrypted in `gitWebhookSecretEnc` whenever
+deploy-on-push is on (so a hook can always be added by hand), and a new hook is
+registered via `GitProviderService.createPushWebhook` as the **service owner's**
+connection. Any reason it couldn't (no Dashboard URL, a pasted URL, no
+connection, a provider refusal) lands in `gitWebhookError` and the Source
+section shows the URL + secret instead; `sync` never throws.
 `ServiceLifecycleService.deleteService` calls `remove()` once the workload is
 gone.
 
@@ -1677,27 +1671,26 @@ didn't change is ignored. `createPushWebhook` adopts a GitHub/Gitea hook that
 already delivers to the same URL when the create answers "already exists" (a
 re-linked provider, a deleted app): `#adoptWebhook` lists the repo's hooks,
 PATCHes the match's config and events and returns its id.
-`GitWebhookService.deployOpenPullRequests` (Environments & Deployments →
-Previews' **Deploy open pull requests**, `?/deployOpen`) lists the repo's open
-pull requests through `GitProviderService.listOpenPullRequests`
-(`openPullRequestsPath` and `parseOpenPullRequests` in `git/webhooks.ts`, same
-fork rule) and replays each through `handle` as an `update`, so it's idempotent:
-an existing preview on the same head is skipped. `GitHubReportService`
-(`github/report.service.ts`) reports previews to GitHub when the parent's
-`previewReportGithub` is on and its provider is GitHub: `DeploymentService`
-calls `deployed` from both deploy outcomes (`#notifySuccess`, `#recordFailure`),
-`PreviewService` calls `closed` from `#remove` and `removeAll`, both
-fire-and-forget, through `GitProviderService.api`. The comment is found again by
-`PREVIEW_COMMENT_MARKER` (no stored comment id); the GitHub environment is the
-preview's slug, `transient_environment` with `required_contexts: []` so pending
-checks don't refuse the deployment. `enabledGitProvider` lives in
-`git/provider.service.ts` so this service can use it without importing
-`git/webhook.service.ts`, which would cycle through `preview.service.ts` and
-`deploy.service.ts`. `close` deletes it through
-`ServiceLifecycleService.deleteService`, which also deletes every preview first
-when the parent is deleted; turning previews off calls `removeAll`. Volumes,
-domains, cron, status checks and host networking are deliberately not copied.
-They live on the service's own Previews section
+`GitWebhookService.deployOpenPullRequests` (Deployments → Previews' **Deploy
+open pull requests**, `?/deployOpen`) lists the repo's open pull requests
+through `GitProviderService.listOpenPullRequests` (`openPullRequestsPath` and
+`parseOpenPullRequests` in `git/webhooks.ts`, same fork rule) and replays each
+through `handle` as an `update`, so it's idempotent: an existing preview on the
+same head is skipped. `GitHubReportService` (`github/report.service.ts`) reports
+previews to GitHub when the parent's `previewReportGithub` is on and its
+provider is GitHub: `DeploymentService` calls `deployed` from both deploy
+outcomes (`#notifySuccess`, `#recordFailure`), `PreviewService` calls `closed`
+from `#remove` and `removeAll`, both fire-and-forget, through
+`GitProviderService.api`. The comment is found again by `PREVIEW_COMMENT_MARKER`
+(no stored comment id); the GitHub environment is the preview's slug,
+`transient_environment` with `required_contexts: []` so pending checks don't
+refuse the deployment. `enabledGitProvider` lives in `git/provider.service.ts`
+so this service can use it without importing `git/webhook.service.ts`, which
+would cycle through `preview.service.ts` and `deploy.service.ts`. `close`
+deletes it through `ServiceLifecycleService.deleteService`, which also deletes
+every preview first when the parent is deleted; turning previews off calls
+`removeAll`. Volumes, domains, cron, status checks and host networking are
+deliberately not copied. They live on the service's own Previews section
 (`services/[serviceId]/environments/previews/`, shown for any service that isn't
 a preview itself), which owns the `previewsEnabled` toggle (and its
 `GitWebhookService.sync`/`removeAll`). `previewDomainTemplate` (`{pr}`,
@@ -1717,11 +1710,11 @@ search; the services list attaches each page's previews via
 tree keep previews out of `graph.services`/`tree.services` and ship them as
 `previews` (`toPreviewRow`, grouped by `previewsByParent` in
 `src/lib/service/graph.ts`), drawn by `preview-rows.svelte` under the parent's
-row (EntityList `details`) or tree node (`ServiceTree`'s `previews` prop). Icon
-and category are mirrored from the parent. The finders live in `ServiceGitDTO`
-(`src/lib/dto/service/git-dto.ts`), which extends `ServiceDTO` only to reach its
-protected constructor, to keep `service/dto.ts` under the file length limit.
-**Not verified against real providers**, same caveat as push-to-deploy.
+row. Icon and category are mirrored from the parent. The finders live in
+`ServiceGitDTO` (`src/lib/dto/service/git-dto.ts`), which extends `ServiceDTO`
+only to reach its protected constructor, to keep `service/dto.ts` under the file
+length limit. **Not verified against real providers**, same caveat as
+push-to-deploy.
 
 The branch filter is `previewBranchInclude`/`previewBranchExclude` (jsonb glob
 lists, `src/lib/deploy/preview-branches.ts`'s `previewBranchAllowed`, reusing
@@ -1793,13 +1786,13 @@ hostnames changed.
 child, pattern, domain shape and not routed elsewhere), saves, deletes the
 canary when turned off, else deploys it when new, just enabled, or its branch or
 domain changed. It doesn't call `GitWebhookService.sync` (import cycle:
-`git-webhook.service` imports it for routing), so both callers (the Environments
-& Deployments → Channels action and `PATCH /api/v1/services/:id/channels`) sync
-afterwards with `channelsEnabled` in the snapshot, which counts as "moved" and
-re-registers the hook; `createWebhookRequest`'s `tags` sets GitLab's
-`tag_push_events` (GitHub, Gitea and Bitbucket already deliver tags as pushes;
-GitHub/Gitea `create` events are parsed too but not subscribed, to avoid a
-double delivery). `wantsWebhook` includes `channelsEnabled`.
+`git-webhook.service` imports it for routing), so both callers (the Deployments
+→ Channels action and `PATCH /api/v1/services/:id/channels`) sync afterwards
+with `channelsEnabled` in the snapshot, which counts as "moved" and re-registers
+the hook; `createWebhookRequest`'s `tags` sets GitLab's `tag_push_events`
+(GitHub, Gitea and Bitbucket already deliver tags as pushes; GitHub/Gitea
+`create` events are parsed too but not subscribed, to avoid a double delivery).
+`wantsWebhook` includes `channelsEnabled`.
 
 `handleDelivery`, after the PR branch, hands a channels service to
 `#routeChannels`: `parseTagPushEvent` (GitHub/Gitea `refs/tags/` push or
@@ -1833,27 +1826,26 @@ are reserved and `production` is stored as null (`environmentNameProblem`,
 `/deployments`' Environment filter is the built-in three plus every other name
 `DeploymentDTO.listEnvironments` finds recorded (`deploymentEnvironments`);
 `get_service_config` reports the effective one as `settings.environment`. The
-migration backfills `preview` for existing preview rows. Shown by
-`environment-badge.svelte` on Environments & Deployments → Revisions and
-`/deployments` (filter key `environment`), exposed as `environment` on the REST
-deployment/revision shapes (so the MCP tools get it). `POST /deploy` and the MCP
-`deploy_service` take `environment: canary|stable`. CLI:
-`services channels enable|disable|status`, `services deploy --environment`,
-`deploy` as an alias of `services deploy`. **Not verified against real
-providers**: webhook routing is unit-tested only.
+migration backfills `preview` for existing preview rows. Shown by the
+environment labels on Deployments → History and `/deployments` (filter key
+`environment`), exposed as `environment` on the REST deployment/revision shapes
+(so the MCP tools get it). `POST /deploy` and the MCP `deploy_service` take
+`environment: canary|stable`. CLI: `services channels enable|disable|status`,
+`services deploy --environment`, `deploy` as an alias of `services deploy`.
+**Not verified against real providers**: webhook routing is unit-tested only.
 
 ## Migrating from Dokploy or Coolify (`settings/migrate/`)
 
 Admin-only tab under `/settings`: `settings/migrate/+page.svelte` picks the
 source, `settings/migrate/dokploy/` and `settings/migrate/coolify/` are one
-route each, both rendering `src/lib/components/migrate-panel.svelte` with
-actions from `migrationActions(source)` (`src/lib/server/migrate-actions.ts`).
-One form carries URL + token; `?/preview` reads and returns a secret-free
-`MigrationPreview`, the "Import" button posts the same form to `?/import`
-(`formaction`) with the ticked ids as repeated `ids` fields. **The import
-re-reads the source for just those ids** rather than trusting a plan JSON sent
-back from the browser, so env values and passwords never reach the client and
-the token is never stored.
+route each, both rendering `src/lib/components/settings/migrate-source.svelte`
+with actions from `migrationActions(source)`
+(`src/lib/server/migrate-actions.ts`). One form carries URL + token; `?/preview`
+reads and returns a secret-free `MigrationPreview`, the "Import" button posts
+the same form to `?/import` (`formaction`) with the ticked ids as repeated `ids`
+fields. **The import re-reads the source for just those ids** rather than
+trusting a plan JSON sent back from the browser, so env values and passwords
+never reach the client and the token is never stored.
 
 Layering: `src/lib/migrate/common.ts` (types, `MigrationHttpClient`, env/compose
 helpers, `previewEntries`), `src/lib/migrate/dokploy/index.ts` and

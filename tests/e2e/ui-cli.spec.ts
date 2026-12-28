@@ -211,7 +211,7 @@ test.describe.serial("homerun CLI against the E2E instance", () => {
 
 		await page.goto(url);
 		await page.getByRole("button", { name: "Deny" }).click();
-		await expect(page.getByText("Login request denied.")).toBeVisible();
+		await expect(page.getByText("Login request denied")).toBeVisible();
 
 		const result = await done;
 		expect(result.code).toBe(1);
@@ -232,7 +232,7 @@ test.describe.serial("homerun CLI against the E2E instance", () => {
 		await page.goto(`/cli-auth?code=${encodeURIComponent(code)}`);
 		await expect(page.locator("#code")).toHaveValue(code);
 		await page.getByRole("button", { name: "Approve" }).click();
-		await expect(page.getByText("CLI login approved.")).toBeVisible();
+		await expect(page.getByText("CLI login approved")).toBeVisible();
 
 		const result = await done;
 		expect(result.code).toBe(0);

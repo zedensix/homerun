@@ -272,7 +272,7 @@ export const shots: ShotModule = {
 
 		await Promise.all(
 			["ci-pipeline", "ada-laptop"].map((username) =>
-				postAction(page, "/registry/tokens?/create", { username }),
+				postAction(page, "/registry/tokens/new?/create", { username }),
 			),
 		);
 
@@ -292,26 +292,17 @@ export const shots: ShotModule = {
 		}
 		ids.template = wordpress.id;
 
-		await page.goto("/dns");
-		const domainPath = await page
-			.locator('a[href*="/dns/domains/"]')
-			.filter({ hasText: /^\s*example\.com/ })
-			.first()
-			.getAttribute("href");
-		if (!domainPath) {
-			throw new Error("The example.com domain isn't listed on /dns.");
-		}
-		ids.domainPath = domainPath;
+		ids.domainPath = seeded.domainPath;
 	},
 	shots: [
 		{
-			doc: "/services/new?stackId= (Environment step, Link a service)",
-			expect: /Deploy a Service/,
+			doc: "/services/new?stackId= (Environment, Link a service)",
+			expect: /Deploy a service/,
 			name: "env-vars-link-a-service",
 			path: (seeded) => `/services/new?stackId=${seeded.stackId}`,
 			prepare: async (page) => {
 				await page
-					.getByRole("button", { name: /Environment$/ })
+					.getByRole("button", { name: /^Environment/ })
 					.first()
 					.click();
 				await page
@@ -326,15 +317,11 @@ export const shots: ShotModule = {
 			},
 		},
 		{
-			doc: "/services/:id (Connections)",
-			expect: /Connections/,
+			doc: "/services/:id/environments/variables (Linked services)",
+			expect: /Linked services/,
 			name: "env-vars-connections",
-			path: () => `/services/${ids.worker}`,
-			prepare: async (page) => {
-				await page
-					.getByRole("heading", { exact: true, name: "Connections" })
-					.scrollIntoViewIfNeeded();
-			},
+			path: () => `/services/${ids.worker}/environments/variables`,
+			prepare: (page) => scrollToSection(page, "Linked services"),
 		},
 		{
 			doc: "/services/:id/environments/variables (secret variables)",
@@ -376,7 +363,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/settings/tls",
-			expect: /Instance certificate/,
+			expect: /Your own certificate/,
 			name: "networking-instance-certificate",
 			path: () => "/settings/tls",
 		},
@@ -393,12 +380,11 @@ export const shots: ShotModule = {
 			path: () => `/redirects/${ids.redirect}`,
 		},
 		{
-			doc: "/dns/providers (Connect a provider, Cloudflare picked)",
+			doc: "/dns/providers/new (Cloudflare picked)",
 			expect: /Connect a provider/,
 			name: "dns-automation-provider-form",
-			path: () => "/dns/providers",
+			path: () => "/dns/providers/new",
 			prepare: async (page) => {
-				await page.getByRole("button", { name: "Connect a provider" }).click();
 				await page
 					.getByRole("combobox", { exact: true, name: "Provider" })
 					.click();
@@ -411,10 +397,10 @@ export const shots: ShotModule = {
 			},
 		},
 		{
-			doc: "/dns/domains/:id",
+			doc: "/dns/domains/:id/settings",
 			expect: /Records point at/,
 			name: "dns-automation-domain",
-			path: () => ids.domainPath,
+			path: () => `${ids.domainPath}/settings`,
 		},
 		{
 			doc: "/dns/pangolin",
@@ -430,36 +416,38 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/settings/docker (Orchestration)",
-			expect: /What swarm mode doesn.t do/,
+			expect: /Swarm restarts services/,
 			name: "swarm-mode-orchestration",
 			path: () => "/settings/docker",
 			prepare: (page) => scrollToSection(page, "Orchestration"),
 		},
 		{
 			doc: "/services/import (a parsed compose file)",
-			expect: /Import a compose file/,
+			expect: /compose\.yaml/,
 			name: "compose-import-preview",
 			path: () => "/services/import",
 			prepare: async (page) => {
 				await page.locator("#compose").fill(COMPOSE);
-				await page.getByRole("button", { exact: true, name: "Parse" }).click();
+				await page
+					.getByRole("button", { exact: true, name: "Read the file" })
+					.click();
 				await expect(
-					page.getByText("Not everything maps onto Homerun"),
+					page.getByText("Not everything carries over"),
 				).toBeVisible();
 				await waitOutToast(page, "Parsed : review what gets created below.");
 				await page
-					.getByRole("button", { exact: true, name: "Parse" })
+					.getByRole("button", { exact: true, name: "Read it again" })
 					.evaluate((el) => el.scrollIntoView({ block: "start" }));
 			},
 		},
 		{
 			doc: "/stacks/:id/settings (a substack)",
-			expect: /Nested in/,
+			expect: /Inside another stack/,
 			name: "stacks-settings",
 			path: () => `/stacks/${ids.subStack}/settings`,
 			prepare: async (page) => {
 				await page
-					.getByRole("heading", { exact: true, name: "Nested in" })
+					.getByRole("heading", { exact: true, name: "Inside another stack" })
 					.scrollIntoViewIfNeeded();
 			},
 		},
@@ -471,51 +459,45 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/stacks/:id (list view)",
-			expect: /\d+\s+services?\s+·/,
+			expect: /Internal address/,
 			name: "stacks-graph-list",
 			path: (seeded) => `/stacks/${seeded.stackId}`,
 		},
 		{
-			doc: "/stacks/:id (card view)",
-			expect: /\d+\s+services?\s+·/,
+			doc: "/stacks/:id (diagram)",
+			expect: /An arrow points to/,
 			name: "stacks-graph-cards",
-			path: (seeded) => `/stacks/${seeded.stackId}`,
-			prepare: async (page) => {
-				await page.getByRole("button", { name: "Card view" }).click();
-				await expect(
-					page.getByRole("button", { name: "Zoom in" }),
-				).toBeVisible();
-			},
+			path: (seeded) => `/stacks/${seeded.stackId}?view=diagram`,
 		},
 		{
 			doc: "/templates/new",
-			expect: /New Template/,
+			expect: /New template/,
 			name: "templates-new",
 			path: () => "/templates/new",
 		},
 		{
 			doc: "/templates/:id (WordPress)",
-			expect: /Deploys alongside/,
+			expect: /Deployed with it/,
 			name: "templates-details",
 			path: () => `/templates/${ids.template}`,
 		},
 		{
 			doc: "/templates/new (Linked containers)",
-			expect: /New Template/,
+			expect: /New template/,
 			name: "templates-linked-containers",
 			path: () => "/templates/new",
-			prepare: (page) => scrollToSection(page, "Linked containers"),
+			prepare: (page) => scrollToSection(page, "Deploy with it"),
 		},
 		{
-			doc: "/services/:id/settings (Type & icon)",
-			expect: /Type & icon/,
+			doc: "/services/:id/settings (Type and icon)",
+			expect: /Type and icon/,
 			name: "templates-icons",
 			path: (seeded) => `/services/${seeded.serviceIds.web}/settings`,
-			prepare: (page) => scrollToSection(page, "Type & icon"),
+			prepare: (page) => scrollToSection(page, "Type and icon"),
 		},
 		{
 			doc: "/remote-hosts (Add a server, command generated)",
-			expect: /Remote Hosts/,
+			expect: /Remote hosts/,
 			name: "remote-hosts-enroll-command",
 			path: () => "/remote-hosts",
 			prepare: async (page) => {
@@ -529,7 +511,7 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/remote-hosts/new (Homerun Agent)",
-			expect: /Add a new remote host/,
+			expect: /Add a remote host/,
 			name: "remote-hosts-register-agent",
 			path: () => "/remote-hosts/new",
 			prepare: async (page) => {
@@ -539,15 +521,15 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/registry",
-			expect: /Collect garbage/,
+			expect: /Sign in from a terminal/,
 			name: "registry-images",
 			path: () => "/registry",
 		},
 		{
-			doc: "/registry/tokens (a token just created)",
+			doc: "/registry/tokens/new (a token just created)",
 			expect: /New token/,
 			name: "registry-tokens",
-			path: () => "/registry/tokens",
+			path: () => "/registry/tokens/new",
 			prepare: async (page) => {
 				await page.getByPlaceholder("ci-pipeline").fill("github-actions");
 				await page.getByRole("button", { name: "Create token" }).click();
@@ -563,13 +545,13 @@ export const shots: ShotModule = {
 		},
 		{
 			doc: "/registry/settings",
-			expect: /Require authentication/,
+			expect: /Require a token/,
 			name: "registry-settings",
 			path: () => "/registry/settings",
 		},
 		{
 			doc: "/terminal",
-			expect: /Homerun's key/,
+			expect: /A shell on this server or a remote host/,
 			name: "machine-terminals-setup",
 			path: () => "/terminal",
 		},

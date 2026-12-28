@@ -102,19 +102,18 @@ describe("monitoring", () => {
 			       (${crypto.randomUUID()}, ${api}, ${now}, 34, 0, 0, 3400, 0, 10)`;
 
 		const html = await page(`/stacks/${parent}/monitoring?range=all`);
-		expect(html).toContain("Covers this stack and its 1 substack");
+		expect(html).toContain("Counts the stack inside it too.");
 		expect(html).toContain((1234).toLocaleString("en-US"));
-		expect(html).toContain("40.0%");
-		expect(html).toContain("peak 60%");
+		expect(html).toContain("40% on average, 60% at most");
 		expect(html).toContain("Monitored api");
 		expect(html).toContain("Monitored child");
 
 		const tenDaysAgo = new Date(Date.now() - 10 * 86_400_000);
 		await sql`insert into traffic_sample (id, service_id, created_at, requests, status_4xx, status_5xx, duration_ms, bytes_in, bytes_out)
-			values (${crypto.randomUUID()}, ${web}, ${tenDaysAgo}, 583, 0, 0, 5830, 0, 10),
-			       (${crypto.randomUUID()}, ${api}, ${tenDaysAgo}, 34, 0, 0, 340, 0, 10)`;
+			values (${crypto.randomUUID()}, ${web}, ${tenDaysAgo}, 583, 0, 0, 5830, 0, 500),
+			       (${crypto.randomUUID()}, ${api}, ${tenDaysAgo}, 34, 0, 0, 340, 0, 5)`;
 		const week = await page(`/stacks/${parent}/monitoring?range=week`);
-		expect(week).toContain("changes vs the 7 days before");
+		expect(week).toContain("vs the 7 days before");
 		expect(week).toContain("+100.0%");
 
 		const global = await page("/monitoring?range=all");

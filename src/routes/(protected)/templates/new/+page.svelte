@@ -1,14 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import {
-		Check,
-		LayoutGrid,
-		Link2,
-		Plug,
-		Plus,
-		TerminalSquare,
-		Trash2,
-	} from "@lucide/svelte";
+	import { Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Checkbox } from "@zedensix/ui/checkbox";
 	import { Input } from "@zedensix/ui/input";
@@ -17,10 +9,13 @@
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount, untrack } from "svelte";
 
+	import Field from "#lib/components/delivery/field.svelte";
 	import EnvPasteButton from "#lib/components/env/paste-button.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import PublishedPortsFields from "#lib/components/published-ports-fields.svelte";
 	import RuntimeFields from "#lib/components/runtime-fields.svelte";
-	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import { mergeEnvRows, type ParsedEnvVar } from "#lib/service/env-parse.js";
 	import { title } from "#lib/store/title.js";
 	import { TEMPLATE_CATEGORIES } from "#lib/template/categories.js";
@@ -29,10 +24,8 @@
 
 	const { data, form } = $props();
 
-	onMount(() => title.set("New Template"));
+	onMount(() => title.set("New template"));
 
-	const label = "block mb-1.5 text-sm font-medium text-text";
-	const errorClass = "mt-1.5 text-xs text-red-500";
 	const values = $derived(form?.values as Record<string, string> | undefined);
 	const errors = $derived(form?.errors as Record<string, string[]> | undefined);
 
@@ -73,6 +66,14 @@
 			Object.fromEntries(data.linkableTemplates.map((t) => [t.id, false])),
 		),
 	);
+	let linkSearch = $state("");
+	/** Whether a template is listed: it matches the search, or is already picked. */
+	function linkShown(tmpl: { id: string; name: string }): boolean {
+		return (
+			(linkEnabled[tmpl.id] ?? false) ||
+			tmpl.name.toLowerCase().includes(linkSearch.trim().toLowerCase())
+		);
+	}
 	let linkAliases = $state<Record<string, string>>({});
 
 	function slugify(value: string): string {
@@ -85,17 +86,15 @@
 	}
 </script>
 
-<div class="mspace-y-6 p-6 md:p-8">
-	<div class="mb-3">
-		<h1 class="text-text text-lg font-semibold tracking-tight">New Template</h1>
-		<p class="text-sm text-text-muted">
-			A reusable config you can deploy from again later.
-		</p>
-	</div>
+<div class="page">
+	<PageHeader
+		description="Settings you can deploy again with one click."
+		title="New template"
+	/>
 
 	<form
 		action="?/create"
-		class="space-y-6"
+		class="flex flex-col gap-10"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -111,141 +110,114 @@
 			}),
 		)}
 	>
-		<section class="rounded-md panel">
-			<div class="flex items-center gap-3 border-b border-border px-5 py-4">
-				<div
-					class="bg-accent/10 text-accent flex size-8 shrink-0 items-center justify-center rounded-lg"
-				>
-					<LayoutGrid class="size-4" />
-				</div>
-				<h2 class="eyebrow">Basics</h2>
-			</div>
+		<div
+			class="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] gap-6"
+		>
+			<Field error={errors?.name?.[0]} for="name" label="Name">
+				<Input
+					id="name"
+					name="name"
+					placeholder="My app"
+					required
+					type="text"
+					value={values?.name ?? ""}
+				/>
+			</Field>
+			<Field error={errors?.image?.[0]} for="image" label="Image">
+				<Input
+					class="font-mono text-[0.8125rem]"
+					id="image"
+					name="image"
+					placeholder="ghcr.io/acme/api"
+					required
+					type="text"
+					value={values?.image ?? ""}
+				/>
+			</Field>
+			<Field for="tag" label="Tag">
+				<Input
+					class="font-mono text-[0.8125rem]"
+					id="tag"
+					name="tag"
+					placeholder="latest"
+					type="text"
+					value={values?.tag ?? "latest"}
+				/>
+			</Field>
+			<Field
+				error={errors?.containerPort?.[0]}
+				for="containerPort"
+				label="Port"
+				hint="The one the app listens on."
+			>
+				<Input
+					id="containerPort"
+					max="65535"
+					min="1"
+					name="containerPort"
+					placeholder="3000"
+					required
+					type="number"
+					value={values?.containerPort ?? ""}
+				/>
+			</Field>
+			<Field for="category" label="Category" optional>
+				<Select.Root name="category" type="single" bind:value={category}>
+					<Select.Trigger class="w-full" id="category">
+						{categoryLabel}
+					</Select.Trigger>
+					<Select.Content>
+						{#each categoryOptions as opt (opt.value)}
+							<Select.Item label={opt.label} value={opt.value} />
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</Field>
+			<Field
+				for="tags"
+				hint="Extra words to find it by, separated by commas."
+				label="Tags"
+				optional
+			>
+				<Input
+					id="tags"
+					name="tags"
+					placeholder="sql, storage"
+					type="text"
+					value={values?.tags ?? ""}
+				/>
+			</Field>
+			<Field
+				class="col-span-full"
+				for="description"
+				label="Description"
+				optional
+			>
+				<Textarea
+					class="resize-none"
+					id="description"
+					name="description"
+					rows={2}
+					value={values?.description ?? ""}
+				/>
+			</Field>
+		</div>
 
-			<div class="space-y-5 p-5">
-				<div>
-					<label class={label} for="name">
-						Name <span class="text-red-500">*</span>
-					</label>
-					<Input
-						id="name"
-						name="name"
-						placeholder="My stack"
-						required
-						type="text"
-						value={values?.name ?? ""}
-					/>
-					{#if errors?.name}
-						<p class={errorClass}>{errors.name[0]}</p>
-					{/if}
-				</div>
-
-				<div>
-					<label class={label} for="description">Description</label>
-					<Textarea
-						class="resize-none"
-						value={values?.description ?? ""}
-						id="description"
-						name="description"
-						placeholder="Optional"
-						rows={2}
-					/>
-				</div>
-
-				<div>
-					<label class={label} for="category">Category</label>
-					<Select.Root name="category" type="single" bind:value={category}>
-						<Select.Trigger class="w-full" id="category">
-							{categoryLabel}
-						</Select.Trigger>
-						<Select.Content>
-							{#each categoryOptions as opt (opt.value)}
-								<Select.Item label={opt.label} value={opt.value} />
-							{/each}
-						</Select.Content>
-					</Select.Root>
-				</div>
-
-				<div>
-					<label class={label} for="tags">Tags</label>
-					<Input
-						id="tags"
-						name="tags"
-						placeholder="sql, storage, self-hosted"
-						type="text"
-						value={values?.tags ?? ""}
-					/>
-					<p class="mt-1.5 text-xs text-text-subtle">
-						Comma-separated keywords the gallery's search box matches on, on top
-						of the name, description and image.
-					</p>
-				</div>
-
-				<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-					<div class="sm:col-span-2">
-						<label class={label} for="image">
-							Image <span class="text-red-500">*</span>
-						</label>
-						<Input
-							id="image"
-							name="image"
-							placeholder="ghcr.io/acme/api"
-							required
-							type="text"
-							value={values?.image ?? ""}
-						/>
-						{#if errors?.image}
-							<p class={errorClass}>{errors.image[0]}</p>
-						{/if}
-					</div>
-					<div>
-						<label class={label} for="tag">Tag</label>
-						<Input
-							id="tag"
-							name="tag"
-							placeholder="latest"
-							type="text"
-							value={values?.tag ?? "latest"}
-						/>
-					</div>
-				</div>
-
-				<div>
-					<label class={label} for="containerPort">
-						Container port <span class="text-red-500">*</span>
-					</label>
-					<Input
-						id="containerPort"
-						max="65535"
-						min="1"
-						name="containerPort"
-						placeholder="3000"
-						required
-						type="number"
-						value={values?.containerPort ?? ""}
-					/>
-					{#if errors?.containerPort}
-						<p class={errorClass}>{errors.containerPort[0]}</p>
-					{/if}
-				</div>
-			</div>
-		</section>
-
-		<section class="rounded-md panel">
-			<div class="border-b border-border px-5 py-4">
-				<h2 class="eyebrow">Environment variables</h2>
-			</div>
-			<div class="space-y-2.5 p-5">
+		<PageSection title="Environment variables">
+			<div class="flex flex-col gap-2.5">
 				{#each envRows as row, i}
 					<div class="flex items-center gap-2">
 						<Input
-							class=""
+							class="font-mono text-[0.8125rem]"
+							aria-label="Variable name"
 							name="envKey"
 							placeholder="KEY"
 							type="text"
 							bind:value={row.key}
 						/>
 						<Input
-							class=""
+							class="font-mono text-[0.8125rem]"
+							aria-label="Value"
 							name="envValue"
 							placeholder="value"
 							type="text"
@@ -253,161 +225,119 @@
 						/>
 						<Button
 							aria-label="Remove"
-							class="shrink-0 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+							class="text-text-muted shrink-0"
 							onclick={() => removeEnvRow(i)}
-							size="icon-sm"
+							size="icon"
 							variant="ghost"
 						>
 							<Trash2 class="size-4" />
 						</Button>
 					</div>
 				{/each}
-				<div class="mt-1 flex items-center gap-4">
-					<Button class="h-auto p-0" onclick={addEnvRow} variant="link">
-						<Plus class="size-3.5" />
-						Add variable
-					</Button>
-					<EnvPasteButton onImport={importEnvRows} />
-				</div>
 			</div>
-		</section>
+			<div class="flex flex-wrap items-center gap-4">
+				<Button onclick={addEnvRow} variant="outline">
+					<Plus class="size-4" />
+					Add variable
+				</Button>
+				<EnvPasteButton onImport={importEnvRows} />
+			</div>
+		</PageSection>
 
-		<section class="rounded-md panel">
-			<div class="flex items-center gap-3 border-b border-border px-5 py-4">
-				<div
-					class="bg-accent/10 text-accent flex size-8 shrink-0 items-center justify-center rounded-lg"
-				>
-					<TerminalSquare class="size-4" />
-				</div>
-				<div>
-					<h2 class="eyebrow">Runtime</h2>
-					<p class="text-xs text-text-muted">
-						How containers deployed from this template start and what they can
-						reach on the host. Deploying a template that asks for host access
-						needs write access to System.
-					</p>
-				</div>
-			</div>
-			<div class="space-y-5 p-5">
-				<RuntimeFields
-					{errors}
-					hostAccess={data.hostAccess}
-					showEnvFiles
-					values={values ?? {}}
-				/>
-			</div>
-		</section>
+		<PageSection
+			description="How the container starts and what it can reach on the server."
+			title="Runtime"
+		>
+			<RuntimeFields
+				{errors}
+				hostAccess={data.hostAccess}
+				showEnvFiles
+				values={values ?? {}}
+			/>
+		</PageSection>
 
-		<section class="rounded-md panel">
-			<div class="flex items-center gap-3 border-b border-border px-5 py-4">
-				<div
-					class="bg-accent/10 text-accent flex size-8 shrink-0 items-center justify-center rounded-lg"
-				>
-					<Plug class="size-4" />
-				</div>
-				<div>
-					<h2 class="eyebrow">Published ports</h2>
-					<p class="text-xs text-text-muted">
-						Host ports bound straight to the container, for what Traefik can't
-						route by domain : SSH, UDP, raw TCP. A host port another service
-						already publishes is skipped when the template is deployed.
-					</p>
-				</div>
-			</div>
-			<div class="p-5">
-				<PublishedPortsFields />
-			</div>
-		</section>
+		<PageSection
+			description="Ports opened on the server itself, for what isn't a website: SSH, UDP, raw TCP. One already taken is skipped."
+			title="Published ports"
+		>
+			<PublishedPortsFields />
+		</PageSection>
 
 		{#if data.linkableTemplates.length > 0}
-			<section class="rounded-md panel">
-				<div class="flex items-center gap-3 border-b border-border px-5 py-4">
-					<div
-						class="bg-accent/10 text-accent flex size-8 shrink-0 items-center justify-center rounded-lg"
-					>
-						<Link2 class="size-4" />
-					</div>
-					<div>
-						<h2 class="eyebrow">Linked containers</h2>
-						<p class="text-xs text-text-muted">
-							Check any to deploy them alongside this template automatically,
-							e.g. a database or cache. Each gets an alias (defaults to its name
-							if you don't set one) that's also its internal hostname :
-							reference it in an env var above as
-							<code class="">{"{{alias}}"}</code> (or, for one of the linked
-							container's own env vars,
-							<code class="">{"{{alias.ENV_KEY}}"}</code>).
-						</p>
-					</div>
-				</div>
-				<div class="divide-y divide-border">
+			<PageSection title="Deploy with it">
+				{#snippet description()}
+					Pick a database or a cache to start alongside. Use its internal name
+					in a variable above as
+					<code class="font-mono text-[0.8125rem]">{"{{name}}"}</code>, or one
+					of its own variables as
+					<code class="font-mono text-[0.8125rem]">{"{{name.ENV_KEY}}"}</code>.
+				{/snippet}
+				<Input
+					class="max-w-70"
+					aria-label="Find an app"
+					placeholder="Find an app"
+					type="search"
+					bind:value={linkSearch}
+				/>
+				<ul class="border-border max-h-96 overflow-y-auto border-y">
 					{#each data.linkableTemplates as linkable (linkable.id)}
-						{const envEntries = $derived(
-							Object.entries(linkable.envVars ?? {}),
-						)}
+						{const envKeys = $derived(Object.keys(linkable.envVars ?? {}))}
 						{const enabled = $derived(linkEnabled[linkable.id] ?? false)}
-						<div
-							class="flex flex-wrap items-start gap-3 px-5 py-3 sm:flex-nowrap"
+						<li
+							class={[
+								"border-border flex flex-wrap items-center gap-3 border-b px-1 py-3 last:border-b-0 sm:flex-nowrap",
+								{ hidden: !linkShown(linkable) },
+							]}
 						>
 							<Checkbox
-								class="mt-1"
 								id="linkEnabled-{linkable.id}"
 								bind:checked={linkEnabled[linkable.id]}
 							/>
-							<TemplateIcon
-								category={linkable.category}
-								class="mt-0.5 size-6"
-								icon={linkable.icon}
-							/>
+							<Mark icon={linkable.icon} name={linkable.name} />
 							<label
-								class="min-w-0 flex-1 cursor-pointer"
+								class="flex min-w-0 flex-1 cursor-pointer flex-col"
 								for="linkEnabled-{linkable.id}"
 							>
-								<p class="truncate text-sm font-medium text-text">
-									{linkable.name}
-								</p>
-								<p class="truncate text-xs text-text-subtle">
-									{linkable.image}:{linkable.tag} · port {linkable.containerPort}
-								</p>
-								{#if envEntries.length > 0}
-									<p class="truncate text-xs text-text-subtle">
-										{envEntries.map(([k, v]) => `${k}=${v}`).join(", ")}
-									</p>
-								{/if}
+								<span class="text-text font-semibold">{linkable.name}</span>
+								<span
+									class="text-text-subtle truncate text-[0.8125rem] leading-4.5"
+									>{linkable.image}:{linkable.tag}, port {linkable.containerPort}{envKeys.length >
+									0
+										? `, ${envKeys.join(", ")}`
+										: ""}</span
+								>
 							</label>
 							<Input
-								class="w-full shrink-0 sm:w-32"
+								class="w-full shrink-0 font-mono text-[0.8125rem] sm:w-48"
+								aria-label="Internal name of {linkable.name}"
 								disabled={!enabled}
 								name="linkAlias.{linkable.id}"
 								placeholder={slugify(linkable.name)}
 								type="text"
 								bind:value={linkAliases[linkable.id]}
 							/>
-
 							<input name="linkTemplateId" type="hidden" value={linkable.id} />
-
 							<input
 								name="linkEnabled"
 								type="hidden"
 								value={enabled ? "true" : "false"}
 							/>
-						</div>
+						</li>
 					{/each}
-				</div>
-			</section>
+				</ul>
+			</PageSection>
 		{/if}
 
-		<div class="flex justify-end gap-3">
-			<Button href={resolve("templates")} variant="outline">Cancel</Button>
+		<div class="flex gap-3">
 			<Button disabled={submitting} type="submit">
 				{#if submitting}
 					<Spinner />
 					Creating…
 				{:else}
-					<Check class="size-4" />
 					Create template
 				{/if}
 			</Button>
+			<Button href={resolve("templates")} variant="ghost">Cancel</Button>
 		</div>
 	</form>
 </div>

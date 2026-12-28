@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { AtSign, KeyRound, Trash2, TriangleAlert } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import DangerRow from "#lib/components/data/danger-row.svelte";
 	import MailMailboxFields from "#lib/components/mail/mailbox-fields.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
@@ -20,22 +20,13 @@
 	let deleteForm: HTMLFormElement | undefined = $state();
 </script>
 
-<section class="panel mb-6 rounded-md">
-	<PanelHeader
-		description={data.mailbox.kind === "noreply"
-			? "Its display name, owner and whether apps can sign in to send from it."
-			: "Its display name, owner, quota and whether it can sign in."}
-		icon={AtSign}
-		title={data.mailbox.kind === "noreply" ? "Noreply address" : "Mailbox"}
-	>
-		{#snippet trailing()}
-			<SaveButton form="mailbox-settings" pending={saving} />
-		{/snippet}
-	</PanelHeader>
+<PageSection
+	title={data.mailbox.kind === "noreply" ? "Noreply address" : "Mailbox"}
+>
 	<form
 		id="mailbox-settings"
 		action="?/update"
-		class="space-y-4 p-5"
+		class="flex flex-col gap-6"
 		method="POST"
 		{@attach enhanced(
 			queuedJobToast({
@@ -52,7 +43,7 @@
 		)}
 	>
 		{#if form?.action === "update" && form.error}
-			<p class="text-sm text-red-500">{form.error}</p>
+			<p class="text-bad">{form.error}</p>
 		{/if}
 		<MailMailboxFields
 			kind={data.mailbox.kind}
@@ -60,28 +51,19 @@
 			values={data.mailbox}
 		/>
 	</form>
-</section>
+	<div><SaveButton form="mailbox-settings" pending={saving} /></div>
+</PageSection>
 
-<section class="panel mb-6 rounded-md">
-	<PanelHeader
-		description={data.mailbox.kind === "noreply"
-			? "Apps sending from it need the new one in their SMTP settings."
-			: "Mail clients signed in with the old one have to sign in again."}
-		icon={KeyRound}
-		title="Change the password"
-	>
-		{#snippet trailing()}
-			<SaveButton
-				disabled={!password}
-				form="mailbox-password"
-				pending={changingPassword}
-			/>
-		{/snippet}
-	</PanelHeader>
+<PageSection
+	description={data.mailbox.kind === "noreply"
+		? "Apps that send from it need the new one."
+		: "Mail apps signed in with the old one have to sign in again."}
+	title="Password"
+>
 	<form
 		id="mailbox-password"
 		action="?/password"
-		class="p-5"
+		class="sm:w-1/2"
 		method="POST"
 		{@attach enhanced(
 			queuedJobToast({
@@ -102,7 +84,6 @@
 	>
 		<PasswordField
 			autocomplete="new-password"
-			class="max-w-sm"
 			id="mailNewPassword"
 			label="New password"
 			name="password"
@@ -110,52 +91,43 @@
 			bind:value={password}
 		/>
 	</form>
-</section>
-
-<section
-	class="bg-surface rounded-md border border-red-200 dark:border-red-900/40"
->
-	<div
-		class="flex items-center gap-3 border-b border-red-100 px-5 py-4 dark:border-red-900/30"
-	>
-		<div
-			class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
-		>
-			<TriangleAlert class="size-4" />
-		</div>
-		<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-			Danger zone
-		</h2>
+	<div>
+		<SaveButton
+			disabled={!password}
+			form="mailbox-password"
+			label="Change password"
+			pending={changingPassword}
+		/>
 	</div>
-	<form
-		action="?/delete"
-		class="flex flex-wrap items-center justify-between gap-4 p-5"
-		method="POST"
-		bind:this={deleteForm}
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't delete the mailbox.",
-				loading: "Deleting the mailbox",
-				success: "Mailbox deleted.",
-			}),
-		)}
-	>
-		<div>
-			<p class="text-text text-sm font-medium">Delete this mailbox</p>
-			<p class="text-text-muted mt-0.5 text-xs">
-				The address stops receiving mail and everything it holds is wiped.
-			</p>
-		</div>
-		<Button
-			onclick={() => (deleteDialogOpen = true)}
-			type="button"
-			variant="destructive"
+</PageSection>
+
+<PageSection title="Danger zone">
+	<div>
+		<DangerRow
+			description="It stops receiving mail and everything it holds is deleted."
+			title="Delete this address"
 		>
-			<Trash2 class="size-4" />
-			Delete
-		</Button>
-	</form>
-</section>
+			<form
+				action="?/delete"
+				method="POST"
+				bind:this={deleteForm}
+				{@attach enhanced(
+					enhanceToast({
+						error: "Couldn't delete the mailbox.",
+						loading: "Deleting the mailbox",
+						success: "Mailbox deleted.",
+					}),
+				)}
+			>
+				<Button
+					onclick={() => (deleteDialogOpen = true)}
+					type="button"
+					variant="destructive">Delete address</Button
+				>
+			</form>
+		</DangerRow>
+	</div>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={deleteDialogOpen}

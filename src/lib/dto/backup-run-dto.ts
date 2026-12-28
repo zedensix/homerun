@@ -4,7 +4,9 @@ import {
 	desc,
 	eq,
 	inArray,
+	isNotNull,
 	isNull,
+	max,
 	or,
 	type SQL,
 } from "drizzle-orm";
@@ -23,6 +25,19 @@ import {
 } from "#lib/server/list-query.js";
 
 import { BaseDTO } from "./base-dto";
+
+export interface VolumeBackupOutcome {
+	error: string | null;
+	failed: boolean;
+	lastSuccessAt: Date | null;
+}
+
+/** How a volume's newest backup went; `success` is null while it still runs. */
+export interface VolumeLatestBackup {
+	finishedAt: Date | null;
+	startedAt: Date;
+	success: boolean | null;
+}
 
 /** Wraps the `backup_run` table : see ServiceDTO for the pattern this follows. */
 export class BackupRunDTO extends BaseDTO<BackupRun> {
@@ -79,6 +94,52 @@ export class BackupRunDTO extends BaseDTO<BackupRun> {
 		};
 		await db.update(backupRun).set(patch).where(eq(backupRun.id, this.row.id));
 		Object.assign(this.row, patch);
+	}
+
+	/** How each volume's latest finished backup went and when one last succeeded, keyed by volume id; a volume with no finished backup has no entry. */
+	static async outcomeByVolume(): Promise<Map<string, VolumeBackupOutcome>> {
+		const [latest, successes] = await Promise.all([
+			db
+				.selectDistinctOn([backupRun.volumeId], {
+					error: backupRun.error,
+					success: backupRun.success,
+					volumeId: backupRun.volumeId,
+				})
+				.from(backupRun)
+				.where(and(eq(backupRun.kind, "backup"), isNotNull(backupRun.success)))
+				.orderBy(backupRun.volumeId, desc(backupRun.startedAt)),
+			db
+				.select({ at: max(backupRun.finishedAt), volumeId: backupRun.volumeId })
+				.from(backupRun)
+				.where(and(eq(backupRun.kind, "backup"), eq(backupRun.success, true)))
+				.groupBy(backupRun.volumeId),
+		]);
+		const lastSuccess = new Map(successes.map((row) => [row.volumeId, row.at]));
+		return new Map(
+			latest.map((row) => [
+				row.volumeId,
+				{
+					error: row.error,
+					failed: row.success === false,
+					lastSuccessAt: lastSuccess.get(row.volumeId) ?? null,
+				},
+			]),
+		);
+	}
+
+	/** Every volume's newest backup, a running one included, keyed by volume id. */
+	static async latestByVolume(): Promise<Map<string, VolumeLatestBackup>> {
+		const rows = await db
+			.selectDistinctOn([backupRun.volumeId], {
+				finishedAt: backupRun.finishedAt,
+				startedAt: backupRun.startedAt,
+				success: backupRun.success,
+				volumeId: backupRun.volumeId,
+			})
+			.from(backupRun)
+			.where(eq(backupRun.kind, "backup"))
+			.orderBy(backupRun.volumeId, desc(backupRun.startedAt));
+		return new Map(rows.map(({ volumeId, ...run }) => [volumeId, run]));
 	}
 
 	/** Most recent runs for one volume, newest first. */

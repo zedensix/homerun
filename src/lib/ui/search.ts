@@ -246,7 +246,7 @@ export const SEARCH_PAGES: SearchPage[] = [
 	{
 		href: "/api-docs",
 		keywords: ["openapi", "rest", "reference"],
-		label: "API Docs",
+		label: "API docs",
 		section: "Delivery",
 	},
 	{

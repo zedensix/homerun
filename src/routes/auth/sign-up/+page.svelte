@@ -10,6 +10,7 @@
 
 	import { signUp, useSession } from "#lib/auth/client.js";
 	import AuthShell from "#lib/components/auth-shell.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
 	import PasswordField from "#lib/components/password/field.svelte";
 	import PasswordStrength from "#lib/components/password/strength.svelte";
 	import { title } from "#lib/store/title.js";
@@ -36,9 +37,7 @@
 		if (!confirm) {
 			return "";
 		}
-		return confirm === password
-			? "border-green-500 focus-visible:ring-green-500/30"
-			: "border-red-500 focus-visible:ring-red-500/30";
+		return confirm === password ? "border-ok" : "border-bad";
 	});
 
 	// ── Submit ─────────────────────────────────────────────────────────
@@ -86,15 +85,11 @@
 </script>
 
 <AuthShell
-	eyebrow="First run"
 	heading="Create your admin account"
-	subheading="This is the first account on this instance, so it becomes the admin. Later accounts are created from the Users page."
+	subheading="The first account runs this instance. You add the others from the Users page."
 >
-	<form class="space-y-4" novalidate onsubmit={handleSignUp}>
-		<div>
-			<label class="text-text mb-1.5 block text-sm font-medium" for="name">
-				Full name
-			</label>
+	<form class="flex flex-col gap-6" novalidate onsubmit={handleSignUp}>
+		<Field for="name" label="Full name">
 			<Input
 				autocomplete="name"
 				class="h-10"
@@ -105,12 +100,9 @@
 				type="text"
 				bind:value={name}
 			/>
-		</div>
+		</Field>
 
-		<div>
-			<label class="text-text mb-1.5 block text-sm font-medium" for="email">
-				Email
-			</label>
+		<Field for="email" label="Email">
 			<Input
 				autocomplete="email"
 				class="h-10"
@@ -121,7 +113,7 @@
 				type="email"
 				bind:value={email}
 			/>
-		</div>
+		</Field>
 
 		<div>
 			<PasswordField
@@ -148,9 +140,9 @@
 				bind:value={confirm}
 			/>
 			{#if confirm && confirm !== password}
-				<p class="mt-1.5 text-xs text-red-500">Passwords don't match.</p>
+				<p class="mt-1.5 text-xs text-bad">Passwords don't match.</p>
 			{:else if confirm && confirm === password}
-				<p class="mt-1.5 flex items-center gap-1.5 text-xs text-green-500">
+				<p class="mt-1.5 flex items-center gap-1.5 text-xs text-ok">
 					<ShieldCheck class="size-3.5" />
 					Passwords match
 				</p>
@@ -158,7 +150,7 @@
 		</div>
 
 		<Button
-			class="mt-2 h-10 w-full"
+			class="h-10 w-full"
 			disabled={loading || !name || !email || !password || !confirm}
 			type="submit"
 		>

@@ -11,8 +11,9 @@ address that keeps trying.
 
 ## Blocked paths
 
-On a service's **Security** tab, **Blocked paths** takes one pattern per line. A
-request whose path matches one of them gets a 403 and never reaches the app.
+On a service's **Settings → Security** page, **Blocked paths** takes one pattern
+per line. A request whose path matches one of them gets a 403 and never reaches
+the app.
 
 - A pattern matches whole path segments anywhere in the path: `.git` blocks
   `/.git`, `/.git/config` and `/app/.git/HEAD`, but not `/.github`.
@@ -59,7 +60,7 @@ rule, on by default:
 
 **Monitoring → Blocked IPs** (admins) opens on a summary of the last week,
 including **Most banned on**, the service the most banned addresses were caught
-on, and has two views. **Addresses** lists the banned addresses, newest first, a
+on, and has two views. **Banned** lists the banned addresses, newest first, a
 page at a time and searchable by address, host or reason: why and until when,
 who is behind each one and the user agent it sent, each with an **Unban**
 button, and under **Being counted** every address that requested a blocked path
@@ -93,10 +94,10 @@ The rule and the [CrowdSec](#crowdsec) push can also be set from Terraform with
 ### Blocked request stats
 
 **Monitoring → Blocked IPs** opens on a **Summary** of the last 7 days across
-every service, and each service's **Observability → Blocked IPs** has the same
-summary for that service alone, above the addresses that hit it (marked
-**Banned** when they are): how many addresses were blocked and how many requests
-they made, the blocked-path pattern hit most and its share, how much
+every service, and each service's **Metrics → Blocked IPs** has the same summary
+for that service alone, above the addresses that hit it (marked **Banned** when
+they are): how many addresses were blocked and how many requests they made, the
+blocked-path pattern hit most and its share, how much
 [Mean and Disrespect mode](#mean-mode-and-disrespect-mode) junk went back (fake
 files and insults, in bytes), and the share of blocked requests that got junk
 instead of a 403. Every request a blocked path turns away counts, bans on or
@@ -196,8 +197,8 @@ failed push shows up among Homerun's own errors on
 [System Logs](system-logs.md), and the ban still applies in Homerun's own
 Traefik.
 
-**Monitoring → CrowdSec** (admins) reads the Local API live, in three tabs, each
-paged:
+**Monitoring → Blocked IPs → CrowdSec** (admins) reads the Local API live, in
+three tabs, each paged:
 
 - **Decisions**: every decision CrowdSec's bouncers enforce right now from its
   own scenarios, manual bans and Homerun's, with the address's country and

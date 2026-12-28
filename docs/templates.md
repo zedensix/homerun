@@ -25,9 +25,9 @@ Two kinds:
   official logo falls back to a colored icon for its category.
 - **Custom**, save any service's current config as a template from its Settings
   tab, or build one from scratch under `Templates → New Template`, whose
-  **Runtime** section takes the same fields as a service's **Container →
-  Runtime** plus env files. Like every other resource, a custom template is
-  shared with every account on the instance, see
+  **Runtime** section takes the same fields as a service's **Settings →
+  Resources → Runtime** plus env files. Like every other resource, a custom
+  template is shared with every account on the instance, see
   [Users and roles](users-and-roles.md).
 
 ![New Template, for building a custom template from scratch](images/templates-new.webp)
@@ -82,9 +82,9 @@ container, gets its own data volume, see
 [Storage volumes](storage-volumes.md#a-databases-data-volume). A built-in app
 template that keeps data on disk (Ghost, Vaultwarden, Nginx Proxy Manager, …)
 declares its data paths, and each one gets a named volume too: `<slug>-data`,
-then `<slug>-data-1`, and so on. Quick Deploy creates them straight away; the
-deploy wizard pre-fills them on its Volumes step, where you can rename or drop
-them.
+then `<slug>-data-1`, and so on. **Deploy** on the template's page creates them
+straight away; the new service form pre-fills them in its Volumes row, where you
+can rename or drop them.
 
 ## Host access
 
@@ -92,44 +92,41 @@ Privileged mode, devices, added capabilities and env files give a container
 access to the host, so they need write access to System on templates too
 (admins, or a custom role with it). Only such an account can set them on
 `Templates → New Template` or deploy a template that carries any of them,
-whether through **Quick Deploy** or **Configure**. That includes a template
+whether through **Deploy** or **Change it first**. That includes a template
 whose linked companion carries them: the whole deploy is refused with a message
 naming each template that needs host access, before anything is created.
 Non-admins see the same warning on the template's details page and in the New
-Service wizard, and Quick Deploy is disabled there.
+service form, and **Deploy** is disabled there.
 
 ## The gallery
 
-`Templates` has the same toolbar as every other list page, a search box
-(matching name, description and image) and a category filter built from the
-categories actually present, plus a list/card view toggle that defaults to
-**card** here. Built-in and custom templates page independently, 24 at a time
-each, so a large custom collection doesn't push the built-in catalog off the
-first screen.
+`Templates` lists your own templates under **Yours** and the built-in catalog
+under **Built in**, with a search box (matching name, description and image), a
+few common categories as buttons and the full category list under **Filter and
+sort**. The two page independently, 24 at a time, so a large custom collection
+doesn't push the catalog off the first screen.
 
-![The Templates gallery in card view](images/templates.webp)
+![The Templates gallery](images/templates.webp)
 
-Every card, and the template's own details page, offers two actions:
+Clicking a template opens its page, with two actions:
 
-- **Quick Deploy** creates the service straight from the template's defaults
-  (name and slug generated for you) and deploys it immediately, no wizard. From
-  the gallery it stays put and toasts a "View" link when it's done, so you can
-  quick-deploy several apps back to back; from a details page it takes you to
-  the new service.
-- **Configure** opens the New Service wizard pre-filled from the template
+- **Deploy** creates the service straight from the template's defaults (name and
+  slug generated for you) and deploys it immediately.
+- **Change it first** opens the new service form pre-filled from the template
   (`?templateId=`, plus `?stackId=` if you arrived from a stack) so you can
   adjust anything before creating it. Nothing is deployed until you submit.
 
 ## The details page
 
-Clicking a template opens its own page: the full description, container port,
-CPU/memory defaults, every env var it sets, any runtime overrides, and links to
-the project's source repository and website where it has them. When the source
-link points at GitHub, Homerun also pulls in the repo's star count, last push,
-latest release tag and rendered README, so you can read what an app actually is
-without leaving the dashboard. That's fetched unauthenticated and streamed in
-after the rest of the page, so GitHub being slow, rate-limiting you (60 requests
-an hour per IP), or down just means the panel doesn't render.
+A template's page has its description under the name, **What it runs** (image,
+port, CPU and memory defaults, category, links to the project's website and
+source), every env var it sets, any runtime overrides and what's **Deployed with
+it**. When the source link points at GitHub, Homerun also pulls in the repo's
+star count, last push, latest release tag and rendered README, so you can read
+what an app actually is without leaving the dashboard. That's fetched
+unauthenticated and streamed in after the rest of the page, so GitHub being
+slow, rate-limiting you (60 requests an hour per IP), or down just means the
+panel doesn't render.
 
 ![WordPress's details page, with the MySQL it deploys alongside](images/templates-details.webp)
 
@@ -137,11 +134,11 @@ an hour per IP), or down just means the panel doesn't render.
 
 A template can pull its companions along with it. WordPress ships linked to
 MySQL, Umami and Miniflux to PostgreSQL, Paperless-ngx to Redis, and you can
-link your own the same way from the "Linked containers" section on
-`Templates → New Template`: tick any other template, give it an alias (defaults
+link your own the same way from the **Deploy with it** section on
+`Templates → New template`: tick any other template, give it an alias (defaults
 to a slug of its name), and deploying the primary deploys the companions too.
 
-![The Linked containers section of New Template](images/templates-linked-containers.webp)
+![The Deploy with it section of New template](images/templates-linked-containers.webp)
 
 Env vars on the primary template can then reference a companion:
 
@@ -155,18 +152,18 @@ Env vars on the primary template can then reference a companion:
   everywhere it appears in that template. The cache templates (Redis, Valkey,
   Dragonfly, KeyDB, Garnet) use it to start with a password in `REDIS_PASSWORD`,
   so a link to them, and an app template that links one, gets a URL that
-  authenticates. In the wizard you see the generated value and can change it;
-  the command follows what you submit.
+  authenticates. On the new service form you see the generated value and can
+  change it; the command follows what you submit.
 - `{{secret:hex64}}` becomes 64 random hex characters, for apps that only boot
   with a key of an exact length and format, like a `SECRET_KEY` that must be 64
   hex characters. Any length from 1 to 999 works (`{{secret:hex32}}`), and
   unlike `{{secret}}` every occurrence gets its own value. Built-in templates
   fail validation on any other `{{secret:…}}` token.
 - `{{url}}` becomes the service's public URL, `https://<slug>.<base domain>` (or
-  the custom domain you typed in the wizard), for apps that must know their own
-  address, like Vikunja's `VIKUNJA_SERVICE_PUBLICURL` or Joplin Server's
-  `APP_BASE_URL`. The wizard shows the token as is and fills it in when you
-  create the service.
+  the custom domain you typed on the new service form), for apps that must know
+  their own address, like Vikunja's `VIKUNJA_SERVICE_PUBLICURL` or Joplin
+  Server's `APP_BASE_URL`. The form shows the token as is and fills it in when
+  you create the service.
 - `{{host}}` becomes that URL's hostname alone (`<slug>.<base domain>`), for
   apps that want a bare domain, like a Matrix server name (Continuwuity) or a
   short-link domain (Shlink).
@@ -188,8 +185,8 @@ no cycles to detect.
 
 ## Icons
 
-A service's icon is set under its `Settings` tab, in **Type & icon**. Three
-sources:
+A service's icon is set under **Settings → General**, in **Type and icon**.
+Three sources:
 
 - **Icon library**, the built-in templates' logos plus a bundled set of
   language, framework and server logos.
@@ -199,7 +196,7 @@ sources:
 - **Upload**, a PNG, JPEG, WebP, GIF or SVG image up to 256 KB, stored with the
   service.
 
-![A service's Type & icon section, with the icon library](images/templates-icons.webp)
+![A service's Type and icon section, with the icon library](images/templates-icons.webp)
 
 Browsers never contact the Dashboard Icons CDN themselves. Homerun fetches the
 catalog and each icon from its CDN once, on first use, and serves them from its

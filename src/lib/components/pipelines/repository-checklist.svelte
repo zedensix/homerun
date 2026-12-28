@@ -21,13 +21,12 @@
 	}
 
 	interface Props {
-		labelClass: string;
 		pending: boolean;
 		providers: ConnectedGitProvider[];
 		watched: string[];
 	}
 
-	const { labelClass, pending, providers, watched }: Props = $props();
+	const { pending, providers, watched }: Props = $props();
 
 	let providerId = $state(untrack(() => providers[0]?.id ?? ""));
 	let filter = $state("");
@@ -49,7 +48,7 @@
 	);
 
 	function label(provider: ConnectedGitProvider): string {
-		return `${GIT_PROVIDER_KIND_LABELS[provider.kind]} · ${provider.name} (${provider.providerUsername})`;
+		return `${GIT_PROVIDER_KIND_LABELS[provider.kind]}, ${provider.name} (${provider.providerUsername})`;
 	}
 
 	function matching(repos: GitRepo[]): GitRepo[] {
@@ -68,10 +67,10 @@
 
 <input name="providerId" type="hidden" value={providerId} />
 
-<div class="space-y-3">
+<div class="flex flex-col items-start gap-6">
 	{#if providers.length > 1}
 		<div>
-			<p class={labelClass}>Provider</p>
+			<p class="text-text mb-1.5 font-semibold">Provider</p>
 			<Select.Root type="single" bind:value={providerId}>
 				<Select.Trigger class="w-full sm:w-auto">
 					{label(
@@ -100,58 +99,56 @@
 					No repositories on this connection.
 				</p>
 			{:else}
-				<div class="relative">
+				<div class="relative w-full max-w-70">
 					<Search
 						class="text-text-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
 					/>
 					<Input
 						class="pl-9"
 						aria-label="Filter repositories"
-						placeholder="Filter {repos.length} repositories…"
+						placeholder="Filter {repos.length} repositories"
 						type="search"
 						bind:value={filter}
 					/>
 				</div>
-				<div
-					class="grid max-h-112 gap-2 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3"
-				>
+				<ul class="border-border max-h-[60vh] w-full overflow-y-auto border-t">
 					{#each matching(repos) as repo (repo.fullName)}
 						{const already = $derived(watchedHere.has(repo.fullName))}
-						<Label
-							class="has-aria-checked:border-accent has-aria-checked:bg-accent-light flex items-start gap-3 rounded-md border p-3 hover:bg-muted/50 {already
-								? 'opacity-60'
-								: ''}"
-						>
-							<Checkbox
-								checked={already || selected.includes(repo.fullName)}
-								disabled={already}
-								name="repos"
-								onCheckedChange={(checked) => toggle(repo.fullName, checked)}
-								value={JSON.stringify({
-									defaultBranch: repo.defaultBranch,
-									fullName: repo.fullName,
-								})}
-							/>
-							<span class="grid min-w-0 gap-1 font-normal">
-								<span class="truncate text-sm leading-none font-medium"
+						<li class="border-border border-b">
+							<Label
+								class="flex min-h-12 items-center gap-3 text-sm {already
+									? 'opacity-60'
+									: ''}"
+							>
+								<Checkbox
+									checked={already || selected.includes(repo.fullName)}
+									disabled={already}
+									name="repos"
+									onCheckedChange={(checked) => toggle(repo.fullName, checked)}
+									value={JSON.stringify({
+										defaultBranch: repo.defaultBranch,
+										fullName: repo.fullName,
+									})}
+								/>
+								<span class="text-text min-w-0 flex-1 truncate font-semibold"
 									>{repo.fullName}</span
 								>
-								<span class="text-text-subtle text-xs">
+								<span class="text-text-subtle shrink-0 text-xs font-normal">
 									{already
 										? "Already watched"
 										: repo.private
 											? "Private"
 											: "Public"}
 								</span>
-							</span>
-						</Label>
+							</Label>
+						</li>
 					{:else}
-						<p class="text-text-muted text-sm">No repository matches.</p>
+						<li class="text-text-muted py-4">No repository matches.</li>
 					{/each}
-				</div>
+				</ul>
 			{/if}
 		{:catch err}
-			<p class="text-sm text-amber-600">
+			<p class="text-warn">
 				{err?.body?.message ??
 					"Couldn't list the repositories on that provider."}
 			</p>

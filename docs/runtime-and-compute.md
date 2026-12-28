@@ -9,8 +9,8 @@ CPU and memory it gets.
 
 ## Runtime
 
-**Container → Runtime** changes how the container starts and what it can reach
-on the host, all applied on the next deploy:
+**Settings → Resources → Runtime** changes how the container starts and what it
+can reach on the host, all applied on the next deploy:
 
 - **Entrypoint** and **Command** replace the image's own, split the way a shell
   would (quote an argument with spaces). They aren't run through a shell: use
@@ -33,23 +33,23 @@ on the host, all applied on the next deploy:
   are ignored in [swarm mode](swarm-mode.md); capabilities, labels, command,
   entrypoint and the run-as user apply there too.
 
-![A worker's Container → Runtime, with its command, run-as user and a label](images/runtime-and-compute-runtime.webp)
+![A worker's Settings → Resources → Runtime, with its command, run-as user and a label](images/runtime-and-compute-runtime.webp)
 
 ## Compute
 
-CPU and memory limits under **Container → Compute**, applied as real Docker
+CPU and memory limits under **Settings → Resources**, applied as real Docker
 resource limits on the next deploy. The same section carries the replica count
 used by [swarm mode](swarm-mode.md); it has no effect in standalone mode, where
 a service is always one container.
 
-![Container → Compute, with a memory limit set](images/compute.webp)
+![Settings → Resources, with a memory limit set](images/compute.webp)
 
 ## Scale to zero
 
-**Container → Compute → Scale to zero** stops a service after a number of
+**Settings → Resources → Scale to zero** stops a service after a number of
 minutes without a request (1 to 1440), and starts it again when the next one
 arrives. Unlike the limits above, it applies as soon as you save. A sleeping
-service shows as stopped, and the Compute tab says when it went to sleep.
+service shows as stopped, and the Resources page says when it went to sleep.
 
 What counts as a request: one that reaches the service through Traefik, on one
 of its domains, as recorded for its [Monitoring](observability.md). Another

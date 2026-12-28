@@ -5,24 +5,13 @@ import { Logger } from "#lib/logger.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
 import { parseConnectionForm } from "#lib/server/validation/dns/forms.js";
 import { AcmeDnsService } from "#lib/services/acme-dns.service.js";
-import {
-	DNS_PROVIDERS,
-	dnsProviderById,
-} from "#lib/services/dns-providers/index.js";
+import { dnsProviderById } from "#lib/services/dns-providers/index.js";
 
 const logger = new Logger("DNS");
 
 export const load = async () => {
 	const connections = await DnsConnectionDTO.list();
-	return {
-		connections: connections.map((connection) => connection.summary()),
-		providers: DNS_PROVIDERS.map(({ docsUrl, fields, id, name }) => ({
-			docsUrl,
-			fields,
-			id,
-			name,
-		})),
-	};
+	return { connections: connections.map((connection) => connection.summary()) };
 };
 
 export const actions = {

@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { AlertTriangle, Check, Plus, Trash2 } from "@lucide/svelte";
+	import { Plus, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import WorkstationFields from "#lib/components/workstation/fields.svelte";
 	import WorkstationPresetHead from "#lib/components/workstation/preset-head.svelte";
 	import { title } from "#lib/store/title.js";
@@ -16,7 +18,7 @@
 	const { data, form } = $props();
 	const preset = $derived(data.preset);
 
-	onMount(() => title.set(`${preset.name} · Preset`));
+	onMount(() => title.set(preset.name));
 
 	let saving = $state(false);
 	let deleting = $state(false);
@@ -24,35 +26,26 @@
 	let deleteForm = $state<HTMLFormElement | null>(null);
 </script>
 
-<div class="space-y-6 p-6 md:p-8">
-	<div
-		class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
+<div class="page">
+	<PageHeader
+		description="Workstations created from this preset keep their own settings."
+		title={preset.name}
 	>
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight">
-				{preset.name}
-			</h1>
-			<p class="text-text-muted mt-0.5 text-sm">
-				A workstation preset. Saving it changes nothing that already runs.
-			</p>
-		</div>
-		<Button
-			href={`${resolve("workstations/new")}?preset=${encodeURIComponent(preset.id)}`}
-		>
-			<Plus class="size-4" />New workstation from it
-		</Button>
-	</div>
+		{#snippet actions()}
+			<Button
+				href={`${resolve("workstations/new")}?preset=${encodeURIComponent(preset.id)}`}
+			>
+				<Plus class="size-4" />New workstation from it
+			</Button>
+		{/snippet}
+	</PageHeader>
 
-	{#if form?.error}
-		<Alert>
-			{form.error}
-		</Alert>
-	{/if}
+	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
-	<form
+	<SettingsForm
+		id="preset-settings"
 		action="?/save"
-		class="space-y-4"
-		method="POST"
+		disabled={saving}
 		{@attach enhanced(
 			enhanceToast({
 				error: "Couldn't save the preset.",
@@ -67,86 +60,56 @@
 			}),
 		)}
 	>
-		{#key preset.id}
-			<WorkstationFields
-				hosts={data.hosts}
-				providers={data.gitProviders}
-				values={preset}
-				wall={data.wall}
-			>
-				<WorkstationPresetHead
-					description={preset.description}
-					name={preset.name}
-				/>
-			</WorkstationFields>
-		{/key}
-
-		<Button disabled={saving} type="submit">
-			{#if saving}
-				<Spinner />
-			{:else}
-				<Check class="size-4" />
-			{/if}
-			Save preset
-		</Button>
-	</form>
-
-	<section class="rounded-xl border border-red-300/60 dark:border-red-900/50">
-		<div
-			class="flex items-center gap-3 border-b border-red-300/40 px-4 py-3 dark:border-red-900/40"
-		>
-			<span
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
-			>
-				<AlertTriangle class="size-4" />
-			</span>
-			<div>
-				<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-					Danger zone
-				</h2>
-				<p class="text-text-muted text-xs">
-					Workstations created from this preset keep their own settings.
-				</p>
-			</div>
-		</div>
-		<div class="p-4">
-			<form
-				action="?/delete"
-				method="POST"
-				bind:this={deleteForm}
-				{@attach enhanced(
-					enhanceToast({
-						error: "Couldn't delete the preset.",
-						loading: "Deleting the preset",
-						onSettled: () => {
-							deleting = false;
-						},
-						onStart: () => {
-							deleting = true;
-						},
-						success: "Preset deleted.",
-					}),
-				)}
-			>
-				<Button
-					class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
-					disabled={deleting}
-					onclick={() => {
-						deleteDialogOpen = true;
-					}}
-					type="button"
-					variant="outline"
+		<div class="flex flex-col gap-11">
+			{#key preset.id}
+				<WorkstationFields
+					hosts={data.hosts}
+					providers={data.gitProviders}
+					values={preset}
+					wall={data.wall}
 				>
-					{#if deleting}
-						<Spinner />
-					{:else}
-						<Trash2 class="size-4" />
-					{/if}
-					Delete this preset
-				</Button>
-			</form>
+					<WorkstationPresetHead
+						description={preset.description}
+						name={preset.name}
+					/>
+				</WorkstationFields>
+			{/key}
 		</div>
-	</section>
+	</SettingsForm>
+
+	<PageSection
+		class="mt-3 gap-5"
+		description="Workstations created from it are untouched."
+		title="Danger zone"
+	>
+		<form
+			action="?/delete"
+			method="POST"
+			bind:this={deleteForm}
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't delete the preset.",
+					loading: "Deleting the preset",
+					onSettled: () => {
+						deleting = false;
+					},
+					onStart: () => {
+						deleting = true;
+					},
+					success: "Preset deleted.",
+				}),
+			)}
+		>
+			<Button
+				disabled={deleting}
+				onclick={() => {
+					deleteDialogOpen = true;
+				}}
+				type="button"
+				variant="destructive"><Trash2 class="size-4" />Delete preset</Button
+			>
+		</form>
+	</PageSection>
 </div>
 
 <ConfirmDialog

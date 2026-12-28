@@ -1,17 +1,20 @@
 <script lang="ts">
 	import { refreshAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { FolderOpen, HardDrive, Plus, X } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import * as Dialog from "@zedensix/ui/dialog";
 	import { Input } from "@zedensix/ui/input";
-	import { Spinner } from "@zedensix/ui/spinner";
 	import { onMount } from "svelte";
 
-	import Alert from "#lib/components/alert.svelte";
 	import CheckBox from "#lib/components/check-box.svelte";
 	import NewVolumeFields from "#lib/components/new-volume-fields.svelte";
-	import VolumeSizeLabel from "#lib/components/volume/size-label.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsField from "#lib/components/settings/field.svelte";
+	import SettingsFields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import SettingsToggle from "#lib/components/settings/toggle.svelte";
+	import SettingsToggles from "#lib/components/settings/toggles.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
 	import { HOST_VOLUME_PREFIX } from "#lib/constants.js";
 	import { getUnknownHostVolumes } from "#lib/remote/docker-infra.remote.js";
 	import { getVolumeSizes } from "#lib/remote/volume-sizes.remote.js";
@@ -19,9 +22,7 @@
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
-	import EditMount from "./edit-mount.svelte";
-	import MountBackup from "./mount-backup.svelte";
-	import VolumeBackupsMenu from "./volume-backups-menu.svelte";
+	import MountRow from "./mount-row.svelte";
 	import VolumeCombobox from "./volume-combobox.svelte";
 
 	let volumeId = $state("");
@@ -44,105 +45,64 @@
 
 	let newVolumeOpen = $state(false);
 	let newVolumeKind = $state<"bind" | "volume">("volume");
-	let creatingVolume = $state(false);
-	let createError = $state<string | null>(null);
 </script>
 
-<section class="panel rounded-md">
-	<div class="border-border flex items-center gap-3 border-b px-5 py-4">
-		<div
-			class="bg-accent/10 text-accent flex size-8 shrink-0 items-center justify-center rounded-lg"
-		>
-			<HardDrive class="size-4" />
-		</div>
-		<div>
-			<h2 class="eyebrow">Storage</h2>
-			<p class="text-text-muted text-xs">
-				Mount a storage volume into the container. Takes effect on the next
-				deploy.
-			</p>
-		</div>
-	</div>
+{#snippet newVolume()}
+	<Button
+		onclick={() => {
+			newVolumeOpen = true;
+		}}
+		type="button"
+		variant="outline">New volume</Button
+	>
+{/snippet}
 
-	{#if data.mounts.length > 0}
-		<div class="divide-border border-border divide-y border-b">
-			{#each data.mounts as mount (mount.id)}
-				{const vol = $derived(
-					data.volumes.find((v) => v.id === mount.volumeId),
-				)}
-				<div class="flex items-center gap-3 px-5 py-3">
-					<div class="min-w-0 flex-1">
-						<p class="text-text truncate text-sm font-medium">
-							{mount.volumeName}
-							{#if mount.readOnly}
-								<span class="text-text-subtle text-xs font-normal"
-									>(read-only)</span
-								>
-							{/if}
-						</p>
-						<p class="text-text-muted flex items-center gap-3 truncate text-xs">
-							<span class="truncate">{mount.containerPath}</span>
-							<VolumeSizeLabel
-								size={sizes.current?.find((row) => row.id === mount.volumeId)}
-							/>
-						</p>
-					</div>
-					<Button
-						href={resolve("/(protected)/storage/[volumeId]/files", {
-							volumeId: mount.volumeId,
-						})}
-						size="sm"
-						variant="outline"
-					>
-						<FolderOpen class="size-4" />
-						Browse
-					</Button>
-					{#if vol}
-						<VolumeBackupsMenu volume={vol} />
-						<MountBackup destinations={data.destinations} volume={vol} />
-					{/if}
-					<EditMount {mount} />
-					<form
-						action="?/detachVolume"
-						method="POST"
-						{@attach enhanced(
-							enhanceToast({
-								error: "Couldn't remove the mount.",
-								loading: "Removing the mount",
-								success: "Mount removed.",
-							}),
-						)}
-					>
-						<input name="mountId" type="hidden" value={mount.id} />
-						<Button size="icon-sm" title="Remove" type="submit" variant="ghost">
-							<X class="size-4" />
-						</Button>
-					</form>
-				</div>
-			{/each}
-		</div>
-	{/if}
-
-	<div class="p-5">
-		{#if data.volumes.length === 0 && hostVolumes.length === 0}
-			<p class="text-text-subtle text-xs">
-				No storage volumes yet :
-				<button
-					class="text-accent underline"
-					onclick={() => {
-						newVolumeOpen = true;
-					}}
-					type="button"
-				>
-					create one
-				</button>
-				without leaving this page.
+<div class="flex flex-col gap-12">
+	<PageSection
+		description="Volumes keep a service's files across deploys. Changes apply on the next one."
+		title="Storage"
+	>
+		{#if data.mounts.length === 0}
+			<p class="text-text-muted">
+				Nothing is mounted, so what this service writes is lost on every deploy.
 			</p>
 		{:else}
-			<form
+			<TableFrame label="Mounted volumes" minWidth="44rem">
+				<thead>
+					<tr>
+						<th class="w-[26%]" scope="col">Volume</th>
+						<th class="w-[26%]" scope="col">Mount path</th>
+						<th class="w-[12%]" scope="col">Size</th>
+						<th class="w-[20%]" scope="col">Last backup</th>
+						<th class="w-[16%]" scope="col"
+							><span class="sr-only">Actions</span></th
+						>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.mounts as mount (mount.id)}
+						<MountRow
+							destinations={data.destinations}
+							{mount}
+							size={sizes.current?.find((row) => row.id === mount.volumeId)}
+							volume={data.volumes.find((vol) => vol.id === mount.volumeId)}
+						/>
+					{/each}
+				</tbody>
+			</TableFrame>
+		{/if}
+	</PageSection>
+
+	<PageSection action={newVolume} class="gap-7" title="Mount a volume">
+		{#if data.volumes.length === 0 && hostVolumes.length === 0}
+			<p class="text-text-muted">
+				There's no volume to mount yet, make a new one.
+			</p>
+		{:else}
+			<SettingsForm
+				id="attach-volume"
 				action="?/attachVolume"
-				class="flex flex-wrap items-end gap-3"
-				method="POST"
+				submitLabel="Mount volume"
 				{@attach enhanced(
 					enhanceToast({
 						error: "Couldn't mount the volume.",
@@ -151,67 +111,49 @@
 					}),
 				)}
 			>
-				<div class="flex-1">
-					<div class="mb-1.5 flex items-center justify-between">
-						<label class="text-text block text-xs font-medium" for="volumeId">
-							Volume
-						</label>
-						<button
-							class="text-accent text-xs underline"
-							onclick={() => {
-								newVolumeOpen = true;
-							}}
-							type="button"
-						>
-							New volume
-						</button>
-					</div>
-					<VolumeCombobox
-						{hostVolumes}
-						id="volumeId"
-						name="volumeId"
-						volumes={data.volumes}
-						bind:value={volumeId}
-					/>
-					{#if volumeId.startsWith(HOST_VOLUME_PREFIX)}
-						<p class="text-text-subtle mt-1.5 text-xs">
-							Already on this machine : mounting it adds it to Storage too.
-						</p>
-					{/if}
-				</div>
-				<div class="flex-1">
-					<label
-						class="text-text mb-1.5 block text-xs font-medium"
-						for="containerPath"
+				<SettingsFields>
+					<SettingsField
+						for="volumeId"
+						hint={volumeId.startsWith(HOST_VOLUME_PREFIX)
+							? "Already on this machine, mounting it adds it to Volumes too"
+							: undefined}
+						label="Volume"
 					>
-						Mount path
-					</label>
-					<Input
-						class=""
-						id="containerPath"
-						name="containerPath"
-						placeholder="/data"
-						required
-						type="text"
-					/>
-				</div>
-				<div class="w-full sm:w-auto">
-					<CheckBox
+						<VolumeCombobox
+							{hostVolumes}
+							id="volumeId"
+							name="volumeId"
+							volumes={data.volumes}
+							bind:value={volumeId}
+						/>
+					</SettingsField>
+					<SettingsField
+						for="containerPath"
+						hint="Where the files show up inside the container"
+						label="Mount path"
+					>
+						<Input
+							id="containerPath"
+							name="containerPath"
+							placeholder="/data"
+							required
+							type="text"
+						/>
+					</SettingsField>
+				</SettingsFields>
+				<SettingsToggles>
+					<SettingsToggle
 						checked={false}
-						helperText="Mount this volume without write access"
+						hint="The service can read the files, not change them."
 						id="readOnly"
 						label="Read-only"
 						name="readOnly"
 					/>
-				</div>
-				<Button type="submit" variant="outline">
-					<Plus class="size-3.5" />
-					Mount
-				</Button>
-			</form>
+				</SettingsToggles>
+			</SettingsForm>
 		{/if}
-	</div>
-</section>
+	</PageSection>
+</div>
 
 <Dialog.Root bind:open={newVolumeOpen}>
 	<Dialog.Content>
@@ -240,20 +182,14 @@
 				}),
 			)}
 		>
-			{#if createError}
-				<Alert>
-					{createError}
-				</Alert>
-			{/if}
-
 			<NewVolumeFields bind:kind={newVolumeKind} />
 
 			<div>
 				<label
-					class="text-text mb-1.5 block text-sm font-medium"
+					class="text-text mb-1.5 block font-semibold"
 					for="newContainerPath"
 				>
-					Mount path in this container <span class="text-red-500">*</span>
+					Mount path in this container <span class="text-bad">*</span>
 				</label>
 				<Input
 					id="newContainerPath"
@@ -285,15 +221,7 @@
 				>
 					Cancel
 				</Button>
-				<Button disabled={creatingVolume} type="submit">
-					{#if creatingVolume}
-						<Spinner />
-						Creating…
-					{:else}
-						<Plus class="size-3.5" />
-						Create volume
-					{/if}
-				</Button>
+				<Button type="submit">Create volume</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

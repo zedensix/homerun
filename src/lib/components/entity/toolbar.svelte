@@ -8,8 +8,14 @@
 		value: string;
 	}
 
+	/** The one filter worth a click, shown as a segmented control: a comma-separated URL value per option, empty for all. */
+	export interface QuickFilter {
+		key: string;
+		label: string;
+		options: { count?: number; label: string; value: string }[];
+	}
+
 	export interface FilterGroup {
-		icon?: Component;
 		key: string;
 		label: string;
 		options: FilterOption[];
@@ -19,7 +25,7 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
-	import { ArrowDownUp, Check, ListFilter, Search, X } from "@lucide/svelte";
+	import { Check, ListFilter, Search, X } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import {
 		Drawer,
@@ -35,20 +41,27 @@
 	} from "@zedensix/ui/select";
 	import type { Snippet } from "svelte";
 
+	import Segmented from "#lib/components/segmented.svelte";
 	import type { SortOption } from "#lib/list/sorts.js";
 
 	interface Props {
 		filters?: FilterGroup[];
 		pageParams?: string[];
 		placeholder?: string;
+		quick?: QuickFilter;
+		/** Turned off where the list has nothing to search. */
+		searchable?: boolean;
 		sorts?: SortOption[];
+		/** Pushed to the right edge: a view switch. */
 		trailing?: Snippet;
 	}
 
 	const {
 		filters = [],
 		pageParams = ["page"],
-		placeholder = "Search…",
+		placeholder = "Search",
+		quick,
+		searchable = true,
 		sorts = [],
 		trailing,
 	}: Props = $props();
@@ -88,6 +101,33 @@
 	const activeCount = $derived(
 		Object.values(selected).reduce((total, values) => total + values.length, 0),
 	);
+
+	const quickValue = $derived(
+		quick
+			? (page.url.searchParams.get(quick.key) ?? "")
+					.split(",")
+					.filter(Boolean)
+					.toSorted()
+					.join(",")
+			: "",
+	);
+
+	/** This page's URL with the quick filter set to `value`, back on page 1. */
+	function quickHref(value: string): string {
+		const params = new URLSearchParams(page.url.search);
+		if (quick) {
+			if (value) {
+				params.set(quick.key, value);
+			} else {
+				params.delete(quick.key);
+			}
+		}
+		for (const pageParam of pageParams) {
+			params.delete(pageParam);
+		}
+		const query = params.toString();
+		return `${page.url.pathname}${query ? `?${query}` : ""}`;
+	}
 
 	let filtersOpen = $state(false);
 	let draft = $state("");
@@ -159,47 +199,52 @@
 	}
 </script>
 
-<div class="mb-6 flex flex-wrap items-center gap-3">
-	<div class="relative min-w-52 flex-1">
-		<Search
-			class="text-text-subtle absolute top-1/2 left-3 size-4 -translate-y-1/2"
-		/>
-		<input
-			class="panel text-text placeholder:text-text-subtle focus:border-accent w-full rounded-lg py-2 pr-3 pl-9 text-sm focus:ring-3 focus:ring-ring/50 focus:outline-none"
-			oninput={(e) => onSearchInput(e.currentTarget.value)}
-			{placeholder}
-			type="search"
-			value={draft}
-		/>
-	</div>
-	{#if sorts.length > 0}
-		<SelectRoot onValueChange={setSort} type="single" value={currentSort}>
-			<SelectTrigger class="w-48" aria-label="Sort">
-				<ArrowDownUp
-					class="mr-1.5 inline size-4 align-text-bottom"
-				/>{sortLabel}
-			</SelectTrigger>
-			<SelectContent>
-				<SelectItem label="Default order" value="" />
-				{#each sorts as option (option.value)}
-					<SelectItem label={option.label} value={option.value} />
-				{/each}
-			</SelectContent>
-		</SelectRoot>
+<div class="flex flex-wrap items-center gap-3" data-slot="toolbar">
+	{#if searchable}
+		<div class="relative flex-[0_1_17.5rem] max-md:flex-auto">
+			<Search
+				class="text-text-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
+			/>
+			<input
+				class="border-border-light bg-surface text-text placeholder:text-text-subtle h-9 w-full rounded-md border pr-3 pl-9.5 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+				aria-label={placeholder}
+				oninput={(e) => onSearchInput(e.currentTarget.value)}
+				{placeholder}
+				type="search"
+				value={draft}
+			/>
+		</div>
 	{/if}
-	{#if usableFilters.length > 0}
-		<Button onclick={openFilters} variant="outline">
+	{#if quick}
+		<Segmented
+			active={quickValue}
+			label={quick.label}
+			segments={quick.options.map(({ count, label, value }) => ({
+				count,
+				href: quickHref(value),
+				id: value.split(",").toSorted().join(","),
+				label,
+			}))}
+		/>
+	{/if}
+	{#if usableFilters.length > 0 || sorts.length > 0}
+		<Button
+			class="text-text-muted relative"
+			aria-label="Filter and sort"
+			onclick={openFilters}
+			size="icon"
+			title="Filter and sort"
+			variant="ghost"
+		>
 			<ListFilter class="size-4" />
-			Filters
-			{#if activeCount > 0}
-				<span class="bg-ink text-ink-foreground rounded-full px-1.5 text-xs">
-					{activeCount}
-				</span>
+			{#if activeCount > 0 || currentSort}
+				<span class="bg-accent absolute top-1.5 right-1.5 size-2 rounded-full"
+				></span>
 			{/if}
 		</Button>
 	{/if}
 	{#if trailing}
-		{@render trailing()}
+		<div class="flex items-center gap-2 md:ml-auto">{@render trailing()}</div>
 	{/if}
 </div>
 
@@ -208,13 +253,10 @@
 		<DrawerHeader
 			class="border-border flex-row items-center gap-3 border-b px-5 py-4"
 		>
-			<span
-				class="bg-accent-light text-accent flex size-8 shrink-0 items-center justify-center rounded-lg"
-			>
-				<ListFilter class="size-4" />
-			</span>
 			<div class="min-w-0 flex-1">
-				<DrawerTitle class="text-text text-base">Filters</DrawerTitle>
+				<DrawerTitle class="text-text text-lg font-bold"
+					>Filter and sort</DrawerTitle
+				>
 				<p class="text-text-muted text-xs">
 					{pendingCount === 0
 						? "Nothing selected."
@@ -233,14 +275,26 @@
 			</Button>
 		</DrawerHeader>
 		<div class="flex-1 space-y-6 overflow-y-auto px-5 py-5">
-			{#each usableFilters as group (group.key)}
-				{const GroupIcon = $derived(group.icon)}
+			{#if sorts.length > 0}
 				<section>
-					<h3 class="eyebrow mb-2.5 flex items-center gap-1.5">
-						{#if GroupIcon}<GroupIcon class="size-3.5" />{/if}
-						{group.label}
-					</h3>
-					<ul class="flex flex-col gap-1">
+					<h3 class="mb-2 font-semibold">Sort by</h3>
+					<SelectRoot onValueChange={setSort} type="single" value={currentSort}>
+						<SelectTrigger class="w-full" aria-label="Sort">
+							{sortLabel}
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem label="Default order" value="" />
+							{#each sorts as option (option.value)}
+								<SelectItem label={option.label} value={option.value} />
+							{/each}
+						</SelectContent>
+					</SelectRoot>
+				</section>
+			{/if}
+			{#each usableFilters as group (group.key)}
+				<section>
+					<h3 class="mb-2 font-semibold">{group.label}</h3>
+					<ul class="flex flex-col gap-0.5">
 						{#each group.options as option (option.value)}
 							{const isOn = $derived(
 								(pending[group.key] ?? []).includes(option.value),
@@ -248,39 +302,27 @@
 							{const OptionIcon = $derived(option.icon)}
 							<li>
 								<button
-									class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors {isOn
-										? 'bg-accent-light text-text ring-accent/30 font-medium ring-1'
-										: 'text-text hover:bg-surface-2'}"
+									class="hover:bg-surface-2 flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left font-medium {isOn
+										? 'bg-surface-2 text-text'
+										: 'text-text-muted'}"
 									aria-pressed={isOn}
 									onclick={() => toggle(group.key, option.value)}
 									type="button"
 								>
 									{#if OptionIcon}
-										<span
-											class="flex size-7 shrink-0 items-center justify-center rounded-md {isOn
-												? 'bg-accent text-white'
-												: 'bg-surface-2 text-text-muted'}"
-										>
-											<OptionIcon class="size-3.5" />
-										</span>
+										<OptionIcon class="text-text-subtle size-4 shrink-0" />
 									{/if}
 									<span class="min-w-0 flex-1 truncate capitalize"
 										>{option.label}</span
 									>
 									{#if option.count !== undefined}
-										<span
-											class="text-text-muted bg-surface-2 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums"
-										>
-											{option.count}
-										</span>
+										<span class="text-text-subtle">{option.count}</span>
 									{/if}
-									<span
-										class="flex size-4 shrink-0 items-center justify-center rounded-full border transition-colors {isOn
-											? 'border-accent bg-accent text-white'
-											: 'border-text-subtle/60'}"
-									>
-										{#if isOn}<Check class="size-3" />{/if}
-									</span>
+									<Check
+										class="text-accent size-4 shrink-0 {isOn
+											? ''
+											: 'invisible'}"
+									/>
 								</button>
 							</li>
 						{/each}
@@ -301,10 +343,7 @@
 			>
 				Clear all
 			</Button>
-			<Button onclick={applyFilters} size="sm">
-				<Check class="size-4" />
-				Apply
-			</Button>
+			<Button onclick={applyFilters} size="sm">Apply</Button>
 		</div>
 	</DrawerContent>
 </Drawer>

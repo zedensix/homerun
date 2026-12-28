@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ExternalLink, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount, untrack } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import OauthProviderFields, {
 		type ProviderFieldValues,
 	} from "#lib/components/oauth/provider-fields.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import SettingRow from "#lib/components/settings/setting-row.svelte";
+	import State from "#lib/components/status/state.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
@@ -39,104 +42,74 @@
 	onMount(() => title.set(data.provider.label));
 </script>
 
-<div class="space-y-6 p-6 md:p-8">
-	<div>
-		<h1 class="text-text text-xl font-semibold">{data.provider.label}</h1>
-		<p class="text-text-subtle mt-1 text-sm">{data.provider.name}</p>
-	</div>
-
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="Saving rebuilds the auth backend live, no restart needed."
-			title="Provider"
-		>
-			{#snippet trailing()}
-				<SaveButton form="provider-settings" pending={submitting} />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="provider-settings"
-			action="?/update"
-			class="space-y-5 p-5"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't save the provider.",
-					loading: "Saving the provider",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "Provider saved.",
-				}),
-			)}
-		>
-			{#if form?.error}
-				<p
-					class="rounded-md border border-red-500/30 bg-red-500/5 p-3 text-xs text-red-500"
-				>
-					{form.error}
-				</p>
-			{/if}
-
-			<OauthProviderFields
-				callbackBase={data.callbackBase}
-				nameLocked
-				{values}
+<div class="page">
+	<PageHeader title={data.provider.label}>
+		{#snippet aside()}
+			<State
+				label={data.provider.enabled ? "On" : "Off"}
+				tone={data.provider.enabled ? "ok" : "off"}
 			/>
-		</form>
-	</section>
+		{/snippet}
+	</PageHeader>
+
+	<SettingsForm
+		id="provider-settings"
+		action="?/update"
+		disabled={submitting}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the provider.",
+				loading: "Saving the provider",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Provider saved.",
+			}),
+		)}
+	>
+		{#if form?.error}<Alert>{form.error}</Alert>{/if}
+		<OauthProviderFields callbackBase={data.callbackBase} nameLocked {values} />
+	</SettingsForm>
 
 	{#if data.usedBy.length > 0}
-		<section class="panel rounded-md">
-			<div class="border-border border-b px-5 py-4">
-				<h2 class="eyebrow">Used by</h2>
-				<p class="text-text-muted text-xs">
-					Apps that accept this provider on their login wall. Deleting it
-					removes that option from each of them.
-				</p>
-			</div>
-			<div class="divide-border divide-y">
+		<PageSection
+			description="Protected apps that let people in with it."
+			title="Used by"
+		>
+			<ul class="border-border divide-border divide-y border-y">
 				{#each data.usedBy as svc (svc.id)}
-					<a
-						class="hover:bg-surface-2 flex items-center gap-3 px-5 py-3"
-						href={resolve("/(protected)/services/[serviceId]/security", {
-							serviceId: svc.id,
-						})}
-					>
-						<span class="text-text flex-1 truncate text-sm">{svc.name}</span>
-						<ExternalLink class="text-text-subtle size-3.5" />
-					</a>
+					<li class="py-3">
+						<a
+							class="text-text font-semibold hover:underline"
+							href={resolve("/(protected)/services/[serviceId]/security", {
+								serviceId: svc.id,
+							})}>{svc.name}</a
+						>
+					</li>
 				{/each}
-			</div>
-		</section>
+			</ul>
+		</PageSection>
 	{/if}
 
-	<!-- ═══ Danger zone ═══ -->
-	<section class="rounded-md border border-red-200 dark:border-red-900/40">
-		<div class="border-b border-red-200 px-5 py-4 dark:border-red-900/40">
-			<h2 class="eyebrow text-red-600 dark:text-red-400">Danger zone</h2>
-			<p class="text-text-muted text-xs">
-				Removing this provider signs nobody out, but it stops being offered on
-				the sign-in page and is dropped from every app that accepted it.
-			</p>
-		</div>
-		<div class="p-5">
-			<Button
-				class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
-				onclick={() => {
-					confirmingDelete = true;
-				}}
-				variant="outline"
+	<PageSection title="Danger zone">
+		<div class="border-border border-y">
+			<SettingRow
+				hint="Signs nobody out, but the sign-in page and every app that accepted it stop offering it"
+				label="Remove this provider"
 			>
-				<Trash2 class="size-4" />
-				Remove provider
-			</Button>
+				<Button
+					onclick={() => {
+						confirmingDelete = true;
+					}}
+					variant="destructive">Remove provider</Button
+				>
+			</SettingRow>
 			<form action="?/delete" bind:this={deleteForm} method="POST"></form>
 		</div>
-	</section>
+	</PageSection>
 </div>
 
 <ConfirmDialog

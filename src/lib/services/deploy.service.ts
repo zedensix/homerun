@@ -115,6 +115,7 @@ interface WorkerDeployOutcome {
 	digest?: string;
 	failure?: "scan-blocked" | "rollout-failed" | "route-failed";
 	gitCommit?: string;
+	gitMessage?: string;
 	gitRef?: string;
 	image?: string;
 	imageId?: string;
@@ -539,6 +540,7 @@ class DeploymentServiceClass {
 		if (outcome.built) {
 			await dep.update({
 				gitCommit: outcome.gitCommit || null,
+				gitMessage: outcome.gitMessage || null,
 				gitRef: outcome.gitRef || null,
 			});
 		}

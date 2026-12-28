@@ -7,5 +7,5 @@ export const load = async ({ params }) => {
 	if (!mailbox) {
 		error(404, "Mailbox not found.");
 	}
-	return { mailbox: mailbox.summary() };
+	return { mailbox: { ...mailbox.summary(), name: mailbox.address } };
 };

@@ -6,7 +6,7 @@
 
 	import CodeEditor from "#lib/components/code/editor.svelte";
 	import { labelClass } from "#lib/components/form-styles.js";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import type { CronJobFile } from "#lib/cron/job-script.js";
 	import { languageFor } from "#lib/ui/highlight.js";
 
@@ -25,14 +25,13 @@
 	}
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="Text files written into the container before its process starts, for a config file the image reads. The image needs /bin/sh, and the path must be writable by the user the container runs as (/tmp always is). Mode is optional octal permissions, like 600 for a file holding a token."
-		title="Config files"
-	/>
-	<div class="space-y-4 p-5">
+<PageSection
+	description="Written into the container before it starts. The image needs /bin/sh, and its user must be able to write the path."
+	title="Config files"
+>
+	<div class="flex flex-col items-start gap-5">
 		{#each rows as row, i (i)}
-			<div class="space-y-2">
+			<div class="flex w-full flex-col gap-2">
 				<div class="flex items-end gap-2">
 					<div class="flex-1">
 						<label class={labelClass} for="filePath-{i}">Path</label>
@@ -45,7 +44,7 @@
 						/>
 					</div>
 					<div class="w-28">
-						<label class={labelClass} for="fileMode-{i}">Mode</label>
+						<label class={labelClass} for="fileMode-{i}">Permissions</label>
 						<Input
 							id="fileMode-{i}"
 							name="fileMode"
@@ -56,7 +55,7 @@
 					</div>
 					<Button
 						aria-label="Remove file"
-						class="shrink-0 text-red-500 hover:bg-red-500/10 hover:text-red-500"
+						class="text-text-muted shrink-0"
 						onclick={() => removeRow(i)}
 						size="icon-sm"
 						variant="ghost"
@@ -72,9 +71,9 @@
 				/>
 			</div>
 		{/each}
-		<Button class="h-auto p-0" onclick={addRow} variant="link">
-			<Plus class="size-3.5" />
+		<Button onclick={addRow} variant="outline">
+			<Plus class="size-4" />
 			Add file
 		</Button>
 	</div>
-</section>
+</PageSection>

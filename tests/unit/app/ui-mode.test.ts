@@ -72,7 +72,6 @@ describe("visibleIn", () => {
 			"/docker-cleanup",
 			"/system-logs",
 			"service/environments/environments",
-			"service/environments/revisions",
 			"service/environments/previews",
 			"service/environments/channels",
 			"service/observability/traces",
@@ -166,8 +165,8 @@ describe("visibleItems", () => {
 		{ href: "/s/x/environments", id: "service/environments/environments" },
 		{ href: "/s/x/environments/source", id: "service/environments/source" },
 		{
-			href: "/s/x/environments/revisions",
-			id: "service/environments/revisions",
+			href: "/s/x/environments/previews",
+			id: "service/environments/previews",
 		},
 	];
 
@@ -187,13 +186,10 @@ describe("visibleItems", () => {
 
 	test("keeps the hidden item the current page sits under", () => {
 		expect(
-			visibleItems("simple", sections, "/s/x/environments/revisions/r1").map(
+			visibleItems("simple", sections, "/s/x/environments/previews/r1").map(
 				(item) => item.id,
 			),
-		).toEqual([
-			"service/environments/source",
-			"service/environments/revisions",
-		]);
+		).toEqual(["service/environments/source", "service/environments/previews"]);
 		expect(
 			visibleItems("simple", sections, "/s/x/environments").map(
 				(item) => item.id,

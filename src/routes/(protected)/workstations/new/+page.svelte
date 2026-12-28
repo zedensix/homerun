@@ -6,7 +6,6 @@
 		Code,
 		GitBranch,
 		Info,
-		Layers,
 		Lock,
 		Package,
 		Settings2,
@@ -18,7 +17,9 @@
 	import { onMount } from "svelte";
 
 	import Alert from "#lib/components/alert.svelte";
-	import { labelClass } from "#lib/components/form-styles.js";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import Field from "#lib/components/settings/field.svelte";
+	import Fields from "#lib/components/settings/fields.svelte";
 	import Stepper, {
 		type StepperStep,
 	} from "#lib/components/stepper/stepper.svelte";
@@ -36,7 +37,7 @@
 
 	const { data, form } = $props();
 
-	onMount(() => title.set("New Workstation"));
+	onMount(() => title.set("New workstation"));
 
 	const STEP_ICONS = [Info, GitBranch, Code, Settings2, Package, Lock];
 	const steps: StepperStep[] = WORKSTATION_STEPS.map((step, index) => ({
@@ -89,54 +90,39 @@
 	}
 </script>
 
-<div class="space-y-6 p-6 md:p-8">
-	<div
-		class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
-	>
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight">
-				New Workstation
-			</h1>
-			<p class="text-text-muted mt-0.5 text-sm">
-				A browser IDE in a container, with a home directory that survives
-				restarts. It starts as soon as it's created.
-			</p>
-		</div>
-		<Button href={resolve("workstations/presets")} variant="outline">
-			<Layers class="size-4" />Presets
-		</Button>
-	</div>
+<div class="page">
+	<PageHeader
+		description="A browser IDE whose home directory survives restarts. It starts as soon as it's created."
+		title="New workstation"
+	/>
 
-	{#if form?.error}
-		<Alert>
-			{form.error}
-		</Alert>
-	{/if}
+	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
 	{#if data.presets.length > 0}
-		<section class="panel rounded-md p-5">
-			<label class={labelClass} for="preset">Start from a preset</label>
-			<Select.Root onValueChange={pickPreset} type="single" value={presetId}>
-				<Select.Trigger class="w-full sm:w-96" id="preset">
-					{picked?.name ?? "No preset"}
-				</Select.Trigger>
-				<Select.Content>
-					<Select.Item label="No preset" value="" />
-					{#each data.presets as preset (preset.id)}
-						<Select.Item label={preset.name} value={preset.id} />
-					{/each}
-				</Select.Content>
-			</Select.Root>
-			<p class="text-text-subtle mt-1.5 text-xs">
-				{picked?.description ??
-					"Fills in the form below. Change anything before creating."}
-			</p>
-		</section>
+		<Fields>
+			<Field
+				for="preset"
+				hint={picked?.description ??
+					"Fills in the form below. Change anything before you create it."}
+				label="Start from a preset"
+			>
+				<Select.Root onValueChange={pickPreset} type="single" value={presetId}>
+					<Select.Trigger class="w-full md:max-w-96" id="preset">
+						{picked?.name ?? "No preset"}
+					</Select.Trigger>
+					<Select.Content>
+						<Select.Item label="No preset" value="" />
+						{#each data.presets as preset (preset.id)}
+							<Select.Item label={preset.name} value={preset.id} />
+						{/each}
+					</Select.Content>
+				</Select.Root>
+			</Field>
+		</Fields>
 	{/if}
 
 	<form
 		action="?/create"
-		class="space-y-4"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({
@@ -161,47 +147,39 @@
 					values={data.preset ?? DEFAULT_WORKSTATION_FIELDS}
 					wall={data.wall}
 				>
-					<div class="space-y-3">
-						<div>
-							<label class={labelClass} for="name">Name</label>
-							<Input
-								id="name"
-								name="name"
-								placeholder="my-app dev"
-								required
-								type="text"
-								bind:value={name}
-							/>
-							{#if attempted && !name.trim()}
-								<p class="mt-1.5 text-xs text-red-500">Give it a name.</p>
-							{/if}
-						</div>
-						<div>
-							<label class={labelClass} for="domain">Domain</label>
-							<Input
-								id="domain"
-								name="domain"
-								placeholder={defaultWorkstationDomain(
-									slugify(name) || "workstation",
-									data.baseDomain,
-								)}
-								type="text"
-								bind:value={domain}
-							/>
-							{#if owner?.current}
-								<p class="mt-1.5 text-xs text-amber-600">
-									<code>{checked}</code> is already routed to {owner.current}.
-									Pick another domain: a workstation never takes one over.
-								</p>
-							{:else}
-								<p class="text-text-subtle mt-1.5 text-xs">
-									Opens at <code>{hostname}</code>. Under its own
-									<code>dev.</code> subdomain by default, so it never clashes with
-									a service of the same name.
-								</p>
-							{/if}
-						</div>
-					</div>
+					<Field
+						error={attempted && !name.trim() ? "Give it a name." : undefined}
+						for="name"
+						label="Name"
+					>
+						<Input
+							id="name"
+							name="name"
+							placeholder="my-app dev"
+							required
+							type="text"
+							bind:value={name}
+						/>
+					</Field>
+					<Field
+						error={owner?.current
+							? `${checked} already belongs to ${owner.current}. Pick another one.`
+							: undefined}
+						for="domain"
+						hint={owner?.current ? undefined : `Opens at ${hostname}.`}
+						label="Domain"
+					>
+						<Input
+							id="domain"
+							name="domain"
+							placeholder={defaultWorkstationDomain(
+								slugify(name) || "workstation",
+								data.baseDomain,
+							)}
+							type="text"
+							bind:value={domain}
+						/>
+					</Field>
 				</WorkstationFields>
 			{/key}
 			{#snippet finish()}

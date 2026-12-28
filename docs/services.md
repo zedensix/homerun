@@ -1,18 +1,20 @@
 # Services
 
-A **service** is one deployed container. Create one from
-`Services → Deploy a Service`, either standalone or pre-filled from a
-[stack](stacks.md) or [template](templates.md) via `?stackId=`/`?templateId=`.
-The wizard's primary button, **Create and Deploy**, persists the config and
-immediately deploys it, landing you on the new service's Overview tab; **Create
-service**, the secondary button, just persists the config, the same as before,
-deploy later from the Overview tab yourself.
+A **service** is one deployed container. Create one with **Deploy** on the
+Services page, the Overview or a [stack](stacks.md), or from a
+[template](templates.md). It's one page: pick the source (**Docker image**,
+**Git repository**, **Template** or **Compose file**), give it a name and
+optionally a stack. Everything else is already set under **Already set for you**
+(**Networking**, **Environment**, **Volumes**, **Resources**, **Startup** and
+**Image source** or **Build**): open a row only if the default is wrong.
+**Deploy** saves and immediately deploys it, landing you on the new service's
+Overview tab; **Create without deploying** just saves it.
 
-![The Deploy a Service wizard](images/deploy.webp)
+![The new service page](images/deploy.webp)
 
 ## Detected from the image, Dockerfile or manifest
 
-As soon as you type an image (or pick a repository to build), the wizard reads
+As soon as you type an image (or pick a repository to build), the form reads
 what it declares and shows it under the source fields: exposed ports, volumes,
 environment variables, healthcheck, user, working directory, entrypoint and
 command.
@@ -65,29 +67,36 @@ later detection (another tag, another branch) never overwrites it.
 - **Volumes**: one new named volume per declared `VOLUME` path not already in
   the list. Change the source or the path and it stays yours; switch to another
   image and the untouched ones are swapped out.
-- **Environment variables**: an **Import from** link in the Environment step
-  adds the declared variables as editable rows, skipping the base-image plumbing
+- **Environment variables**: an **Import from** link in the Environment row adds
+  the declared variables as editable rows, skipping the base-image plumbing
   (`PATH`, `HOME`, `LANG`, `*_VERSION`, and so on). It's a button, not
   automatic, because an imported value becomes an override that no longer
   follows the image when it changes.
 
 Healthcheck, user, working directory, entrypoint and command are shown for
 reference only: the container already gets them from the image, and a manifest's
-are applied on every deploy, so there's nothing to copy. Override them on the
-service's tabs after it's created.
+are applied on every deploy, so there's nothing to copy. Override them in the
+form's Startup row, or in the service's settings later.
 
 ## The services list
 
 ![The services list, grouped by stack](images/services.webp)
 
-`Services` has a search box (matches name, image, and domain) plus Status/ Stack
-filters, a sort (newest, oldest, name either way, recently updated; it's in the
-URL, so a sorted view can be bookmarked), and a list/card view toggle that
-remembers your choice on your account; both the search and filters are applied
-on the server, so they reach every service on the instance, not just whichever
-page happens to be on screen. Once you have more than a page's worth, a pager at
-the bottom shows "26–50 of 60" and lets you step through the rest. Check one or
-more services (a "select all" scopes to whatever's on the **current page**,
+The Services page lists every service with its status, the last 24 hours of
+requests and its last deploy. It has a filter by name or domain and an **All**,
+**Failing** and **Stopped** filter, and three views, kept in the URL:
+
+- **By stack**, the default, groups services under their stack. A database or
+  unpublished service that only backs another one is folded under it, behind the
+  row's **Uses** column.
+- **List** is the paged list, latest deploy first.
+- **Diagram** draws every stack as a frame with its services as cards and arrows
+  from each service to what it needs, the same diagram a
+  [stack](stacks.md#seeing-what-uses-what) has. Hovering or focusing a card
+  highlights its own arrows.
+
+**Select services**, in the page's **…** menu, adds a checkbox to every row.
+Ticking some (a "select all" scopes to whatever's on the **current page**,
 paginating or changing the search/filters clears your selection) to bring up a
 bottom bar with bulk Start/Stop/Restart/Delete: bulk actions run against every
 selected service and report back which ones succeeded, so one service with no
@@ -106,30 +115,13 @@ zone's delete dialog lists those jobs and its button becomes **Force delete**,
 which cancels them first. Deleting a preview or an environment on its own
 cancels its jobs without asking.
 
-The Services page has three views, switched with **List**, **Dependencies** and
-**Diagram** next to the toolbar:
-
-- **Dependencies**, the default, shows every service with what it needs indented
-  underneath (the same tree a
-  [stack page](stacks.md#the-services-tabs-dependency-graph) shows, across the
-  whole instance), and each service's **lane**: its last 24 hours of traffic in
-  half-hour blocks with a diamond per deployment, tinted by its stack. Its
-  search box narrows the tree to the services whose name, slug, image or main
-  domain matches, keeping the services that need them above them.
-- **List** is the paged list, grouped by stack and ordered as a tree (a
-  substack's group indented under its parent's, services outside any stack
-  last), with the sort, the status and stack filters and a search that runs on
-  the server. A link with a search or a filter in it lands here.
-- **Diagram** draws every stack as a frame with its services as cards, arrows
-  from each service to what it needs, and the services in no stack in a frame of
-  their own, with the same search box as Dependencies. Drag cards and frames
-  around, zoom, or **Fit** it to the screen; the layout is kept in your browser.
-
 ## Settings
 
-![A service's Settings tab with its name, slug, pull policy, restart policy and environment](images/services-settings.webp)
+![A service's Settings, General page with its name, slug, pull policy, restart policy and environment](images/services-settings.webp)
 
-Three sections:
+Settings has a column of pages: **General**, **Source**, **Networking**,
+**Environment**, **Storage**, **Resources**, **Security**, **Automation** and
+**Danger zone**. Three of them:
 
 - **General**: name, slug, pull policy, restart policy, environment name, type
   and icon, which stack the service belongs to, and **Save as template**.
@@ -145,21 +137,21 @@ default, and the only way a moving tag like `:latest` picks up a new build),
 a moving tag goes stale), or **Never** (for an image built or loaded onto the
 host by hand, the deploy fails if it isn't there).
 
-**Save as template** (under General) snapshots this service's current image,
-tag, port, env vars, resource limits, healthcheck and
+**Save as template** (under General, Organize) snapshots this service's current
+image, tag, port, env vars, resource limits, healthcheck and
 [runtime options](runtime-and-compute.md#runtime) into a reusable template of
 your own, which then behaves exactly like a built-in one, including being
 linkable as a companion to another template. See [Templates](templates.md).
 
 ## Health
 
-![Observability → Health, showing the healthcheck the running container was created with](images/services-health.webp)
+![Metrics → Health, showing the healthcheck the running container was created with](images/services-health.webp)
 
-**Observability → Health** shows the healthcheck the running container was
-actually created with: whether it's the service's own command, the image's
-`HEALTHCHECK`, Homerun's generated port check or none, the command itself, its
-interval, timeout, retries and start period, its live status and the last few
-probes' exit codes and output. A swarm service's tasks aren't shown there.
+**Metrics → Health** shows the healthcheck the running container was actually
+created with: whether it's the service's own command, the image's `HEALTHCHECK`,
+Homerun's generated port check or none, the command itself, its interval,
+timeout, retries and start period, its live status and the last few probes' exit
+codes and output. A swarm service's tasks aren't shown there.
 
 Below it, the service's own settings, each taking effect on the next deploy:
 
@@ -169,8 +161,8 @@ Below it, the service's own settings, each taking effect on the next deploy:
   port, which is what a portless container needs. It is also the service's
   [readiness check](deploying.md): a new container or swarm task gets no traffic
   until it passes.
-- **Interval**, **Timeout**, **Retries** and **Start period** override the
-  defaults (30s, 10s, 3 and 30s). Interval, timeout and retries also apply to
+- **Check every**, **Give up after**, **Unhealthy after** and **Grace at start**
+  override the defaults (30s, 10s, 3 and 30s). The first three also apply to
   Homerun's generated port check.
 - **Turn off healthchecks** removes every check: the image's own is overridden
   with none, Homerun adds no port check, and the

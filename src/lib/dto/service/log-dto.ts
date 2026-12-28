@@ -85,6 +85,9 @@ export class ServiceLogDTO extends BaseDTO<ServiceLog> {
 		if (query.instance) {
 			conditions.push(eq(serviceLog.instance, query.instance));
 		}
+		if (query.errors) {
+			conditions.push(sql`${serviceLog.line} ~* ${LOG_ERROR_PATTERN}`);
+		}
 		if (query.stream) {
 			conditions.push(eq(serviceLog.stream, query.stream));
 		}
@@ -130,35 +133,6 @@ export class ServiceLogDTO extends BaseDTO<ServiceLog> {
 					? encodeCursor({ id: last.id, time: last.time })
 					: null,
 		};
-	}
-
-	/**
-	 * A service's stored lines since `since`, counted per bucket of
-	 * `bucketSeconds` (each `bucket` being epoch seconds divided by it), with
-	 * how many of them read as errors (`LOG_ERROR_PATTERN`).
-	 */
-	static async volume(
-		serviceId: string,
-		since: Date,
-		bucketSeconds: number,
-	): Promise<{ bucket: number; errors: number; lines: number }[]> {
-		const bucket = sql<number>`floor(extract(epoch from ${serviceLog.time}) / ${sql.raw(String(Math.trunc(bucketSeconds)))})`;
-		const rows = await db
-			.select({
-				bucket,
-				errors: sql<number>`count(*) filter (where ${serviceLog.line} ~* ${LOG_ERROR_PATTERN})`,
-				lines: sql<number>`count(*)`,
-			})
-			.from(serviceLog)
-			.where(
-				and(eq(serviceLog.serviceId, serviceId), gte(serviceLog.time, since)),
-			)
-			.groupBy(bucket);
-		return rows.map((row) => ({
-			bucket: Number(row.bucket),
-			errors: Number(row.errors ?? 0),
-			lines: Number(row.lines ?? 0),
-		}));
 	}
 
 	/** Which of `owner`'s instances (containers or swarm tasks) have stored lines, most recent first. */

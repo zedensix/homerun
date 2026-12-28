@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ChevronDown, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Input } from "@zedensix/ui/input";
-	import { Label } from "@zedensix/ui/label";
-	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount } from "svelte";
 
 	import BuildLimitFields from "#lib/components/build/limit-fields.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import ActionRow from "#lib/components/delivery/action-row.svelte";
+	import Field from "#lib/components/delivery/field.svelte";
+	import TlsFields from "#lib/components/delivery/tls-fields.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
 	import SaveButton from "#lib/components/save-button.svelte";
 	import { settings } from "#lib/settings.js";
 	import { title } from "#lib/store/title.js";
@@ -18,241 +18,173 @@
 
 	const { data, form } = $props();
 
-	onMount(() => title.set(`${data.host.name} · Settings`));
+	onMount(() => title.set(`${data.host.name}, Settings`));
 
-	let showTls = $state(false);
 	let submitting = $state(false);
 	let savingBuilds = $state(false);
 	let deleteDialogOpen = $state(false);
 	let deleteForm: HTMLFormElement | undefined = $state();
 </script>
 
-<div>
-	<section class="panel mb-6 rounded-md">
-		<PanelHeader title="Connection">
-			{#snippet trailing()}
-				<SaveButton form="remote-host-settings" pending={submitting} />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="remote-host-settings"
-			class="space-y-4 p-5"
-			action="?/update"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Check the form for errors.",
-					loading: "Saving the host",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "Remote host updated.",
-				}),
-			)}
-		>
-			{#if form?.error}
-				<p class="text-sm text-red-500">{form.error}</p>
-			{/if}
-			<div>
-				<Label class="mb-1.5" for="name">Name</Label>
-				<Input
-					id="name"
-					name="name"
-					required
-					type="text"
-					value={data.host.name}
-				/>
-			</div>
-
+<PageSection title="Connection">
+	<form
+		id="remote-host-settings"
+		class="flex flex-col gap-6"
+		action="?/update"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Check the form for errors.",
+				loading: "Saving the host",
+				onSettled: () => {
+					submitting = false;
+				},
+				onStart: () => {
+					submitting = true;
+				},
+				success: "Remote host updated.",
+			}),
+		)}
+	>
+		{#if form?.error}
+			<p class="text-bad">{form.error}</p>
+		{/if}
+		<div class="grid gap-6 sm:grid-cols-2">
+			<Field for="name" label="Name">
+				<Input id="name" name="name" required value={data.host.name} />
+			</Field>
 			{#if data.host.kind === "agent"}
-				<div>
-					<Label class="mb-1.5" for="agentUrl">Agent URL</Label>
+				<Field for="agentUrl" label="Agent address">
 					<Input
-						class=""
 						id="agentUrl"
 						name="agentUrl"
 						placeholder="http://192.168.1.50:7420"
 						required
-						type="text"
 						value={data.host.agentUrl}
 					/>
-					<p class="mt-1.5 text-xs text-text-subtle">
-						The worker's reachable base URL, port 7420 unless WORKER_PORT says
-						otherwise.
-					</p>
-				</div>
-				<div>
-					<Label class="mb-1.5" for="agentToken">Agent token</Label>
+				</Field>
+				<Field
+					for="agentToken"
+					hint="Leave it empty to keep the current one."
+					label="Agent token"
+				>
 					<Input
-						class=""
 						id="agentToken"
 						name="agentToken"
-						placeholder="Leave blank to keep current"
+						placeholder="Unchanged"
 						type="password"
 					/>
-					<p class="mt-1.5 text-xs text-text-subtle">
-						Only needed if the agent's token changed, or the URL above did :
-						both get re-verified whenever either one moves.
-					</p>
-				</div>
+				</Field>
 			{:else}
-				<div>
-					<Label class="mb-1.5" for="dockerHost">Docker host</Label>
+				<Field for="dockerHost" label="Docker address">
 					<Input
-						class=""
 						id="dockerHost"
 						name="dockerHost"
 						placeholder="tcp://192.168.1.50:2376"
 						required
-						type="text"
 						value={data.host.dockerHost}
 					/>
-					<p class="mt-1.5 text-xs text-text-subtle">
-						<code>tcp://host:port</code>
-						(add TLS certs below for a TLS-secured daemon) or
-						<code>ssh://user@host</code>
-						(uses the system's own SSH agent : no key field here).
-					</p>
-				</div>
-
-				<Button
-					class="h-auto p-0"
-					onclick={() => {
-						showTls = !showTls;
-					}}
-					variant="link"
-				>
-					<ChevronDown
-						class="size-3.5 transition-transform {showTls ? 'rotate-180' : ''}"
-					/>
-					TLS client certificate (optional, tcp:// only)
-				</Button>
-				{#if showTls}
-					<div class="space-y-3">
-						<div>
-							<Label class="mb-1.5" for="tlsCa">CA certificate</Label>
-							<Textarea
-								class="resize-none"
-								id="tlsCa"
-								name="tlsCa"
-								placeholder="Leave blank to keep current"
-								rows={3}
-							/>
-						</div>
-						<div>
-							<Label class="mb-1.5" for="tlsCert">Client certificate</Label>
-							<Textarea
-								class="resize-none"
-								id="tlsCert"
-								name="tlsCert"
-								placeholder="Leave blank to keep current"
-								rows={3}
-							/>
-						</div>
-						<div>
-							<Label class="mb-1.5" for="tlsKey">Client key</Label>
-							<Textarea
-								class="resize-none"
-								id="tlsKey"
-								name="tlsKey"
-								placeholder="Leave blank to keep current"
-								rows={3}
-							/>
-						</div>
-					</div>
-				{/if}
+					{#snippet hint()}
+						<code>tcp://host:port</code>, or <code>ssh://user@host</code> through
+						this server's own SSH agent.
+					{/snippet}
+				</Field>
 			{/if}
-		</form>
-	</section>
+		</div>
+		{#if data.host.kind === "docker"}
+			<TlsFields placeholder="Leave blank to keep current" />
+		{/if}
+	</form>
+	<div>
+		<SaveButton
+			form="remote-host-settings"
+			label="Save changes"
+			pending={submitting}
+		/>
+	</div>
+</PageSection>
 
-	<section class="panel mb-6 rounded-md">
-		<PanelHeader title="Builds">
-			{#snippet trailing()}
-				<SaveButton form="remote-host-builds" pending={savingBuilds} />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="remote-host-builds"
-			class="space-y-4 p-5"
-			action="?/updateBuilds"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't save the build limits.",
-					loading: "Saving the build limits",
-					onSettled: () => {
-						savingBuilds = false;
-					},
-					onStart: () => {
-						savingBuilds = true;
-					},
-					success: "Build limits saved.",
-				}),
-			)}
+<PageSection description={buildsIntro} title="Builds">
+	<form
+		id="remote-host-builds"
+		class="flex flex-col gap-6"
+		action="?/updateBuilds"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't save the build limits.",
+				loading: "Saving the build limits",
+				onSettled: () => {
+					savingBuilds = false;
+				},
+				onStart: () => {
+					savingBuilds = true;
+				},
+				success: "Build limits saved.",
+			}),
+		)}
+	>
+		<Field
+			class="sm:max-w-100"
+			for="maxConcurrentBuilds"
+			label="Builds at once"
 		>
-			<div>
-				<Label class="mb-1.5" for="maxConcurrentBuilds">Concurrent builds</Label
-				>
-				<Input
-					id="maxConcurrentBuilds"
-					max={settings.docker.maxBuildConcurrency}
-					min={0}
-					name="maxConcurrentBuilds"
-					placeholder={`${data.buildConcurrency || "No limit"} (instance default)`}
-					type="number"
-					value={data.host.maxConcurrentBuilds ?? ""}
-				/>
-				<p class="mt-1.5 text-xs text-text-subtle">
-					How many git builds run on this server at once, 0 for no limit. Leave
-					blank to follow the default on
-					<a class="underline" href={resolve("settings/docker")}
-						>Settings → Docker</a
-					>.
-				</p>
-			</div>
-			<fieldset class="space-y-2">
-				<legend class="text-sm font-medium">Build resources</legend>
-				<BuildLimitFields
-					capacity={data.capacity}
-					cpuLimit={data.host.buildCpuLimit}
-					cpuName="buildCpuLimit"
-					memoryLimitMb={data.host.buildMemoryLimitMb}
-					memoryName="buildMemoryLimitGb"
-					placeholder={{
-						cpu: `${data.buildCpuLimit || "No limit"} (instance default)`,
-						memory: `${data.buildMemoryLimitMb ? data.buildMemoryLimitMb / 1024 : "No limit"} (instance default)`,
-					}}
-				/>
-				<p class="text-xs text-text-subtle">
-					What every build on this server shares at once, 0 for no limit, memory
-					at least {settings.docker.minBuildMemoryLimitMb / 1024} GB. Leave blank
-					to follow the default. Buildpacks builds (Heroku, Paketo) aren't capped.
-				</p>
-			</fieldset>
-		</form>
-	</section>
+			<Input
+				id="maxConcurrentBuilds"
+				max={settings.docker.maxBuildConcurrency}
+				min={0}
+				name="maxConcurrentBuilds"
+				placeholder={`${data.buildConcurrency || "No limit"} (default)`}
+				type="number"
+				value={data.host.maxConcurrentBuilds ?? ""}
+			/>
+		</Field>
+		<BuildLimitFields
+			capacity={data.capacity}
+			cpuLimit={data.host.buildCpuLimit}
+			cpuName="buildCpuLimit"
+			memoryLimitMb={data.host.buildMemoryLimitMb}
+			memoryName="buildMemoryLimitGb"
+			placeholder={{
+				cpu: `${data.buildCpuLimit || "No limit"} (default)`,
+				memory: `${data.buildMemoryLimitMb ? data.buildMemoryLimitMb / 1024 : "No limit"} (default)`,
+			}}
+		/>
+	</form>
+	<div>
+		<SaveButton
+			form="remote-host-builds"
+			label="Save changes"
+			pending={savingBuilds}
+		/>
+	</div>
+</PageSection>
 
-	<div class="rounded-md border border-red-500/30 bg-red-500/5 p-5">
-		<h2 class="eyebrow">Danger zone</h2>
-		<p class="mt-1 text-xs text-text-muted">
-			Services deployed to this host keep running there : they just won't be
-			manageable from here anymore.
-		</p>
-		<form
-			class="mt-3"
-			action="?/delete"
-			method="POST"
-			bind:this={deleteForm}
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't delete the host.",
-					loading: "Deleting the host",
-					success: "Remote host deleted.",
-				}),
-			)}
+{#snippet buildsIntro()}
+	What every build here shares. 0 is no limit, empty follows the default in
+	<a
+		class="text-accent font-semibold hover:underline"
+		href={resolve("settings/docker")}>Settings, Docker</a
+	>. Memory is at least {settings.docker.minBuildMemoryLimitMb / 1024} GB, and Buildpacks
+	builds aren't capped.
+{/snippet}
+
+<PageSection class="gap-2" title="Danger zone">
+	<form
+		action="?/delete"
+		method="POST"
+		bind:this={deleteForm}
+		{@attach enhanced(
+			enhanceToast({
+				error: "Couldn't delete the host.",
+				loading: "Deleting the host",
+				success: "Remote host deleted.",
+			}),
+		)}
+	>
+		<ActionRow
+			description="What runs on it keeps running, you just can't manage it from here anymore."
+			title="Delete this host"
 		>
 			<Button
 				onclick={() => {
@@ -261,17 +193,16 @@
 				type="button"
 				variant="destructive"
 			>
-				<Trash2 class="size-4" />
-				Delete this host
+				Delete
 			</Button>
-		</form>
-	</div>
-</div>
+		</ActionRow>
+	</form>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={deleteDialogOpen}
 	confirmLabel="Delete"
-	description={`Delete "${data.host.name}"? Services deployed to it keep running there : they just won't be manageable from here anymore.`}
+	description="What runs on it keeps running, you just can't manage it from here anymore."
 	onConfirm={() => deleteForm?.requestSubmit()}
-	title="Delete remote host"
+	title={`Delete ${data.host.name}?`}
 />

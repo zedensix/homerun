@@ -5,72 +5,89 @@
 	import { onMount } from "svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList from "#lib/components/entity/list.svelte";
-	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import MobileList from "#lib/components/operations/mobile-list.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
 	import { title } from "#lib/store/title.js";
-	import { ViewMode } from "#lib/view/mode.svelte.js";
+	import { timeAgo } from "#lib/ui/formatting.js";
+	import { workstationSource } from "#lib/workstation/rows.js";
 
 	const { data } = $props();
 
-	onMount(() => title.set("Workstation Presets"));
-
-	const view = new ViewMode("workstation-presets");
+	onMount(() => title.set("Workstation presets"));
 
 	const rows = $derived(
 		data.presets.map((preset) => ({
+			changed: timeAgo(preset.updatedAt),
+			detail: preset.description,
 			href: resolve("/(protected)/workstations/presets/[presetId]", {
 				presetId: preset.id,
 			}),
 			id: preset.id,
-			subtitle:
-				preset.description ??
-				[preset.image, preset.gitUrl].filter(Boolean).join(" · "),
-			title: preset.name,
+			name: preset.name,
+			source: workstationSource(preset),
+			use: `${resolve("workstations/new")}?preset=${encodeURIComponent(preset.id)}`,
 		})),
 	);
 </script>
 
-{#snippet media()}
-	<div
-		class="bg-accent/10 text-accent flex size-10 shrink-0 items-center justify-center rounded-md"
+<div class="page">
+	<PageHeader
+		description="Saved settings to start a workstation from."
+		title="Presets"
 	>
-		<Layers class="size-5" />
-	</div>
-{/snippet}
-
-<div class="p-5 md:p-6">
-	<div
-		class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
-	>
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-				Workstation Presets
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				Saved settings to start a new workstation from. Only you see yours.
-			</p>
-		</div>
-
-		<div class="flex items-center gap-2">
-			{#if data.presets.length > 0}
-				<ViewModeToggle {view} />
-			{/if}
+		{#snippet actions()}
 			<Button href={resolve("workstations/presets/new")}
-				><Plus class="size-4" />New Preset</Button
+				><Plus class="size-4" />New preset</Button
 			>
-		</div>
-	</div>
+		{/snippet}
+	</PageHeader>
 
-	{#if data.presets.length === 0}
+	{#if rows.length === 0}
 		<EmptyState
 			icon={Layers}
 			subtitle="Save a workstation's settings as a preset from its Settings tab, or make one here."
 			title="No presets yet"
-			><Button href={resolve("workstations/presets/new")}
-				><Plus class="size-4" />Create your first preset</Button
-			></EmptyState
-		>
+		/>
 	{:else}
-		<EntityList items={rows} {media} {view} />
+		<TableFrame class="max-md:hidden" label="Presets">
+			<thead>
+				<tr>
+					<th class="w-[40%]" scope="col">Name</th>
+					<th class="w-[30%]" scope="col">Starts with</th>
+					<th class="w-[16%]" scope="col">Changed</th>
+					<th class="w-[14%]" scope="col"
+						><span class="sr-only">Actions</span></th
+					>
+				</tr>
+			</thead>
+			<tbody>
+				{#each rows as preset (preset.id)}
+					<tr data-row>
+						<th scope="row">
+							<TableName
+								name={preset.name}
+								detail={preset.detail}
+								href={preset.href}
+							>
+								{#snippet mark()}<Mark name={preset.name} />{/snippet}
+							</TableName>
+						</th>
+						<td>{preset.source}</td>
+						<td>{preset.changed}</td>
+						<td class="text-right!">
+							<Button
+								aria-label="Use {preset.name}"
+								href={preset.use}
+								variant="outline">Use</Button
+							>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</TableFrame>
+		<MobileList items={rows} />
 	{/if}
 </div>

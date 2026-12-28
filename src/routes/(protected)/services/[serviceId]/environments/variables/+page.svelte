@@ -1,43 +1,41 @@
 <script lang="ts">
-	import { FileText, SlidersHorizontal } from "@lucide/svelte";
 	import { Textarea } from "@zedensix/ui/textarea";
 	import { onMount } from "svelte";
 
 	import EnvVarsEditor from "#lib/components/env/vars-editor.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsField from "#lib/components/settings/field.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import { title } from "#lib/store/title.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
+	import LinkedServices from "./linked-services.svelte";
+
 	const { data, form } = $props();
 	const svc = $derived(data.service);
 
-	onMount(() => title.set(`${data.serviceLabel} · Environment Variables`));
+	onMount(() => title.set(`${data.serviceLabel} · Environment`));
 
 	let submitting = $state(false);
 	let savingEnvFiles = $state(false);
 </script>
 
-<div class="space-y-6">
-	<section class="rounded-md panel">
-		<PanelHeader
-			description={svc.buildSource === "git"
-				? "Changes take effect on the next deploy : hit Redeploy on Overview after saving. The lock marks a value secret: it's hidden here and always redacted for AI agents, whatever its name. The hammer marks it build-time: it's also passed to the build, as a build arg for a Dockerfile (declare it with ARG) or Bake, and as build env for Nixpacks, Railpack and buildpacks."
-				: "Changes take effect on the next deploy : hit Redeploy on Overview after saving. The lock marks a value secret: it's hidden here and always redacted for AI agents, whatever its name."}
-			icon={SlidersHorizontal}
-			title="Environment variables"
-		>
-			{#snippet trailing()}
-				<SaveButton form="env-vars" pending={submitting} />
-			{/snippet}
-		</PanelHeader>
+{#snippet filesDescription()}
+	<code>.env</code> files on this host, read at every deploy. The variables above
+	win over them, and one that can't be read fails the deploy.
+{/snippet}
 
-		<form
+<div class="flex flex-col gap-12">
+	<PageSection
+		class="gap-7"
+		description="Changes apply on the next deploy."
+		title="Environment variables"
+	>
+		<SettingsForm
 			id="env-vars"
 			action="?/update"
-			class="space-y-2.5 p-5"
-			method="POST"
+			disabled={submitting}
 			{@attach enhanced(
 				enhanceToast({
 					error: "Couldn't save.",
@@ -52,50 +50,31 @@
 				}),
 			)}
 		>
-			<EnvVarsEditor
-				buildEnvKeys={svc.buildSource === "git" ? svc.buildEnvKeys : undefined}
-				envVars={svc.envVars ?? {}}
-				secretEnvKeys={svc.secretEnvKeys}
-			/>
-		</form>
-	</section>
-
-	<section class="panel rounded-md">
-		<PanelHeader icon={FileText} title="Env files">
-			{#snippet description()}
-				<code>.env</code> files on this host, read at every deploy. Variables above
-				win over a file's, and a later file wins over an earlier one. A file that
-				can't be read fails the deploy.
-			{/snippet}
-			{#snippet trailing()}
-				{#if data.hostAccess}
-					<SaveButton form="env-files" pending={savingEnvFiles} />
-				{/if}
-			{/snippet}
-		</PanelHeader>
-
-		{#if !data.hostAccess}
-			<div class="space-y-2 p-5 text-xs">
-				{#if (svc.envFiles ?? []).length > 0}
-					<ul class="text-text font-mono">
-						{#each svc.envFiles ?? [] as path (path)}
-							<li>{path}</li>
-						{/each}
-					</ul>
-				{:else}
-					<p class="text-text-muted">No env files.</p>
-				{/if}
-				<p class="text-text-subtle">
-					Changing env files needs write access to System : they're read from
-					the host.
+			<div class="flex flex-col gap-2.5">
+				<EnvVarsEditor
+					buildEnvKeys={svc.buildSource === "git"
+						? svc.buildEnvKeys
+						: undefined}
+					envVars={svc.envVars ?? {}}
+					secretEnvKeys={svc.secretEnvKeys}
+				/>
+				<p class="text-text-subtle mt-1 text-xs">
+					The lock hides a value here and from AI agents.
+					{#if svc.buildSource === "git"}
+						The hammer also passes it to the build, a Dockerfile reads it with
+						<code>ARG</code>.
+					{/if}
 				</p>
 			</div>
-		{:else}
-			<form
+		</SettingsForm>
+	</PageSection>
+
+	<PageSection class="gap-7" description={filesDescription} title="Env files">
+		{#if data.hostAccess}
+			<SettingsForm
 				id="env-files"
 				action="?/updateEnvFiles"
-				class="space-y-3 p-5"
-				method="POST"
+				disabled={savingEnvFiles}
 				{@attach enhanced(
 					enhanceToast({
 						error: "Couldn't save the env files.",
@@ -110,18 +89,40 @@
 					}),
 				)}
 			>
-				<Textarea
-					class="min-h-20 font-mono text-xs"
-					aria-label="Env file paths"
-					name="envFiles"
-					placeholder="/opt/my-app/.env"
-					value={(svc.envFiles ?? []).join("\n")}
-				/>
-				<p class="text-text-subtle text-xs">One absolute path per line.</p>
-				{#if form?.envFilesError}
-					<p class="text-xs text-red-500">{form.envFilesError}</p>
-				{/if}
-			</form>
+				<SettingsField
+					error={form?.envFilesError}
+					for="envFiles"
+					hint="One absolute path per line, a later file wins over an earlier one"
+					label="Paths"
+				>
+					<Textarea
+						class="min-h-20 font-mono"
+						id="envFiles"
+						name="envFiles"
+						placeholder="/opt/my-app/.env"
+						value={(svc.envFiles ?? []).join("\n")}
+					/>
+				</SettingsField>
+			</SettingsForm>
+		{:else}
+			<div class="flex flex-col gap-1.5">
+				{#each svc.envFiles ?? [] as path (path)}
+					<code class="text-text">{path}</code>
+				{:else}
+					<p>No env files.</p>
+				{/each}
+				<p class="text-text-subtle text-xs">
+					Changing them needs write access to System, since they're read from
+					the host.
+				</p>
+			</div>
 		{/if}
-	</section>
+	</PageSection>
+
+	<LinkedServices
+		dependsOn={data.dependsOn}
+		name={svc.name}
+		serviceId={svc.id}
+		usedBy={data.usedBy}
+	/>
 </div>

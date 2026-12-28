@@ -203,8 +203,8 @@ describe("UpdateBlockers", () => {
 		expect(container.querySelectorAll("li")).toHaveLength(2);
 		expect(getByText("Stuck")).toBeTruthy();
 		expect(getByText("web").getAttribute("href")).toBe("/services/svc-1");
-		expect(container.textContent).toContain("started 10m ago");
-		expect(container.textContent).toContain("last heartbeat 5m ago");
+		expect(container.textContent).toContain("started 10 min ago");
+		expect(container.textContent).toContain("last heartbeat 5 min ago");
 		expect(container.textContent).toContain("queued");
 		unmount();
 	});

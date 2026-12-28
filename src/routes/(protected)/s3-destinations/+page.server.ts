@@ -1,10 +1,12 @@
 import { fail } from "@sveltejs/kit";
 
 import { S3DestinationDTO } from "#lib/dto/s3-destination-dto.js";
+import { StorageVolumeDTO } from "#lib/dto/storage-volume-dto.js";
 import { BASE_SORTS, sortKeysOf } from "#lib/list/sorts.js";
 import { Logger } from "#lib/logger.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
+import { backupSummary } from "#lib/services/backup/summary.js";
 
 const logger = new Logger("S3Destinations");
 
@@ -15,7 +17,11 @@ export const load = async ({ parent, url }) => {
 		{ sortKeys: sortKeysOf(BASE_SORTS) },
 		preferences.perPage,
 	);
-	const paged = await S3DestinationDTO.listPaged(query);
+	const [paged, volumes, summary] = await Promise.all([
+		S3DestinationDTO.listPaged(query),
+		StorageVolumeDTO.list(),
+		backupSummary(),
+	]);
 	return {
 		destinations: paged.items.map((destination) => {
 			const {
@@ -23,11 +29,18 @@ export const load = async ({ parent, url }) => {
 				secretAccessKeyEnc: _secret,
 				...row
 			} = destination.toJSON();
-			return { ...row, capacity: destination.capacity };
+			return {
+				...row,
+				capacity: destination.capacity,
+				volumeCount: volumes.filter(
+					(volume) => volume.s3DestinationId === destination.id,
+				).length,
+			};
 		}),
 		filtered: query.active,
 		page: paged.page,
 		perPage: paged.perPage,
+		summary,
 		total: paged.total,
 	};
 };

@@ -2,11 +2,12 @@
 
 A deployed service can require a login before anyone reaches it. Turn on
 **Require login to access this app** on the service's **Security** tab, under
-Login wall, or in the deploy wizard's Networking step. Turning it on in the
-wizard enables the built-in Homerun login as the sign-in method; add OAuth
-providers or an allow-list on the Security tab afterwards.
+Login wall, or under **Networking** on the new service form (**Require
+sign-in**). Turning it on there enables the built-in Homerun login as the
+sign-in method; add OAuth providers or an allow-list on the Security page
+afterwards.
 
-![A service's Security tab with the login wall on and its sign-in methods picked](images/login-wall-section.webp)
+![A service's Security page with the login wall on and its sign-in methods picked](images/login-wall-section.webp)
 
 **How it works.** Traefik's forwardAuth middleware asks Homerun about every
 request to that hostname. A visitor without a valid session for that app is
@@ -62,10 +63,10 @@ for people already signed in to that app.
 
 ![The login wall's Users, Emails and Groups / roles lists](images/login-wall-allowed.webp)
 
-Every service with its wall on is listed under **Authentication → Protected
+Every service with its wall on is listed under **Settings → Sign-in → Protected
 apps**, with the sign-in methods it accepts.
 
-![Authentication → Protected apps, listing each walled service and its methods](images/login-wall-protected-apps.webp)
+![Sign-in → Protected apps, listing each walled service and its methods](images/login-wall-protected-apps.webp)
 
 **Turning the wall on or off redeploys the service**, which Homerun starts for
 you when you save (on swarm that's a rolling update, so the app stays up). Only
@@ -74,7 +75,7 @@ service is served by Traefik directly, costs Homerun nothing per request, and
 keeps working while Homerun itself is down. Changing who's allowed, with the
 wall already on, still applies immediately.
 
-**Covering only some paths.** Under **Login wall paths** on the Security tab,
+**Covering only some paths.** Under **Login wall paths** on the Security page,
 **Covers** picks **Every path** (the default), **Only these paths** (say
 `/admin`, leaving the rest of the site public) or **Every path except these**
 (say `/api` and `/health`, for a public API or a health check behind an
@@ -95,8 +96,8 @@ Homerun role (`admin`, `developer`, `viewer` for read-only, `custom`, or
 `admin` without an identity provider at all.
 
 **Sharing an app with someone who shouldn't see the dashboard.** Create them on
-`/users` with the **App access only** role, then pick them under **Users** on
-the app's Security tab (every account is listed there, with its role). Allow
+`/users` with the **Apps only** role, then pick them under **Users** on the
+app's Security page (every account is listed there, with its role). Allow
 **Emailed code** on the app too if they shouldn't need a password: they then
 sign in with a code sent to their address. They sign in through the wall like
 anyone else, but Homerun itself refuses them everywhere else, and opening the
@@ -107,12 +108,12 @@ empty lets **any** signed-in account through, app-access accounts included.
 **Letting CI through: service accounts.** A CI job running end-to-end tests
 against an app or a pull request preview behind the wall shouldn't borrow a
 person's API key, whose permissions cover the whole instance. Create a **service
-account** under Administration → IAM → **Service accounts** instead (or
+account** under **Settings → People → Service accounts** instead (or
 `homerun service-accounts create`, the REST API, or the Terraform
 `homerun_service_account` resource), mint it an API key on its **API keys** tab
 (`homerun service-accounts keys create <id>`, shown once), and tick it under
-**Users** on the app's Security tab or the Previews access policy, or put its id
-in `auth_allowed_user_ids` / `preview_auth_allowed_user_ids`.
+**Users** on the app's Security page or the Previews access policy, or put its
+id in `auth_allowed_user_ids` / `preview_auth_allowed_user_ids`.
 
 A service account has no sign-in method at all: no password, no emailed code or
 link, no passkey, no OAuth. It can never open a dashboard session, and no code

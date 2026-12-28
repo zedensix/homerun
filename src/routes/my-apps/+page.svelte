@@ -1,13 +1,6 @@
 <script lang="ts">
 	import { refreshAll } from "$app/navigation";
-	import {
-		AppWindow,
-		ExternalLink,
-		Fingerprint,
-		KeyRound,
-		LogOut,
-		Smartphone,
-	} from "@lucide/svelte";
+	import { AppWindow, ExternalLink, LogOut } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
@@ -41,32 +34,24 @@
 	}
 </script>
 
-<AuthShell
-	eyebrow="Signed in"
-	heading="Your apps"
-	subheading="You're signed in. Your account can only open the apps shared with you:"
->
-	<div class="space-y-6">
-		<p class="text-text-muted text-xs">
-			Signed in as <span class="text-text font-medium">{data.email}</span>
-		</p>
-
+<AuthShell heading="Your apps" subheading="Signed in as {data.email}.">
+	<div class="flex flex-col gap-8">
 		{#if data.apps.length === 0}
-			<p class="text-text-muted text-sm">
+			<p class="text-text-muted">
 				Nothing is shared with you yet. Ask whoever runs this Homerun to let you
 				through an app's login wall.
 			</p>
 		{:else}
-			<ul class="space-y-2">
+			<ul class="border-border border-t">
 				{#each data.apps as app (app.id)}
 					<li>
 						<a
-							class="border-border hover:bg-surface-2 flex items-center gap-3 rounded-md border px-3 py-2.5"
+							class="border-border hover:bg-surface-2 flex items-center gap-3 border-b py-3"
 							href={app.url}
 						>
 							<AppWindow class="text-text-muted size-4 shrink-0" />
 							<span class="min-w-0 flex-1">
-								<span class="text-text block truncate text-sm font-medium">
+								<span class="text-text block truncate font-semibold">
 									{app.name}
 								</span>
 								{#if app.canary}
@@ -94,31 +79,22 @@
 		{/if}
 
 		{#if !data.hasPassword}
-			<section class="border-border space-y-3 border-t pt-5">
-				<h2 class="text-text flex items-center gap-2 text-sm font-semibold">
-					<KeyRound class="size-4" />
-					Password
-				</h2>
+			<section class="flex flex-col gap-4">
+				<h2 class="section-title">Password</h2>
 				<SetPasswordPanel email={data.email} emailEnabled={data.smtpEnabled} />
 			</section>
 		{/if}
 
-		<section class="border-border space-y-3 border-t pt-5">
-			<h2 class="text-text flex items-center gap-2 text-sm font-semibold">
-				<Smartphone class="size-4" />
-				Two-factor authentication
-			</h2>
+		<section class="flex flex-col gap-4">
+			<h2 class="section-title">Two-factor authentication</h2>
 			<TwoFactorPanel
 				enabled={data.twoFactorEnabled}
 				hasPassword={data.hasPassword}
 			/>
 		</section>
 
-		<section class="space-y-3">
-			<h2 class="text-text flex items-center gap-2 text-sm font-semibold">
-				<Fingerprint class="size-4" />
-				Passkeys
-			</h2>
+		<section class="flex flex-col gap-4">
+			<h2 class="section-title">Passkeys</h2>
 			<PasskeyPanel passkeys={data.passkeys} />
 		</section>
 	</div>

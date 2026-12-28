@@ -1,48 +1,47 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ShieldCheck, Siren, Users } from "@lucide/svelte";
+	import { page } from "$app/state";
+	import { ShieldCheck } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import { onMount } from "svelte";
 
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import SectionNav from "#lib/components/section-nav.svelte";
+	import BlockedNav from "#lib/components/monitoring/blocked-nav.svelte";
+	import { title } from "#lib/store/title.js";
 
 	const { children, data } = $props();
 
-	const sections = [
-		{
-			href: resolve("/(protected)/monitoring/crowdsec"),
-			icon: ShieldCheck,
-			label: "Decisions",
-		},
-		{
-			href: resolve("/(protected)/monitoring/crowdsec/alerts"),
-			icon: Siren,
-			label: "Alerts",
-		},
-		{
-			href: resolve("/(protected)/monitoring/crowdsec/blocklist"),
-			icon: Users,
-			label: "Community blocklist",
-		},
-	];
+	const creating = $derived(
+		page.route.id === "/(protected)/monitoring/crowdsec/new",
+	);
+
+	onMount(() => title.set("Monitoring · CrowdSec"));
 </script>
 
-{#if data.crowdsecConfigured}
-	<SectionNav hubLabel="CrowdSec" label="CrowdSec sections" {sections}>
-		{@render children()}
-	</SectionNav>
-{:else}
+{#snippet setup()}
 	<EmptyState
 		icon={ShieldCheck}
-		subtitle="Connect a CrowdSec Local API under Settings → IP bans to see and manage its decisions here."
+		subtitle="Connect a CrowdSec Local API to see and manage its decisions here."
 		title="CrowdSec isn't set up"
 	>
-		<Button
-			href={resolve("/(protected)/settings/ip-bans")}
-			size="sm"
-			variant="outline"
-		>
+		<Button href={resolve("/(protected)/settings/ip-bans")} variant="outline">
 			Set it up
 		</Button>
 	</EmptyState>
+{/snippet}
+
+{#if creating}
+	{#if data.crowdsecConfigured}
+		{@render children()}
+	{:else}
+		<div class="page">{@render setup()}</div>
+	{/if}
+{:else}
+	<BlockedNav crowdsec={data.crowdsecConfigured}>
+		{#if data.crowdsecConfigured}
+			{@render children()}
+		{:else}
+			{@render setup()}
+		{/if}
+	</BlockedNav>
 {/if}

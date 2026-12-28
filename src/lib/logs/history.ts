@@ -44,6 +44,8 @@ export interface LogHistoryLine {
 export interface LogHistoryQuery {
 	before: LogCursor | null;
 	deploymentId: string | null;
+	/** Only the lines that read as errors (see `isErrorLine`). */
+	errors: boolean;
 	from: Date | null;
 	instance: string | null;
 	limit: number;
@@ -71,6 +73,7 @@ const CURSOR_PATTERN =
 /** The search form's values as the URL carried them, for a log history page to fill its form back in with. */
 export interface LogHistoryFilters {
 	deploymentId: string;
+	errors: boolean;
 	from: string;
 	instance: string;
 	paged: boolean;
@@ -152,6 +155,15 @@ function parseWindow(
 	return { from: span === null ? null : new Date(now.getTime() - span), to };
 }
 
+/** The `level` parameter: `error` keeps the lines that read as errors. */
+function parseErrors(params: URLSearchParams): boolean {
+	const raw = params.get("level");
+	if (raw && raw !== "error") {
+		throw new Error("level can only be error.");
+	}
+	return raw === "error";
+}
+
 /** The `stream` parameter, null for both. */
 function parseStream(params: URLSearchParams): LogStream | null {
 	const raw = params.get("stream");
@@ -168,9 +180,9 @@ function parseStream(params: URLSearchParams): LogStream | null {
  * Reads a history query out of URL parameters: `q` (with `regex=true`, or
  * `on` from a checkbox, for a case-insensitive POSIX regex instead of a
  * substring), `from`/`to` or a `range` preset counted back from `now`,
- * `deploymentId`, `instance`, `stream`, `limit` and the `before` cursor.
+ * `deploymentId`, `instance`, `level=error`, `stream`, `limit` and the `before` cursor.
  *
- * @throws When `limit`, a date, `range`, `stream` or `before` is malformed,
+ * @throws When `limit`, a date, `level`, `range`, `stream` or `before` is malformed,
  *   with a message fit to show the caller.
  */
 export function parseLogHistoryQuery(
@@ -187,6 +199,7 @@ export function parseLogHistoryQuery(
 	return {
 		before,
 		deploymentId: params.get("deploymentId") || null,
+		errors: parseErrors(params),
 		instance: params.get("instance") || null,
 		limit: parseLimit(params),
 		q: (params.get("q") ?? "").trim(),
@@ -221,4 +234,12 @@ export function formatLogLines(lines: LogHistoryLine[]): string {
 		.toReversed()
 		.map((line) => `${line.time} [${line.instance}] ${line.line}\n`)
 		.join("");
+}
+
+const ERROR_LINE =
+	/(^|[^\p{L}\p{N}_]|\[[0-9;]*m)(error|fatal|panic|exception|critical)([^\p{L}\p{N}_]|$)/iu;
+
+/** Whether a line reports an error, by the same words the stored lines are searched with. */
+export function isErrorLine(line: string): boolean {
+	return ERROR_LINE.test(line);
 }

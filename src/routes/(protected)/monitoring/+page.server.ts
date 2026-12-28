@@ -6,7 +6,8 @@ import { monitoringRequest } from "#lib/server/monitoring/request.js";
 import { MonitoringService } from "#lib/services/monitoring.service.js";
 
 export const load = async ({ cookies, url }) => {
-	const { range, zone } = monitoringRequest(url, cookies);
+	const { range: requested, zone } = monitoringRequest(url, cookies);
+	const range = url.searchParams.has("range") ? requested : "day";
 	const services = await ServiceDTO.listWithStackNames();
 	const serviceIds = services.map(({ service }) => service.id);
 	const [monitoring, breakdown] = await Promise.all([

@@ -1,9 +1,12 @@
 <script lang="ts">
-	import { Eraser, HardDrive } from "@lucide/svelte";
-	import { Button } from "@zedensix/ui/button";
+	import { Eraser } from "@lucide/svelte";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import Meter from "#lib/components/meter.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import type { MailFolder, MailQuota } from "#lib/mail/doveadm.js";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { formatBytes } from "#lib/ui/formatting.js";
@@ -42,57 +45,29 @@
 	}
 </script>
 
-<section class="panel mb-6 rounded-md">
-	<PanelHeader
-		description={contents
-			? "What the mailbox holds, as Dovecot counts it."
-			: "Shown once the mail server runs and the mailbox has received something."}
-		icon={HardDrive}
-		title="Storage"
-	/>
+<PageSection
+	description={contents
+		? `${totalMessages} messages, ${totalUnseen} unread.`
+		: "Shown once the mail server runs and something was received."}
+	title="Storage"
+>
+	{#snippet action()}
+		{#if contents && percent === null}
+			<span class="text-text-muted"
+				>{formatBytes(contents.quota.usedBytes)} used</span
+			>
+		{/if}
+	{/snippet}
 	{#if contents}
-		<div class="space-y-4 px-5 py-4">
-			<dl class="grid gap-3 text-sm sm:grid-cols-4">
-				<div>
-					<dt class="text-text-muted text-xs">Used</dt>
-					<dd class="text-text mt-0.5">
-						{formatBytes(contents.quota.usedBytes)}
-						{#if contents.quota.limitBytes}
-							<span class="text-text-muted">
-								of {formatBytes(contents.quota.limitBytes)}</span
-							>
-						{/if}
-					</dd>
-				</div>
-				<div>
-					<dt class="text-text-muted text-xs">Messages</dt>
-					<dd class="text-text mt-0.5">{totalMessages}</dd>
-				</div>
-				<div>
-					<dt class="text-text-muted text-xs">Unread</dt>
-					<dd class="text-text mt-0.5">{totalUnseen}</dd>
-				</div>
-				<div>
-					<dt class="text-text-muted text-xs">Folders</dt>
-					<dd class="text-text mt-0.5">{contents.folders.length}</dd>
-				</div>
-			</dl>
-			{#if percent !== null}
-				<div
-					class="bg-surface-2 h-2 overflow-hidden rounded-full"
-					title="{percent}% of the quota"
-				>
-					<div
-						class="h-full rounded-full {percent >= 95
-							? 'bg-red-500'
-							: percent >= 80
-								? 'bg-amber-500'
-								: 'bg-accent'}"
-						style="width: {percent}%"
-					></div>
-				</div>
-			{/if}
-		</div>
+		{#if percent !== null && contents.quota.limitBytes}
+			<Meter
+				label="Space used"
+				{percent}
+				value="{formatBytes(contents.quota.usedBytes)} of {formatBytes(
+					contents.quota.limitBytes,
+				)}"
+			/>
+		{/if}
 		<form
 			action="?/emptyFolder"
 			method="POST"
@@ -110,41 +85,44 @@
 		>
 			<input name="folder" type="hidden" value={pendingFolder} />
 		</form>
-		<table class="w-full text-sm">
+		<TableFrame label="Folders" minWidth="30rem">
 			<thead>
-				<tr class="text-text-muted border-border border-y text-left text-xs">
-					<th class="px-5 py-2 font-medium">Folder</th>
-					<th class="px-3 py-2 text-right font-medium">Messages</th>
-					<th class="px-3 py-2 text-right font-medium">Unread</th>
-					<th class="px-3 py-2 text-right font-medium">Size</th>
-					<th class="px-5 py-2"></th>
+				<tr>
+					<th class="w-[40%]" scope="col">Folder</th>
+					<th class="w-[18%]" scope="col">Messages</th>
+					<th class="w-[16%]" scope="col">Unread</th>
+					<th class="w-[16%]" scope="col">Size</th>
+					<th class="w-[10%]" scope="col"
+						><span class="sr-only">Actions</span></th
+					>
 				</tr>
 			</thead>
-			<tbody class="divide-border divide-y">
+			<tbody>
 				{#each contents.folders as folder (folder.name)}
-					<tr>
-						<td class="text-text px-5 py-2 font-mono text-xs">{folder.name}</td>
-						<td class="text-text px-3 py-2 text-right">{folder.messages}</td>
-						<td class="text-text px-3 py-2 text-right">{folder.unseen}</td>
-						<td class="text-text px-3 py-2 text-right"
-							>{formatBytes(folder.sizeBytes)}</td
-						>
-						<td class="px-5 py-2 text-right">
-							<Button
+					<tr data-row>
+						<th class="text-text font-semibold" scope="row">{folder.name}</th>
+						<td>{folder.messages}</td>
+						<td>{folder.unseen}</td>
+						<td>{formatBytes(folder.sizeBytes)}</td>
+						<td>
+							<RowMenu
 								disabled={folder.messages === 0}
-								onclick={() => requestEmpty(folder.name)}
-								size="icon-sm"
-								title="Empty {folder.name}"
-								type="button"
-								variant="ghost"><Eraser class="size-4" /></Button
+								label="Actions for {folder.name}"
 							>
+								<DropdownMenu.Item
+									onSelect={() => requestEmpty(folder.name)}
+									variant="destructive"
+								>
+									<Eraser class="size-4" />Empty
+								</DropdownMenu.Item>
+							</RowMenu>
 						</td>
 					</tr>
 				{/each}
 			</tbody>
-		</table>
+		</TableFrame>
 	{/if}
-</section>
+</PageSection>
 
 <ConfirmDialog
 	bind:open={emptyDialogOpen}

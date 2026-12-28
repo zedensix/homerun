@@ -1,46 +1,59 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ExternalLink, LockKeyhole } from "@lucide/svelte";
+	import { LockKeyhole } from "@lucide/svelte";
+
+	import EmptyState from "#lib/components/empty-state.svelte";
+	import Mark from "#lib/components/mark.svelte";
+	import SignInShell from "#lib/components/settings/sign-in-shell.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
 
 	const { data } = $props();
 </script>
 
-<div class="space-y-6">
-	<section class="panel rounded-md">
-		<div class="border-border border-b px-5 py-4">
-			<h2 class="eyebrow">Protected apps</h2>
-			<p class="text-text-muted text-xs">
-				Services with "Require login" turned on. Which methods each one accepts,
-				and who's allowed through, is configured on that service's Security tab.
-			</p>
-		</div>
-		{#if data.gatedServices.length === 0}
-			<p class="text-text-muted p-5 text-sm">
-				No app is behind the login wall yet. Turn on "Require login" on a
-				service's Security tab to add one.
-			</p>
-		{:else}
-			<div class="divide-border divide-y">
+<SignInShell active="protected">
+	<p class="text-text-muted">
+		These apps ask people to sign in first. Who gets in is on each app's
+		Security tab.
+	</p>
+	{#if data.gatedServices.length === 0}
+		<EmptyState
+			icon={LockKeyhole}
+			subtitle="Turn on Require login on a service's Security tab."
+			title="No protected apps yet"
+		/>
+	{:else}
+		<TableFrame label="Protected apps" minWidth="24rem">
+			<thead>
+				<tr>
+					<th class="w-[45%]">App</th>
+					<th>Sign in with</th>
+				</tr>
+			</thead>
+			<tbody>
 				{#each data.gatedServices as svc (svc.id)}
-					<a
-						class="hover:bg-surface-2 flex items-center gap-3 px-5 py-3"
-						href="{resolve('services')}/{svc.id}/security"
-					>
-						<LockKeyhole class="text-accent size-4 shrink-0" />
-						<div class="min-w-0 flex-1">
-							<p class="text-text truncate text-sm font-medium">{svc.name}</p>
-							<p class="text-text-subtle truncate text-xs">
-								{#if svc.methods.length === 0}
-									no sign-in method picked yet : nobody can get in
-								{:else}
-									{svc.methods.join(", ")}
-								{/if}
-							</p>
-						</div>
-						<ExternalLink class="text-text-subtle size-3.5 shrink-0" />
-					</a>
+					<tr data-row>
+						<th scope="row">
+							<TableName
+								href={resolve("/(protected)/services/[serviceId]/security", {
+									serviceId: svc.id,
+								})}
+								name={svc.name}
+							>
+								{#snippet mark()}<Mark
+										icon={svc.icon}
+										name={svc.name}
+									/>{/snippet}
+							</TableName>
+						</th>
+						{#if svc.methods.length === 0}
+							<td class="text-bad!">Nothing picked, nobody can get in</td>
+						{:else}
+							<td>{svc.methods.join(", ")}</td>
+						{/if}
+					</tr>
 				{/each}
-			</div>
-		{/if}
-	</section>
-</div>
+			</tbody>
+		</TableFrame>
+	{/if}
+</SignInShell>

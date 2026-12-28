@@ -40,13 +40,13 @@ its holder's own included, so it's an admin in all but name.
 
 The roles are presets of those permissions:
 
-| Role            | What it holds                                                                                                                                                              |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Admin           | Write on every area                                                                                                                                                        |
-| Developer       | Write on Services, Stacks, Templates, Cron jobs, Redirects, Status pages, Volumes & backups, Build cache and Notification channels; read on Git providers and Remote hosts |
-| Read-only       | Read on the developer's areas                                                                                                                                              |
-| App access only | Nothing: no dashboard at all, see below                                                                                                                                    |
-| Custom          | Exactly the areas you pick for that user, each at Read or Write                                                                                                            |
+| Role      | What it holds                                                                                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin     | Write on every area                                                                                                                                                        |
+| Developer | Write on Services, Stacks, Templates, Cron jobs, Redirects, Status pages, Volumes & backups, Build cache and Notification channels; read on Git providers and Remote hosts |
+| Read-only | Read on the developer's areas                                                                                                                                              |
+| Apps only | Nothing: no dashboard at all, see below                                                                                                                                    |
+| Custom    | Exactly the areas you pick for that user, each at Read or Write                                                                                                            |
 
 A **read-only** account sees what a developer sees but can't change anything:
 every form, button and API call that writes is refused with a message naming the
@@ -56,15 +56,15 @@ is look after their own account: sign out, change their password, manage
 passkeys and two-factor, set preferences, clear their notification bell, create
 API keys (limited to what they can read) and log in the CLI.
 
-**Custom** is for everyone in between. On **Users**, switch the account's role
-to **Custom**, then click the **Permissions** button on its row and pick an
-access level per area, or start from a preset (**Read-only**, **Developer**,
-**CI deploys**, **Infrastructure as code**). Switching to Custom starts from the
-permissions of the role the account had, so you only adjust the difference.
-Invites and direct creation only offer the preset roles; change a new account to
-Custom afterwards.
+**Custom** is for everyone in between. On **Settings → People**, switch the
+account's role to **Custom**, then click the **Permissions** button on its row
+and pick an access level per area, or start from a preset (**Read-only**,
+**Developer**, **CI deploys**, **Infrastructure as code**). Switching to Custom
+starts from the permissions of the role the account had, so you only adjust the
+difference. Invites and direct creation only offer the preset roles; change a
+new account to Custom afterwards.
 
-**App access only** accounts never see the dashboard. They exist so you can let
+**Apps only** accounts never see the dashboard. They exist so you can let
 someone (a client, a friend, the family) through the [login wall](login-wall.md)
 of the apps you choose without giving them anything else. They sign in on the
 normal sign-in page, with a password, passkey, OAuth provider or emailed code
@@ -79,7 +79,7 @@ They can't create or use API keys or log in the CLI, and an API key they held
 under an earlier role stops working. They can still use **Sign in with Homerun**
 apps (see [Sign in with Homerun](sign-in-with-homerun.md)), since that's a login
 for an app, not for Homerun. To share an app with one, tick them under **Users**
-on the app's Security tab, or add `app-user` to its **Groups / roles** to let
+on the app's Security page, or add `app-user` to its **Groups / roles** to let
 every app-access account in.
 
 **The first account created on a fresh instance becomes admin automatically.**
@@ -105,18 +105,18 @@ admin from `/users`:
   `/auth/accept-invite/<token>`, valid for 7 days. The pending list on `/users`
   shows only invites that can still be accepted; an expired one drops off, and
   inviting the same address again replaces it. While emailed codes or links are
-  switched on (Authentication → Sign-in), the invite page lets the person choose
+  switched on (Settings → Sign-in), the invite page lets the person choose
   between **Set a password** and **Emailed codes**: the second creates the
   account with no password at all, and they sign in each time with a code sent
   to their address. They can add a password later, after confirming an emailed
   code (Profile → Security, or **Your apps** for app-access-only accounts).
 
 **Inviting a client to review a pull request preview.** Invite them with the
-**App access only** role, and on the preview's parent service's Security tab
-allow **Emailed code** and tick them under **Users** (previews copy their
-parent's login wall). They accept the invite with **Emailed codes**, open the
-preview link, enter their email, paste the code, and land on the preview; no
-password is ever created.
+**Apps only** role, and on the preview's parent service's Security tab allow
+**Emailed code** and tick them under **Users** (previews copy their parent's
+login wall). They accept the invite with **Emailed codes**, open the preview
+link, enter their email, paste the code, and land on the preview; no password is
+ever created.
 
 Without SMTP configured, `/users` shows a warning: anyone who knows a
 direct-created account's email can beat its real owner to the sign-in page and
@@ -147,7 +147,7 @@ refused with a `403` until the ban is lifted or its expiry passes.
 ## Service accounts
 
 A **service account** is a non-human account for CI and scripts, managed under
-Administration → IAM → **Service accounts** (needs the Users & authentication
+**Settings → People → Service accounts** (needs the Users & authentication
 area), not on `/users`, which doesn't list them. It has no sign-in method at
 all, so it can't open a dashboard session; its API keys, minted on its own page
 and shown once, are its only credential. It holds no permissions by default: its

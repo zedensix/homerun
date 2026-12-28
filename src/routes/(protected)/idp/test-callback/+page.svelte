@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, CircleCheck, CircleX } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { onMount } from "svelte";
 
-	import PanelHeader from "#lib/components/panel-header.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import State from "#lib/components/status/state.svelte";
 	import { title } from "#lib/store/title.js";
 
 	const { data } = $props();
@@ -16,73 +17,51 @@
 	onMount(() => title.set("Test sign-in"));
 </script>
 
-<div class="space-y-6 p-5 md:p-6">
-	<div class="flex flex-wrap items-start justify-between gap-4">
-		<div>
-			<h1 class="text-text text-xl font-semibold">
-				Test sign-in{result.appName ? ` for ${result.appName}` : ""}
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				{passed
-					? "Everything worked: this is what the app receives when you sign in."
-					: "The flow stopped at the step marked below."}
-			</p>
-		</div>
-		{#if result.appId}
-			<Button
-				href={resolve("/(protected)/idp/[appId]", { appId: result.appId })}
-				variant="outline"
-			>
-				<ArrowLeft class="size-4" />
-				Back to the app
-			</Button>
-		{/if}
-	</div>
+{#snippet claims(name: string, value: object)}
+	<PageSection title={name}>
+		<pre
+			class="border-border bg-side overflow-x-auto rounded-xl border p-4 font-mono text-xs">{JSON.stringify(
+				value,
+				null,
+				2,
+			)}</pre>
+	</PageSection>
+{/snippet}
 
-	<section class="panel rounded-md">
-		<ol class="divide-border divide-y">
-			{#each result.steps as step (step.label)}
-				<li class="flex items-start gap-3 px-5 py-3">
-					{#if step.ok}
-						<CircleCheck class="mt-0.5 size-4 shrink-0 text-emerald-500" />
-					{:else}
-						<CircleX class="mt-0.5 size-4 shrink-0 text-red-500" />
-					{/if}
-					<div class="min-w-0">
-						<p class="text-text text-sm font-medium">{step.label}</p>
-						<p class="text-text-muted text-xs wrap-break-word">{step.detail}</p>
-					</div>
-				</li>
-			{/each}
-		</ol>
-	</section>
+<div class="page">
+	<PageHeader
+		description={passed
+			? "Everything worked: this is what the app receives when you sign in."
+			: "It stopped at the step marked below."}
+		title="Test sign-in{result.appName ? ` for ${result.appName}` : ''}"
+	>
+		{#snippet actions()}
+			{#if result.appId}
+				<Button
+					href={resolve("/(protected)/idp/[appId]", { appId: result.appId })}
+					variant="outline">Back to the app</Button
+				>
+			{/if}
+		{/snippet}
+	</PageHeader>
 
-	<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-		{#if result.idTokenClaims}
-			<section class="panel rounded-md">
-				<PanelHeader
-					description="The claims in the ID token the app would get."
-					title="ID token"
+	<ol class="border-border divide-border divide-y border-y">
+		{#each result.steps as step (step.label)}
+			<li class="flex flex-col gap-0.5 py-3.5">
+				<State
+					class={step.ok ? "text-text!" : ""}
+					label={step.label}
+					tone={step.ok ? "ok" : "bad"}
 				/>
-				<pre class="log-output overflow-x-auto rounded-b-md">{JSON.stringify(
-						result.idTokenClaims,
-						null,
-						2,
-					)}</pre>
-			</section>
-		{/if}
-		{#if result.userinfo}
-			<section class="panel rounded-md">
-				<PanelHeader
-					description="What the userinfo endpoint answers with the access token."
-					title="Userinfo"
-				/>
-				<pre class="log-output overflow-x-auto rounded-b-md">{JSON.stringify(
-						result.userinfo,
-						null,
-						2,
-					)}</pre>
-			</section>
-		{/if}
-	</div>
+				<p class="text-text-subtle pl-5.5 text-xs wrap-anywhere">
+					{step.detail}
+				</p>
+			</li>
+		{/each}
+	</ol>
+
+	{#if result.idTokenClaims}
+		{@render claims("ID token", result.idTokenClaims)}
+	{/if}
+	{#if result.userinfo}{@render claims("Userinfo", result.userinfo)}{/if}
 </div>

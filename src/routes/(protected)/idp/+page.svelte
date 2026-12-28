@@ -1,266 +1,177 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import {
-		AppWindow,
-		ChevronDown,
-		Copy,
-		FolderOpen,
-		Plus,
-		Settings as SettingsIcon,
-		Users,
-	} from "@lucide/svelte";
+	import { AppWindow, Plus } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
-	import * as ContextMenu from "@zedensix/ui/context-menu";
-	import { onMount, type Snippet } from "svelte";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
+	import { tick } from "svelte";
 	import { toast } from "svelte-sonner";
 
 	import Alert from "#lib/components/alert.svelte";
-	import CopyBox from "#lib/components/copy/box.svelte";
-	import CopyButton from "#lib/components/copy/button.svelte";
+	import CommandStrip from "#lib/components/command-strip.svelte";
 	import EmptyState from "#lib/components/empty-state.svelte";
-	import EntityList, {
-		type EntityRow,
-	} from "#lib/components/entity/list.svelte";
-	import { labelClass } from "#lib/components/form-styles.js";
-	import OauthAppCredentials from "#lib/components/oauth/app-credentials.svelte";
-	import OauthAppToggle from "#lib/components/oauth/app-toggle.svelte";
-	import ViewModeToggle from "#lib/components/view-mode-toggle.svelte";
-	import { title } from "#lib/store/title.js";
+	import Mark from "#lib/components/mark.svelte";
+	import { providerBrand } from "#lib/components/settings/provider-brand.js";
+	import SignInShell from "#lib/components/settings/sign-in-shell.svelte";
+	import State from "#lib/components/status/state.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import TableName from "#lib/components/table/name.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
+	import { enhanced } from "#lib/ui/enhance.js";
 	import { timeAgo } from "#lib/ui/formatting.js";
-	import { ViewMode } from "#lib/view/mode.svelte.js";
+	import { enhanceToast } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 
 	type App = (typeof data.oauthApps)[number];
 
-	onMount(() => title.set("IDP"));
+	let toggling = $state<App | null>(null);
+	let toggleForm = $state<HTMLFormElement>();
 
-	const view = new ViewMode("idp-apps", "card");
-	let showEndpoints = $state(false);
-
-	const byId = $derived(new Map(data.oauthApps.map((app) => [app.id, app])));
-
-	function appHref(id: string): string {
-		return resolve("/(protected)/idp/[appId]", { appId: id });
-	}
-
-	/** The distinct hosts an app sends people back to, for a one-line summary. */
+	/** The distinct hosts an app sends people back to. */
 	function hostsOf(app: App): string {
-		const hosts = app.redirectUris.map((uri) => {
-			try {
-				return new URL(uri).host;
-			} catch {
-				return uri;
-			}
-		});
-		return [...new Set(hosts)].join(", ");
+		return [
+			...new Set(app.redirectUris.map((uri) => URL.parse(uri)?.host ?? uri)),
+		].join(", ");
 	}
 
-	/** Copies `value` to the clipboard, then says so. */
-	async function copy(value: string, label: string) {
+	/** Turns an app on or off. */
+	async function toggle(app: App) {
+		toggling = app;
+		await tick();
+		toggleForm?.requestSubmit();
+	}
+
+	/** Copies an app's client ID, then says so. */
+	async function copyClientId(app: App) {
 		try {
-			await navigator.clipboard.writeText(value);
-			toast.success(`Copied the ${label}.`);
+			await navigator.clipboard.writeText(app.clientId);
+			toast.success("Copied the client ID.");
 		} catch {
-			toast.error(`Couldn't copy the ${label}.`);
+			toast.error("Couldn't copy the client ID.");
 		}
 	}
 </script>
 
-<div class="p-5 md:p-6">
-	<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-		<div>
-			<h1 class="text-text text-lg font-semibold tracking-tight max-md:hidden">
-				IDP
-			</h1>
-			<p class="text-text-muted mt-1 text-sm">
-				Homerun is an OpenID Connect provider: apps you host can sign people in
-				with their Homerun account, passkeys and two-factor included, instead of
-				their own logins.
-			</p>
-		</div>
+<SignInShell active="apps">
+	{#snippet action()}
 		{#if data.issuer}
-			<Button href={resolve("idp/new")} size="sm"
-				><Plus class="size-4" />Register app</Button
-			>
+			<Button href={resolve("idp/new")}>
+				<Plus class="size-4" />
+				Register an app
+			</Button>
 		{/if}
-	</div>
+	{/snippet}
 
-	{#if !data.issuer}
-		<Alert variant="warning">
-			Set the Dashboard URL under Settings → General to turn this on: it's the
-			address Homerun signs tokens as.
-		</Alert>
-	{:else}
-		<section class="panel mb-6 rounded-md p-5">
-			<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-				<div>
-					<p class={labelClass}>Issuer</p>
-					<CopyBox label="issuer" truncate value={data.issuer} />
-				</div>
-				<div>
-					<p class={labelClass}>Discovery URL</p>
-					<CopyBox
-						label="discovery URL"
-						truncate
-						value="{data.issuer}/.well-known/openid-configuration"
-					/>
-				</div>
-			</div>
-			<button
-				class="text-text-muted hover:text-text mt-3 inline-flex items-center gap-1 text-xs"
-				aria-expanded={showEndpoints}
-				onclick={() => {
-					showEndpoints = !showEndpoints;
-				}}
-				type="button"
-			>
-				<ChevronDown
-					class="size-3.5 transition-transform {showEndpoints
-						? 'rotate-180'
-						: ''}"
-				/>
-				{showEndpoints ? "Hide" : "Show"} every endpoint, for apps without discovery
-			</button>
-			{#if showEndpoints}
-				<div class="border-border mt-4 border-t pt-4">
-					<OauthAppCredentials
-						clientId="<the app's client ID>"
-						endpointBase={data.endpointBase ?? data.issuer}
-						issuer={data.issuer}
-					/>
-				</div>
-			{/if}
-		</section>
-
+	{#if data.issuer}
+		<p class="text-text-muted">
+			These apps sign people in with their Homerun account.
+		</p>
 		{#if data.oauthApps.length === 0}
 			<EmptyState
 				icon={AppWindow}
-				subtitle="Register an app to get its client ID and secret, then point it at the discovery URL above."
+				subtitle="Register one to get its client ID and secret."
 				title="No apps yet"
-				><Button href={resolve("idp/new")}
-					><Plus class="size-4" />Register app</Button
-				></EmptyState
-			>
-		{:else}
-			<div class="mb-3 flex items-center justify-between gap-3">
-				<p class="text-text-muted text-xs">
-					{data.oauthApps.length}
-					{data.oauthApps.length === 1 ? "app" : "apps"} ·
-					{data.oauthApps.filter((app) => !app.disabled).length} on
-				</p>
-				<ViewModeToggle {view} />
-			</div>
-
-			{#snippet wrapper(item: EntityRow, body: Snippet)}
-				{const app = $derived(byId.get(item.id))}
-				<ContextMenu.Root>
-					<ContextMenu.Trigger class="block h-full">
-						{@render body()}
-					</ContextMenu.Trigger>
-					<ContextMenu.Content class="w-56">
-						<ContextMenu.Item onSelect={() => goto(appHref(item.id))}>
-							<FolderOpen class="size-4" />
-							Open
-						</ContextMenu.Item>
-						{#if app}
-							<ContextMenu.Item
-								onSelect={() => copy(app.clientId, "client ID")}
-							>
-								<Copy class="size-4" />
-								Copy client ID
-							</ContextMenu.Item>
-						{/if}
-						<ContextMenu.Item
-							onSelect={() =>
-								goto(
-									resolve("/(protected)/idp/[appId]/users", { appId: item.id }),
-								)}
-						>
-							<Users class="size-4" />
-							Authorized users
-						</ContextMenu.Item>
-						<ContextMenu.Item
-							onSelect={() =>
-								goto(
-									resolve("/(protected)/idp/[appId]/settings", {
-										appId: item.id,
-									}),
-								)}
-						>
-							<SettingsIcon class="size-4" />
-							Settings
-						</ContextMenu.Item>
-					</ContextMenu.Content>
-				</ContextMenu.Root>
-			{/snippet}
-
-			{#snippet media(item: { id: string })}
-				{const app = $derived(byId.get(item.id))}
-				<span
-					class="flex size-9 shrink-0 items-center justify-center rounded-lg {app?.disabled
-						? 'bg-surface-3 text-text-subtle'
-						: 'bg-accent/10 text-accent'}"
-				>
-					<AppWindow class="size-4" />
-				</span>
-			{/snippet}
-
-			{#snippet badge(item: { id: string })}
-				{const app = $derived(byId.get(item.id))}
-				{#if app}
-					<span
-						class="shrink-0 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium {app.disabled
-							? 'bg-surface-3 text-text-subtle'
-							: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'}"
-					>
-						{app.disabled ? "Off" : "Active"}
-					</span>
-				{/if}
-			{/snippet}
-
-			{#snippet meta(item: { id: string })}
-				{const app = $derived(byId.get(item.id))}
-				{#if app}
-					<span class="text-text-subtle flex items-center gap-1.5 text-xs">
-						<Users class="size-3.5" />
-						{app.users}
-						{app.users === 1 ? "user" : "users"} ·
-						{app.lastUsedAt ? `used ${timeAgo(app.lastUsedAt)}` : "never used"} ·
-						{app.confidential ? "confidential" : "public"}
-					</span>
-				{/if}
-			{/snippet}
-
-			{#snippet actions(item: { id: string })}
-				{const app = $derived(byId.get(item.id))}
-				{#if app}
-					<span
-						class="text-text-subtle inline-flex items-center gap-1 font-mono text-xs"
-					>
-						<span class="max-w-40 truncate">{app.clientId}</span>
-						<CopyButton label="client ID" value={app.clientId} />
-					</span>
-
-					<span class="ml-auto"><OauthAppToggle {app} /></span>
-				{/if}
-			{/snippet}
-
-			<EntityList
-				{actions}
-				{badge}
-				items={data.oauthApps.map((app) => ({
-					description: hostsOf(app) ? `Signs in on ${hostsOf(app)}` : null,
-					href: appHref(app.id),
-					id: app.id,
-					title: app.name,
-				}))}
-				{media}
-				{meta}
-				{view}
-				{wrapper}
 			/>
+		{:else}
+			<TableFrame label="Apps using Homerun" minWidth="35rem">
+				<thead>
+					<tr>
+						<th class="w-[36%]">App</th>
+						<th class="w-[20%]">Status</th>
+						<th class="w-[14%]">People</th>
+						<th class="w-[20%]">Last sign-in</th>
+						<th class="w-[10%]"><span class="sr-only">Actions</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.oauthApps as app (app.id)}
+						{const params = $derived({ appId: app.id })}
+						<tr data-row>
+							<th scope="row">
+								<TableName
+									detail={hostsOf(app)}
+									href={resolve("/(protected)/idp/[appId]", params)}
+									name={app.name}
+								>
+									{#snippet mark()}
+										<Mark
+											brand={providerBrand(app.name.toLowerCase())}
+											glyph={AppWindow}
+											name={app.name}
+										/>
+									{/snippet}
+								</TableName>
+							</th>
+							<td>
+								<State
+									label={app.disabled ? "Off" : "On"}
+									tone={app.disabled ? "off" : "ok"}
+								/>
+							</td>
+							<td class="tabular-nums">{app.users}</td>
+							<td>{app.lastUsedAt ? timeAgo(app.lastUsedAt) : "Never"}</td>
+							<td class="text-right">
+								<RowMenu label="Actions for {app.name}">
+									<DropdownMenu.Item onclick={() => copyClientId(app)}
+										>Copy client ID</DropdownMenu.Item
+									>
+									<DropdownMenu.Item
+										onclick={() =>
+											goto(resolve("/(protected)/idp/[appId]/users", params))}
+										>People</DropdownMenu.Item
+									>
+									<DropdownMenu.Item
+										onclick={() =>
+											goto(
+												resolve("/(protected)/idp/[appId]/settings", params),
+											)}>Settings</DropdownMenu.Item
+									>
+									<DropdownMenu.Separator />
+									<DropdownMenu.Item onclick={() => toggle(app)}
+										>{app.disabled ? "Turn on" : "Turn off"}</DropdownMenu.Item
+									>
+								</RowMenu>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</TableFrame>
 		{/if}
+		<CommandStrip
+			label="Discovery URL"
+			value="{data.issuer}/.well-known/openid-configuration"
+		/>
+	{:else}
+		<Alert title="Set the Dashboard URL first" variant="warning">
+			It's the address Homerun signs people in as.
+			{#snippet actions()}
+				<Button
+					href="{resolve('settings')}?highlight=authOrigin"
+					size="sm"
+					variant="outline">Open settings</Button
+				>
+			{/snippet}
+		</Alert>
 	{/if}
-</div>
+</SignInShell>
+
+{#if toggling}
+	{const app = $derived(toggling)}
+	<form
+		action="{resolve('/(protected)/idp/[appId]', { appId: app.id })}?/toggle"
+		bind:this={toggleForm}
+		class="hidden"
+		method="POST"
+		{@attach enhanced(
+			enhanceToast({
+				error: `Couldn't change ${app.name}.`,
+				loading: `Changing ${app.name}`,
+				success: (result) =>
+					result?.disabled
+						? `${app.name} is off: it can't start new sign-ins.`
+						: `${app.name} is on.`,
+			}),
+		)}
+	></form>
+{/if}

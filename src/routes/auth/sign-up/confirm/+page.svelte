@@ -5,9 +5,7 @@
 		ArrowRight,
 		CircleCheckIcon,
 		FlaskConical,
-		Mail,
 		RefreshCw,
-		TriangleAlert,
 	} from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { Spinner } from "@zedensix/ui/spinner";
@@ -15,6 +13,7 @@
 	import { toast } from "svelte-sonner";
 
 	import { authClient } from "#lib/auth/client.js";
+	import Alert from "#lib/components/alert.svelte";
 	import AuthShell from "#lib/components/auth-shell.svelte";
 	import { title } from "#lib/store/title.js";
 	import { toastError } from "#lib/ui/toast.js";
@@ -91,30 +90,15 @@
 </script>
 
 <AuthShell
-	eyebrow="Verify"
 	heading="Check your inbox"
-	subheading="One link stands between you and the dashboard."
+	subheading="We sent a confirmation link to {data.email}."
 >
-	<div class="text-center">
-		<div
-			class="bg-accent/10 ring-accent/5 mx-auto mb-5 flex size-14 items-center justify-center rounded-md ring-8"
-		>
-			<Mail class="text-accent size-7" />
-		</div>
-		<p class="text-text-muted text-sm leading-relaxed">
-			We sent a confirmation link to
-			<span class="text-text block text-xs">{data.email}</span>
-		</p>
-	</div>
-
-	<ol class="mt-6 space-y-2.5">
+	<ol class="flex flex-col gap-2.5">
 		{#each STEPS as step, i (step)}
-			<li class="text-text-muted flex items-start gap-3 text-sm">
-				<span
-					class="bg-accent/10 text-accent mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[0.65rem] font-bold"
+			<li class="text-text-muted flex items-start gap-3">
+				<span class="text-text w-4 shrink-0 font-bold tabular-nums"
+					>{i + 1}</span
 				>
-					{i + 1}
-				</span>
 				{step}
 			</li>
 		{/each}
@@ -137,9 +121,7 @@
 
 	<div class="mt-3 text-center">
 		{#if resent}
-			<p
-				class="flex items-center justify-center gap-1.5 text-sm text-green-600"
-			>
+			<p class="flex items-center justify-center gap-1.5 text-ok">
 				<CircleCheckIcon class="size-4" />
 				Email sent! Check your spam folder if you don't see it.
 			</p>
@@ -163,60 +145,29 @@
 
 	{#snippet below()}
 		{#if data.isDev}
-			<div
-				class="overflow-hidden rounded-md border border-amber-300/40 bg-amber-50/80 dark:border-amber-500/20 dark:bg-amber-950/20"
-			>
-				<div
-					class="flex items-start gap-3 border-b border-amber-200/60 px-4 py-3 dark:border-amber-800/30"
+			<Alert title="Development mode" variant="warning">
+				<p>SMTP isn't set up, so no email was sent.</p>
+				<Button
+					class="mt-3"
+					onclick={devBypass}
+					type="button"
+					variant="outline"
 				>
-					<TriangleAlert
-						class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
-					/>
-					<div>
-						<p class="text-xs font-semibold text-amber-800 dark:text-amber-300">
-							Development mode
-						</p>
-
-						<p class="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
-							SMTP is not configured, so no email was sent. You can bypass
-							verification to continue working locally.
-						</p>
-					</div>
-					<span
-						class="ml-auto flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold tracking-wide text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
-					>
-						<FlaskConical class="size-3" />
-						DEV
-					</span>
-				</div>
-				<div class="px-4 py-3">
-					<button
-						class="flex w-full items-center justify-center gap-2 rounded-md border border-amber-300 bg-white px-4 py-2.5 text-sm font-medium text-amber-800 transition-all duration-200 hover:bg-amber-50 dark:border-amber-700/50 dark:bg-amber-900/30 dark:text-amber-300 dark:hover:bg-amber-900/50"
-						onclick={devBypass}
-						type="button"
-					>
-						<FlaskConical class="size-4" />
-						Skip verification and go to dashboard
-						<ArrowRight class="size-4" />
-					</button>
-				</div>
-			</div>
+					<FlaskConical class="size-4" />
+					Skip verification
+				</Button>
+			</Alert>
 		{/if}
 	{/snippet}
 
 	{#snippet footer()}
 		Wrong email?
-
 		<a class="text-accent hover:underline" href={resolve("auth/sign-up")}
 			>Create a new account</a
 		>
-
 		or
-
 		<a class="text-accent hover:underline" href={resolve("auth/sign-in")}
 			>sign in to a different one</a
-		>
-
-		.
+		>.
 	{/snippet}
 </AuthShell>

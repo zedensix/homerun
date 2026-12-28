@@ -1,0 +1,927 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-28T10:17:51Z"
+ },
+ "title": "Homerun UI refresh",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1010,
+   "title": "Overview",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Services.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1310,
+   "title": "Services, by stack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServicesList.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1330,
+   "title": "Services, flat list",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServicesDiagram.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Services, diagram",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Deploy.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Deploy",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Deployments.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Deployments",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Templates.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Templates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workstations.dc.html": {
+   "x": 10640,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Workstations",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Service.dc.html": {
+   "x": 0,
+   "y": 1500,
+   "w": 1440,
+   "h": 1000,
+   "title": "Service",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceDeployments.dc.html": {
+   "x": 1520,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Service deployments",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceLogs.dc.html": {
+   "x": 3040,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Service logs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceMetrics.dc.html": {
+   "x": 4560,
+   "y": 1500,
+   "w": 1440,
+   "h": 960,
+   "title": "Service metrics",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceSettings.dc.html": {
+   "x": 6080,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Service settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Stack.dc.html": {
+   "x": 7600,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Stack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Monitoring.dc.html": {
+   "x": 0,
+   "y": 3000,
+   "w": 1440,
+   "h": 1000,
+   "title": "Monitoring",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pipelines.dc.html": {
+   "x": 1520,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Pipelines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "StatusPages.dc.html": {
+   "x": 3040,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Status pages",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Schedules.dc.html": {
+   "x": 4560,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Schedules",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Terminal.dc.html": {
+   "x": 6080,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Terminal",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Volumes.dc.html": {
+   "x": 0,
+   "y": 4500,
+   "w": 1440,
+   "h": 1020,
+   "title": "Volumes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Backups.dc.html": {
+   "x": 1520,
+   "y": 4500,
+   "w": 1440,
+   "h": 1040,
+   "title": "Backups",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ObjectStorage.dc.html": {
+   "x": 3040,
+   "y": 4500,
+   "w": 1440,
+   "h": 900,
+   "title": "Object storage",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "GitProviders.dc.html": {
+   "x": 0,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Git providers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Registries.dc.html": {
+   "x": 1520,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Registries",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RemoteHosts.dc.html": {
+   "x": 3040,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Remote hosts",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BuildCache.dc.html": {
+   "x": 4560,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Build cache",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Iac.dc.html": {
+   "x": 6080,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Infrastructure as code",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ApiDocs.dc.html": {
+   "x": 7600,
+   "y": 6000,
+   "w": 1440,
+   "h": 960,
+   "title": "API docs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Dns.dc.html": {
+   "x": 0,
+   "y": 7500,
+   "w": 1440,
+   "h": 1130,
+   "title": "DNS",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Redirects.dc.html": {
+   "x": 1520,
+   "y": 7500,
+   "w": 1440,
+   "h": 900,
+   "title": "Redirects",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Sites.dc.html": {
+   "x": 3040,
+   "y": 7500,
+   "w": 1440,
+   "h": 900,
+   "title": "Sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Mail.dc.html": {
+   "x": 4560,
+   "y": 7500,
+   "w": 1440,
+   "h": 900,
+   "title": "Mail",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "People.dc.html": {
+   "x": 1520,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "People",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceAccounts.dc.html": {
+   "x": 3040,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Service accounts",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SignIn.dc.html": {
+   "x": 4560,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Sign-in",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SignInApps.dc.html": {
+   "x": 6080,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Apps using Homerun",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MainDark.dc.html": {
+   "x": 12560,
+   "y": 0,
+   "w": 1440,
+   "h": 1010,
+   "title": "Overview, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServicesDark.dc.html": {
+   "x": 14080,
+   "y": 0,
+   "w": 1440,
+   "h": 1310,
+   "title": "Services, by stack, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServicesListDark.dc.html": {
+   "x": 15600,
+   "y": 0,
+   "w": 1440,
+   "h": 1330,
+   "title": "Services, flat list, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServicesDiagramDark.dc.html": {
+   "x": 17120,
+   "y": 0,
+   "w": 1440,
+   "h": 1040,
+   "title": "Services, diagram, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DeployDark.dc.html": {
+   "x": 18640,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Deploy, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DeploymentsDark.dc.html": {
+   "x": 20160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Deployments, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TemplatesDark.dc.html": {
+   "x": 21680,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Templates, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WorkstationsDark.dc.html": {
+   "x": 23200,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Workstations, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceDark.dc.html": {
+   "x": 12560,
+   "y": 1500,
+   "w": 1440,
+   "h": 1000,
+   "title": "Service, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceDeploymentsDark.dc.html": {
+   "x": 14080,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Service deployments, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceLogsDark.dc.html": {
+   "x": 15600,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Service logs, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceMetricsDark.dc.html": {
+   "x": 17120,
+   "y": 1500,
+   "w": 1440,
+   "h": 960,
+   "title": "Service metrics, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceSettingsDark.dc.html": {
+   "x": 18640,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Service settings, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "StackDark.dc.html": {
+   "x": 20160,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "Stack, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MonitoringDark.dc.html": {
+   "x": 12560,
+   "y": 3000,
+   "w": 1440,
+   "h": 1000,
+   "title": "Monitoring, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PipelinesDark.dc.html": {
+   "x": 14080,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Pipelines, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "StatusPagesDark.dc.html": {
+   "x": 15600,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Status pages, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SchedulesDark.dc.html": {
+   "x": 17120,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Schedules, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TerminalDark.dc.html": {
+   "x": 18640,
+   "y": 3000,
+   "w": 1440,
+   "h": 900,
+   "title": "Terminal, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "VolumesDark.dc.html": {
+   "x": 12560,
+   "y": 4500,
+   "w": 1440,
+   "h": 1020,
+   "title": "Volumes, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BackupsDark.dc.html": {
+   "x": 14080,
+   "y": 4500,
+   "w": 1440,
+   "h": 1040,
+   "title": "Backups, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ObjectStorageDark.dc.html": {
+   "x": 15600,
+   "y": 4500,
+   "w": 1440,
+   "h": 900,
+   "title": "Object storage, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "GitProvidersDark.dc.html": {
+   "x": 12560,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Git providers, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RegistriesDark.dc.html": {
+   "x": 14080,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Registries, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RemoteHostsDark.dc.html": {
+   "x": 15600,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Remote hosts, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BuildCacheDark.dc.html": {
+   "x": 17120,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Build cache, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "IacDark.dc.html": {
+   "x": 18640,
+   "y": 6000,
+   "w": 1440,
+   "h": 900,
+   "title": "Infrastructure as code, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ApiDocsDark.dc.html": {
+   "x": 20160,
+   "y": 6000,
+   "w": 1440,
+   "h": 960,
+   "title": "API docs, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DnsDark.dc.html": {
+   "x": 12560,
+   "y": 7500,
+   "w": 1440,
+   "h": 1130,
+   "title": "DNS, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RedirectsDark.dc.html": {
+   "x": 14080,
+   "y": 7500,
+   "w": 1440,
+   "h": 900,
+   "title": "Redirects, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SitesDark.dc.html": {
+   "x": 15600,
+   "y": 7500,
+   "w": 1440,
+   "h": 900,
+   "title": "Sites, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MailDark.dc.html": {
+   "x": 17120,
+   "y": 7500,
+   "w": 1440,
+   "h": 900,
+   "title": "Mail, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SettingsDark.dc.html": {
+   "x": 12560,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Settings, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "PeopleDark.dc.html": {
+   "x": 14080,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "People, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceAccountsDark.dc.html": {
+   "x": 15600,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Service accounts, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SignInDark.dc.html": {
+   "x": 17120,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Sign-in, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SignInAppsDark.dc.html": {
+   "x": 18640,
+   "y": 9000,
+   "w": 1440,
+   "h": 900,
+   "title": "Apps using Homerun, dark",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MobileOverview.dc.html": {
+   "x": 0,
+   "y": 10700,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile overview",
+   "is_interactive": true
+  },
+  "MobileServices.dc.html": {
+   "x": 470,
+   "y": 10700,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile services",
+   "is_interactive": true
+  },
+  "MobileService.dc.html": {
+   "x": 940,
+   "y": 10700,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile service",
+   "is_interactive": true
+  },
+  "MobileMore.dc.html": {
+   "x": 1410,
+   "y": 10700,
+   "w": 390,
+   "h": 844,
+   "title": "Mobile more",
+   "is_interactive": true
+  },
+  "ServicesBlue.dc.html": {
+   "x": 2200,
+   "y": 10700,
+   "w": 2000,
+   "h": 1310,
+   "title": "Services, blue, wide screen",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ServiceBlue.dc.html": {
+   "x": 4280,
+   "y": 10700,
+   "w": 2000,
+   "h": 1000,
+   "title": "Service, blue, wide screen",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Services.dc.html",
+  "ServicesList.dc.html",
+  "ServicesDiagram.dc.html",
+  "Deploy.dc.html",
+  "Deployments.dc.html",
+  "Templates.dc.html",
+  "Workstations.dc.html",
+  "Service.dc.html",
+  "ServiceDeployments.dc.html",
+  "ServiceLogs.dc.html",
+  "ServiceMetrics.dc.html",
+  "ServiceSettings.dc.html",
+  "Stack.dc.html",
+  "Monitoring.dc.html",
+  "Pipelines.dc.html",
+  "StatusPages.dc.html",
+  "Schedules.dc.html",
+  "Terminal.dc.html",
+  "Volumes.dc.html",
+  "Backups.dc.html",
+  "ObjectStorage.dc.html",
+  "GitProviders.dc.html",
+  "Registries.dc.html",
+  "RemoteHosts.dc.html",
+  "BuildCache.dc.html",
+  "Iac.dc.html",
+  "ApiDocs.dc.html",
+  "Dns.dc.html",
+  "Redirects.dc.html",
+  "Sites.dc.html",
+  "Mail.dc.html",
+  "Settings.dc.html",
+  "People.dc.html",
+  "ServiceAccounts.dc.html",
+  "SignIn.dc.html",
+  "SignInApps.dc.html",
+  "MainDark.dc.html",
+  "ServicesDark.dc.html",
+  "ServicesListDark.dc.html",
+  "ServicesDiagramDark.dc.html",
+  "DeployDark.dc.html",
+  "DeploymentsDark.dc.html",
+  "TemplatesDark.dc.html",
+  "WorkstationsDark.dc.html",
+  "ServiceDark.dc.html",
+  "ServiceDeploymentsDark.dc.html",
+  "ServiceLogsDark.dc.html",
+  "ServiceMetricsDark.dc.html",
+  "ServiceSettingsDark.dc.html",
+  "StackDark.dc.html",
+  "MonitoringDark.dc.html",
+  "PipelinesDark.dc.html",
+  "StatusPagesDark.dc.html",
+  "SchedulesDark.dc.html",
+  "TerminalDark.dc.html",
+  "VolumesDark.dc.html",
+  "BackupsDark.dc.html",
+  "ObjectStorageDark.dc.html",
+  "GitProvidersDark.dc.html",
+  "RegistriesDark.dc.html",
+  "RemoteHostsDark.dc.html",
+  "BuildCacheDark.dc.html",
+  "IacDark.dc.html",
+  "ApiDocsDark.dc.html",
+  "DnsDark.dc.html",
+  "RedirectsDark.dc.html",
+  "SitesDark.dc.html",
+  "MailDark.dc.html",
+  "SettingsDark.dc.html",
+  "PeopleDark.dc.html",
+  "ServiceAccountsDark.dc.html",
+  "SignInDark.dc.html",
+  "SignInAppsDark.dc.html",
+  "MobileOverview.dc.html",
+  "MobileServices.dc.html",
+  "MobileService.dc.html",
+  "MobileMore.dc.html",
+  "ServicesBlue.dc.html",
+  "ServiceBlue.dc.html"
+ ],
+ "notes": {
+  "blue": {
+   "x": 2200,
+   "y": 10440,
+   "text": "Your blue accent, wide screen",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "main": {
+   "x": 0,
+   "y": -260,
+   "text": "Every day",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "maind": {
+   "x": 12560,
+   "y": -260,
+   "text": "Every day, dark",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "svc": {
+   "x": 0,
+   "y": 1240,
+   "text": "One service, one stack",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "svcd": {
+   "x": 12560,
+   "y": 1240,
+   "text": "One service, one stack, dark",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "ops": {
+   "x": 0,
+   "y": 2740,
+   "text": "Operations",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "opsd": {
+   "x": 12560,
+   "y": 2740,
+   "text": "Operations, dark",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "data": {
+   "x": 0,
+   "y": 4240,
+   "text": "Data",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "datad": {
+   "x": 12560,
+   "y": 4240,
+   "text": "Data, dark",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "delivery": {
+   "x": 0,
+   "y": 5740,
+   "text": "Delivery",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "deliveryd": {
+   "x": 12560,
+   "y": 5740,
+   "text": "Delivery, dark",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "net": {
+   "x": 0,
+   "y": 7240,
+   "text": "Networking",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "netd": {
+   "x": 12560,
+   "y": 7240,
+   "text": "Networking, dark",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "settings": {
+   "x": 0,
+   "y": 8740,
+   "text": "Settings",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "settingsd": {
+   "x": 12560,
+   "y": 8740,
+   "text": "Settings, dark",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "phone": {
+   "x": 0,
+   "y": 10440,
+   "text": "Phone",
+   "kind": "title1",
+   "maxW": 1800
+  }
+ },
+ "designSystems": []
+}

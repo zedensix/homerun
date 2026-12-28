@@ -20,7 +20,6 @@ export interface ProbeResult {
 	target?: string | null;
 }
 
-/** How many beats the heartbeat strip draws, and therefore how many are read back. */
 /** How a probe did over a range. */
 export interface Availability {
 	avgLatencyMs: number | null;
@@ -28,6 +27,15 @@ export interface Availability {
 	ok: number;
 }
 
+/** One service's internal probes on one day, the UTC date as `YYYY-MM-DD`. */
+export interface UptimeDay {
+	checks: number;
+	day: string;
+	ok: number;
+	serviceId: string;
+}
+
+/** How many beats the heartbeat strip draws, and therefore how many are read back. */
 export const BEAT_WINDOW = 40;
 
 /** A week at one beat a minute is ~10k rows per service per probe. */
@@ -182,6 +190,35 @@ export class UptimeCheckDTO extends BaseDTO<UptimeCheck> {
 			};
 		};
 		return { external: of("external"), internal: of("internal") };
+	}
+
+	/** How many internal probes of these services ran and passed on each day from `since` on; days without a probe have no row. */
+	static async daily(serviceIds: string[], since: Date): Promise<UptimeDay[]> {
+		if (serviceIds.length === 0) {
+			return [];
+		}
+		const day = sql<string>`to_char(${uptimeCheck.checkedAt}, 'YYYY-MM-DD')`;
+		const rows = await db
+			.select({
+				checks: sql<number>`count(*)`,
+				day,
+				ok: sql<number>`count(*) filter (where ${uptimeCheck.ok})`,
+				serviceId: uptimeCheck.serviceId,
+			})
+			.from(uptimeCheck)
+			.where(
+				and(
+					inArray(uptimeCheck.serviceId, serviceIds),
+					eq(uptimeCheck.kind, "internal"),
+					gte(uptimeCheck.checkedAt, since),
+				),
+			)
+			.groupBy(uptimeCheck.serviceId, sql`2`);
+		return rows.map((row) => ({
+			...row,
+			checks: Number(row.checks),
+			ok: Number(row.ok),
+		}));
 	}
 
 	/** Deletes a service's whole uptime history. */

@@ -6,14 +6,16 @@ export const load = async ({ parent, locals }) => {
 	const { user } = await parent();
 	const settings = await InstanceSettingsDTO.get();
 	const connections = await GitConnectionDTO.listForUser(user.id);
-	const connectedProviderIds = new Set(connections.map((c) => c.providerId));
+	const accounts = new Map(
+		connections.map((c) => [c.providerId, c.providerUsername]),
+	);
 
 	return {
 		canWrite: can(locals.permissions, "git-providers", "write"),
-		connectedProviderIds: [...connectedProviderIds],
 		// clientSecretEnc never leaves the server : the form only ever shows
 		// "configured" vs not, same convention as registryPassword/smtpPassword.
 		providers: settings.gitProviders.map((p) => ({
+			account: accounts.get(p.id) ?? null,
 			baseUrl: p.baseUrl,
 			enabled: p.enabled,
 			id: p.id,

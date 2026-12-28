@@ -1,14 +1,16 @@
 <script lang="ts">
+	import { goto } from "$app/navigation";
 	import {
-		Ban,
 		Download,
 		Ellipsis,
-		Hammer,
 		Play,
 		Rocket,
 		RotateCw,
+		ScrollText,
 		Sparkles,
 		Square,
+		Terminal,
+		Trash2,
 		Undo2,
 		Zap,
 	} from "@lucide/svelte";
@@ -71,6 +73,7 @@
 		});
 	}
 
+	let restartForm = $state<HTMLFormElement>();
 	let freshForm = $state<HTMLFormElement>();
 	let pullForm = $state<HTMLFormElement>();
 	let stopForm = $state<HTMLFormElement>();
@@ -83,66 +86,44 @@
 	const git = $derived(service.buildSource === "git");
 </script>
 
-<div class="flex flex-wrap items-center gap-2 max-sm:w-full">
-	{#if progress.pendingAction === "deploy"}
-		<form
-			action="{actionPath}?/cancel"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't cancel the deploy.",
-					loading: `Cancelling the deploy of ${service.name}`,
-					success: "Deploy cancelled.",
-				}),
-			)}
-		>
-			<Button type="submit" variant="outline">
-				<Ban class="size-4" />
-				Cancel
-			</Button>
-		</form>
-	{/if}
-
-	{#if deployed}
-		<form
-			action="{actionPath}?/restart"
-			method="POST"
-			{@attach enhanced(withPending("restart"))}
-		>
-			<Button disabled={busy} type="submit" variant="outline">
-				{#if progress.pendingAction === "restart"}
-					<Spinner />
-				{:else}
-					<RotateCw class="size-4" />
-				{/if}
-				Restart
-			</Button>
-		</form>
-	{/if}
-
+<div class="flex flex-wrap items-center gap-2 max-md:w-full max-md:gap-2.5">
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger>
 			{#snippet child({ props })}
 				<Button
 					{...props}
+					class="text-text-muted max-md:order-last max-md:size-11"
 					aria-label="More actions"
-					class="px-3"
 					disabled={busy}
-					variant="outline"
+					size="icon"
+					variant="ghost"
 				>
 					{#if busy && progress.pendingAction !== "deploy" && progress.pendingAction !== "restart"}
 						<Spinner />
 					{:else}
-						<Ellipsis class="size-4.5" />
+						<Ellipsis class="size-4" />
 					{/if}
 				</Button>
 			{/snippet}
 		</DropdownMenu.Trigger>
 		<DropdownMenu.Content align="end" class="w-60">
+			{#if deployed}
+				<DropdownMenu.Item
+					class="md:hidden"
+					onSelect={() => restartForm?.requestSubmit()}
+				>
+					<RotateCw class="size-4" />
+					Restart
+				</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={() => goto(`${actionPath}/terminal`)}>
+					<Terminal class="size-4" />
+					Open terminal
+				</DropdownMenu.Item>
+			{/if}
 			{#if git}
 				<DropdownMenu.Item onSelect={() => freshForm?.requestSubmit()}>
 					<Sparkles class="size-4" />
-					Fresh build, no cache
+					Build again without cache
 				</DropdownMenu.Item>
 			{:else}
 				<DropdownMenu.Item onSelect={() => pullForm?.requestSubmit()}>
@@ -150,19 +131,15 @@
 					Pull image
 				</DropdownMenu.Item>
 			{/if}
+			{#if deployed && canRollBack}
+				<DropdownMenu.Item onSelect={() => rollbackForm?.requestSubmit()}>
+					<Undo2 class="size-4" />
+					Roll back to the previous version
+				</DropdownMenu.Item>
+			{/if}
 			{#if deployed}
-				{#if canRollBack}
-					<DropdownMenu.Item onSelect={() => rollbackForm?.requestSubmit()}>
-						<Undo2 class="size-4" />
-						Roll back to the previous version
-					</DropdownMenu.Item>
-				{/if}
-				<DropdownMenu.Separator />
 				{#if service.desiredState === "running"}
-					<DropdownMenu.Item
-						onSelect={() => stopForm?.requestSubmit()}
-						variant="destructive"
-					>
+					<DropdownMenu.Item onSelect={() => stopForm?.requestSubmit()}>
 						<Square class="size-4" />
 						Stop
 					</DropdownMenu.Item>
@@ -175,7 +152,7 @@
 				{#if service.containerId}
 					<DropdownMenu.Item
 						onSelect={() => killForm?.requestSubmit()}
-						title="SIGKILL the container, no grace period"
+						title="Stops it at once, with no time to shut down"
 						variant="destructive"
 					>
 						<Zap class="size-4" />
@@ -183,21 +160,66 @@
 					</DropdownMenu.Item>
 				{/if}
 			{/if}
+			<DropdownMenu.Item
+				onSelect={() => goto(`${actionPath}/settings/danger`)}
+				variant="destructive"
+			>
+				<Trash2 class="size-4" />
+				Delete
+			</DropdownMenu.Item>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
 
+	{#if progress.pendingAction === "deploy"}
+		<form
+			class="max-md:flex-1"
+			action="{actionPath}?/cancel"
+			method="POST"
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't cancel the deploy.",
+					loading: `Cancelling the deploy of ${service.name}`,
+					success: "Deploy cancelled.",
+				}),
+			)}
+		>
+			<Button class="max-md:h-11 max-md:w-full" type="submit" variant="outline">
+				Cancel
+			</Button>
+		</form>
+	{:else if deployed}
+		<Button
+			class="flex-1 max-md:order-2 max-md:h-11 md:hidden"
+			href="{actionPath}/observability/logs"
+			variant="outline"
+		>
+			<ScrollText class="size-4" />
+			Logs
+		</Button>
+		<form
+			class="max-md:hidden"
+			action="{actionPath}?/restart"
+			method="POST"
+			{@attach enhanced(withPending("restart"))}
+			bind:this={restartForm}
+		>
+			<Button disabled={busy} type="submit" variant="outline">
+				{#if progress.pendingAction === "restart"}<Spinner />{/if}
+				Restart
+			</Button>
+		</form>
+	{/if}
+
 	<form
+		class="max-md:order-1 max-md:flex-1"
 		action="{actionPath}?/deploy"
 		method="POST"
 		{@attach enhanced(progress.deployEnhance())}
 	>
-		<Button disabled={busy} type="submit">
+		<Button class="max-md:h-11 max-md:w-full" disabled={busy} type="submit">
 			{#if progress.pendingAction === "deploy"}
 				<Spinner />
-				{git ? "Building…" : "Deploying…"}
-			{:else if git && deployed}
-				<Hammer class="size-4" />
-				Rebuild
+				{git ? "Building" : "Deploying"}
 			{:else}
 				<Rocket class="size-4" />
 				{deployed ? "Redeploy" : "Deploy"}

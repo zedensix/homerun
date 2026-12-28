@@ -14,7 +14,6 @@
 		below?: Snippet;
 		branding?: AuthBranding | null;
 		children: Snippet;
-		eyebrow?: string;
 		footer?: Snippet;
 		heading: string;
 		subheading?: string;
@@ -23,7 +22,6 @@
 	const {
 		heading,
 		subheading,
-		eyebrow,
 		children,
 		below,
 		footer,
@@ -38,34 +36,31 @@
 	<div class="w-full max-w-md">
 		<BrandLogo class="mb-8" {branding} size="lg" />
 
-		<div class="mb-6">
-			{#if eyebrow}
-				<p class="eyebrow mb-2">{eyebrow}</p>
-			{/if}
-			<h1 class="text-text text-2xl font-semibold tracking-tight">
+		<div class="mb-8 flex flex-col gap-2">
+			<h1
+				class="text-text text-[1.75rem] leading-tight font-bold tracking-tight wrap-anywhere"
+			>
 				{heading}
 			</h1>
 			{#if subheading}
-				<p class="text-text-muted mt-2 text-sm leading-relaxed">
-					{subheading}
-				</p>
+				<p class="text-text-muted">{subheading}</p>
 			{/if}
 		</div>
 
-		<div class="panel rounded-md p-6 sm:p-7">
+		<div>
 			<ErrorBoundary title="This page hit an error.">
 				{@render children()}
 			</ErrorBoundary>
 		</div>
 
 		{#if below}
-			<div class="mt-4">
+			<div class="mt-6">
 				{@render below()}
 			</div>
 		{/if}
 
 		{#if footer}
-			<div class="text-text-muted mt-6 text-center text-sm">
+			<div class="text-text-muted mt-8">
 				{@render footer()}
 			</div>
 		{/if}

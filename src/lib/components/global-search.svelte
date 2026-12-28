@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
-	import { resolve } from "$app/paths";
 	import { CornerDownLeft, FileText, Search } from "@lucide/svelte";
 	import * as Command from "@zedensix/ui/command";
 	import type { Component } from "svelte";
 
 	import type { Permissions } from "#lib/auth/permissions.js";
-	import { headerControlClass } from "#lib/components/header-styles.js";
 	import { SEARCH_KIND_ICONS as KIND_ICONS } from "#lib/components/search-kind-icons.js";
 	import { searchContent } from "#lib/remote/search.remote.js";
 	import {
@@ -21,7 +19,7 @@
 		navItems = [],
 		permissions,
 	}: {
-		navItems?: { href: string; icon: Component }[];
+		navItems?: { href: string; icon: Component<{ class?: string }> }[];
 		permissions: Permissions;
 	} = $props();
 
@@ -94,35 +92,24 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
-<a
-	aria-label="Search"
-	class="{headerControlClass} w-10 md:hidden"
-	href={resolve("search")}
->
-	<Search class="size-4" />
-</a>
-
 <button
-	class="{headerControlClass} justify-start px-3.5 max-md:hidden md:h-9 md:w-64"
+	class="border-border bg-surface text-text-subtle hover:bg-surface-2 flex h-9 items-center gap-2.5 rounded-md border px-2.25 font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 	aria-label="Search"
 	onclick={() => {
 		open = true;
 	}}
 	type="button"
 >
-	<Search class="size-3.5" />
-	<span class="hidden sm:inline">Search…</span>
-	<kbd
-		class="text-text-subtle ml-auto hidden font-sans text-[0.6875rem] tracking-widest sm:inline"
-		>⌘K</kbd
-	>
+	<Search class="size-4 shrink-0" />
+	<span class="flex-1 text-left">Search</span>
+	<kbd class="font-sans text-[0.75rem]">⌘K</kbd>
 </button>
 
 {#snippet row(Icon: Component, label: string, detail: string | null)}
 	<span
-		class="bg-surface-2 text-text-muted group-data-selected/command-item:bg-accent/10 group-data-selected/command-item:text-accent flex size-7 shrink-0 items-center justify-center rounded-md"
+		class="text-text-subtle flex size-7 shrink-0 items-center justify-center"
 	>
-		<Icon class="size-3.5" />
+		<Icon class="size-4" />
 	</span>
 	<span class="truncate">{label}</span>
 	{#if detail}
@@ -200,9 +187,7 @@
 					</p>
 				{/if}
 			{:catch}
-				<p class="px-2 py-3 text-xs text-red-600 dark:text-red-400">
-					Search failed. Try again.
-				</p>
+				<p class="px-2 py-3 text-xs text-bad">Search failed. Try again.</p>
 			{/await}
 		{:else if term && pages.length === 0}
 			<p class="text-text-muted px-2 py-8 text-center text-sm">

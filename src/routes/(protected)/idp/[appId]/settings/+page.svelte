@@ -1,14 +1,15 @@
 <script lang="ts">
-	import { AlertTriangle, SlidersHorizontal, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
 	import { untrack } from "svelte";
 
+	import Alert from "#lib/components/alert.svelte";
 	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 	import OauthAppFields, {
 		type OauthAppFieldValues,
 	} from "#lib/components/oauth/app-fields.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
+	import SettingRow from "#lib/components/settings/setting-row.svelte";
 	import { enhanced } from "#lib/ui/enhance.js";
 	import { enhanceToast } from "#lib/ui/toast.js";
 
@@ -30,98 +31,60 @@
 	);
 </script>
 
-<div class="space-y-6">
-	<section class="panel rounded-md">
-		<PanelHeader
-			description="The name on the consent screen, where people are sent back to, and how sign-in behaves."
-			icon={SlidersHorizontal}
-			title="App settings"
-		>
-			{#snippet trailing()}
-				<SaveButton form="idp-app-settings" pending={submitting} />
-			{/snippet}
-		</PanelHeader>
-		<form
-			id="idp-app-settings"
-			action="?/update"
-			class="space-y-5 p-5"
-			method="POST"
-			{@attach enhanced(
-				enhanceToast({
-					error: "Couldn't save the app.",
-					loading: "Saving the app",
-					onSettled: () => {
-						submitting = false;
-					},
-					onStart: () => {
-						submitting = true;
-					},
-					success: "App saved.",
-				}),
-			)}
-		>
-			{#if form && "error" in form && form.error}
-				<p
-					class="rounded-md border border-red-500/30 bg-red-500/5 p-3 text-xs text-red-500"
-				>
-					{form.error}
-				</p>
-			{/if}
+<SettingsForm
+	id="idp-app-settings"
+	action="?/update"
+	disabled={submitting}
+	{@attach enhanced(
+		enhanceToast({
+			error: "Couldn't save the app.",
+			loading: "Saving the app",
+			onSettled: () => {
+				submitting = false;
+			},
+			onStart: () => {
+				submitting = true;
+			},
+			success: "App saved.",
+		}),
+	)}
+>
+	{#if form && "error" in form && form.error}<Alert>{form.error}</Alert>{/if}
+	<input
+		name="clientType"
+		type="hidden"
+		value={data.app.confidential ? "confidential" : "public"}
+	/>
+	<OauthAppFields typeLocked {values} />
+</SettingsForm>
 
-			<input
-				name="clientType"
-				type="hidden"
-				value={data.app.confidential ? "confidential" : "public"}
-			/>
-			<OauthAppFields typeLocked {values} />
-		</form>
-	</section>
-
-	<section class="rounded-md border border-red-300/60 dark:border-red-900/50">
-		<div
-			class="flex items-center gap-3 border-b border-red-300/40 px-5 py-4 dark:border-red-900/40"
+<PageSection title="Danger zone">
+	<div class="border-border border-y">
+		<SettingRow
+			hint="Everyone signed in to it through Homerun loses access"
+			label="Delete this app"
 		>
-			<span
-				class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-600"
-			>
-				<AlertTriangle class="size-4" />
-			</span>
-			<div>
-				<h2 class="text-sm font-semibold text-red-600 dark:text-red-400">
-					Danger zone
-				</h2>
-				<p class="text-text-muted text-xs">
-					Deleting the app revokes every token it holds. Secrets are managed per
-					environment, under Environments.
-				</p>
-			</div>
-		</div>
-		<div class="flex flex-wrap gap-2 p-5">
 			<Button
-				class="text-red-500 hover:bg-red-500/10 hover:text-red-500"
 				onclick={() => {
 					confirmingDelete = true;
 				}}
-				variant="outline"
+				variant="destructive">Delete app</Button
 			>
-				<Trash2 class="size-4" />
-				Delete app
-			</Button>
-			<form
-				action="?/delete"
-				method="POST"
-				bind:this={deleteForm}
-				{@attach enhanced(
-					enhanceToast({
-						error: "Couldn't delete the app.",
-						loading: "Deleting the app",
-						success: "App deleted.",
-					}),
-				)}
-			></form>
-		</div>
-	</section>
-</div>
+		</SettingRow>
+		<form
+			action="?/delete"
+			bind:this={deleteForm}
+			method="POST"
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't delete the app.",
+					loading: "Deleting the app",
+					success: "App deleted.",
+				}),
+			)}
+		></form>
+	</div>
+</PageSection>
 
 <ConfirmDialog
 	confirmLabel="Delete app"

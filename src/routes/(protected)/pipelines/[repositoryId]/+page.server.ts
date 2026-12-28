@@ -25,7 +25,10 @@ export const load = async ({ parent, url }) => {
 		preferences.perPage,
 	);
 	return {
-		listing: PipelineRunDTO.list(repository.id, query),
+		listing: Promise.all([
+			PipelineRunDTO.list(repository.id, query),
+			PipelineRunDTO.statusCounts(repository.id, query),
+		]).then(([page, counts]) => ({ ...page, counts })),
 		overview: await PipelineService.overview(repo),
 		searched: query.active,
 		windowDays: STATS_WINDOW_DAYS,

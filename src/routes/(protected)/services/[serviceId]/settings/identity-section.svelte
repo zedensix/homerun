@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { Palette, Server } from "@lucide/svelte";
+	import { Server } from "@lucide/svelte";
+	import { Button } from "@zedensix/ui/button";
+	import * as Dialog from "@zedensix/ui/dialog";
 	import {
 		Select as SelectRoot,
 		SelectContent,
@@ -7,10 +9,11 @@
 		SelectTrigger,
 	} from "@zedensix/ui/select";
 
-	import { labelClass as label } from "#lib/components/form-styles.js";
 	import IconPicker from "#lib/components/icon-picker.svelte";
-	import PanelHeader from "#lib/components/panel-header.svelte";
-	import SaveButton from "#lib/components/save-button.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import SettingsField from "#lib/components/settings/field.svelte";
+	import SettingsFields from "#lib/components/settings/fields.svelte";
+	import SettingsForm from "#lib/components/settings/form.svelte";
 	import TemplateIcon from "#lib/components/template-icon.svelte";
 	import {
 		TEMPLATE_CATEGORIES,
@@ -28,25 +31,19 @@
 
 	let category = $derived(svc.category ?? "");
 	let icon = $derived(svc.icon ?? "");
+	let picking = $state(false);
 	let saving = $state(false);
 </script>
 
-<section class="panel rounded-md">
-	<PanelHeader
-		description="What kind of app this is, and the icon it shows everywhere it's listed."
-		icon={Palette}
-		title="Type & icon"
-	>
-		{#snippet trailing()}
-			<SaveButton form="service-identity" pending={saving} />
-		{/snippet}
-	</PanelHeader>
-
-	<form
+<PageSection
+	class="gap-7"
+	description="How this service shows in every list."
+	title="Type and icon"
+>
+	<SettingsForm
 		id="service-identity"
 		action="?/updateIdentity"
-		class="space-y-4 p-5"
-		method="POST"
+		disabled={saving}
 		{@attach enhanced(
 			enhanceToast({
 				error: "Couldn't save the type and icon.",
@@ -64,15 +61,8 @@
 		<input name="category" type="hidden" value={category} />
 		<input name="icon" type="hidden" value={icon} />
 
-		<div class="flex flex-wrap items-end gap-4">
-			<TemplateIcon
-				{category}
-				class="size-14"
-				fallback={Server}
-				icon={icon || null}
-			/>
-			<div class="w-60">
-				<label class={label} for="serviceCategory">Type</label>
+		<SettingsFields>
+			<SettingsField for="serviceCategory" label="Type">
 				<SelectRoot type="single" bind:value={category}>
 					<SelectTrigger class="w-full" id="serviceCategory">
 						{category ? templateCategoryLabel(category) : "None"}
@@ -84,9 +74,49 @@
 						{/each}
 					</SelectContent>
 				</SelectRoot>
-			</div>
-		</div>
+			</SettingsField>
+			<SettingsField for="serviceIcon" label="Icon">
+				<span class="flex items-center gap-3">
+					<TemplateIcon
+						{category}
+						class="size-9"
+						fallback={Server}
+						icon={icon || null}
+					/>
+					<Button
+						id="serviceIcon"
+						onclick={() => {
+							picking = true;
+						}}
+						type="button"
+						variant="outline"
+					>
+						Choose an icon
+					</Button>
+				</span>
+			</SettingsField>
+		</SettingsFields>
+	</SettingsForm>
+</PageSection>
 
-		<IconPicker {icons} storedWith="service" bind:icon />
-	</form>
-</section>
+<Dialog.Root bind:open={picking}>
+	<Dialog.Content class="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
+		<Dialog.Header>
+			<Dialog.Title>Choose an icon</Dialog.Title>
+			<Dialog.Description>
+				Pick one, then save the type and icon.
+			</Dialog.Description>
+		</Dialog.Header>
+		<div class="flex min-w-0 flex-col gap-5">
+			<IconPicker {icons} storedWith="service" bind:icon />
+		</div>
+		<Dialog.Footer>
+			<Button
+				onclick={() => {
+					picking = false;
+				}}
+				type="button">Done</Button
+			>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>

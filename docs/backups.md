@@ -7,11 +7,11 @@ dashboard.
 ## Backup destinations
 
 A **backup destination** (`/s3-destinations`, **Backup Destinations** under
-**Storage** in the sidebar) is a named, reusable target, defined once and
-pointed at by as many volumes as you like, rather than retyping a host and
-credentials per volume. Pick its **Type** when you create it; the fields relabel
-to match. Secrets (the secret key, password or private key) are stored encrypted
-at rest, same scheme as registry passwords.
+**Data** in the sidebar) is a named, reusable target, defined once and pointed
+at by as many volumes as you like, rather than retyping a host and credentials
+per volume. Pick its **Type** when you create it; the fields relabel to match.
+Secrets (the secret key, password or private key) are stored encrypted at rest,
+same scheme as registry passwords.
 
 | Type   | Host or URL                      | Path                                                  | Username      | Secret                            |
 | ------ | -------------------------------- | ----------------------------------------------------- | ------------- | --------------------------------- |
@@ -125,7 +125,7 @@ it only runs when you click it.
 ## Backups
 
 Off by default, turned on per volume. The quickest way is the **switch** next to
-a mounted volume on a service's Storage tab: it turns backups on every day at
+a mounted volume on a service's Storage page: it turns backups on every day at
 03:00, to your backup destination when you have exactly one. With none, or
 several, it opens the settings instead. The **cog** beside it sets the schedule,
 the destination and an optional key prefix. The volume's own page
@@ -215,8 +215,8 @@ Set a cron schedule alongside the destination to back up automatically; the
 scheduler mirrors the [scheduled-redeploy](scheduling.md#scheduled-redeploy)
 shape (a 60-second tick, a due-check, a guard against double-firing in the same
 minute). Enabled schedules also show up on the
-[Scheduling page](scheduling.md#the-scheduling-page) alongside cron redeploys
-and cron jobs.
+[Schedules page](scheduling.md#the-schedules-page) alongside cron redeploys and
+cron jobs.
 
 Backups, scheduled or from a "Run now" button, are queued and run in the
 background (see [the job queue](scheduling.md#the-job-queue)), so the button
@@ -244,24 +244,22 @@ that:
 
 ## Scheduled backups and history
 
-The top of `/backups` lists every volume with backups on, as soon as they're
-turned on: its schedule in words, its destination, and when it next and last
-ran, how many backups its destination keeps, with **Settings** (the volume's own
-page, to change its schedule and backup settings) and **Run now** buttons. **Run
-all** above the list queues a backup of every one of them at once; a volume
-whose backup is already queued isn't queued twice.
+`/backups` has three tabs. **Volumes** lists every volume with backups on, as
+soon as they're turned on: its schedule in words, its destination, and how its
+last run went. A volume's own page changes its schedule and backup settings, and
+has **Back up now**. The same button at the top of the page queues a backup of
+every one of them at once; a volume whose backup is already queued isn't queued
+twice.
 
-![Backups, with the volumes on a schedule above the run log](images/backups-history.webp)
+![The backup history, one row per run](images/backups-history.webp)
 
-`/backups` is one row per attempt across every volume, scheduled or manual,
-backups and restores alike, with its kind, when it started and finished, whether
-it succeeded, the size, and the error if it didn't (hover the kind for the
-object key). It has a search box (matching volume name, object key or error), a
-Kind filter (backup/restore), an Outcome filter (success/failed/running) and a
-pager over the whole history, so a long-running instance with hundreds of past
-runs can page all the way back through them instead of only ever seeing the
-newest handful. The same "Run now" button is available here as on a volume's own
-page.
+**History** is one row per attempt across every volume, scheduled or manual,
+backups and restores alike: its kind, when it ran, whether it succeeded, the
+size, and the error if it didn't. It can be searched by volume name, object key
+or error, and pages all the way back.
+
+**Destinations** lists the places backups are sent to, with the space left on
+each when the destination reports it.
 
 ## Restoring a backup
 

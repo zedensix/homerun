@@ -20,20 +20,17 @@
 	{/if}
 {:else if iconOnly}
 	{#if success}
-		<CheckCircle2 class="size-3.5 shrink-0 text-emerald-500" />
+		<CheckCircle2 class="size-3.5 shrink-0 text-ok" />
 	{:else}
-		<XCircle class="size-3.5 shrink-0 text-red-500" />
+		<XCircle class="size-3.5 shrink-0 text-bad" />
 	{/if}
 {:else if success}
-	<span class="flex items-center gap-1 text-xs text-emerald-600">
+	<span class="flex items-center gap-1 text-xs text-ok">
 		<CheckCircle2 class="size-3.5" />
 		Success
 	</span>
 {:else}
-	<span
-		class="flex items-center gap-1 text-xs text-red-500"
-		title={error ?? ""}
-	>
+	<span class="flex items-center gap-1 text-xs text-bad" title={error ?? ""}>
 		<XCircle class="size-3.5" />
 		Failed
 	</span>

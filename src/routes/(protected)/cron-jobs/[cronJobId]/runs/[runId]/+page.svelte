@@ -14,14 +14,14 @@
 </script>
 
 {#if run.output || run.error}
-	<section class="panel flex max-h-[75vh] flex-col rounded-md pt-3">
+	<div class="flex max-h-[75vh] flex-col">
 		<DeployLogPanel
-			errorMessage={run.error}
+			errorMessage={null}
 			fill
 			log={run.output ?? ""}
 			logName="run output"
 		/>
-	</section>
+	</div>
 {:else}
 	<EmptyState
 		icon={ScrollText}

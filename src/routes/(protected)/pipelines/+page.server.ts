@@ -5,10 +5,7 @@ import {
 } from "#lib/pipelines/list.js";
 import { parseListQuery } from "#lib/server/list-query.js";
 import { redirectToSignIn } from "#lib/server/sign-in-redirect.js";
-import {
-	PipelineService,
-	STATS_WINDOW_DAYS,
-} from "#lib/services/pipeline.service.js";
+import { PipelineService } from "#lib/services/pipeline.service.js";
 
 export const load = async ({ parent, url }) => {
 	const { preferences } = await parent();
@@ -18,10 +15,12 @@ export const load = async ({ parent, url }) => {
 		preferences.perPage,
 	);
 	return {
-		listing: PipelineRunDTO.list(null, query),
+		listing: Promise.all([
+			PipelineRunDTO.list(null, query),
+			PipelineRunDTO.statusCounts(null, query),
+		]).then(([page, counts]) => ({ ...page, counts })),
 		overview: await PipelineService.globalOverview(),
 		searched: query.active,
-		windowDays: STATS_WINDOW_DAYS,
 	};
 };
 

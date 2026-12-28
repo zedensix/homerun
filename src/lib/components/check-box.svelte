@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { Checkbox } from "@zedensix/ui/checkbox";
-	import { Label } from "@zedensix/ui/label";
+	import { Switch } from "@zedensix/ui/switch";
 
 	interface Props {
 		checked: boolean;
-		helperText: string;
+		helperText?: string;
 		id: string;
 		label: string;
 		name: string;
@@ -21,16 +20,15 @@
 	}: Props = $props();
 </script>
 
-<Label
-	class="flex items-start gap-3 rounded-md border p-3 hover:bg-muted/50 has-aria-checked:border-accent has-aria-checked:bg-accent-light"
+<div
+	class="border-border flex items-center justify-between gap-6 border-b py-4"
+	data-slot="switch-row"
 >
-	<Checkbox {id} {name} {onCheckedChange} bind:checked />
-	<div class="grid gap-1.5 font-normal">
-		<p class="text-sm leading-none font-medium">
-			{label}
-		</p>
-		<p class="text-sm text-muted-foreground">
-			{helperText}
-		</p>
-	</div>
-</Label>
+	<label class="flex min-w-0 flex-1 cursor-pointer flex-col gap-0.5" for={id}>
+		<span class="text-text font-semibold">{label}</span>
+		{#if helperText}
+			<span class="text-text-subtle text-xs">{helperText}</span>
+		{/if}
+	</label>
+	<Switch {id} {name} {onCheckedChange} bind:checked />
+</div>

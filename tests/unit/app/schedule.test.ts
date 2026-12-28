@@ -1,10 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-	describeSchedule,
-	scheduleFromCron,
-	scheduleToCron,
-} from "#lib/cron/schedule.js";
+import { scheduleFromCron, scheduleToCron } from "#lib/cron/schedule.js";
 
 describe("scheduleFromCron", () => {
 	test("reads the four simple patterns back", () => {
@@ -44,7 +40,7 @@ describe("scheduleFromCron", () => {
 	});
 });
 
-describe("scheduleToCron and describeSchedule", () => {
+describe("scheduleToCron", () => {
 	test("round-trip every simple pattern", () => {
 		for (const cron of [
 			"15 * * * *",
@@ -54,23 +50,5 @@ describe("scheduleToCron and describeSchedule", () => {
 		]) {
 			expect(scheduleToCron(scheduleFromCron(cron))).toBe(cron);
 		}
-	});
-
-	test("say what the schedule does in words", () => {
-		expect(describeSchedule(scheduleFromCron("15 * * * *"))).toBe(
-			"Every hour at :15",
-		);
-		expect(describeSchedule(scheduleFromCron("30 22 * * 1"))).toBe(
-			"Every Monday at 22:30",
-		);
-		expect(describeSchedule(scheduleFromCron("5 4 15 * *"))).toBe(
-			"On day 15 of every month at 04:05",
-		);
-		expect(describeSchedule(scheduleFromCron("*/5 * * * *"))).toBe(
-			"Cron: */5 * * * *",
-		);
-		expect(
-			describeSchedule({ ...scheduleFromCron(""), custom: "", mode: "custom" }),
-		).toBe("No schedule");
 	});
 });

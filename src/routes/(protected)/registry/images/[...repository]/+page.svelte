@@ -1,16 +1,21 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
-	import { ArrowLeft, Trash2 } from "@lucide/svelte";
+	import { Copy, Trash2 } from "@lucide/svelte";
 	import { Button } from "@zedensix/ui/button";
+	import * as DropdownMenu from "@zedensix/ui/dropdown-menu";
 	import { onMount } from "svelte";
+	import { toast } from "svelte-sonner";
 
-	import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
-	import CopyBox from "#lib/components/copy/box.svelte";
-	import CopyButton from "#lib/components/copy/button.svelte";
+	import CommandStrip from "#lib/components/command-strip.svelte";
+	import ActionRow from "#lib/components/delivery/action-row.svelte";
+	import ConfirmForm from "#lib/components/delivery/confirm-form.svelte";
+	import PageHeader from "#lib/components/page/header.svelte";
+	import PageSection from "#lib/components/page/section.svelte";
+	import TableFrame from "#lib/components/table/frame.svelte";
+	import RowMenu from "#lib/components/table/row-menu.svelte";
 	import { title } from "#lib/store/title.js";
-	import { enhanced } from "#lib/ui/enhance.js";
-	import { enhanceToast } from "#lib/ui/toast.js";
+	import { toastError } from "#lib/ui/toast.js";
 
 	const { data } = $props();
 	const repo = $derived(data.repository);
@@ -18,186 +23,132 @@
 		data.status.pushEndpoint ?? data.status.internalEndpoint,
 	);
 
-	onMount(() => title.set(`Registry · ${data.repository.repository}`));
+	onMount(() => title.set(data.repository.repository));
 
-	let confirmOpen = $state(false);
-	let confirmTitle = $state("");
-	let confirmDescription = $state("");
-	let confirmForm: HTMLFormElement | null = null;
+	let deleteRepository = $state<ReturnType<typeof ConfirmForm>>();
+	let deleteTag = $state<ReturnType<typeof ConfirmForm>>();
 
-	function requestConfirm(
-		event: MouseEvent,
-		heading: string,
-		description: string,
-	) {
-		confirmForm = (event.currentTarget as HTMLElement).closest("form");
-		confirmTitle = heading;
-		confirmDescription = description;
-		confirmOpen = true;
-	}
-
-	function confirmPending() {
-		confirmForm?.requestSubmit();
+	function copy(value: string, what: string) {
+		return toast.promise(navigator.clipboard.writeText(value), {
+			error: (error) => toastError(error, "Couldn't copy it."),
+			loading: "Copying",
+			success: `${what} copied.`,
+		});
 	}
 </script>
 
-<div class="space-y-5">
-	<a
-		class="text-text-muted hover:text-text inline-flex items-center gap-1 text-sm"
-		href={resolve("/(protected)/registry")}
-	>
-		<ArrowLeft class="size-4" />
-		All repositories
-	</a>
+<div class="page">
+	<PageHeader description={usedBy} title={repo.repository} />
 
-	<section class="panel rounded-md">
-		<div
-			class="border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4"
-		>
-			<div class="min-w-0">
-				<h2 class="text-text font-mono text-sm font-medium break-all">
-					{repo.repository}
-				</h2>
-				<p class="text-text-muted mt-0.5 text-xs">
-					{repo.tags.length}
-					{repo.tags.length === 1 ? "tag" : "tags"}
-				</p>
-			</div>
-			<form
-				action="?/deleteRepository"
-				method="POST"
-				{@attach enhanced(
-					enhanceToast({
-						error: "Couldn't delete that repository.",
-						loading: `Deleting ${repo.repository}`,
-						onSuccess: () => goto(resolve("/(protected)/registry")),
-						success: "Repository deleted.",
-					}),
-				)}
-			>
-				<Button
-					onclick={(event: MouseEvent) =>
-						requestConfirm(
-							event,
-							`Delete ${repo.repository}?`,
-							"Deletes every tag in it. A service already running one of these images keeps running, but nothing can pull it again until it's mirrored or pushed back.",
-						)}
-					size="sm"
-					type="button"
-					variant="outline"
-				>
-					<Trash2 class="size-3.5" />
-					Delete repository
-				</Button>
-			</form>
-		</div>
-		<div class="grid gap-4 px-5 py-4 text-sm md:grid-cols-2">
-			<div>
-				<p class="text-text-subtle mb-1.5 text-xs">Pull</p>
-				<CopyBox
-					label="pull command"
-					truncate
-					value="docker pull {host}/{repo.repository}:{repo.tags[0]?.tag ??
-						'latest'}"
-				/>
-			</div>
-			<div>
-				<p class="text-text-subtle mb-1.5 text-xs">Used by</p>
-				{#if repo.usedBy.length > 0}
-					<p class="flex flex-wrap gap-x-3 gap-y-1">
-						{#each repo.usedBy as svc (svc.id)}
-							<a
-								class="text-accent hover:underline"
-								href={resolve("/(protected)/services/[serviceId]", {
-									serviceId: svc.id,
-								})}
-							>
-								{svc.name}
-							</a>
-						{/each}
-					</p>
-				{:else}
-					<p class="text-text-muted">Not referenced by any service</p>
-				{/if}
-			</div>
-		</div>
-	</section>
+	<CommandStrip
+		label="Pull it"
+		value="docker pull {host}/{repo.repository}:{repo.tags[0]?.tag ?? 'latest'}"
+	/>
 
-	<div class="panel overflow-x-auto rounded-md">
-		<table class="w-full text-sm">
-			<thead>
-				<tr
-					class="border-border text-text-muted border-b text-left text-xs uppercase"
+	<TableFrame label="Tags" minWidth="22rem">
+		<thead>
+			<tr>
+				<th class="w-[44%]" scope="col">Tag</th>
+				<th class="w-[44%]" scope="col">Digest</th>
+				<th class="w-[12%]" scope="col"><span class="sr-only">Actions</span></th
 				>
-					<th class="px-4 py-3 font-medium">Tag</th>
-					<th class="hidden px-4 py-3 font-medium md:table-cell">Digest</th>
-					<th class="px-4 py-3"><span class="sr-only">Actions</span></th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each repo.tags as tag (tag.tag)}
-					{const reference = $derived(`${host}/${repo.repository}:${tag.tag}`)}
-					<tr
-						class="border-border/60 hover:bg-surface-2 border-b last:border-0"
-					>
-						<td class="px-4 py-2.5">
-							<span class="text-text font-mono break-all">{tag.tag}</span>
-						</td>
-						<td
-							class="text-text-muted hidden px-4 py-2.5 font-mono text-xs md:table-cell"
+			</tr>
+		</thead>
+		<tbody>
+			{#each repo.tags as tag (tag.tag)}
+				<tr data-row>
+					<th scope="row">
+						<span class="text-text font-semibold wrap-anywhere">{tag.tag}</span>
+					</th>
+					<td>
+						<span class="font-mono text-[0.8125rem]" title={tag.digest}
+							>{tag.digest?.slice(0, 19)}</span
 						>
+					</td>
+					<td class="text-right!">
+						<RowMenu label="Actions for {tag.tag}">
+							<DropdownMenu.Item
+								onSelect={() =>
+									copy(`${host}/${repo.repository}:${tag.tag}`, "Reference")}
+							>
+								<Copy class="size-4" />
+								Copy reference
+							</DropdownMenu.Item>
 							{#if tag.digest}
-								<span class="inline-flex items-center gap-1" title={tag.digest}>
-									{tag.digest.slice(0, 19)}
-									<CopyButton class="p-0.5" label="digest" value={tag.digest} />
-								</span>
-							{:else}
-								—
-							{/if}
-						</td>
-						<td class="px-4 py-2.5">
-							<div class="flex items-center justify-end gap-1">
-								<CopyButton label="image reference" value={reference} />
-								<form
-									action="?/deleteTag"
-									method="POST"
-									{@attach enhanced(
-										enhanceToast({
-											error: "Couldn't delete that tag.",
-											loading: `Deleting ${repo.repository}:${tag.tag}`,
-											success: "Tag deleted.",
-										}),
-									)}
+								<DropdownMenu.Item
+									onSelect={() => copy(tag.digest ?? "", "Digest")}
 								>
-									<input name="tag" type="hidden" value={tag.tag} />
-									<Button
-										aria-label="Delete {tag.tag}"
-										onclick={(event: MouseEvent) =>
-											requestConfirm(
-												event,
-												`Delete ${repo.repository}:${tag.tag}?`,
-												"Registry deletes work on the manifest, so any other tag pointing at the same image goes with it.",
-											)}
-										size="sm"
-										type="button"
-										variant="ghost"
-									>
-										<Trash2 class="size-3.5" />
-									</Button>
-								</form>
-							</div>
-						</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	</div>
+									<Copy class="size-4" />
+									Copy digest
+								</DropdownMenu.Item>
+							{/if}
+							<DropdownMenu.Item
+								onSelect={() => deleteTag?.ask(tag.tag, tag.tag)}
+								variant="destructive"
+							>
+								<Trash2 class="size-4" />
+								Delete
+							</DropdownMenu.Item>
+						</RowMenu>
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</TableFrame>
+
+	<PageSection id="delete" class="gap-2" title="Danger zone">
+		<ActionRow
+			description="Every tag in it goes. A service already running one keeps running, but nothing can pull it again until it's pushed back."
+			title="Delete this image"
+		>
+			<Button
+				onclick={() => deleteRepository?.ask(repo.repository, repo.repository)}
+				variant="destructive"
+			>
+				Delete
+			</Button>
+		</ActionRow>
+	</PageSection>
 </div>
 
-<ConfirmDialog
-	bind:open={confirmOpen}
+{#snippet usedBy()}
+	{#if repo.usedBy.length > 0}
+		Used by
+		{#each repo.usedBy as svc, i (svc.id)}
+			{i > 0 ? ", " : ""}<a
+				class="text-accent font-semibold hover:underline"
+				href={resolve("/(protected)/services/[serviceId]", {
+					serviceId: svc.id,
+				})}>{svc.name}</a
+			>
+		{/each}
+	{:else}
+		No service uses it.
+	{/if}
+{/snippet}
+
+<ConfirmForm
+	bind:this={deleteRepository}
+	action="?/deleteRepository"
 	confirmLabel="Delete"
-	description={confirmDescription}
-	onConfirm={confirmPending}
-	title={confirmTitle}
+	description={() =>
+		"Deletes every tag in it. A service already running one of these images keeps running, but nothing can pull it again until it's pushed back."}
+	error="Couldn't delete that image."
+	field="repository"
+	loading={(name) => `Deleting ${name}`}
+	onSuccess={() => goto(resolve("registry"))}
+	success="Image deleted."
+	title={(name) => `Delete ${name}?`}
+/>
+<ConfirmForm
+	bind:this={deleteTag}
+	action="?/deleteTag"
+	confirmLabel="Delete"
+	description={() =>
+		"Any other tag pointing at the same image goes with it. The space is freed once you run Free deleted space."}
+	error="Couldn't delete that tag."
+	field="tag"
+	loading={(name) => `Deleting ${name}`}
+	success="Tag deleted."
+	title={(name) => `Delete ${repo.repository}:${name}?`}
 />
