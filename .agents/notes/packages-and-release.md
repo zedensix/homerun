@@ -669,10 +669,15 @@ Three audiences, three places, keep them apart:
   `serverOptions: { idleTimeout: 0 }` is covered in `api-and-cli.md`.
   `App.Platform` comes from the adapter's ambient types.
 - **Patched adapter.** adapter-bun has no runtime `ORIGIN` (kit 3 made it
-  build-time `paths.origin`), so `patches/@sveltejs%2Fadapter-bun@1.0.0.patch`
-  (bun `patchedDependencies`) makes it read `ORIGIN` at runtime and keep a
-  remote-function call's own origin when its `Origin` header names the request's
-  host, see "Remote functions" in `services-and-templates.md`.
+  build-time `paths.origin`), so
+  `patches/@sveltejs%2Fadapter-bun@<version>.patch` (bun `patchedDependencies`)
+  makes it read `ORIGIN` at runtime and keep a remote-function call's own origin
+  when its `Origin` header names the request's host, see "Remote functions" in
+  `services-and-templates.md`. Bun ignores a patch whose pinned version isn't
+  installed, without a word: the 1.0.4 bump dropped this one and every remote
+  command behind a domain went 403.
+  `tests/unit/app/patched-dependencies.test.ts` fails when a bump leaves a patch
+  behind.
 - **Chunks.** The `manualChunks` vendor split lives under
   `environments.client.build` in `vite.config.ts`, client-only: an SSR-wide
   split broke adapter-bun's chunk layout.

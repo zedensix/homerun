@@ -1535,11 +1535,16 @@ path, `/_app` assets included, is rewritten to it. `hooks.server.ts` skips the
 session lookup for it through `isAuthCheckPath`, since bots scanning the IP hit
 it on every random host. A 404 checks whether any service routes the host
 (`ServiceDTO.list` + `serviceHostnames`) to pick "not available yet" over
-"nothing here". Branding lives in `instance_settings.error_pages` (jsonb,
-`withErrorPageDefaults` fills blanks), edited under Settings → Error pages.
-`syncAutoDns` runs in `prepareWorkerDeploy`, not after the deploy succeeds:
-behind Pangolin, a host without its resource never reaches this Traefik, so the
-catch-all couldn't show "not available yet" during a first deploy.
+"nothing here". When that service already had a copy and a deploy job is
+running, the stop-first gap answers 503 "unavailable" with `Retry-After: 2`, and
+`X-Homerun-Error-Page` stays `404`: the header's value is the status Traefik
+asked for, and the route check reads `404` there as "no router" whatever the
+response status, so a deploy whose router never comes up still fails. Branding
+lives in `instance_settings.error_pages` (jsonb, `withErrorPageDefaults` fills
+blanks), edited under Settings → Error pages. `syncAutoDns` runs in
+`prepareWorkerDeploy`, not after the deploy succeeds: behind Pangolin, a host
+without its resource never reaches this Traefik, so the catch-all couldn't show
+"not available yet" during a first deploy.
 
 ## Blocked paths, login wall paths and IP bans (`src/lib/auth/path-patterns.ts`, `src/lib/ip/bans.ts`, `IpBanService`)
 

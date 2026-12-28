@@ -156,12 +156,13 @@ const HOMERUN_MARK = `<svg class="mark" aria-hidden="true" viewBox="0 0 32 32"><
  * page's own host, since every path on an unrouted host lands on this page.
  * A "not available yet" or "temporarily unavailable" page reloads itself
  * every 15 seconds and a "waking up" one every 2, so a visitor lands on the
- * app once it's up.
+ * app once it's up. `refreshSeconds` replaces that interval.
  */
 export function renderErrorPage(
 	settings: ErrorPagesSettings,
 	kind: ErrorPageKind,
 	status: number,
+	refreshSeconds = REFRESH_SECONDS[kind],
 ): string {
 	const text = settings.pages[kind];
 	const brand = escapeHtml(settings.brandName);
@@ -169,8 +170,8 @@ export function renderErrorPage(
 	const logo = settings.logoUrl
 		? `<img class="logo" src="${escapeHtml(settings.logoUrl)}" alt="${brand}">`
 		: HOMERUN_MARK;
-	const refresh = REFRESH_SECONDS[kind]
-		? `<meta http-equiv="refresh" content="${REFRESH_SECONDS[kind]}">`
+	const refresh = refreshSeconds
+		? `<meta http-equiv="refresh" content="${refreshSeconds}">`
 		: "";
 	const poweredBy = showsPoweredBy(settings)
 		? `<p class="powered">Powered by <a href="${HOMERUN_URL}" rel="noopener" target="_blank">Homerun</a></p>`

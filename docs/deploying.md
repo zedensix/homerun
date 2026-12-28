@@ -61,10 +61,12 @@ starts its new copy first, sharing the volume for the few seconds both run,
 since stopping the old one first would 404 every request until the new one is
 up. An app that can't share its data directory with a running copy (an embedded
 database holding a lock on it, say) fails that way; the deploy then tries once
-more with the old copy stopped first, so it goes through with the brief gap
-instead of failing. In [swarm mode](swarm-mode.md) the service is updated in
-place through swarm's own rolling update, following the same rule, and swarm
-rolls back to the previous tasks on its own when a new one fails.
+more with the old copy stopped first, so it goes through with a brief gap
+instead of failing. Visitors get a self-reloading 503
+[error page](error-pages.md) during that gap, not a 404. In
+[swarm mode](swarm-mode.md) the service is updated in place through swarm's own
+rolling update, following the same rule, and swarm rolls back to the previous
+tasks on its own when a new one fails.
 
 **Readiness: no traffic before the new copy is ready.** Like a Kubernetes
 readiness probe, a new container or swarm task gets no traffic from Traefik

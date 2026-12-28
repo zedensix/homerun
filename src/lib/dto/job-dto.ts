@@ -270,11 +270,10 @@ export class JobDTO extends BaseDTO<Job> {
 	}
 
 	/** Every queued or running job tied to one of these services. */
-	static listActiveForServices(
-		serviceIds: string[],
-	): Promise<Array<{ id: string; serviceId: string | null; title: string }>> {
+	static listActiveForServices(serviceIds: string[]) {
+		const { id, serviceId, status, title, type } = job;
 		return db
-			.select({ id: job.id, serviceId: job.serviceId, title: job.title })
+			.select({ id, serviceId, status, title, type })
 			.from(job)
 			.where(and(inArray(job.serviceId, serviceIds), ACTIVE));
 	}

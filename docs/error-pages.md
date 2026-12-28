@@ -13,7 +13,9 @@ app is down sees something that says what's going on.
   time, or it's stopped. The page says the app is on its way.
 - **Nothing here** (404): no service uses the address at all.
 - **Temporarily unavailable** (502, 503, 504): the app's container exists but
-  can't answer, because it crashed, it's restarting or it timed out.
+  can't answer, because it crashed, it's restarting or it timed out. It's also
+  the answer (503, `Retry-After: 2`, reloading every 2 seconds) while a deploy
+  replaces the only copy of an app that [can't run two at once](deploying.md).
 - **Blocked path** (403): the path matches one of the service's
   [blocked paths](blocked-paths-and-ip-bans.md).
 - **Waking up** (503): the service was put to sleep by
