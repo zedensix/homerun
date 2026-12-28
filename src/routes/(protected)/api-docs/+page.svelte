@@ -25,7 +25,7 @@
 		{#snippet actions()}
 			<Button
 				download="openapi.json"
-				href="/api/v1/openapi.json"
+				href={resolve("api/v1/openapi.json")}
 				variant="outline"
 			>
 				<Download class="size-4" />

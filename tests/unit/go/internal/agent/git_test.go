@@ -89,7 +89,7 @@ func TestExtractCommitSubject(t *testing.T) {
 	if got := agent.ExtractCommitSubject(framed); got != "Fix the login page" {
 		t.Errorf("should read through a Docker frame header, got %q", got)
 	}
-	if got := agent.ExtractCommitSubject("homerun-subject:caf\xff\n"); got != "caf" {
+	if got := agent.ExtractCommitSubject("homerun-subject:word\xff\n"); got != "word" {
 		t.Errorf("invalid UTF-8 is dropped, got %q", got)
 	}
 	if got := agent.ExtractCommitSubject("fatal: not a git repository"); got != "" {
