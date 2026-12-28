@@ -217,7 +217,7 @@
 	</Fields>
 
 	{#if kind !== "exec" && hostAccess}
-		<div class="border-border border-t">
+		<div class="border-border border-t" data-slot="rows">
 			<CheckBox
 				checked={values.dockerSocket}
 				helperText="Mounts /var/run/docker.sock, which is root on the host. Only users with write access to System can set it."

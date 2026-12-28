@@ -52,7 +52,7 @@
 
 <ScheduleField id="schedule" name="schedule" value={values.schedule} />
 
-<div class="border-border border-t">
+<div class="border-border border-t" data-slot="rows">
 	<CheckBox
 		checked={values.enabled}
 		helperText="Off, it only runs when you press Run now or call the API."

@@ -1,4 +1,15 @@
 import { resolve } from "$app/paths";
+import {
+	ArrowRightLeft,
+	Container,
+	Globe,
+	KeyRound,
+	Mail,
+	ScrollText,
+	SlidersHorizontal,
+	Trash2,
+	Users,
+} from "@lucide/svelte";
 
 import { mayVisit, type Permissions } from "#lib/auth/permissions.js";
 import type { SideNavItem } from "#lib/components/page/side-nav.svelte";
@@ -7,6 +18,7 @@ import { currentHref, type UiMode, visibleIn } from "#lib/ui/mode.js";
 interface SettingsArea {
 	/** Every page that lights this entry up, the one it opens first. */
 	hrefs: string[];
+	icon: SideNavItem["icon"];
 	id: string;
 	label: string;
 }
@@ -28,14 +40,21 @@ const FIELD_AREA: Record<string, string> = {
 /** The settings pages, in the order the side navigation lists them. */
 function areas(): SettingsArea[] {
 	return [
-		{ hrefs: [resolve("settings")], id: "general", label: "General" },
+		{
+			hrefs: [resolve("settings")],
+			icon: SlidersHorizontal,
+			id: "general",
+			label: "General",
+		},
 		{
 			hrefs: [resolve("users"), resolve("service-accounts")],
+			icon: Users,
 			id: "people",
 			label: "People",
 		},
 		{
 			hrefs: [resolve("authentication"), resolve("idp")],
+			icon: KeyRound,
 			id: "sign-in",
 			label: "Sign-in",
 		},
@@ -46,27 +65,37 @@ function areas(): SettingsArea[] {
 				resolve("settings/error-pages"),
 				resolve("settings/ip-bans"),
 			],
+			icon: Globe,
 			id: "networking",
 			label: "Networking",
 		},
-		{ hrefs: [resolve("settings/email")], id: "email", label: "Email" },
+		{
+			hrefs: [resolve("settings/email")],
+			icon: Mail,
+			id: "email",
+			label: "Email",
+		},
 		{
 			hrefs: [resolve("settings/docker")],
+			icon: Container,
 			id: "settings/docker",
 			label: "Docker",
 		},
 		{
 			hrefs: [resolve("docker-cleanup")],
+			icon: Trash2,
 			id: "/docker-cleanup",
 			label: "Cleanup",
 		},
 		{
 			hrefs: [resolve("system-logs")],
+			icon: ScrollText,
 			id: "/system-logs",
 			label: "System logs",
 		},
 		{
 			hrefs: [resolve("migration"), resolve("settings/migrate")],
+			icon: ArrowRightLeft,
 			id: "migration",
 			label: "Migration",
 		},
@@ -100,7 +129,7 @@ export function settingsNav(
 		if (current) {
 			active = href;
 		}
-		return [{ href, label: area.label, warning }];
+		return [{ href, icon: area.icon, label: area.label, warning }];
 	});
 	return { active, items };
 }

@@ -78,7 +78,7 @@
 	</th>
 {/snippet}
 
-<div class="border-border border-b">
+<div class="section-card py-0">
 	<SettingRow
 		hint="Notifications arrive even with Homerun closed. Some browsers without a push service only show them while a Homerun tab is open"
 		label="This browser"

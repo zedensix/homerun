@@ -8,6 +8,8 @@
 		class?: string;
 		description?: string | Snippet;
 		id?: string;
+		/** Leaves out the frame, on a page that reads as one screen. */
+		plain?: boolean;
 		title: string;
 	}
 
@@ -17,12 +19,16 @@
 		class: className = "gap-5",
 		description,
 		id,
+		plain = false,
 		title,
 	}: Props = $props();
 </script>
 
-<section class="flex min-w-0 flex-col {className}" {id}>
-	<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+<section
+	class="flex min-w-0 flex-col {plain ? '' : 'section-card'} {className}"
+	{id}
+>
+	<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
 		<div class="flex min-w-0 flex-col gap-1">
 			<h2 class="section-title">{title}</h2>
 			{#if typeof description === "string"}

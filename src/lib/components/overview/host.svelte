@@ -76,7 +76,7 @@
 </script>
 
 <div data-slot="host-resources">
-	<PageSection class="gap-4" title="Host">
+	<PageSection plain class="gap-4" title="Host">
 		{#if stats.error && !host}
 			<p class="text-text-muted">The host's usage is unavailable right now.</p>
 		{:else if !host}

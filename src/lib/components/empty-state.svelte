@@ -16,6 +16,7 @@
 
 <div
 	class="border-border flex flex-col items-center justify-center rounded-xl border px-6 py-16 text-center"
+	data-slot="empty-state"
 >
 	<Icon class="text-text-subtle mb-3 size-6" />
 	<p class="text-text font-semibold">{title}</p>

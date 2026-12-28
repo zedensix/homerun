@@ -71,6 +71,7 @@
 
 <div class="flex flex-wrap gap-x-16 gap-y-10">
 	<PageSection
+		plain
 		class="flex-[999_1_420px] gap-1 max-md:hidden"
 		title="Recent deployments"
 	>

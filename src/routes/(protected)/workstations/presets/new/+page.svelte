@@ -29,6 +29,7 @@
 	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
 	<SettingsForm
+		split
 		id="new-preset"
 		action="?/create"
 		disabled={submitting}
@@ -47,7 +48,7 @@
 			}),
 		)}
 	>
-		<div class="flex flex-col gap-11">
+		<div class="flex flex-col gap-7">
 			<WorkstationFields
 				hosts={data.hosts}
 				providers={data.gitProviders}

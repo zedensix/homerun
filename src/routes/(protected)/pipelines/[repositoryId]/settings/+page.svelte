@@ -30,7 +30,7 @@
 <form
 	id="repository-settings"
 	action="?/save"
-	class="flex min-w-0 flex-col gap-10"
+	class="flex min-w-0 flex-col gap-7"
 	method="POST"
 	{@attach enhanced(
 		enhanceToast({

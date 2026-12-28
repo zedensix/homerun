@@ -10,6 +10,8 @@
 		disabled?: boolean;
 		id: string;
 		ref?: HTMLFormElement;
+		/** Frames each section on its own instead of the whole form. */
+		split?: boolean;
 		submitLabel?: string;
 	}
 
@@ -19,6 +21,7 @@
 		disabled = false,
 		id,
 		ref = $bindable(),
+		split = false,
 		submitLabel = "Save changes",
 		...rest
 	}: Props = $props();
@@ -27,7 +30,7 @@
 <form
 	{...rest}
 	bind:this={ref}
-	class="flex min-w-0 flex-col gap-7"
+	class="flex min-w-0 flex-col gap-7 {split ? '' : 'section-card'}"
 	{id}
 	method="POST"
 >

@@ -1,4 +1,24 @@
+import {
+	Braces,
+	CalendarClock,
+	ChartColumn,
+	Cpu,
+	Globe,
+	HardDrive,
+	History,
+	LayoutDashboard,
+	Package,
+	ScrollText,
+	Settings,
+	ShieldCheck,
+	SlidersHorizontal,
+	TriangleAlert,
+} from "@lucide/svelte";
+import type { Component } from "svelte";
+
 import { currentHref, type UiMode, visibleItems } from "#lib/ui/mode.js";
+
+type Icon = Component<{ class?: string }>;
 
 export type ServiceTabId =
 	"deployments" | "logs" | "metrics" | "overview" | "settings";
@@ -23,6 +43,27 @@ const TAB_LABELS: Record<ServiceTabId, string> = {
 	metrics: "Metrics",
 	overview: "Overview",
 	settings: "Settings",
+};
+
+const TAB_ICONS: Record<ServiceTabId, Icon> = {
+	deployments: History,
+	logs: ScrollText,
+	metrics: ChartColumn,
+	overview: LayoutDashboard,
+	settings: Settings,
+};
+
+/** The icons of the pages the Settings tab lists in its side navigation. */
+const SETTINGS_ICONS: Record<string, Icon> = {
+	"service/settings/general": SlidersHorizontal,
+	"service/environments/source": Package,
+	"service/networking": Globe,
+	"service/environments/variables": Braces,
+	"service/volumes": HardDrive,
+	"service/container": Cpu,
+	"service/security": ShieldCheck,
+	"service/settings/automation": CalendarClock,
+	"service/settings/danger": TriangleAlert,
 };
 
 const PAGES: {
@@ -199,6 +240,7 @@ export function serviceNav(
 	const tab = pages.find((page) => page.href === activeHref)?.tab ?? "overview";
 	const tabs = [...new Set(pages.map((page) => page.tab))].map((id) => ({
 		href: pages.find((page) => page.tab === id)?.href ?? base,
+		icon: TAB_ICONS[id],
 		id,
 		label: TAB_LABELS[id],
 	}));
@@ -208,4 +250,9 @@ export function serviceNav(
 		tab,
 		tabs,
 	};
+}
+
+/** The icon of a page of the Settings tab, by its id. */
+export function settingsIcon(id: string): Icon {
+	return SETTINGS_ICONS[id] ?? Settings;
 }

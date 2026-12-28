@@ -37,7 +37,7 @@
 	}
 </script>
 
-<PageSection title="Deploy an app">
+<PageSection plain title="Deploy an app">
 	{#snippet action()}
 		<a
 			class="text-accent font-semibold hover:underline"

@@ -22,7 +22,7 @@
 	);
 </script>
 
-<div class="flex flex-col gap-12">
+<div class="flex flex-col gap-7">
 	{#if published || !exposed}
 		<PublishedPortsSection {svc} />
 	{/if}

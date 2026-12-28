@@ -1,6 +1,9 @@
 <script lang="ts" module>
+	import type { Component } from "svelte";
+
 	export interface SideNavItem {
 		href: string;
+		icon: Component<{ class?: string }>;
 		label: string;
 		/** A field on that page needs attention. */
 		warning?: boolean;
@@ -49,6 +52,9 @@
 				aria-current={current ? "page" : undefined}
 				href={item.href}
 			>
+				<item.icon
+					class="size-4 shrink-0 max-md:hidden {current ? 'text-accent' : ''}"
+				/>
 				{item.label}
 				{#if item.warning}
 					<span class="bg-warn size-1.5 rounded-full" title="Needs attention"

@@ -18,39 +18,41 @@
 		title="Connect a store"
 	/>
 
-	<form
-		id="connect-store"
-		action="{resolve('object-storage/stores')}?/create"
-		method="POST"
-		{@attach enhanced(
-			enhanceToast({
-				error: "Couldn't connect that store.",
-				loading: "Checking the store",
-				onSettled: () => {
-					connecting = false;
-				},
-				onStart: () => {
-					connecting = true;
-				},
-				onSuccess: () => {
-					void goto(resolve("object-storage/stores"), { refreshAll: true });
-				},
-				success: "Store connected.",
-			}),
-		)}
-	>
-		<ObjectStoreFields />
-	</form>
-
-	<div class="flex gap-2">
-		<SaveButton
-			form="connect-store"
-			label="Connect"
-			pending={connecting}
-			saveUnchanged
-		/>
-		<Button href={resolve("object-storage/stores")} variant="ghost"
-			>Cancel</Button
+	<div class="section-card flex flex-col gap-6">
+		<form
+			id="connect-store"
+			action="{resolve('object-storage/stores')}?/create"
+			method="POST"
+			{@attach enhanced(
+				enhanceToast({
+					error: "Couldn't connect that store.",
+					loading: "Checking the store",
+					onSettled: () => {
+						connecting = false;
+					},
+					onStart: () => {
+						connecting = true;
+					},
+					onSuccess: () => {
+						void goto(resolve("object-storage/stores"), { refreshAll: true });
+					},
+					success: "Store connected.",
+				}),
+			)}
 		>
+			<ObjectStoreFields />
+		</form>
+
+		<div class="flex gap-2">
+			<SaveButton
+				form="connect-store"
+				label="Connect"
+				pending={connecting}
+				saveUnchanged
+			/>
+			<Button href={resolve("object-storage/stores")} variant="ghost"
+				>Cancel</Button
+			>
+		</div>
 	</div>
 </div>

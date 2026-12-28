@@ -94,7 +94,7 @@
 
 	<form
 		action="?/create"
-		class="flex flex-col gap-10"
+		class="section-card flex flex-col gap-7"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({

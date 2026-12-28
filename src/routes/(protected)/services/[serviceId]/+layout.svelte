@@ -21,7 +21,7 @@
 		syncServiceStatuses,
 	} from "#lib/remote/service-status.remote.js";
 	import { primaryHostname } from "#lib/service/domains.js";
-	import { serviceNav } from "#lib/service/pages.js";
+	import { serviceNav, settingsIcon } from "#lib/service/pages.js";
 	import { serviceState } from "#lib/ui/state.js";
 
 	import ServiceActions from "./service-actions.svelte";
@@ -192,6 +192,7 @@
 				active={nav.activeHref}
 				items={nav.pages.map(({ href, id, label }) => ({
 					href,
+					icon: settingsIcon(id),
 					label,
 					warning: id in warnings && warnings[id as keyof typeof warnings],
 				}))}
