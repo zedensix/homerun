@@ -128,7 +128,7 @@
 	);
 </script>
 
-<div class="flex flex-col gap-12">
+<div class="flex flex-col gap-7">
 	<PageSection
 		class="gap-7"
 		description="What gets deployed. Changes apply on the next deploy."

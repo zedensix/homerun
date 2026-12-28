@@ -193,7 +193,7 @@
 	</SettingsToggles>
 </SettingsForm>
 
-<div class="border-border border-t pt-6">
+<div class="section-card">
 	<AppVersion
 		admin={can(data.permissions, "settings", "write")}
 		variant="row"

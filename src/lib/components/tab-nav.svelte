@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import { type Snippet, untrack } from "svelte";
+	import { type Component, type Snippet, untrack } from "svelte";
 
 	import ErrorBoundary from "#lib/components/error/boundary.svelte";
 	import { useSubNav } from "#lib/ui/sub-nav.svelte.js";
@@ -8,6 +8,7 @@
 	export interface NavTab {
 		/** Rendered as a real link when set (route tabs); otherwise a button firing onSelect (in-page section tabs). */
 		href?: string;
+		icon?: Component<{ class?: string }>;
 		id: string;
 		label: string;
 		/** Small amber dot next to the label : a field on this tab needs attention (e.g. Settings' setup-issue highlight) even while it's not the active tab. */
@@ -82,6 +83,13 @@
 </script>
 
 {#snippet content(tab: NavTab)}
+	{#if tab.icon}
+		<tab.icon
+			class="size-4 shrink-0 max-md:hidden {tab.id === active
+				? 'text-accent'
+				: ''}"
+		/>
+	{/if}
 	{tab.label}
 	{#if tab.hasWarning}
 		<span class="bg-warn size-1.5 shrink-0 rounded-full" title="Needs attention"

@@ -28,7 +28,7 @@
 	/>
 
 	<form
-		class="flex flex-col gap-6"
+		class="section-card flex flex-col gap-6"
 		action="{resolve('dns')}?/addDomain"
 		method="POST"
 		{@attach enhanced(

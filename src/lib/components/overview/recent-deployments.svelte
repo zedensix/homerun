@@ -32,7 +32,7 @@
 	});
 </script>
 
-<PageSection class="gap-1" title="Recent deployments">
+<PageSection plain class="gap-1" title="Recent deployments">
 	{#snippet action()}
 		<a
 			class="text-accent font-semibold hover:underline"

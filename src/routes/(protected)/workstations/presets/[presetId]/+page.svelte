@@ -43,6 +43,7 @@
 	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
 	<SettingsForm
+		split
 		id="preset-settings"
 		action="?/save"
 		disabled={saving}
@@ -60,7 +61,7 @@
 			}),
 		)}
 	>
-		<div class="flex flex-col gap-11">
+		<div class="flex flex-col gap-7">
 			{#key preset.id}
 				<WorkstationFields
 					hosts={data.hosts}

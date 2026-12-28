@@ -26,7 +26,7 @@
 	win over them, and one that can't be read fails the deploy.
 {/snippet}
 
-<div class="flex flex-col gap-12">
+<div class="flex flex-col gap-7">
 	<PageSection
 		class="gap-7"
 		description="Changes apply on the next deploy."

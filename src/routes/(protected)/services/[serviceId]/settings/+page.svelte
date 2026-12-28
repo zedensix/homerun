@@ -73,7 +73,7 @@
 	{/if}
 {/snippet}
 
-<div class="flex flex-col gap-12">
+<div class="flex flex-col gap-7">
 	<PageSection
 		class="gap-7"
 		description="Changes apply on the next deploy."

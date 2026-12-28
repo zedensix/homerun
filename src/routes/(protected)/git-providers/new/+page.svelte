@@ -47,7 +47,7 @@
 
 	<form
 		action={isGithub ? "?/createGithubApp" : "?/addProvider"}
-		class="flex flex-col gap-6"
+		class="section-card flex flex-col gap-6"
 		method="POST"
 		{@attach enhanced(
 			enhanceToast({

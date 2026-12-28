@@ -34,7 +34,7 @@
 	const deployed = $derived(Boolean(svc.containerId || svc.swarmServiceId));
 </script>
 
-<div class="flex flex-col gap-12">
+<div class="flex flex-col gap-7">
 	<LoginWallSection
 		authError={form?.authError}
 		dashboardOrigin={data.dashboardOrigin}

@@ -364,6 +364,7 @@
 	--color-pane: #131112;
 	--color-side: #0e0c0d;
 	--color-surface: #131112;
+	--section-bg: #181516;
 	--color-surface-2: #1e1b1c;
 	--color-surface-3: #322d2f;
 	--color-border: #282425;
@@ -402,6 +403,10 @@
 	font-weight: 700;
 	transform: none;
 	transition: none;
+}
+
+[data-surface="lanes"] [data-slot="button"].text-primary {
+	color: var(--color-accent);
 }
 
 [data-surface="lanes"] [data-slot="button"].h-9 {
@@ -1424,6 +1429,53 @@ html[data-surface="retro"] {
 	@media (width < 48rem) {
 		gap: 1.5rem;
 		padding-block: 0.75rem 1.5rem;
+	}
+}
+
+/** The frame around a section. One inside another is a part of it, set off by a hairline. */
+@utility section-card {
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	background-color: var(--section-bg, var(--panel-bg));
+	padding: 1.5rem;
+
+	@media (width < 48rem) {
+		padding: 1rem;
+	}
+
+	& .section-card {
+		border-width: 1px 0 0;
+		border-radius: 0;
+		background-color: transparent;
+		padding: 1.5rem 0 0;
+	}
+
+	& .section-card:first-child,
+	& form.section-card {
+		border-top-width: 0;
+		padding-top: 0;
+	}
+
+	& [data-slot="rows"] + .section-card,
+	& .section-card:has(> [data-slot="rows"]:last-child) + .section-card {
+		border-top-width: 0;
+		padding-top: 0;
+	}
+
+	& > .border-b:last-child,
+	& > .border-y:last-child,
+	& > :last-child > .border-b:last-child {
+		border-bottom-width: 0;
+		padding-bottom: 0;
+	}
+
+	& > [data-slot="table-frame"]:last-child tbody tr:last-child > * {
+		border-bottom-width: 0;
+	}
+
+	& [data-slot="empty-state"] {
+		border-width: 0;
+		padding-block: 2rem;
 	}
 }
 

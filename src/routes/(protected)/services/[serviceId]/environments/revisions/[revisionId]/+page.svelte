@@ -74,7 +74,7 @@
 {/if}
 
 <div class="flex flex-wrap gap-x-16 gap-y-10">
-	<PageSection class="min-w-0 flex-[999_1_420px]" title="Log">
+	<PageSection plain class="min-w-0 flex-[999_1_420px]" title="Log">
 		{#if revision.log}
 			<DeployLogPanel errorMessage={revision.errorMessage} log={revision.log} />
 		{:else}

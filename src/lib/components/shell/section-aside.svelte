@@ -16,6 +16,9 @@
 				`flex h-9 w-full shrink-0 items-center gap-2 rounded-md px-2.5 text-left ${active ? "bg-surface-2 text-text font-semibold" : "text-text-muted hover:bg-surface-2 font-medium"}`,
 			)}
 			{#snippet body()}
+				{#if tab.icon}
+					<tab.icon class="size-4 shrink-0 {active ? 'text-accent' : ''}" />
+				{/if}
 				<span class="truncate">{tab.label}</span>
 				{#if tab.hasWarning}<span
 						class="bg-warn ml-auto size-1.5 shrink-0 rounded-full"

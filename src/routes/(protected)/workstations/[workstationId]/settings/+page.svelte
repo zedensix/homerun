@@ -109,7 +109,7 @@
 	}
 </script>
 
-<div class="flex flex-col gap-11">
+<div class="flex flex-col gap-7">
 	{#if form?.error}<Alert>{form.error}</Alert>{/if}
 
 	<SettingsForm

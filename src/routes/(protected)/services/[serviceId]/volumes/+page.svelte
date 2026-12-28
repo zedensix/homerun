@@ -57,7 +57,7 @@
 	>
 {/snippet}
 
-<div class="flex flex-col gap-12">
+<div class="flex flex-col gap-7">
 	<PageSection
 		description="Volumes keep a service's files across deploys. Changes apply on the next one."
 		title="Storage"

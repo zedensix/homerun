@@ -93,7 +93,7 @@
 		<div><Button href={resolve("idp")}>Done</Button></div>
 	{:else}
 		{#if data.mcpUrl}
-			<div class="border-border border-y">
+			<div class="section-card py-0">
 				<SettingRow
 					hint="Fills in what Claude needs to reach Homerun's MCP server"
 					label="Connecting Claude?"

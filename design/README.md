@@ -11,10 +11,14 @@ matching code is `src/routes/layout.css` (tokens) and `src/lib/components/`.
    service page says whether it runs. Anything else is one click away, not on
    the same screen.
 2. **Say it once.** No value appears twice on a page: no count in the title and
-   in a tile, no icon that repeats its label.
-3. **Rows, not boxes.** Hairlines and space separate things. A border around a
-   block is for something you act on as a whole: the "needs you" list, a
-   terminal, a code strip, a diagram panel.
+   in a tile, no icon that repeats its label. Navigation is the exception: the
+   sidebar, a service's tabs and the settings side navigation carry icons, to be
+   found at a glance.
+3. **One frame per section.** On a page made of several sections, settings and
+   forms above all, each section sits in its own hairline frame, slightly lifted
+   from the page in the dark theme. No shadow, and no frame inside a frame:
+   inside, hairlines and space separate the rows. The Overview pages and plain
+   lists stay unframed. The screens in `screens/` predate these frames.
 4. **Colour means something.** The accent marks where you are and the one main
    action. Green, amber and red are statuses. Everything else is ink on paper.
 5. **Plain words.** "Failing", "Last deploy", "Who can read". No jargon in a
