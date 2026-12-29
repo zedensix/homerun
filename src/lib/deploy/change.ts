@@ -14,6 +14,12 @@ export function shortImage(imageRef: string): string {
 	return (imageRef.split("@")[0] ?? imageRef).split("/").at(-1) ?? imageRef;
 }
 
+/** What a service runs, short: `nginx:1.27`, or that Homerun builds it, whose image name means nothing to a reader. */
+export function runsLabel(image: string): string {
+	const short = shortImage(image);
+	return short.startsWith("homerun-build-") ? "Built from Git" : short;
+}
+
 /** What a deploy shipped, in one line: its commit's message, else the commit, the image it ran, or how it was started. */
 export function changeLine(change: DeployChange): string {
 	const trigger = historyTrigger(

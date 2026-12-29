@@ -5,6 +5,7 @@ import {
 	jobState,
 	revisionState,
 	serviceState,
+	serviceStateDetail,
 } from "#lib/ui/state.js";
 
 describe("serviceState", () => {
@@ -16,6 +17,24 @@ describe("serviceState", () => {
 
 	test("ignores the health of a service that isn't running", () => {
 		expect(serviceState("stopped", "healthy").label).toBe("Stopped");
+	});
+});
+
+describe("serviceStateDetail", () => {
+	test("explains the container status, then the health when it runs", () => {
+		expect(serviceStateDetail("stopped", "healthy")).toStartWith("Stopped.");
+		expect(serviceStateDetail("running")).toBe(
+			"Up. Nothing checks its health.",
+		);
+		expect(serviceStateDetail("running", "healthy")).toBe(
+			"Up and passing its health check.",
+		);
+	});
+
+	test("ends with the health check's own reason", () => {
+		expect(serviceStateDetail("running", "unhealthy", "HTTP 502")).toBe(
+			"Up, but failing its health check. HTTP 502",
+		);
 	});
 });
 

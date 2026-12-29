@@ -41,6 +41,36 @@ export function serviceState(
 		: (SERVICE[status] ?? SERVICE.pending);
 }
 
+const SERVICE_DETAIL: Record<ContainerStatus, string> = {
+	failed: "The container exited or keeps crashing. Its logs say why.",
+	missing:
+		"The container is gone from the host, likely removed outside Homerun.",
+	pending: "Not deployed yet.",
+	pulling: "A deploy is getting its image.",
+	running: "Up. Nothing checks its health.",
+	starting: "The container is starting.",
+	stopped: "Stopped. Start it to bring it back.",
+};
+
+const HEALTH_DETAIL: Record<RevisionHealth, string> = {
+	healthy: "Up and passing its health check.",
+	rolled_back: "This revision failed its health check and was rolled back.",
+	unhealthy: "Up, but failing its health check.",
+	watching: "Up. Its health is still being checked.",
+};
+
+/** What a service's state means, in a sentence, with the health check's own `reason` when there is one. */
+export function serviceStateDetail(
+	status: ContainerStatus,
+	health: RevisionHealth | null = null,
+	reason: string | null = null,
+): string {
+	if (status !== "running" || !health) {
+		return SERVICE_DETAIL[status];
+	}
+	return reason ? `${HEALTH_DETAIL[health]} ${reason}` : HEALTH_DETAIL[health];
+}
+
 /** How a background job's status reads. */
 export function jobState(status: JobStatus): StateLook {
 	return JOB[status];

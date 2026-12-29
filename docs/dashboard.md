@@ -16,10 +16,11 @@
   waiting (**Update**). The list is left out when there's nothing.
 - **Deploy an app**, in [simple mode](ui-modes.md) only: popular templates, each
   with a **Deploy** button.
-- **Requests in the last 24 hours**, their total over a chart with one point an
-  hour.
-- **Recent deployments**, the three latest, updated as they move. Needs read
-  access to Services.
+- **Last 24 hours**: requests, average response time and error rate, each with
+  how it moved against the day before. Click one to draw it, one point an hour.
+  **Monitoring** has the longer periods.
+- **Recent deployments**, the five latest, with what each shipped, its status
+  and how long it took, updated as they move. Needs read access to Services.
 - **Host**, live CPU, memory, disk and (with an NVIDIA card and `nvidia-smi`)
   GPU for the machine Homerun runs on, refreshed every five seconds. Click CPU,
   memory or disk (here or on Monitoring) for what's using it right now, see
