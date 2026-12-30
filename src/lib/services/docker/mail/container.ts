@@ -162,8 +162,7 @@ export function mailEnv(state: MailDesiredState): string[] {
 		"PERMIT_DOCKER=none",
 		`SSL_TYPE=${state.certSource && state.certDomain ? "letsencrypt" : ""}`,
 		`SSL_DOMAIN=${state.certDomain ?? state.hostname}`,
-		`RELAY_HOST=${state.relay?.host ?? ""}`,
-		`RELAY_PORT=${state.relay ? String(state.relay.port) : ""}`,
+		`DEFAULT_RELAY_HOST=${state.relay ? `[${state.relay.host}]:${state.relay.port}` : ""}`,
 		`RELAY_USER=${state.relay?.user ?? ""}`,
 		`RELAY_PASSWORD=${state.relay?.password ?? ""}`,
 	];

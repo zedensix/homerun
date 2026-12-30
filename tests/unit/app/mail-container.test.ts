@@ -89,7 +89,7 @@ describe("mail container", () => {
 		);
 	});
 
-	test("an outbound relay is passed as docker-mailserver's RELAY_ variables, and removing it recreates", () => {
+	test("an outbound relay is passed as docker-mailserver's default relay for every sender, and removing it recreates", () => {
 		const relay = {
 			host: "smtp.relay.test",
 			password: "secret",
@@ -97,11 +97,11 @@ describe("mail container", () => {
 			user: "apikey",
 		};
 		const env = mailEnv({ ...state, relay });
-		expect(env).toContain("RELAY_HOST=smtp.relay.test");
-		expect(env).toContain("RELAY_PORT=587");
+		expect(env).toContain("DEFAULT_RELAY_HOST=[smtp.relay.test]:587");
+		expect(env.some((entry) => entry.startsWith("RELAY_HOST="))).toBe(false);
 		expect(env).toContain("RELAY_USER=apikey");
 		expect(env).toContain("RELAY_PASSWORD=secret");
-		expect(mailEnv(state)).toContain("RELAY_HOST=");
+		expect(mailEnv(state)).toContain("DEFAULT_RELAY_HOST=");
 		expect(mailMatches(env, mailLabels(state), mailBinds(state), state)).toBe(
 			false,
 		);

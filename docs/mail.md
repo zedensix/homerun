@@ -80,10 +80,11 @@ SES) instead of delivering it on port 25. Use it when the host's provider blocks
 outbound port 25, or when its IP has no reverse DNS matching the mail hostname
 and receivers mark its mail as spam. Fill in the relay's **Host**, **Port** (587
 when left empty) and, when it asks for one, a **Username** and **Password**;
-**Save** recreates the container with them (docker-mailserver's `RELAY_HOST`,
-`RELAY_PORT`, `RELAY_USER` and `RELAY_PASSWORD`). The password is stored
-encrypted and never shown again: leave the field empty to keep it. Clear the
-host to deliver directly again.
+**Save** recreates the container with them (docker-mailserver's
+`DEFAULT_RELAY_HOST`, `RELAY_USER` and `RELAY_PASSWORD`). Every sender goes
+through it, bounces and mail forwarded by an alias included, so the relay has to
+accept those too. The password is stored encrypted and never shown again: leave
+the field empty to keep it. Clear the host to deliver directly again.
 
 Receivers check SPF against the relay's servers, not this host, so each domain's
 SPF record must include the relay. For the well-known relay services (Amazon
