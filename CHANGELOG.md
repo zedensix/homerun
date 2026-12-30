@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.87](https://github.com/zedensix/homerun/compare/v1.0.86...v1.0.87) (2026-12-30)
+
+### Features
+
+* **ui:** bring back the metrics, usage and filters the Overview and Services list lost (#251) ([1b6ae2f](https://github.com/zedensix/homerun/commit/1b6ae2f342e80e6e4429c1c6cb5ab3112ee6c5e3))
+* **ui:** frame each section and add icons to the service tabs and settings navigation (#249) ([9180cb9](https://github.com/zedensix/homerun/commit/9180cb94f8fe414349ac6c6f18d602f61f575971))
+* **ui:** rebuild the dashboard to the new design (#247) ([55e959c](https://github.com/zedensix/homerun/commit/55e959cbcdaee3c20ecbe5a484cc96c7bfaceaea))
+
+### Bug Fixes
+
+* **mail:** send every outgoing message through the relay, bounces and system mail included ([bf30e2f](https://github.com/zedensix/homerun/commit/bf30e2f52a40fc87ae1a51e87e5a0383b90b9a9d))
+* restore commands behind a domain and stop answering 404 while a deploy swaps an app's only copy (#250) ([564ad3d](https://github.com/zedensix/homerun/commit/564ad3d14f52ef30e78a02f2e3ad38e80d8d8c1a))
+
 ## [1.0.86](https://github.com/zedensix/homerun/compare/v1.0.85...v1.0.86) (2026-12-27)
 
 ### Bug Fixes
