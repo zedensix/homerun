@@ -82,14 +82,21 @@ form's Startup row, or in the service's settings later.
 
 ![The services list, grouped by stack](images/services.webp)
 
-The Services page lists every service with its status, the last 24 hours of
-requests and its last deploy. It has a filter by name or domain and an **All**,
-**Failing** and **Stopped** filter, and three views, kept in the URL:
+The Services page lists every service with its status (hover it for what it
+means), the image it runs, the last 24 hours of requests, its latest CPU and
+memory reading and its last deploy. A CPU percentage is of one core. The
+requests line turns red when a quarter or more of them failed, and hovering it
+gives each hour's count and errors. The **Runs** column needs a wide window.
 
-- **By stack**, the default, groups services under their stack. A database or
-  unpublished service that only backs another one is folded under it, behind the
-  row's **Uses** column.
-- **List** is the paged list, latest deploy first.
+It has a filter by name or domain, an **All**, **Running**, **Failing** and
+**Stopped** filter, a stack filter behind **Filter and sort**, and three views,
+kept in the URL:
+
+- **By stack**, the default, groups services under their stack, with how many of
+  them run. A database or unpublished service that only backs another one sits
+  under it; click the row's **Uses** column to fold it away.
+- **List** is the paged list, latest deploy first unless you pick another order
+  under **Filter and sort**.
 - **Diagram** draws every stack as a frame with its services as cards and arrows
   from each service to what it needs, the same diagram a
   [stack](stacks.md#seeing-what-uses-what) has. Hovering or focusing a card

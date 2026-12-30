@@ -172,6 +172,14 @@ export const load = async ({ cookies, locals, parent, url }) => {
 		),
 		readsServices,
 		readsSettings: can(locals.permissions, "settings"),
+		serviceMarks: services.then((rows) =>
+			Object.fromEntries(
+				rows.map((svc) => [
+					svc.id,
+					{ icon: svc.icon, image: `${svc.image}:${svc.tag}` },
+				]),
+			),
+		),
 		stats: services.then((rows) => ({
 			running: rows.filter((s) => s.currentStatus === "running").length,
 			totalServices: rows.length,

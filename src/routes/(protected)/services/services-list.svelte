@@ -21,8 +21,10 @@
 	import StackDiagram from "#lib/components/stack/diagram.svelte";
 	import { SERVICE_STATUS_CONFIG, UNGROUPED_LABEL } from "#lib/constants.js";
 	import { ListSelection } from "#lib/list/selection.svelte.js";
+	import { BASE_SORTS } from "#lib/list/sorts.js";
 	import { getLanes } from "#lib/remote/lanes.remote.js";
 	import { syncServiceStatuses } from "#lib/remote/service-status.remote.js";
+	import { getServiceUsage } from "#lib/remote/stats.remote.js";
 	import type {
 		ServiceFacets,
 		ServiceListing,
@@ -205,6 +207,9 @@
 		return at ? new Date(at).getTime() : 0;
 	}
 
+	/** Whether the URL asks for an order of its own, which the server has applied. */
+	const sorted = $derived(appPage.url.searchParams.has("sort"));
+
 	const groups = $derived.by<TableGroup[]>(() => {
 		if (mode === "list") {
 			return [
@@ -213,7 +218,7 @@
 					key: "all",
 					label: "",
 					rows: shown
-						.toSorted((a, b) => deployedAt(b) - deployedAt(a))
+						.toSorted((a, b) => (sorted ? 0 : deployedAt(b) - deployedAt(a)))
 						.map((service) => ({ mentions: [], nested: [], service })),
 				},
 			];
@@ -287,6 +292,8 @@
 	const lanes = $derived(
 		getLanes((data.tree?.services ?? data.services).map((svc) => svc.id)),
 	);
+	const usage = getServiceUsage();
+
 	let menuHost = $state<ReturnType<typeof ServiceMenuHost>>();
 </script>
 
@@ -307,12 +314,27 @@
 	<div class="flex flex-col gap-5 {selection.count > 0 ? 'pb-20' : ''}">
 		<div class="max-md:hidden">
 			<EntityToolbar
+				filters={[
+					{
+						key: "stack",
+						label: "Stack",
+						options: (facets?.stacks ?? []).map((name) => ({
+							label: name,
+							value: name,
+						})),
+					},
+				]}
 				placeholder="Filter by name or domain"
 				quick={{
 					key: "status",
 					label: "Filter by status",
 					options: [
 						{ count: facets?.total, label: "All", value: "" },
+						{
+							count: facets && countOf("running"),
+							label: "Running",
+							value: "running",
+						},
 						{
 							count: facets && countOf("failed", "missing"),
 							label: "Failing",
@@ -325,6 +347,7 @@
 						},
 					],
 				}}
+				sorts={mode === "list" ? BASE_SORTS : []}
 			>
 				{#snippet trailing()}
 					<Segmented
@@ -364,6 +387,7 @@
 				health={healthOf}
 				lanes={lanes.current ?? null}
 				lastDeploy={data.lastDeploy}
+				latestFirst={!sorted}
 				openAll={filtered}
 				{previews}
 				{selecting}
@@ -371,6 +395,7 @@
 				stackName={(svc) =>
 					stackNames.get(svc.stackId ?? "") ?? UNGROUPED_LABEL}
 				status={statusOf}
+				usage={usage.current ?? {}}
 				wrapper={rowWrapper}
 			/>
 

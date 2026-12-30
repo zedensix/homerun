@@ -1,18 +1,34 @@
 <script lang="ts">
 	import AreaChart, { type AreaPoint } from "#lib/components/chart/area.svelte";
+	import { monitoringChanges } from "#lib/monitoring/changes.js";
 	import type { MonitoringSummary } from "#lib/services/monitoring.service.js";
 	import {
+		type Change,
 		clockTime,
 		formatMs,
 		formatPercent,
 		shortCount,
 	} from "#lib/ui/metrics-format.js";
 
-	const { monitoring }: { monitoring: MonitoringSummary } = $props();
-
 	type MetricId = "cpu" | "errors" | "requests" | "response";
 
+	interface Props {
+		/** Where longer periods are, linked from the heading. */
+		href?: string;
+		monitoring: MonitoringSummary;
+		/** The readings offered, in order. */
+		show?: MetricId[];
+	}
+
+	const {
+		href,
+		monitoring,
+		show = ["requests", "response", "errors", "cpu"],
+	}: Props = $props();
+
 	interface Metric {
+		/** How it moved against the day before. */
+		change: Change | null | undefined;
 		format: (value: number) => string;
 		label: string;
 		points: AreaPoint[];
@@ -23,6 +39,7 @@
 	const HOUR_MS = 3_600_000;
 
 	const { resources, traffic } = $derived(monitoring);
+	const changes = $derived(monitoringChanges(monitoring));
 	const total = $derived(traffic.requests.toLocaleString("en-US"));
 
 	/** One point an hour out of the finer readings, without the hours cut short at either end. */
@@ -48,6 +65,7 @@
 
 	const metrics = $derived<Record<MetricId, Metric>>({
 		requests: {
+			change: changes.requests,
 			format: shortCount,
 			label: "Requests",
 			points: hourly(monitoring.trafficSeries, (group) =>
@@ -57,6 +75,7 @@
 			value: total,
 		},
 		response: {
+			change: changes.avgResponse,
 			format: (value) => (value === 0 ? "0" : `${Math.round(value)}`),
 			label: "Response",
 			points: hourly(monitoring.trafficSeries, (group) => {
@@ -71,6 +90,7 @@
 			value: formatMs(traffic.avgResponseMs),
 		},
 		errors: {
+			change: changes.errorRate,
 			format: percent,
 			label: "Error rate",
 			points: hourly(monitoring.trafficSeries, (group) => {
@@ -86,6 +106,7 @@
 			),
 		},
 		cpu: {
+			change: changes.avgCpu,
 			format: percent,
 			label: "CPU",
 			points: hourly(monitoring.resourceSeries, (group) => {
@@ -104,10 +125,19 @@
 
 	let picked = $state<MetricId | null>(null);
 	const active = $derived(
-		picked ?? (monitoring.traffic.requests > 0 ? "requests" : "cpu"),
+		picked ??
+			(monitoring.traffic.requests > 0 || !show.includes("cpu")
+				? show[0]
+				: "cpu"),
 	);
 	const metric = $derived(metrics[active]);
 	const drawn = $derived(metric.points.some((point) => point.value !== null));
+
+	const CHANGE_TONES: Record<Change["direction"], string> = {
+		better: "text-ok",
+		same: "text-text-subtle",
+		worse: "text-bad",
+	};
 </script>
 
 {#snippet chart(height: number, ticks: number)}
@@ -127,16 +157,26 @@
 {/snippet}
 
 <section class="flex min-w-0 flex-col gap-5 max-md:hidden">
-	<h2 class="section-title">Last 24 hours</h2>
-	<div class="-mx-4 grid grid-cols-4 gap-1" aria-label="Metric" role="group">
-		{#each Object.entries(metrics) as [id, { label, value }] (id)}
+	<div class="flex items-baseline justify-between gap-4">
+		<h2 class="section-title">Last 24 hours</h2>
+		{#if href}
+			<a class="text-accent font-semibold hover:underline" {href}>Monitoring</a>
+		{/if}
+	</div>
+	<div
+		class="-mx-4 grid auto-cols-fr grid-flow-col gap-1"
+		aria-label="Metric"
+		role="group"
+	>
+		{#each show as id (id)}
+			{const { change, label, value } = $derived(metrics[id])}
 			{const current = $derived(id === active)}
 			<button
 				class="flex cursor-pointer flex-col gap-0.5 rounded-xl px-4 py-3 text-left {current
 					? 'bg-surface-2 text-text'
 					: 'text-text-muted hover:text-text'}"
 				aria-pressed={current}
-				onclick={() => (picked = id as MetricId)}
+				onclick={() => (picked = id)}
 				type="button"
 			>
 				<span class="font-semibold">{label}</span>
@@ -144,6 +184,14 @@
 					class="text-[1.75rem] leading-9 font-extrabold tracking-[-0.02em] whitespace-nowrap"
 					>{value}</span
 				>
+				{#if change}
+					<span class="text-text-subtle text-xs">
+						<span class="font-semibold {CHANGE_TONES[change.direction]}"
+							>{change.text}</span
+						>
+						vs the day before
+					</span>
+				{/if}
 			</button>
 		{/each}
 	</div>
@@ -161,5 +209,10 @@
 				: "of a core in 24 hours"}</span
 		>
 	</p>
+	{#if active === "requests"}
+		<p class="text-text-muted -mt-3">
+			{metrics.response.value} average response, {metrics.errors.value} errors
+		</p>
+	{/if}
 	{@render chart(120, 2)}
 </section>

@@ -54,7 +54,7 @@ route's actions by path (`<overview>?/restart`), and `enhanceToast`'s
 `provideDeployProgress`/`useDeployProgress`, so a deploy queued from any tab is
 the one the Overview's progress panel streams (`deploy-in-progress.svelte`).
 Overview is the last 24 hours from `MonitoringService.forService`
-(`service/last-day.svelte`), the recent deployments, a Details list
+(`monitoring/last-day.svelte`), the recent deployments, a Details list
 (`overview-details.svelte`, with what it **Uses** and is **Used by**) and the
 connection strings. Those links come from env vars naming another service's slug
 as a host (`src/lib/service/graph.ts`'s `hostsIn` reads a URL's host, a
@@ -134,14 +134,15 @@ linking into `/settings`.
 `src/routes/(protected)/services/`:
 
 - `+page.svelte`, the list (`services-list.svelte`, `services-table.svelte`): a
-  name/domain filter and an All/Failing/Stopped quick filter, three views picked
-  by `?view=` (by stack, the default; `list`; `diagram`), and in the list view a
-  `<Pagination>` footer (`ServiceDTO.listWithStackNamesPaged`,
-  `listFilterFacets`). Every row has a menu (`service-row-menu.svelte`);
-  **Select services** in the page's menu adds checkboxes and a sticky bottom bar
-  (`bulk-bar.svelte`, select-all scoped to the **current page**). Both
-  single-row and bulk actions go through four new `ServiceLifecycleService`
-  methods (`startService`/`stopService`/`restartService`/`deleteService`,
+  name/domain filter, an All/Running/Failing/Stopped quick filter and a stack
+  filter, three views picked by `?view=` (by stack, the default; `list`;
+  `diagram`), and in the list view a `<Pagination>` footer
+  (`ServiceDTO.listWithStackNamesPaged`, `listFilterFacets`). Every row has a
+  menu (`service-row-menu.svelte`); **Select services** in the page's menu adds
+  checkboxes and a sticky bottom bar (`bulk-bar.svelte`, select-all scoped to
+  the **current page**). Both single-row and bulk actions go through four new
+  `ServiceLifecycleService` methods
+  (`startService`/`stopService`/`restartService`/`deleteService`,
   `service/lifecycle.service.ts`, each taking a `ServiceDTO` and branching on
   `svc.swarmServiceId` internally) rather than each call site re-deriving that
   branch; the pre-existing containerId-level `start`/`stop`/`restart`/`remove`

@@ -34,6 +34,12 @@ export interface WorkstationUsage {
 	memUsedMb: number;
 }
 
+/** A service's newest resource sample, for its row in the list. */
+export interface ServiceUsage {
+	cpuPercent: number;
+	memUsedMb: number;
+}
+
 export const getStatHistory = query(
 	historyInput,
 	async ({ range, serviceId, workstationId }): Promise<StatPoint[]> => {
@@ -52,6 +58,20 @@ export const getStatHistory = query(
 			}
 		}
 		return await StatSampleDTO.history(range, serviceId);
+	},
+);
+
+/** Every service's newest sample, keyed by service id; one never sampled is left out. */
+export const getServiceUsage = query(
+	async (): Promise<Record<string, ServiceUsage>> => {
+		requirePermission("services", "read");
+		const latest = await StatSampleDTO.latestPerService();
+		return Object.fromEntries(
+			[...latest].map(([id, { cpuPercent, memUsedMb }]) => [
+				id,
+				{ cpuPercent, memUsedMb },
+			]),
+		);
 	},
 );
 

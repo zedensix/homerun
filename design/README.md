@@ -103,8 +103,10 @@ Real `<table>`, sentence-case headers, the name first, status in the same place
 on every list, actions last in a "…" menu with an `sr-only` header. Give each
 `<tr>` `data-row` for the hover. Column widths are percentages. A row's one
 useful action can be a visible outlined button (`Open`, `Restore`); the rest
-stays in the menu. Five columns is plenty, six is the most. Row details that
-people rarely compare go on the item's page.
+stays in the menu. Five columns is plenty, six is the most. The services list is
+the exception: people compare services there, so it also has what each runs, its
+CPU and its memory. Row details that people rarely compare go on the item's
+page.
 
 ### Status
 

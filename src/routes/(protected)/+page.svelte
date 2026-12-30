@@ -52,6 +52,10 @@
 		() => `dashboard:unprotected:${data.user.id}`,
 		() => data.unprotected,
 	);
+	const marksData = new Streamed(
+		() => `dashboard:marks:${data.user.id}`,
+		() => data.serviceMarks,
+	);
 	const setup = getSetupStatus();
 	const feed = untrack(() => data.readsServices)
 		? new ActivityFeedClient()
@@ -122,7 +126,11 @@
 		class="grid grid-cols-1 gap-x-16 gap-y-10 xl:grid-cols-[minmax(0,1fr)_17.5rem]"
 	>
 		{#if feed}
-			<RecentDeployments snapshot={feed.snapshot} />
+			<RecentDeployments
+				now={feed.now}
+				serviceMarks={marksData.current ?? {}}
+				snapshot={feed.snapshot}
+			/>
 		{/if}
 		<ErrorBoundary title="The host's usage didn't load.">
 			<Host />

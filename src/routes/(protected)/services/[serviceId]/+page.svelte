@@ -4,8 +4,8 @@
 	import { onMount } from "svelte";
 
 	import ConnectionStrings from "#lib/components/connection-strings.svelte";
+	import LastDay from "#lib/components/monitoring/last-day.svelte";
 	import PageSection from "#lib/components/page/section.svelte";
-	import LastDay from "#lib/components/service/last-day.svelte";
 	import State from "#lib/components/status/state.svelte";
 	import { changeDetail, changeLine } from "#lib/deploy/change.js";
 	import { title } from "#lib/store/title.js";
