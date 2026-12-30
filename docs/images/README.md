@@ -132,7 +132,7 @@ feature pages under `docs/`.
 - `status-pages-dashboard.webp` — `/status-pages/:id`
 - `status-pages-public.webp` — `/status/:slug`
 - `auth-sign-in.webp` — `/authentication`
-- `auth-providers.webp` — `/authentication/providers`
+- `auth-providers.webp` — `/authentication (providers)`
 - `auth-provider.webp` — `/authentication/:providerId`
 - `auth-provider-link.webp` — `/auth/error (account not linked, signed in)`
 - `profile-security.webp` — `/profile/security (Connected accounts)`
@@ -142,7 +142,7 @@ feature pages under `docs/`.
 - `auth-provider-new.webp` — `/authentication/new (Keycloak preset)`
 - `two-factor-setup.webp` — `/profile/security (authenticator app setup)`
 - `two-factor-passkeys.webp` — `/profile/security (passkeys)`
-- `users-add.webp` — `/users (Add user)`
+- `users-add.webp` — `/users/new`
 - `users-list.webp` — `/users`
 - `idp-register.webp` — `/idp/new`
 - `idp-register-callback.webp` — `/idp/new (callback URL)`
@@ -153,11 +153,11 @@ feature pages under `docs/`.
 - `profile-personal.webp` — `/profile`
 - `profile-sessions.webp` — `/profile/sessions`
 - `profile-api-keys.webp` — `/profile/api-keys`
-- `upgrading-dialog.webp` — `/ (update status dialog)`
+- `upgrading-dialog.webp` — `/settings (update status dialog)`
 - `upgrading-channel.webp` — `/settings (Release channel)`
 - `api-cli-login.webp` — `/cli-auth`
 - `env-vars-link-a-service.webp` —
-  `/services/new?stackId= (Environment step, Link a service)`
+  `/services/new?stackId= (Environment, Link a service)`
 - `env-vars-connections.webp` —
   `/services/:id/environments/variables (Linked services)`
 - `env-vars-secret.webp` —
@@ -179,7 +179,7 @@ feature pages under `docs/`.
 - `stacks-settings.webp` — `/stacks/:id/settings (a substack)`
 - `stacks-substack.webp` — `/stacks/:id (a substack)`
 - `stacks-graph-list.webp` — `/stacks/:id (list view)`
-- `stacks-graph-cards.webp` — `/stacks/:id (card view)`
+- `stacks-graph-cards.webp` — `/stacks/:id (diagram)`
 - `templates-new.webp` — `/templates/new`
 - `templates-details.webp` — `/templates/:id (WordPress)`
 - `templates-linked-containers.webp` — `/templates/new (Linked containers)`
@@ -188,7 +188,7 @@ feature pages under `docs/`.
   `/remote-hosts (Add a server, command generated)`
 - `remote-hosts-register-agent.webp` — `/remote-hosts/new (Homerun Agent)`
 - `registry-images.webp` — `/registry`
-- `registry-tokens.webp` — `/registry/tokens (a token just created)`
+- `registry-tokens.webp` — `/registry/tokens/new (a token just created)`
 - `registry-credentials.webp` — `/registry/credentials`
 - `registry-settings.webp` — `/registry/settings`
 - `machine-terminals-setup.webp` — `/terminal`
