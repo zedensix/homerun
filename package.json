@@ -114,7 +114,7 @@
 		"db:generate": "drizzle-kit generate"
 	},
 	"type": "module",
-	"version": "1.0.86",
+	"version": "1.0.87",
 	"trustedDependencies": [
 		"agnix"
 	],
